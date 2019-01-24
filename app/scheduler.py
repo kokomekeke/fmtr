@@ -7,9 +7,9 @@ from apscheduler.triggers.interval import IntervalTrigger
 from apscheduler.triggers.date import DateTrigger
 import app
 from app.models import Schedule, db_session, Measure, Equipment
+from flask_login import current_user
 
 # TODO: ez az if-es belégetésnél pár fokkal jobb, de ezt is buntetni kellene
-
 
 
 class Scheduler:
@@ -53,6 +53,7 @@ class Scheduler:
         schedule_db.equipment_id = self.measure.equipment_id
         schedule_db.measure_time = self.measure_time
         schedule_db.run_type = self.run_type
+        schedule_db.creator = current_user.id
         schedule_db.status = True
         db_session.add(schedule_db)
         db_session.commit()

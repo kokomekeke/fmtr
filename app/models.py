@@ -40,8 +40,8 @@ equipment_instruments = db.Table(
     db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
 )
 
-class ModelJsonable():
 
+class ModelJsonable():
     def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
         result = {}
         for key in self.__mapper__.c.keys():
@@ -198,6 +198,20 @@ class Equipment(db.Model, ModelJsonable):
         """
         return AddressPeel(self.visa_addr).get_board_no()
 
+    @property
+    def code(self):
+        """
+        :return: Code name of the Equipment, eg.: "ESMB-FFT"
+        """
+        return self.name.split(" ")[0]
+
+    @property
+    def detailed_name(self):
+        """
+        :return: Detailed name of the equipment
+        """
+        return " ".join(self.name.split(" ")[1:])
+
 
 class Antenna(db.Model, ModelJsonable):
     __tablename__ = 'antennas'
@@ -224,6 +238,7 @@ class Antenna(db.Model, ModelJsonable):
         # TODO: kocskázatos, ha seed változik, ez is.
         return db_session.query(Antenna).filter_by(workstation_id=app.kernel().workstation.id).order_by(
             desc(Antenna.id)).first()
+
 
 class Instrument(db.Model, ModelJsonable):
     __tablename__ = 'instruments'
@@ -482,6 +497,10 @@ class MeasureRun(db.Model, ModelJsonable):
             return LabelMap.get_label_value_map(self.measure.equipment.slug, self.parameters)
 
     @property
+    def mapped_parameters_list(self):
+        return json.dumps([dict(p) for key, p in self.mapped_parameters.items()])
+
+    @property
     def results_query(self):
         return db_session.query(MeasureResult).filter_by(
             measure_run_id=self.id
@@ -526,13 +545,14 @@ class MeasureResult(db.Model, ModelJsonable):
 
     @property
     def additional_calculation_map(self) -> dict:
-        return {item['label'].lower(): item['value'] for item in self.additional_calculation}
+        return {item['slug']: item['value'] for item in self.additional_calculation}
 
     @additional_calculation.setter
     def additional_calculation(self, value: OrderedDict):
         data = []
         for key in sorted(value.keys()):
             data.append(dict(
+                slug=value[key]['slug'],
                 label=value[key]['label'],
                 value=value[key]['value'],
             ))
@@ -854,6 +874,7 @@ class Schedule(db.Model, ModelJsonable):
     # measure_metadata = db.Column(db.TEXT(convert_unicode=True))
     trigger_metadata = db.Column(db.TEXT(convert_unicode=True))
     created_at = db.Column(db.DateTime(timezone=False))
+    creator = db.Column(db.Integer, db.ForeignKey('users.id'))
     # measures = relationship("Measure", secondary="schedule_measures")
     measure = relationship("Measure")
 
@@ -912,6 +933,7 @@ class Schedule(db.Model, ModelJsonable):
         result['end_date'] = self.end_date.isoformat() if self.end_date is not None else None
         result['type_meta_text'] = self.get_type_meta()
         result['type_translated'] = self.get_type()
+        result['creator'] = db_session.query(User).filter_by(id=self.creator).one_or_none()
 
         return result
 
@@ -1001,6 +1023,21 @@ class UserRoles(db.Model, ModelJsonable):
     role_id = db.Column(db.Integer(), db.ForeignKey('roles.id', ondelete='CASCADE'))
 
 
+class EventLogCategory(db.Model):
+    __tablename__ = "event_log_categories"
+    query = db_session.query_property()
+    id = db.Column(db.Integer, primary_key=True)
+    slug = db.Column(db.String(255))
+
+
+class EventLogType(db.Model):
+    __tablename__ = "event_log_types"
+    query = db_session.query_property()
+    id = db.Column(db.Integer, primary_key=True)
+    slug = db.Column(db.String(255))
+    category_id = db.Column(db.Integer, db.ForeignKey('event_log_categories.id'))
+
+
 class EventLog(db.Model, ModelJsonable):
     """
     Esemeny naplo entitas, tarolja az egyes riasztasokhoz tarsitott perzisztalt naploesemenyeket.
@@ -1012,6 +1049,9 @@ class EventLog(db.Model, ModelJsonable):
     message = db.Column(db.String(255), nullable=True)
     timestamp = db.Column(db.DateTime(timezone=False))
     approved = db.Column(db.Boolean(), default=False)
+
+    category_id = db.Column(db.Integer, db.ForeignKey('event_log_categories.id'), index=True)
+    type_id = db.Column(db.Integer, db.ForeignKey('event_log_types.id'), index=True)
 
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     equipment = relationship('Equipment', backref=backref("events", cascade="all,delete"))

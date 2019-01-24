@@ -20,7 +20,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/paper-tabs/paper-tabs.html">
 <link rel="import" href="../bower_components/paper-tabs/paper-tab.html">
 <link rel="import" href="../bower_components/iron-pages/iron-pages.html">
-<link rel="import" href="../bower_components/plutonium-pagination/plutonium-pagination.html">
+<link rel="import" href="fmeter-pagination.html">
 <link rel="import" href="../bower_components/moment-js/moment-js.html">
 <link rel="import" href="fmeter-icons.html">
 <link rel="import" href="fmeter-shared-styles.html">
@@ -35,11 +35,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                 padding: 19px;
                 margin-bottom: 20px;
-                background-color: #f5f5f5;
-                border: 1px solid #e3e3e3;
                 border-radius: 4px;
-                -webkit-box-shadow: inset 0 1px 1px rgba(0, 0, 0, .05);
-                box-shadow: inset 0 1px 1px rgba(0, 0, 0, .05);
 
             }
 
@@ -142,7 +138,24 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         <div class="card-header">
                             Beállítások
                         </div>
-                        <slot name="footer"></slot>
+                        <div class="flex">
+                            <table class="table table-striped table-hover">
+                                <template is="dom-repeat" items="[[measureRunConfig]]" as="cfg">
+                                    <template is="dom-if" if="{{isParameterPresent(cfg.value)}}">
+                                        <tr>
+                                            <template is="dom-if" if="{{!isParameterComplex(cfg.value)}}">
+                                                <th>[[cfg.label]]:</th>
+                                                <td>[[cfg.value]]</td>
+                                            </template>
+                                            <template is="dom-if" if="{{isParameterComplex(cfg.value)}}">
+                                                <th>[[cfg.value.name]]:</th>
+                                                <td>[[cfg.value.value]]</td>
+                                            </template>
+                                        </tr>
+                                    </template>
+                                </template>
+                            </table>
+                        </div>
                     </div>
                         <!--
                         <paper-tabs selected="{{selectedTab}}">
@@ -206,14 +219,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         <div class="card-header">
                             Mérések
                         </div>
-                        <plutonium-pagination
+                        <fmeter-pagination
                                 id="measureResultPaginator"
                                 total="[[segments.total_count]]"
                                 page="{{page}}"
                                 limit="[[perPage]]"
                                 size="0"
                                 class="layout self-end">
-                        </plutonium-pagination>
+                        </fmeter-pagination>
                         <div class="scrollbox sgx-scrollbar segments-list">
                             <iron-list items="[[segments.items]]" as="segment" selected-item="{{selectedSegment}}"
                                     selection-enabled>
@@ -243,6 +256,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
     <script>
         class FmeterMeasureDetailView extends Polymer.Element {
+
+            isParameterPresent(parameter) {
+                return parameter !== null;
+            }
+
+            isParameterComplex(parameter) {
+               return typeof parameter === "object";
+            }
+
             static get is() {
                 return 'fmeter-measure-detail-view';
             }
@@ -252,6 +274,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     runId: {
                         type: String,
                         notify: true
+                    },
+                    measureRunConfig: {
+                        type: Array
                     },
                     segments: {
                         type: Array,
@@ -338,7 +363,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     },
                     selectedTab: {
                         type: Number,
-                        value: () => 0
+                            value: () => 0
                     }
                 };
             }

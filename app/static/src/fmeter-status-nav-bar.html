@@ -111,15 +111,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 font-size: 9px;
             }
 
-            td {
+            table td {
                 width: auto;
                 padding: 5px;
-                border-right: #dddddd solid 1px;
+                /*border-right: #050457 solid 1px;*/
 				position: relative;
             }
 
             td:hover {
-                background: #F5F5F5;
+                background-color: rgba(127, 127, 127, 0.2);
                 cursor: pointer;
             }
 
@@ -133,12 +133,17 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 				position: absolute;
 				bottom: -2px;
 				right: 0;
-				color: #ddd;
+				color: #050457;
 				transition: color 250ms;
 			}
 			.audio-control:hover {
 				color: #337ab7;
 			}
+
+            table {
+                margin-top: -20px;
+            }
+
         </style>
         <table>			
 			<iron-ajax
@@ -149,16 +154,18 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 					url="/api/audio-toggle/">
 			</iron-ajax>
             <template id="bar" is="dom-repeat" items="[[equipmentStates]]" as="eq">
-                    <td class$="[[_computeColor(eq.alert_level, eq.is_running)]]">
-						<div on-tap="navigate" class="equipment-name">[[eq.name.code]]</div>
-						<div on-tap="navigate" class="equipment-detail">[[eq.name.detail]]</div>
-						<div on-tap="navigate" class="running-measure-name">
-							<iron-icon icon="fmeter-icons:settings" class="spinner"
-							   hidden$="[[!eq.is_running]]">
-							</iron-icon>
-							[[eq.running_measure]]
-						</div>
-						<paper-icon-button class="audio-control" on-tap="mute" icon="{{getIconFromAlertStatus(eq.audio)}}"></paper-icon-button>
+                    <td title="[[eq.name.code]] [[eq.name.detail]]: [[eq.running_measure]]">
+                        <div class$="[[_computeColor(eq.alert_level, eq.is_running)]]">
+                            <div on-tap="navigate" class="equipment-name">[[eq.name.code]]</div>
+                            <div on-tap="navigate" class="equipment-detail">[[eq.name.detail]]</div>
+                            <div on-tap="navigate" class="running-measure-name">
+                                <iron-icon icon="fmeter-icons:settings" class="spinner"
+                                   hidden$="[[!eq.is_running]]">
+                                </iron-icon>
+                                [[eq.running_measure]]
+						    </div>
+						    <paper-icon-button class="audio-control" on-tap="mute" icon="{{getIconFromAlertStatus(eq.audio)}}"></paper-icon-button>
+                        </div>
                     </td>
             </template>
         </table>

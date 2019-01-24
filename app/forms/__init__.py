@@ -2,8 +2,6 @@ import app
 from app.label_map import TypeLabelMap
 from app.models import Antenna, GlobalVar
 
-print('IMPORT APP.FORMS')
-
 __all__ = ['login_form', 'register_form']
 
 

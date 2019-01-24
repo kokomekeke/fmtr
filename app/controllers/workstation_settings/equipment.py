@@ -1,4 +1,3 @@
-print('IMPORT APP.CONTROLLERS.WORKSTATION_SETTINGS.EQUIPMENT')
 from flask import render_template, Blueprint, redirect, url_for, flash, current_app
 from flask_login import current_user, login_required
 
@@ -16,7 +15,6 @@ blueprint = Blueprint(
 
 
 @blueprint.route("/workstation-settings/equipment", methods=['GET'])
-@login_required
 def index():
 
     if app.all_view_permission.can():

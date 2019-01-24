@@ -1,5 +1,6 @@
 import numpy as np
 import app
+from app.exceptions import MeasureException
 from equipments.equipment_base import *
 current_kernel = app.kernel()
 class Fft_functions():
@@ -8,7 +9,7 @@ class Fft_functions():
     def average_linear(self, old_spectrum, spectrum, count):
         self.values = [None] * len(spectrum)
         self.sums = [None] * len(spectrum)
-        print('CURR spectrum in avg:' + str(spectrum))
+        #print('CURR spectrum in avg:' + str(spectrum))
         for i, v in enumerate(spectrum):
             v = float(v)
             if self.values[i] is None:
@@ -21,12 +22,12 @@ class Fft_functions():
 
     def average_maxhold(self,old_spectrum, spectrum):
         self.values = [None] * len(spectrum)
-        print('CURR spectrum in mah before:' + str(spectrum))
+        #print('CURR spectrum in mah before:' + str(spectrum))
         for i, v in enumerate(spectrum):
             v = float(v)
             if old_spectrum[i] is None or v >= float(old_spectrum[i]):
                 self.values[i] = v
-        print('CURR spectrum in mah:' + str(self.values))
+        #print('CURR spectrum in mah:' + str(self.values))
         return self.values
 
 
@@ -44,8 +45,8 @@ class Fft_functions():
         self.freq_step = self.span / (len(self.values) - 1)
 
 
-        print('VAL for OBW:'+str(self.values))
-        print('CURR shift:'+str(shift_value))
+        #print('VAL for OBW:'+str(self.values))
+        #print('CURR shift:'+str(shift_value))
 
         for i, v in enumerate(self.values):
             level = v
@@ -56,10 +57,10 @@ class Fft_functions():
             act_freq = act_freq + self.freq_step
 
         obw_sum = 0
-        print('FREQS:'+str(self.freqs))
-        print('NORMALIZED:'+str(obw))
+        #print('FREQS:'+str(self.freqs))
+        #print('NORMALIZED:'+str(obw))
 
-        print('VALID norm level:'+str(max(obw)))
+        #print('VALID norm level:'+str(max(obw)))
         for i, v in enumerate(self.values):
             obw_value_absolute = 10 ** (float(obw[i]) / 10)  # we ignored the maximum shift, and the result will be the power in mW
             obw_sum += obw_value_absolute  # the result is the sum power on the observed band
@@ -87,7 +88,7 @@ class Fft_functions():
             right_freq = self.stop_freq - ((self.no_val-1-i) * self.freq_step)
             i -= 1
 
-        print('CURR obw values, left freq:'+str(left_freq)+'right freq:'+str(right_freq))
+        #print('CURR obw values, left freq:'+str(left_freq)+'right freq:'+str(right_freq))
 
         return dict(left_freq=left_freq, band=(right_freq - left_freq), right_freq=right_freq)
 
@@ -95,7 +96,7 @@ class Fft_functions():
         # TODO this interpolation method is corresponding to 200 page of SMH
         freq_step = (self.stop_freq - self.start_freq) / (len(self.trac) - 1)
         trac_interpolation = self.trac #only use the trac
-        print('CURR trac:'+str(trac_interpolation))
+        #print('CURR trac:'+str(trac_interpolation))
         self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
         (max_level, max_index) = max((v, i) for i, v in enumerate(trac_interpolation))
         self.logger.debug('searched max level:'+str(max_level)+'searched max index:'+str(max_index))
@@ -103,7 +104,7 @@ class Fft_functions():
         numerator_sum = 0
         denominator_sum = 0
         for i in range(max_index - 3, max_index + 3, 1):
-            print('curr freq in interp:' + str((i * freq_step) + self.start_freq))
+            #print('curr freq in interp:' + str((i * freq_step) + self.start_freq))
             numerator_sum += float(trac_interpolation[i]) * ((i * freq_step) + self.start_freq)
             denominator_sum += float(trac_interpolation[i])
 
@@ -140,9 +141,9 @@ class Fft_functions():
 
         self.logger.warning('EK-FFT rel freq diff:' + str(freq_diff_rel))
         # TODO carry out the interpolation cycle
-        print('curr len of lookup:' + str(len(delta_freq_corr_lookup)))
+        #print('curr len of lookup:' + str(len(delta_freq_corr_lookup)))
         for i in range(0, len(delta_freq_corr_lookup)-1, 1):
-            print('current index:' + str(delta_freq_corr_lookup[i]))
+            #print('current index:' + str(delta_freq_corr_lookup[i]))
             if (float(freq_diff_rel) <= float(delta_freq_corr_lookup[i])) and (
                 float(freq_diff_rel) > float(delta_freq_corr_lookup[i + 1])):
                 level_corr = float(delta_level_corr_lookup[i])
@@ -169,7 +170,7 @@ class Fft_functions():
         self.stop_freq=self.start_freq+span
         freq_step = (self.stop_freq - self.start_freq) / (len(self.trac) - 1)
         trac_interpolation = self.trac  # only use the trac
-        print('CURR trac:' + str(trac_interpolation))
+        #print('CURR trac:' + str(trac_interpolation))
         #self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
         (max_level, max_index) = max((v, i) for i, v in enumerate(trac_interpolation))
         try:
@@ -197,13 +198,13 @@ class Fft_functions():
             right_freq = (((max_index + 1) * freq_step) + self.start_freq)
             right_right_freq = (((max_index + 2) * freq_step) + self.start_freq)
 
-        print('left left=' + str(left_left_freq))
-        print('right=' + str(right_freq))
-        print('right right=' + str(right_right_freq))
+        #print('left left=' + str(left_left_freq))
+        #print('right=' + str(right_freq))
+        #print('right right=' + str(right_right_freq))
         #self.logger.debug('searched max level:' + str(max_level) + 'searched max index:' + str(max_index))
         # TODO carrying out the interpolation
 
-        print('FREQ to LU, left:' + str(left_freq) + ',max:' + str(max_freq) + ',right:' + str(right_freq))
+        #print('FREQ to LU, left:' + str(left_freq) + ',max:' + str(max_freq) + ',right:' + str(right_freq))
 
         parab_0_freq = float(left_left_freq)
         parab_1_freq = float(left_freq)
@@ -237,11 +238,11 @@ class Fft_functions():
         C3 = -(5 * y1 - 18 * y2 + 24 * y3 - 14 * y4 + 3 * y5) / (12 * h * h * h)
         C4 = (y1 - 4 * y2 + 6 * y3 - 4 * y4 + y5) / (24 * h * h * h * h)
 
-        print('CURR coeff:C0' + str(C0) + ';C1:' + str(C1) + ';C2:' + str(C2) + ';C3:' + str(C3) + ';C4:' + str(C4))
+        #print('CURR coeff:C0' + str(C0) + ';C1:' + str(C1) + ';C2:' + str(C2) + ';C3:' + str(C3) + ';C4:' + str(C4))
 
         # x=seek_freq
         # seek_level_3 = C0 + C1 * (x - x1) + (C2 * (x - x1) ** 2) + (C3 * (x - x1) ** 3) + (C4 * (x - x1) ** 4)
-        print('CURR freq range:start:' + str(x1) + ';end:' + str(x5))
+        #print('CURR freq range:start:' + str(x1) + ';end:' + str(x5))
         end = 1000
         #only excite beyween in max and second max range
         iter_step = (x5 - x4) / ((end) - 1)
@@ -258,6 +259,7 @@ class Fft_functions():
             # print('CURR lev:' + str(iter_level))
             if i == 0:
                 seek_level = iter_level
+                seek_freq=x
             else:
                 if seek_level <= iter_level:
                     seek_level = iter_level
@@ -272,7 +274,7 @@ class Fft_functions():
                                   0.26, 0.24, 0.23, 0.21, 0.19, 0.18, 0.16, 0.14, 0.13, 0.11, 0.10, 0.08, 0.06, 0.05,
                                   0.03, 0.02,
                                   0.00, 0.00]  # these corrections are in relative so we need multiply by the freq_step
-        print('curr rel error freq:'+str(rel_freq_error))
+        #print('curr rel error freq:'+str(rel_freq_error))
         if rel_freq_error >=0:
             #todo perform from right hand side
             level_corr=0
@@ -287,7 +289,7 @@ class Fft_functions():
             for freqs in range(0, len(delta_freq_corr_lookup) - 1, 1):
                 if (rel_freq_error >= -delta_freq_corr_lookup[freqs] and rel_freq_error < -delta_freq_corr_lookup[freqs + 1]):
                     level_corr = delta_level_corr_lookup[freqs]
-            print('curr freq error if less:' + str(level_corr))
+            #print('curr freq error if less:' + str(level_corr))
 
 
         #print('calculated max lev:'+str(max_level+120))
@@ -299,7 +301,7 @@ class Fft_functions():
         self.span=span
         self.trac=trac_interpolation
         freq_step = (self.stop_freq - self.start_freq) / (len(self.trac) - 1)
-        print('CURR trac:'+str(trac_interpolation))
+        #print('CURR trac:'+str(trac_interpolation))
         #self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
         (max_level, max_index) = max((v, i) for i, v in enumerate(trac_interpolation))
         #self.logger.debug('searched max level:'+str(max_level)+'searched max index:'+str(max_index))
@@ -307,7 +309,7 @@ class Fft_functions():
         numerator_sum = 0
         denominator_sum = 0
         for i in range(max_index - 3, max_index + 3, 1):
-            print('curr freq in interp:' + str((i * freq_step) + self.start_freq))
+            #print('curr freq in interp:' + str((i * freq_step) + self.start_freq))
             numerator_sum += float(trac_interpolation[i]) * ((i * freq_step) + self.start_freq)
             denominator_sum += float(trac_interpolation[i])
 
@@ -344,9 +346,9 @@ class Fft_functions():
 
         #self.logger.warning('EK-FFT rel freq diff:' + str(freq_diff_rel))
         # TODO carry out the interpolation cycle
-        print('curr len of lookup:' + str(len(delta_freq_corr_lookup)))
+        #print('curr len of lookup:' + str(len(delta_freq_corr_lookup)))
         for i in range(0, len(delta_freq_corr_lookup)-1, 1):
-            print('current index:' + str(delta_freq_corr_lookup[i]))
+            #print('current index:' + str(delta_freq_corr_lookup[i]))
             if (float(freq_diff_rel) <= float(delta_freq_corr_lookup[i])) and (
                 float(freq_diff_rel) > float(delta_freq_corr_lookup[i + 1])):
                 level_corr = float(delta_level_corr_lookup[i])
@@ -373,8 +375,8 @@ class Fft_functions():
                 item = float(raw_item)
                 spectrum_array.append(item)
             except ValueError as e:
-                print('convert error')
-                #self.logger.warning('float konvertalasi hiba: %s' % str(e))
+                #print('convert error')
+                raise MeasureException
         return spectrum_array
 
 

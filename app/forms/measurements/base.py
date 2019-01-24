@@ -2,7 +2,6 @@ import app
 from app.forms.validators import GreaterThan, SmallerThan
 from app.forms.widgets import FieldTextWidget, CheckBoxWidget
 
-print('IMPORT APP.FORMS.MEASUREMENTS.BASE')
 from datetime import datetime
 from flask_wtf import FlaskForm
 from wtforms import BooleanField, ValidationError

@@ -186,7 +186,7 @@ def api_measure_index(equipment_slug, page, per_page, from_str, to_str, search_t
 
             measure_query = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
                 Equipment.id == equipment.id,
-                Measure.name.like("%" + search_text + "%")
+                Measure.name.ilike("%" + search_text + "%")
             ).order_by(asc(Measure.name))
 
             pagination = Pagination(total_count=measure_query.count(), page=page, per_page=per_page)
@@ -746,6 +746,8 @@ def main_delete_measurement(equipment_slug, measure_id):
                             uncompleted=True
                         ))
                         db_session.execute("""
+                            ALTER TABLE measure_results DISABLE TRIGGER ALL;
+                            
                             DELETE FROM
                              measure_results
                             WHERE
@@ -758,6 +760,8 @@ def main_delete_measurement(equipment_slug, measure_id):
                             WHERE 
                                 measure_runs.id = measure_results.measure_run_id AND measure_runs.measure_id = :measure_id
                             );
+                            
+                            ALTER TABLE measure_results ENABLE TRIGGER ALL;
                         """, dict(measure_id=measure_id))
                         db_session.commit()
                         socket.emit("measure_delete_state", dict(

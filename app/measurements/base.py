@@ -14,7 +14,7 @@ import jsonpickle
 
 import app
 from app.common import LoggableMixin
-from app.exceptions import MeasureException, DisableFunctionException
+from app.exceptions import MeasureException, DisableFunctionException, CommunicationError, OpenError
 from app.label_map import LabelMap
 from app.models import Equipment as EquipmentModel, Antenna
 from app.models import GlobalVar
@@ -23,6 +23,7 @@ from app.models import MeasureResult
 from app.models import MeasureRun
 from app.models import Schedule
 from app.models import Workstation
+from app.models import EventLog
 from app.models import db_session
 from app.scheduler import Scheduler
 from equipments.equipment_base import Equipment
@@ -860,7 +861,25 @@ class MeasureService(LoggableMixin):
                     self.emit_queue_change(queue_handler=queue_handler)
                     self.logger.debug('live datas: %s', str(live_data))
                     #self.after_measure(**live_data)
+
+                except (CommunicationError, OpenError) as ex:
+                    db_session.add(EventLog(
+                        timestamp=datetime.now(),
+                        message=str(ex),
+                        measure_id=self.measure.id,
+                        equipment_id=self.equipment_db.id
+                    ))
+                    db_session.commit()
+
                 except MeasureException as e:
+                    db_session.add(EventLog(
+                        timestamp=datetime.now(),
+                        message=str(e),
+                        measure_id=self.measure.id,
+                        equipment_id=self.equipment_db.id
+                    ))
+                    print('Meas exception occurd add into event log')
+                    db_session.commit()
                     socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
                 finally:
                     eventlet.sleep(self.DELTA_EPSILON)
@@ -872,7 +891,25 @@ class MeasureService(LoggableMixin):
             end_status_data = self.map_end_status(status='stop')
             self.emit_data(**end_status_data)
             eventlet.sleep(self.DELTA_EPSILON)
+
+        except (CommunicationError, OpenError) as ex:
+            db_session.add(EventLog(
+                timestamp=datetime.now(),
+                message=str(ex),
+                measure_id=self.measure.id,
+                equipment_id=self.equipment_db.id
+            ))
+            db_session.commit()
+
         except MeasureException as e:
+            db_session.add(EventLog(
+                timestamp=datetime.now(),
+                message=str(e),
+                measure_id=self.measure.id,
+                equipment_id=self.equipment_db.id
+            ))
+            print('Meas exception occurd add into event log')
+            db_session.commit()
             kernel.app.logger.warning('An error occured in equipment %s, measure step skipped' % self.name)
             kernel.app.logger.error(str(e))
             self.emit_data(

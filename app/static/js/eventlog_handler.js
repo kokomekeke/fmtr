@@ -6,8 +6,8 @@ class EventLogHandler {
 		this.exportModal = $("#exportModal");
 		this.fromDateElement = $("#fromDate");
 		this.toDateElement = $("#toDate");
-		this.fromDateDefault = new Date((new Date()).getTime() - 7 * 86400000).toISOString().slice(0, 10);
-		this.toDateDefault = new Date().toISOString().slice(0, 10);
+		this.fromDateDefault = new Date().toISOString().slice(0, 10);
+		this.toDateDefault = new Date((new Date()).getTime() + 86400000).toISOString().slice(0, 10);
 		this.eventsLoading = false;
 		
 		this.initControls();
@@ -79,21 +79,20 @@ class EventLogHandler {
 				messageCell = document.createElement("td"),
 				measureCell = document.createElement("td");
 			idCell.innerHTML = events[i].id;
-			timestampCell.innerHTML = events[i].timestamp;
+			timestampCell.innerHTML = moment(new Date(events[i].timestamp)).format("YYYY-MM-DD HH:mm:ss");
 			messageCell.innerHTML = events[i].message;
 			if (events[i].equipment !== null && events[i].measure !== null)
 				measureCell.innerHTML = "<label>" + events[i].equipment.name + "</label><span> : </span><label>" + events[i].measure.name + "</label>";
 			else measureCell.innerHTML = "-";
 			row.append(idCell, timestampCell, messageCell, measureCell);
 			this.eventDataTable.find("tbody").append(row);
-			console.log(events[i]);
 		}
 		this.eventDataTable.css("display", "table");
 	}
 	
 	formatTable() {
 		this.eventDataTable.DataTable( {
-			"order": [[ 2, "desc" ]],
+			"order": [[ 1, "desc" ]],
 			initComplete: function () {
 				this.api().columns().every( function () {
 					let column = this;

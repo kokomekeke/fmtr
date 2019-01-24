@@ -1,4 +1,3 @@
-print('IMPORT APP.FORMS.VALIDATORS')
 from flask import current_app
 from wtforms.validators import ValidationError
 

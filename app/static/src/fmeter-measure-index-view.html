@@ -15,7 +15,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/paper-input/paper-input.html">
 <link rel="import" href="../bower_components/paper-progress/paper-progress.html">
 <link rel="import" href="../bower_components/paper-spinner/paper-spinner.html">
-<link rel="import" href="../bower_components/plutonium-pagination/plutonium-pagination.html">
+<link rel="import" href="fmeter-pagination.html">
 <link rel="import" href="../bower_components/iron-icon/iron-icon.html">
 <link rel="import" href="fmeter-icons.html">
 <link rel="import" href="../bower_components/app-storage/app-localstorage/app-localstorage-document.html">
@@ -98,7 +98,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
         <div hidden="[[!measures.length]]" class="layout vertical">
             <div class="layout vertical">
-                <div class="layout vertical bg-gray card">
+                <div class="layout vertical card">
                     <div class="header-control">
                         <div class="flex" style="position: relative;">
 
@@ -154,17 +154,17 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <div>
                     <paper-checkbox id="selectAllCheckbox" checked="{{selectAllMeasure}}">Összes kijelölése
                     </paper-checkbox>
-					<span class="badge sgx-bg selectedMeasureCountDisplay">{{selectedMeasures.length}} / [[totalCount]]</span>
+					<span class="badge sgx-bg selectedMeasureCountDisplay">{{selectedMeasures.length}} / {{measures.length}} / [[totalCount]]</span>
                 </div>
                 <div class="flex"></div>
-                <plutonium-pagination
+                <fmeter-pagination
                         id="measurePaginator"
                         total="[[totalCount]]"
                         page="{{page}}"
                         limit="{{measurePerPage}}"
                         size="0"
                         class="layout self-end">
-                </plutonium-pagination>
+                </fmeter-pagination>
             </div>
 
             <div class="layout-load" hidden="[[!loading]]">
@@ -420,6 +420,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     'observeSelectAllMeasure(selectAllMeasure)',
 					'observeMeasurePerPage(measurePerPage)',
 					'observeMeasureSearchText(measureSearchText)',
+                    'observeLoading(loading)',
                 ];
             }
 
@@ -427,7 +428,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             connectedCallback() {
                 super.connectedCallback();
                 this.addEventListener('measure-refresh', this.onMeasureRefresh, {passive: true});
-
 
                 let self = this;
                 socket.on('export_state', function (data) {
@@ -512,23 +512,19 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     per_page: this.get('measurePerPage'),
 					search_text: this.get("measureSearchText")
                 });
+                this.setAllMeasuresSelectedStatus(false);
+            }
+
+            setAllMeasuresSelectedStatus(selected) {
+                let selectedMeasures = [];
+                if (selected) this.get('measures').forEach(item => selectedMeasures.push(item.id), this);
+                this.set('selectedMeasures', selectedMeasures);
+                this.set("selectAllMeasure", selected)
+                console.debug('selected measures changed:', this.get('selectedMeasures'));
             }
 
             observeSelectAllMeasure(selectAllMeasure) {
-                if (selectAllMeasure) {
-                    let selectedMeasures = [];
-                    this.get('measures').forEach((item, index, array) => {
-                        let checked = this.get('selectedMeasures').indexOf(item.id) !== -1;
-                        if (!checked) {
-                            selectedMeasures.push(item.id);
-                        }
-                    }, this);
-                    this.set('selectedMeasures', selectedMeasures);
-                } else {
-                    this.set('selectedMeasures', []);
-                }
-
-                console.debug('selected measures changed:', this.get('selectedMeasures'));
+                this.setAllMeasuresSelectedStatus(selectAllMeasure);
             }
 			
 			observeMeasurePerPage(measurePerPage) {
@@ -537,11 +533,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 			
 			observeMeasureSearchText(measureSearchText) {
 				this.set("measureIndexParams.search_text", measureSearchText);
+				this.setAllMeasuresSelectedStatus(false);
 			}
 
             onFilter(event) {
                 this.set('measureIndexParams.from_str', this.get('beginTimestamp'));
                 this.set('measureIndexParams.to_str', this.get('endTimestamp'));
+                this.setAllMeasuresSelectedStatus(false);
             }
 
             onExport(event) {
@@ -582,6 +580,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     }
                 );
             }
+            
+            observeLoading(loading) {
+                if (!loading) {
+                    this.setAllMeasuresSelectedStatus(true);
+                    this.setAllMeasuresSelectedStatus(false);
+                }
+            }
 
             updateResults() {
                 this.shadowRoot.querySelectorAll('fmeter-measure-item-view').forEach((element) => {
@@ -591,6 +596,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 			
 			perPageChange(e) {
 				this.set("measurePerPage", e.path[0].value);
+				this.setAllMeasuresSelectedStatus(false);
 			}
         }
 

@@ -1,4 +1,3 @@
-print('IMPORT ETH_GPIB')
 import datetime
 import threading
 from threading import *

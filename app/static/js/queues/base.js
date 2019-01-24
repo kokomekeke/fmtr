@@ -15,14 +15,15 @@ class QueueWidget {
 
         this.template =
           `<alert></alert>
-           <div class="queue-widget panel panel-default">
-                  <div class="panel-heading">Mérési sor</div>
+           <div class="queue-widget slim-card">
+                  <div class="card-header">Mérési sor</div>
                     <table class="table table-striped table-hover">
                         <thead>
-                        <th>Prioritás</th>
-                        <th>Mérés neve</th>
-                        <th>Futás típusa</th>
-                        <th>Aktuális státusz</th>
+                            <th>Mérés</th>
+                            <th>Típus</th>
+                            <th>Státusz</th>
+                            <th>Indító</th>
+                            <th><!--Leallitas--></th>
                         </thead>
                         <tbody>
                         </tbody>
@@ -57,25 +58,32 @@ class QueueWidget {
         });
     }
 
-    getRow(priority, run_type, status, job) {
-        console.debug('Queue update', priority, run_type, status, job);
-        let start_date = new Date(job.schedule.start_date);
-        let ret = '<tr><td>'+priority+'<td>' + job.measure_name + '</td>' +
-            '</td><td>'+(run_type=='immediate'?'Manual':'Scheduled')+'</td>' +
-/*
+    getRow(priority, run_type, status, job, creator) {
+        /* TODO: Vissza?
             '<td'+(start_date < Date.now() && status=='pending' ? ' class="job-late"' : '')+'>'+(start_date.getHours()+':'+start_date.getMinutes()+':'+
             start_date.getSeconds())+'</td>' +
-*/
-            '<td>'+
-            (status=='running'?'<span class="status-running"></span> Running':'<span class="status-pending"></span> Pending');
+        */
 
-        ret += '</td><td><a onclick="queue.handleJobKill('+job.schedule.id+')" class="btn btn-default btn-xs">Leállít</button></a></td></tr>';
-        return ret;
+        console.debug('Queue update', priority, run_type, status, job, creator.username);
+        let start_date = new Date(job.schedule.start_date);
+        return `<tr>
+                    <td>${job.measure_name}</td>
+                    <td>${(run_type=='immediate'?'Manual':'Scheduled')}</td>
+                    <td>
+                        ${(status=='running'?'<span class="status-running"></span>':'<span class="status-pending"></span>')}
+                    </td>
+			        <td>${creator.username}</td>
+			        <td>
+			            <a onclick="queue.handleJobKill('+job.schedule.id+')" class="btn sgx-btn-blue btn-xs">
+			                Leállít
+			            </a>
+			        </td>
+			    </tr>`;
     }
 
     handleRunningJob(running_job) {
         if (running_job !== null) {
-            this.e.find('tbody').prepend(this.getRow(1, running_job.run_type, 'running', running_job));
+            this.e.find('tbody').prepend(this.getRow(1, running_job.run_type, 'running', running_job, running_job.schedule.creator));
         }
     }
 
@@ -95,7 +103,7 @@ class QueueWidget {
         if (queue !== null && queue.length > 0) {
             let in_queue = parseInt(this.e.find('tbody tr').length);
             for(let i in queue) {
-                this.e.find('tbody').append(this.getRow(in_queue + parseInt(i) + 1, queue[i].run_type, 'pending', queue[i]));
+                this.e.find('tbody').append(this.getRow(in_queue + parseInt(i) + 1, queue[i].run_type, 'pending', queue[i], queue[i].schedule.creator));
             }
         }
     }

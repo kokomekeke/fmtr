@@ -69,7 +69,7 @@
 <body>
 
 <!-- Static navbar -->
-<nav class="navbar navbar-default navbar-static-top">
+<nav class="navbar navbar-default navbar-sgx navbar-static-top">
     <div class="container">
         <div class="navbar-header">
             <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar"
@@ -115,7 +115,7 @@
 						
                         {% if current_user.is_authenticated %}
                         <li>
-                            <a href="{{ url_for('home.logout') }}">Kijelentkezés ({{ current_user.username }})</a>
+                            <a href="{{ url_for('auth.logout') }}">Kijelentkezés ({{ current_user.username }})</a>
                         </li>
                         {% endif %}
 
@@ -125,15 +125,15 @@
 
 				<div class="col-xs-1">
 					{% if current_user.is_authenticated %}
-						<fmeter-logged-in-users-element></fmeter-logged-in-users-element>
+						<fmeter-logged-in-users-element logged-in-users="{{ is_working.logged_in_users }}"></fmeter-logged-in-users-element>
 					{% endif %}
 				</div>
                 <div class="col-xs-2">
                     <fmeter-system-clock-element
                         version="{{ fmeter_info.version }}"
                         last-update="{{ fmeter_info.last_update }}"
-                        system-clock-date="{{ fmeter_info.system_clock.date }}"
-                        system-clock-time="{{ fmeter_info.system_clock.time }}">
+                        system-clock-date="{{ system_clock.date }}"
+                        system-clock-time="{{ system_clock.time }}">
                     </fmeter-system-clock-element>
                 </div>
 
