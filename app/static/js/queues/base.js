@@ -74,7 +74,8 @@ class QueueWidget {
                     </td>
 			        <td>${creator.username}</td>
 			        <td>
-			            <a onclick="queue.handleJobKill('+job.schedule.id+')" class="btn sgx-btn-blue btn-xs">
+			            
+			            <a onclick="queue.handleJobKill(`+job.schedule.id+`)" class="btn sgx-btn-blue btn-xs">
 			                Leállít
 			            </a>
 			        </td>
