@@ -12,6 +12,7 @@ import time
 
 import os
 import traceback
+from datetime import datetime
 from logging.handlers import RotatingFileHandler
 
 from app import DbHandler
@@ -161,6 +162,7 @@ class Kernel(Command, LoggableMixin):
             ]
 
             if current_app.config['NAME'] not in force_logout_disabled:
+                from app.models import EventLog
                 for row in db_session.query(User):
                     if row.authenticated:
                         db_session.add(EventLog(
