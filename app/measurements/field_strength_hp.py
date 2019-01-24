@@ -226,7 +226,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         print('curr export in hp fs:'+str(data_from_res))
         data = measure_result.additional_calculation_map
         print('curr  hp fs ret data:' + str(data))
-        return [self._convert_timestamp(data_from_res['time']), data['median'].split(' ')[0]]
+        return [self._convert_timestamp(data_from_res['time']), str(round(float(data['median'].split(' ')[0]), 2))]
 
     def map_markers(self, index, marker):
         return [
