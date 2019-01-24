@@ -289,7 +289,7 @@ class EquipmentFrequencyEKFFT(Equipment):
             time.sleep(2.5)
 
             try:
-                self.no_val = int(self.instance.query('REQDTN').split(' '))
+                self.no_val = int(self.instance.query('REQDTN').strip('REQDTN\r'))
             except Exception as ex:
                 self.logger.error('EK-FFT-FS occured error in data num req;' + str(ex))
                 self.no_val=800
