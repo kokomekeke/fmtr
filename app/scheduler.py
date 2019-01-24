@@ -318,6 +318,7 @@ class Scheduler:
     def dequeue_job(self, schedule_id):
         app.kernel().app.logger.warning('DEQUE job with sch id:'+str(schedule_id))
         schedule_db = db_session.query(Schedule).get(int(schedule_id))  # type: Schedule
+        # TODO: Valami módon elérni, hogy késleltetve legyen megismételve az adatbázis query, hogy ne legyen NoneType vagy a felhasználónak valami barátit visszajelezni
         if (schedule_db is None): # Amikor gyorsan nyomjuk a gombot és nincs benne még a db-ben akkor NoneType error elkerülésére
             return
         measure_name = schedule_db.measure.name
