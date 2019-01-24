@@ -79,7 +79,7 @@ class EventLogHandler {
 				messageCell = document.createElement("td"),
 				measureCell = document.createElement("td");
 			idCell.innerHTML = events[i].id;
-			timestampCell.innerHTML = new Date(events[i].timestamp).toISOString().slice(0, 10);
+			timestampCell.innerHTML = moment(new Date(events[i].timestamp)).format("YYYY-MM-DD HH:mm:ss");
 			messageCell.innerHTML = events[i].message;
 			if (events[i].equipment !== null && events[i].measure !== null)
 				measureCell.innerHTML = "<label>" + events[i].equipment.name + "</label><span> : </span><label>" + events[i].measure.name + "</label>";
