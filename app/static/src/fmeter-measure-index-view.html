@@ -154,7 +154,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <div>
                     <paper-checkbox id="selectAllCheckbox" checked="{{selectAllMeasure}}">Összes kijelölése
                     </paper-checkbox>
-					<span class="badge sgx-bg selectedMeasureCountDisplay">{{selectedMeasures.length}} / [[totalCount]]</span>
+					<span class="badge sgx-bg selectedMeasureCountDisplay">{{selectedMeasures.length}} / {{measures.length}} / [[totalCount]]</span>
                 </div>
                 <div class="flex"></div>
                 <fmeter-pagination
@@ -428,7 +428,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 super.connectedCallback();
                 this.addEventListener('measure-refresh', this.onMeasureRefresh, {passive: true});
 
-
                 let self = this;
                 socket.on('export_state', function (data) {
                     console.debug('on export-state', data);
@@ -512,23 +511,19 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     per_page: this.get('measurePerPage'),
 					search_text: this.get("measureSearchText")
                 });
+                this.setAllMeasuresSelectedStatus(false);
+            }
+
+            setAllMeasuresSelectedStatus(selected) {
+                let selectedMeasures = [];
+                if (selected) this.get('measures').forEach(item => selectedMeasures.push(item.id), this);
+                this.set('selectedMeasures', selectedMeasures);
+                this.set("selectAllMeasure", selected)
+                console.debug('selected measures changed:', this.get('selectedMeasures'));
             }
 
             observeSelectAllMeasure(selectAllMeasure) {
-                if (selectAllMeasure) {
-                    let selectedMeasures = [];
-                    this.get('measures').forEach((item, index, array) => {
-                        let checked = this.get('selectedMeasures').indexOf(item.id) !== -1;
-                        if (!checked) {
-                            selectedMeasures.push(item.id);
-                        }
-                    }, this);
-                    this.set('selectedMeasures', selectedMeasures);
-                } else {
-                    this.set('selectedMeasures', []);
-                }
-
-                console.debug('selected measures changed:', this.get('selectedMeasures'));
+                this.setAllMeasuresSelectedStatus(selectAllMeasure);
             }
 			
 			observeMeasurePerPage(measurePerPage) {
@@ -537,11 +532,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 			
 			observeMeasureSearchText(measureSearchText) {
 				this.set("measureIndexParams.search_text", measureSearchText);
+				this.setAllMeasuresSelectedStatus(false);
 			}
 
             onFilter(event) {
                 this.set('measureIndexParams.from_str', this.get('beginTimestamp'));
                 this.set('measureIndexParams.to_str', this.get('endTimestamp'));
+                this.setAllMeasuresSelectedStatus(false);
             }
 
             onExport(event) {
@@ -591,6 +588,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 			
 			perPageChange(e) {
 				this.set("measurePerPage", e.path[0].value);
+				this.setAllMeasuresSelectedStatus(false);
 			}
         }
 
