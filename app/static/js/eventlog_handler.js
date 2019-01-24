@@ -7,7 +7,7 @@ class EventLogHandler {
 		this.fromDateElement = $("#fromDate");
 		this.toDateElement = $("#toDate");
 		this.fromDateDefault = new Date().toISOString().slice(0, 10);
-		this.toDateDefault = new Date().toISOString().slice(0, 10);
+		this.toDateDefault = new Date((new Date()).getTime() + 86400000).toISOString().slice(0, 10);
 		this.eventsLoading = false;
 		
 		this.initControls();
