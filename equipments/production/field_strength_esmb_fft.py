@@ -338,7 +338,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             print('queried number of values: ' + str(self.no_val))
             # self.logger.debug('queried number of values: ', str(self.no_val))
 
-            fft_delay = int(self.no_val / self.span) + 1
+            fft_delay = float(self.no_val / self.span) + 1
             self.delay_blocking(int(fft_delay*1.5), "MEASURE")
             self.delay_blocking(self.avg_no, "AVERAGE")
             self.delay_non_blocking(10.0, "READOUT")
