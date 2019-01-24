@@ -428,7 +428,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 super.connectedCallback();
                 this.addEventListener('measure-refresh', this.onMeasureRefresh, {passive: true});
 
-
                 let self = this;
                 socket.on('export_state', function (data) {
                     console.debug('on export-state', data);
@@ -514,21 +513,20 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 });
             }
 
-            observeSelectAllMeasure(selectAllMeasure) {
-                if (selectAllMeasure) {
+            setAllMeasuresSelectedStatus(selected) {
+                if (selected) {
                     let selectedMeasures = [];
                     this.get('measures').forEach((item, index, array) => {
-                        let checked = this.get('selectedMeasures').indexOf(item.id) !== -1;
-                        if (!checked) {
-                            selectedMeasures.push(item.id);
-                        }
+                        selectedMeasures.push(item.id);
                     }, this);
                     this.set('selectedMeasures', selectedMeasures);
-                } else {
-                    this.set('selectedMeasures', []);
                 }
-
+                else this.set('selectedMeasures', []);
                 console.debug('selected measures changed:', this.get('selectedMeasures'));
+            }
+
+            observeSelectAllMeasure(selectAllMeasure) {
+                this.setAllMeasuresSelectedStatus(selectAllMeasure);
             }
 			
 			observeMeasurePerPage(measurePerPage) {
@@ -537,11 +535,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 			
 			observeMeasureSearchText(measureSearchText) {
 				this.set("measureIndexParams.search_text", measureSearchText);
+				this.setAllMeasuresSelectedStatus(false);
 			}
 
             onFilter(event) {
                 this.set('measureIndexParams.from_str', this.get('beginTimestamp'));
                 this.set('measureIndexParams.to_str', this.get('endTimestamp'));
+                this.setAllMeasuresSelectedStatus(false);
             }
 
             onExport(event) {
@@ -591,6 +591,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 			
 			perPageChange(e) {
 				this.set("measurePerPage", e.path[0].value);
+				this.setAllMeasuresSelectedStatus(false);
 			}
         }
 
