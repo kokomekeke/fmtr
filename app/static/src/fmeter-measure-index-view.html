@@ -154,7 +154,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <div>
                     <paper-checkbox id="selectAllCheckbox" checked="{{selectAllMeasure}}">Összes kijelölése
                     </paper-checkbox>
-					<span class="badge sgx-bg selectedMeasureCountDisplay">{{selectedMeasures.length}} / [[totalCount]]</span>
+					<span class="badge sgx-bg selectedMeasureCountDisplay">{{selectedMeasures.length}} / {{measures.length}} / [[totalCount]]</span>
                 </div>
                 <div class="flex"></div>
                 <fmeter-pagination
@@ -511,6 +511,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     per_page: this.get('measurePerPage'),
 					search_text: this.get("measureSearchText")
                 });
+                this.setAllMeasuresSelectedStatus(false);
             }
 
             setAllMeasuresSelectedStatus(selected) {
