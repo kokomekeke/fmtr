@@ -280,14 +280,15 @@ class EquipmentFftFrequencyCorr(Equipment):
             time.sleep(2.5)
 
             try:
-                self.no_val = int(self.instance.query('REQDTN').split(' '))
+                self.no_val = int(self.instance.query('REQDTN').strip('REQDTN\r'))
             except Exception as ex:
                 self.logger.error('EK-FFT-CORR occured error in data num req;' + str(ex))
                 self.no_val = 800
 
+
             # print('fft_no_val', self.no_val)
 
-            self.delay_blocking((self.no_val) / self.span, "MEASURE")
+            self.delay_blocking(int((self.no_val / self.span)*1.5), "MEASURE")
             self.delay_blocking(self.avg_no, "AVERAGE")
             self.delay_non_blocking(10.0, "READOUT")
 
@@ -342,6 +343,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             if float(spectrum_array[1]) < -800:
                 # ha nagyon nem jo a spektrum loggoljuk az esemenyt
                 self.logger.info('EK-FFT-CORR corr invalid spectrum')
+                raise MeasureException
 
             self.spectrum_array_old = spectrum_array
             self.count += 1

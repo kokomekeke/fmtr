@@ -342,15 +342,16 @@ class EquipmentFftFrequencyCorr(Equipment):
             # fft_delay = fft_delay+int(avg_no)
             # fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
             try:
-                self.no_val = int(self.query_instance('REQDTN'))
+                self.no_val = int(self.query_instance('REQDTN').strip('REQDTN\r'))
             except Exception as ex:
                 self.no_val=800
                 self.logger.error('ESMB-FFT-CORR occured error in data num req: ' + str(ex))
+
             print('queried number of values: ' + str(self.no_val))
             # self.logger.debug('queried number of values: ', str(self.no_val))
 
             fft_delay = int(self.no_val / self.span)+1
-            self.delay_blocking(fft_delay, "MEASURE")
+            self.delay_blocking(int(fft_delay*1.5), "MEASURE")
             self.delay_blocking(self.avg_no, "AVERAGE")
             self.delay_non_blocking(10.0, "READOUT")
 
@@ -405,6 +406,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
             if float(min(spectrum_array)) < -800:
                 self.logger.warning('ESMB-FFT corr occured instrument error during readout, no evaluatable data available')
+                raise MeasureException
             else:
                 # print('spectrum_array: ', spectrum_array)
 
