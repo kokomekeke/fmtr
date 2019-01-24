@@ -44,7 +44,7 @@ def login():
 
                 db_session.add(EventLog(
                     timestamp=datetime.now(),
-                    message="Felhasználó " + user.username + " belépett",
+                    message="Felhasználó %s belépett" % user.username,
                     type_id=8
                 ))
                 db_session.commit()
@@ -76,7 +76,7 @@ def logout():
     db_session.commit()
     db_session.add(EventLog(
         timestamp=datetime.now(),
-        message="Felhasználó " + db_session.query(User).filter_by(id=current_user.id).first().username + " kilépett",
+        message="Felhasználó %s kilépett" % db_session.query(User).filter_by(id=current_user.id).first().username,
         type_id=9
     ))
     db_session.commit()

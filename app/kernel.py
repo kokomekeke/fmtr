@@ -165,7 +165,7 @@ class Kernel(Command, LoggableMixin):
                     if row.authenticated:
                         db_session.add(EventLog(
                             timestamp=datetime.now(),
-                            message="Kényszer kiléptetés: " + row.username,
+                            message="Kényszer kiléptetés: %s" % row.username,
                             type_id=9
                         ))
                         db_session.commit()
