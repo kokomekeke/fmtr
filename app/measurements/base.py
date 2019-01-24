@@ -872,6 +872,14 @@ class MeasureService(LoggableMixin):
                     db_session.commit()
 
                 except MeasureException as e:
+                    db_session.add(EventLog(
+                        timestamp=datetime.now(),
+                        message=str(e),
+                        measure_id=self.measure.id,
+                        equipment_id=self.equipment_db.id
+                    ))
+                    print('Meas exception occurd add into event log')
+                    db_session.commit()
                     socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
                 finally:
                     eventlet.sleep(self.DELTA_EPSILON)
@@ -894,6 +902,14 @@ class MeasureService(LoggableMixin):
             db_session.commit()
 
         except MeasureException as e:
+            db_session.add(EventLog(
+                timestamp=datetime.now(),
+                message=str(e),
+                measure_id=self.measure.id,
+                equipment_id=self.equipment_db.id
+            ))
+            print('Meas exception occurd add into event log')
+            db_session.commit()
             kernel.app.logger.warning('An error occured in equipment %s, measure step skipped' % self.name)
             kernel.app.logger.error(str(e))
             self.emit_data(

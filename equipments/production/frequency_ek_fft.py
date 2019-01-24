@@ -296,7 +296,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
             # print('fft_no_val', self.no_val)
 
-            self.delay_blocking((self.no_val) / self.span, "MEASURE")
+            self.delay_blocking((self.no_val/ self.span)*1.5, "MEASURE")
             self.delay_blocking(self.avg_no, "AVERAGE")
             self.delay_non_blocking(10.0, "READOUT")
 

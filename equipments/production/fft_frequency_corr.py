@@ -284,10 +284,11 @@ class EquipmentFftFrequencyCorr(Equipment):
             except Exception as ex:
                 self.logger.error('EK-FFT-CORR occured error in data num req;' + str(ex))
                 self.no_val = 800
+                raise MeasureException
 
             # print('fft_no_val', self.no_val)
 
-            self.delay_blocking((self.no_val) / self.span, "MEASURE")
+            self.delay_blocking((self.no_val / self.span)*1.5, "MEASURE")
             self.delay_blocking(self.avg_no, "AVERAGE")
             self.delay_non_blocking(10.0, "READOUT")
 
