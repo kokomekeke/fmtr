@@ -71,7 +71,7 @@ $(function() {
 });
 
 function formatHertz(hertz) {
-    return parseFloat(hertz).toFixed(3) + ' Hz';
+    return parseFloat(hertz).toFixed(1) + ' Hz';
 }
 
 function pad(value, length, char) {
