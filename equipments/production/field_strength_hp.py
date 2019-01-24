@@ -30,7 +30,7 @@ class EquipmentFieldStrengthHP(Equipment):
         mode = (parameters['tracemode_f'])
         inp_att = str(parameters['inp_att_f'])
         # self.sweep_time = str(parameters['self.sweep_time_f'])
-        self.sweep_time = int(parameters["period"])
+        #self.sweep_time = int(parameters["period"])
 
         resolution = float(parameters['rbw_f'])
         vbw_rbw = str(parameters['rbw_vbw_f'])
@@ -45,7 +45,7 @@ class EquipmentFieldStrengthHP(Equipment):
             #self.write_instance('IP')
             self.write_instance('CLRW TRA') #clear tra before measure
 
-            self.write_instance('ST '+str(self.sweep_time)+' s')
+            self.write_instance('ST 1 s')
 
             start_freq = start_freq / 1000  # start freq in kHz
             if start_freq < 1000:
@@ -93,15 +93,14 @@ class EquipmentFieldStrengthHP(Equipment):
             # input impedance config to 50 OHm
             self.write_instance('INZ 50')
 
+            self.sweep_time = self.query_instance("ST?")
 
-        
-        
-            time.sleep(2*self.sweep_time) #before first cycle required to waiting for one clear trace
+
+            print('st from cnfg:' + str(self.sweep_time))
+            time.sleep(2*float(self.sweep_time)) #before first cycle required to waiting for one clear trace
 
             self.write_instance('MKPK HI')
-            self.sweep_time = self.query_instance("ST?")
-            sweep_t = float(('%f' % float(self.sweep_time)))
-            time.sleep(3 * float(self.sweep_time))
+
             mk_lev = measurement = float(self.query_instance('MKA?'))
             self.write_instance('MKOFF ALL')
 
