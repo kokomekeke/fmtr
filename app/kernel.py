@@ -359,7 +359,7 @@ class Kernel(Command, LoggableMixin):
                     self.app.config[configuration_key] = kwargs[startup_parameter]
                     self.app.logger.warning('%s = %s' % (configuration_key, kwargs[startup_parameter]))
 
-                if startup_parameter == 'db_name':
+                if startup_parameter == 'db_name' and kwargs[startup_parameter] != "NOT_SET":
                     self.apply(database_name=kwargs[startup_parameter])
 
         except BaseException as ex:
@@ -523,7 +523,7 @@ class Server(Kernel, Command):
                help="Switch equipment filtering by workstation"),
         Option('--db-name', '-d',
                dest='db_name',
-               default='fmeter_dev',
+               default='NOT_SET',
                help="Set the currently used database, default=fmeter_dev"),
         Option('--visa-backend', '-b',
                dest='visa_backend',
