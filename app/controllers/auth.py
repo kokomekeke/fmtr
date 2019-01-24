@@ -1,9 +1,11 @@
 from flask import render_template, redirect, request, url_for, current_app, Blueprint
 from flask_login import login_user, logout_user, current_user
 from flask_principal import Identity, identity_changed
+from datetime import datetime
 
 from app.models import db_session
-from app.models import User
+from app.models import User, EventLog
+
 from app.forms.login_form import LoginForm
 from app.utils import public_route
 
@@ -40,6 +42,13 @@ def login():
 
                 login_user(user)
 
+                db_session.add(EventLog(
+                    timestamp=datetime.now(),
+                    message="Felhasználó " + user.username + " belépett",
+                    type_id=8
+                ))
+                db_session.commit()
+
                 # Tell Flask-Principal the identity changed
                 identity_changed.send(current_app._get_current_object(), identity=Identity(user.id))
             except Exception as e:
@@ -65,10 +74,11 @@ def logout():
     db_session.merge(user)
     # db_session.add(user)
     db_session.commit()
+    db_session.add(EventLog(
+        timestamp=datetime.now(),
+        message="Felhasználó " + db_session.query(User).filter_by(id=current_user.id).first().username + " kilépett",
+        type_id=9
+    ))
+    db_session.commit()
     logout_user()
     return redirect(url_for('home.index'))
-
-
-
-
-
