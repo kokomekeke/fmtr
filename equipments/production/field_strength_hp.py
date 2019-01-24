@@ -76,7 +76,7 @@ class EquipmentFieldStrengthHP(Equipment):
                 self.write_instance('AT AUTO')
 
             #self.write_instance('RL ' + reference_level)
-            self.write_instance('RL AUTO')
+            self.write_instance('RL 20')
             self.write_instance('DET ' + det)
 
             if mode == "MH":
@@ -134,6 +134,8 @@ class EquipmentFieldStrengthHP(Equipment):
             try:
                 self.write_instance('MKPK HI')
                 sweep_time = self.query_instance("ST?")
+                sweep_t = float(('%f' % float(sweep_time)))
+                time.sleep(2 * sweep_t)
                 mk_lev=measurement = float(self.query_instance('MKA?'))
                 self.write_instance('MKOFF ALL')
 
@@ -153,7 +155,7 @@ class EquipmentFieldStrengthHP(Equipment):
                     self.write_instance('AT 0')
                     attenuator = 0
 
-                sweep_t= float(('%f' % float(sweep_time)))
+
                 time.sleep(2 * sweep_t)
 
                 print('BEGIN to request TRA?:')
