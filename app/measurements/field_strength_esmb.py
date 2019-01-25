@@ -35,12 +35,13 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         'antenna': 4,
         'frequency_f': 5,
         'det_f': 6,
-        # 'interval': 7,
+        'interval': 7,
         'period': 8,
         'dem_f': 9,
-        # 'bw_f': 10,
+        'bw_f': 10,
         'divider_f': 11,
         'meas_time_f': 12,
+        'level_units':13
 
     }
 
@@ -196,12 +197,18 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
                                antenna: Antenna):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
                                                     antenna=antenna)
+        print('esmb header map:' + str(header_map))
         try:
             header_map['antenna']['value'] = antenna.name
             # Set mapping to detector value
             mapper = TypeLabelMap('det_f')
             detector_value = mapper.get_label(header_map['det_f']['value'], header_map['det_f']['value'])
             header_map['det_f']['value'] = detector_value
+            #header_map['interval']['value'] = str(header_map['interval']['value']) + " s"
+            header_map['frequency_f']['value'] = str(header_map['frequency_f']['value']) + " Hz"
+            header_map['period']['value'] = str(header_map['period']['value']) + " s"
+            header_map['meas_time_f']['value'] = str(header_map['meas_time_f']['value']) + " ms"
+
         except BaseException:
             traceback.print_exc()
 
