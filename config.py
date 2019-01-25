@@ -97,10 +97,10 @@ class Config(object):
     # Meresi sor torlodast meghatarozo kuszobe
     MEASURE_QUEUE_OVERFLOW = 20
 
-    IS_WORKING_UPDATE_INTERVAL = 1  # unit: Seconds
-
     LOGGING_LEVEL = logging.WARNING
 
+    # FIXME: Egyes funkciók duplikálva indulnak el
+    USE_RELOADER = False
 
 class DevelopmentConfig(Config):
     NAME = "DEVELOPMENT"

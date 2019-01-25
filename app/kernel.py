@@ -2,6 +2,9 @@ import glob
 import logging
 import signal
 
+from sqltap.wsgi import SQLTapMiddleware
+from app.middlewares import StaticMiddleware
+
 import sys
 import threading
 
@@ -9,6 +12,7 @@ import time
 
 import os
 import traceback
+from datetime import datetime
 from logging.handlers import RotatingFileHandler
 
 from app import DbHandler
@@ -39,6 +43,7 @@ from app.exceptions import ApplicationException
 from app.middlewares import MethodMiddleware
 from app.controllers.error import register_error_views
 from app.is_working import IsWorking
+from app.system_clock import SystemClock
 
 
 class Kernel(Command, LoggableMixin):
@@ -157,7 +162,15 @@ class Kernel(Command, LoggableMixin):
             ]
 
             if current_app.config['NAME'] not in force_logout_disabled:
+                from app.models import EventLog
                 for row in db_session.query(User):
+                    if row.authenticated:
+                        db_session.add(EventLog(
+                            timestamp=datetime.now(),
+                            message="Kényszer kiléptetés: %s" % row.username,
+                            type_id=9
+                        ))
+                        db_session.commit()
                     row.authenticated = False
                 db_session.commit()
                 current_app.logger.info("Users logged out...")
@@ -348,7 +361,7 @@ class Kernel(Command, LoggableMixin):
                     self.app.config[configuration_key] = kwargs[startup_parameter]
                     self.app.logger.warning('%s = %s' % (configuration_key, kwargs[startup_parameter]))
 
-                if startup_parameter == 'db_name':
+                if startup_parameter == 'db_name' and kwargs[startup_parameter] != "NOT_SET":
                     self.apply(database_name=kwargs[startup_parameter])
 
         except BaseException as ex:
@@ -469,6 +482,7 @@ class Server(Kernel, Command):
     socketio = None
     db_session = None
     is_working = None
+    system_clock = None
     help = description = 'Run FMeter server.'
 
     option_list = (
@@ -511,7 +525,7 @@ class Server(Kernel, Command):
                help="Switch equipment filtering by workstation"),
         Option('--db-name', '-d',
                dest='db_name',
-               default='fmeter_dev',
+               default='NOT_SET',
                help="Set the currently used database, default=fmeter_dev"),
         Option('--visa-backend', '-b',
                dest='visa_backend',
@@ -578,7 +592,8 @@ class Server(Kernel, Command):
         Handling DISABLED modules based on config
         """
         if not self.app.config['DISABLE_SCHEDULER']:
-            if not self.app.debug or os.environ.get('WERKZEUG_RUN_MAIN') == 'true':  # To avoid duplicated APScheduler
+            # To avoid duplicated APScheduler
+            if not self.app.debug or not self.app.config['USE_RELOADER'] or os.environ.get('WERKZEUG_RUN_MAIN') == 'true':
                 self.app.logger.info('Running APScheduler... ')
                 self.run_scheduler()
         else:
@@ -595,9 +610,11 @@ class Server(Kernel, Command):
         else:
             self.app.logger.info('User-interface edit mode is enabled')
 
-        is_working = IsWorking()
-        is_working.init_app(self.app)
-        self.app.logger.info('Initialize IsWorking')
+        is_working = IsWorking(app=self.app)
+        self.app.logger.info('Initialized IsWorking')
+
+        system_clock = SystemClock(app=self.app)
+        self.app.logger.info('Initialized SystemClock')
 
         def signal_handler(signal, frame):
             import app
@@ -611,8 +628,12 @@ class Server(Kernel, Command):
         # signal.signal(signal.SIGKILL, signal_term_handler)
 
         self.app.logger.info('Running sockets...')
+
         self.print_startup_info()
-        self.socketio.run(self.app, host=self.app.config['SOCKET_HOST'])
+
+        self.socketio.run(self.app,
+                          host=self.app.config['SOCKET_HOST'],
+                          use_reloader=self.app.config['USE_RELOADER'])
 
     @property
     def current_workstation(self):
@@ -795,6 +816,19 @@ class Server(Kernel, Command):
     def register_middlewares(self):
         self.app.logger.info("registering the middlewares")
         self.app.wsgi_app = MethodMiddleware(self.app.wsgi_app)
+
+        """
+        Serving static files directly
+        """
+        self.app.wsgi_app = StaticMiddleware(self.app.wsgi_app,
+                                             static_root='static',
+                                             static_dirs=[os.path.join(os.path.dirname(__name__), 'app/static')])
+
+        """
+        Debug Tool for SQL Query-s
+        """
+        self.app.wsgi_app = SQLTapMiddleware(self.app.wsgi_app)
+
 
     @staticmethod
     def print_startup_info():

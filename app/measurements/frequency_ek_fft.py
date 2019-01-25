@@ -134,7 +134,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         self.additional_inst_id = 5  # Additional eq address
         additional_eq_db = db_session.query(Equipment_db).get(int(self.additional_inst_id))  #
 
-        self.equipment_params['port_f'] = db_session.query(Equipment_db).get(additional_eq_db.id).peeled_addr
+        self.equipment_params['port_ek_f'] = db_session.query(Equipment_db).get(additional_eq_db.id).peeled_addr
         self.equipment_params['serial_args'] = additional_eq_db.port
         #print('act db:' + str(additional_eq_db))
         try:
@@ -145,8 +145,14 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         self.equipment_params['ek895_fft_mixer'] = 0  # float(GlobalVar.get(key='ek895_fft_mixer').value)
         self.equipment_params['ek895_fft_freq_error'] = float(GlobalVar.get(key='ek895_fft_freq_error').value)
 
-        self.min_limit = config['min_limit_f']
-        self.max_limit = config['max_limit_f']
+        try:
+            self.min_limit = config['min_limit_f'] #todo adaptive handling
+            self.max_limit = config['max_limit_f']
+        except Exception:
+            self.min_limit=-60
+            self.max_limit=150
+            self.logger.error("%s[%s] Limit error" % (self.name, self.measure.name))
+
 
         super().config_equipment(self.equipment_params)
 
@@ -318,7 +324,17 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
                                                     antenna=antenna)
 
+        #print('ek fft header map:' + str(header_map))
         # header_map['antenna']['value'] = antenna.name
+        header_map['frequency_f']['value'] = str(header_map['frequency_f']['value']) + " Hz"
+        header_map['span_f']['value'] = str(header_map['span_f']['value']) + " Hz"
+        header_map['bw_f']['value'] = str(header_map['bw_f']['value']) + " Hz"
+        header_map['meas_time_f']['value'] = str(header_map['meas_time_f']['value']) + " ms"
+        header_map['obw']['value'] = str(header_map['obw']['value']) + " %"
+        header_map['interval']['value'] = str(header_map['interval']['value']) + " s"
+        header_map['delay_time']['value'] = str(header_map['delay_time']['value']) + " s"
+
+        header_map['level_units']['value'] = "dBuV"
 
         return header_map
 

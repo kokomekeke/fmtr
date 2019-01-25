@@ -56,13 +56,11 @@ def event_log_export(export_format, from_date, to_date):
 
 
 def events_between(from_date, to_date):
-    to_date = datetime.strftime(datetime.strptime(to_date, "%Y-%m-%d") + timedelta(days=1), "%Y-%m-%d")
     return db_session.query(EventLog).filter(EventLog.timestamp.between(from_date, to_date)).order_by(
         desc(EventLog.timestamp))
 
 
 def event_count_between(from_date, to_date):
-    to_date = datetime.strftime(datetime.strptime(to_date, "%Y-%m-%d") + timedelta(days=1), "%Y-%m-%d")
     return db_session.query(EventLog).filter(EventLog.timestamp.between(from_date, to_date)).count()
 
 

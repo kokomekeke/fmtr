@@ -92,6 +92,8 @@ simplejson==3.16.0
 six==1.11.0
 smmap2==2.0.4
 SQLAlchemy==1.2.12
+sqlparse==0.2.4
+sqltap==0.3.10
 stringparser==0.4.1
 tornado==5.1.1
 traitlets==4.3.2

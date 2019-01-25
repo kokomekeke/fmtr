@@ -7,6 +7,8 @@ from app.models import Schedule, Equipment, Measure
 import app
 from app.common import LoggableMixin
 from app.exceptions import MeasureException
+from app.exceptions import CommunicationError
+from app.exceptions import OpenError
 
 from app.alert import play_alert
 
@@ -25,7 +27,7 @@ class QueueHandler(LoggableMixin):
 
         #TODO the measure_name choosen automatically, somehow we should obtain it
 
-        self.measure_name=str(None)
+        self.measure_name = str(None)
         self.que_id = str(None)
 
         super().__init__()
@@ -87,7 +89,8 @@ class QueueHandler(LoggableMixin):
                 'schedule_id': schedule_id,
                 'schedule': schedule_db,
                 'measure_data': measure_data,
-                'run_type': run_type
+                'run_type': run_type,
+                'equipment_name': equipment.name
             })
             #TODO before should be have some process_quque_x
             self.emit_queue_change(socketio=kernel.socketio)
@@ -109,7 +112,7 @@ class QueueHandler(LoggableMixin):
             schedule_db = db_session.query(Schedule).get(int(schedule_id))
 
             eq_id=((schedule_db.equipment_id))
-            equipment_db = db_session.query(Equipment).get(int(eq_id))
+            equipment_db = db_session.query(Equipment).get(int(eq_id)) #TODO occured none type
             eq_name=str(equipment_db.slug)
 
             self.measure = kernel.service(eq_name)
@@ -132,6 +135,16 @@ class QueueHandler(LoggableMixin):
                     self.logger.error("an error occured %s" % e)
 
                 self.log_event(message='Mérési hiba: %s' % str(e))
+            except OpenError as ex:
+                self.measure.set_working(False)
+                self.log_event(message=str(ex),
+                               equipment_id=equipment_db.id,
+                               measure_id=schedule_db.measure.id)
+            except CommunicationError as ex:
+                self.measure.set_working(False)
+                self.log_event(message=str(ex),
+                               equipment_id=equipment_db.id,
+                               measure_id=schedule_db.measure.id)
             except BaseException as e:
                 self.logger.error(str(e))
                 traceback.print_exc()
@@ -179,6 +192,7 @@ class QueueHandler(LoggableMixin):
         '''
         #todo make id from name
         #self.que_id = self.que_id = db_session.query(Equipment).get(self.measure.equipment_id)
+
         socket = socketio
 
         self.logger.debug('Queue[%s] emit changes: running %s, count of waiting jobs %s' % (
@@ -191,9 +205,9 @@ class QueueHandler(LoggableMixin):
         time.sleep(0.2)
         self.logger.debug("Queue emitted to Socket: \n JOB: %s \n EMIT_QUEUE: %s" % (str(self.run_job),
                                                                                      str(emit_queue)))
-
-        if self.running_job and not isinstance(self.running_job["schedule"], dict):
-            self.running_job["schedule"] = self.running_job["schedule"].to_json()
+        # FIXME: Elvileg nem kell, de ennek utánna kell még járni
+        # if self.running_job and not isinstance(self.running_job["schedule"], dict):
+        #    self.running_job["schedule"] = self.running_job["schedule"].to_json()
         socket.emit('process_queue_' + str(self.que_id), dict(
             running_job=self.running_job,
             queue=emit_queue,

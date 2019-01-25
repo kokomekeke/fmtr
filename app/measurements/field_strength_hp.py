@@ -86,8 +86,14 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         self.equipment_params['no_val_f'] = self.config['no_val_f']
 
-        self.min_limit = config['min_limit_f']
-        self.max_limit = config['max_limit_f']
+        try:
+            self.min_limit = config['min_limit_f'] #todo adaptive handling
+            self.max_limit = config['max_limit_f']
+        except KeyError:
+            self.min_limit=-60
+            self.max_limit=150
+            self.logger.error("%s[%s] Limit error" % (self.name, self.measure.name))
+
 
         super().config_equipment(self.equipment_params)
 
@@ -193,7 +199,10 @@ class MeasureServiceFieldStrengthHP(MeasureService):
                                antenna: Antenna):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
                                                     antenna=antenna)
+        print('hp fs header map:' + str(header_map))
         try:
+            header_map['rbw_f']['value'] = str(header_map['rbw_f']['value']) + " Hz"
+
             header_map['antenna']['value'] = antenna.name
             # Set mapping to detector value
             mapper = TypeLabelMap('det_f')
@@ -214,8 +223,10 @@ class MeasureServiceFieldStrengthHP(MeasureService):
     '''
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data_from_res = measure_result.data
+        print('curr export in hp fs:'+str(data_from_res))
         data = measure_result.additional_calculation_map
-        return [self._convert_timestamp(data_from_res['time']), data['median']]
+        print('curr  hp fs ret data:' + str(data))
+        return [self._convert_timestamp(data_from_res['time']), str(round(float(data['median'].split(' ')[0]), 2))]
 
     def map_markers(self, index, marker):
         return [

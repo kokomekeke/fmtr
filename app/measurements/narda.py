@@ -112,8 +112,14 @@ class MeasureServiceNarda(MeasureService):
         # self.equipment_params['start_time']=self.get_schedule()
         # self.equipment_params['schedule_type']=self.get_sch_type()
         # print('ez a tipus'+str(self.get_sch_type()))
-        self.min_limit = config['min_limit_f']
-        self.max_limit = config['max_limit_f']
+        try:
+            self.min_limit = config['min_limit_f']
+            self.max_limit = config['max_limit_f']
+        except KeyError:
+            self.min_limit=-60
+            self.max_limit=150
+            self.logger.error("%s[%s] Limit error" % (self.name, self.measure.name))
+
 
         super().config_equipment(self.equipment_params)
 
@@ -121,6 +127,7 @@ class MeasureServiceNarda(MeasureService):
         # row = row.strip("\r\n\t")
         # data = row.split(',')
         data = kwargs['result']
+        #print('curr data:'+str(data))
         self.config['no_val_f'] = data_len = int(len(data))
         self.calculate_chunk_len(data_len)
 

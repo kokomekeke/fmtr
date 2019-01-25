@@ -53,8 +53,14 @@ class MeasureServiceGPSRequest(MeasureService):
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.visa_addr
-        self.min_limit = config['min_limit_f']
-        self.max_limit = config['max_limit_f']
+
+        try:
+            self.min_limit = config['min_limit_f']
+            self.max_limit = config['max_limit_f']
+        except KeyError:
+            self.min_limit=0
+            self.max_limit=2
+            self.logger.error("%s[%s] Limit error" % (self.name, self.measure.name))
 
 
         super().config_equipment(self.equipment_params)

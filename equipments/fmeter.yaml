@@ -368,8 +368,7 @@ devices:
         setter:
          q: "SNGLS"
 
-      ssss:
-        default: 88.0
+      rl_request:
         setter:
           q: "RL?"
           r: "88"
@@ -378,16 +377,14 @@ devices:
         default: 88.0
         setter:
           q: "RL {:}"
-          r: OK
+
       preset:
         setter:
          q: "IP"
       det_sample:
         setter:
          q: "DET {:}"
-      reference_val:
-        setter:
-         q: "RL {:}"
+
       peak_request:
         setter:
          q: "PKPOS"

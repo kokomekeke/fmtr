@@ -133,8 +133,14 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         self.logger.info("full esmb fft config:" + str(self.config))
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
 
-        self.min_limit = config['min_limit_f']
-        self.max_limit = config['max_limit_f']
+        try:
+            self.min_limit = config['min_limit_f'] #todo adaptive handling
+            self.max_limit = config['max_limit_f']
+        except KeyError:
+            self.min_limit=-60
+            self.max_limit=150
+            self.logger.error("%s[%s] Limit error" % (self.name, self.measure.name))
+
 
         super().config_equipment(self.equipment_params)
 
@@ -363,7 +369,14 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
                                                     antenna=antenna)
 
+        #print('esmb fft corr header map:' + str(header_map))
         # header_map['antenna']['value'] = antenna.name
+        header_map['frequency_f']['value'] = str(header_map['frequency_f']['value']) + " Hz"
+        header_map['span_f']['value'] = str(header_map['span_f']['value']) + " Hz"
+        header_map['bw_f']['value'] = str(header_map['bw_f']['value']) + " Hz"
+        header_map['meas_time_f']['value'] = str(header_map['meas_time_f']['value']) + " ms"
+        header_map['obw']['value'] = str(header_map['obw']['value']) + " %"
+        header_map['interval']['value'] = str(header_map['interval']['value']) + " s"
 
         return header_map
 

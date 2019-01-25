@@ -3,6 +3,8 @@ import time
 import visa
 from datetime import timedelta
 import datetime
+from flask import current_app
+from app.exceptions import CommunicationError, OpenError
 
 @kernel.service_decorator('field_strength_hp_eq')
 class EquipmentFieldStrengthHP(Equipment):
@@ -20,73 +22,109 @@ class EquipmentFieldStrengthHP(Equipment):
             "inp_att_f"
         ], parameters)
 
+
+
         start_freq = float(parameters['start_f'])
         stop_freq = float(parameters['stop_f'])
         gpib_addr = str(parameters['gpib_addr_f'])
         mode = (parameters['tracemode_f'])
         inp_att = str(parameters['inp_att_f'])
-        # sweep_time = str(parameters['sweep_time_f'])
-        sweep_time = int(parameters["period"])
+        # self.sweep_time = str(parameters['self.sweep_time_f'])
+        #self.sweep_time = int(parameters["period"])
 
         resolution = float(parameters['rbw_f'])
         vbw_rbw = str(parameters['rbw_vbw_f'])
-        reference_level = str(parameters['ref_level_f'])
+        self.reference_level = str(parameters['ref_level_f'])
         det = str(parameters['det_f'])
 
-        self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
-                                                            read_termination='\n')
-        self.instance.timeout = 2000000
+        try:
+            self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
+                                                                read_termination='\n')
+            self.instance.timeout = 20000
 
-        #self.write_instance('IP')
+            #self.write_instance('IP')
+            self.write_instance('CLRW TRA') #clear tra before measure
 
-        self.write_instance('ST AUTO')
+            self.write_instance('ST 1 s')
 
-        start_freq = start_freq / 1000  # start freq in kHz
-        if start_freq < 1000:
-            self.write_instance('FA ' + str(start_freq) + ' KHZ')
-        else:
-            self.write_instance('FA ' + str(start_freq / 1000) + ' MHZ')
+            start_freq = start_freq / 1000  # start freq in kHz
+            if start_freq < 1000:
+                self.write_instance('FA ' + str(start_freq) + ' KHZ')
+            else:
+                self.write_instance('FA ' + str(start_freq / 1000) + ' MHZ')
 
-        stop_freq = stop_freq / 1000  # stop freq in kHz
-        if stop_freq < 1000:
-            self.write_instance('FB ' + str(stop_freq) + ' KHZ')
-        else:
-            self.write_instance('FB ' + str(stop_freq / 1000) + ' MHZ')
+            stop_freq = stop_freq / 1000  # stop freq in kHz
+            if stop_freq < 1000:
+                self.write_instance('FB ' + str(stop_freq) + ' KHZ')
+            else:
+                self.write_instance('FB ' + str(stop_freq / 1000) + ' MHZ')
 
-        if resolution < 1000:
-            self.write_instance('RB ' + str(resolution) + ' HZ')
-        else:
-            self.write_instance('RB ' + str(resolution / 1000) + ' KHZ')
+            if resolution < 1000:
+                self.write_instance('RB ' + str(resolution) + ' HZ')
+            else:
+                self.write_instance('RB ' + str(resolution / 1000) + ' KHZ')
 
-        #TODO we should set the ST or not?
-        #self.write_instance('ST ' + str(sweep_time))
+            #TODO we should set the ST or not?
+            #self.write_instance('ST ' + str(self.sweep_time))
 
-        # TODO vbw ratio not need
-        self.write_instance('VBR ' + vbw_rbw)
+            # TODO vbw ratio not need
+            self.write_instance('VBR ' + vbw_rbw)
+            '''
+            if inp_att != "-1":
+                self.write_instance('AT ' + inp_att)
+            else:
+                self.write_instance('AT AUTO')
+            '''
+            #self.write_instance('RL ' + self.reference_level)
 
-        if inp_att != "-1":
-            self.write_instance('AT ' + inp_att)
-        else:
-            self.write_instance('AT AUTO')
+            self.write_instance('AT 10')
+            self.write_instance('RL 20')
+            self.write_instance('DET ' + det)
 
-        self.write_instance('RL ' + reference_level)
-        self.write_instance('DET ' + det)
-
-        if mode == "MH":
-            self.write_instance('MXMH TRA')
-        else:
-            self.write_instance('CLRW TRA')
+            if mode == "MH":
+                self.write_instance('MXMH TRA')
+            else:
+                self.write_instance('CLRW TRA')
 
 
-        self.write_instance('MEASOFF')
-        self.write_instance('CONTS')
-        self.write_instance('MKPK HI')
-        # input impedance config to 50 OHm
-        self.write_instance('INZ 50')
+            self.write_instance('MEASOFF')
+            self.write_instance('CONTS')
+            self.write_instance('MKPK HI')
+            # input impedance config to 50 OHm
+            self.write_instance('INZ 50')
 
-        st_num = float(self.query_instance('ST?'))
-        sweep_time = float(('%f' % st_num))
-        print('act st:'+str(sweep_time))
+            self.sweep_time = self.query_instance("ST?")
+
+
+            print('st from cnfg:' + str(self.sweep_time))
+            time.sleep(2*float(self.sweep_time)) #before first cycle required to waiting for one clear trace
+
+            self.write_instance('MKPK HI')
+
+            mk_lev = measurement = float(self.query_instance('MKA?'))
+            self.write_instance('MKOFF ALL')
+
+            self.write_instance('RL ' + str(int(mk_lev) + 30))  # set the required self.reference level
+            self.instance.timeout = 20000
+            self.reference = float(self.query_instance("RL?"))
+            print('self.reference level.....:' + str(self.reference))
+
+            # auto attenuation setting
+            if float(mk_lev) >= 0:
+                self.write_instance('AT 20')
+                self.attenuator = 20
+            elif float(mk_lev) >= -10:
+                self.write_instance('AT 10')
+                self.attenuator = 10
+            else:
+                self.write_instance('AT 0')
+                self.attenuator = 0
+        
+        except (OpenError, CommunicationError):
+            #current_app.set_instrument_state(slug="field_strength_hp", state=-1)
+            self.logger.warning('HP-FS, occured error during the communication, in config')
+            raise
+
 
     def measure(self, parameters):
         self.check_parameters([
@@ -95,103 +133,93 @@ class EquipmentFieldStrengthHP(Equipment):
             "period"
         ], parameters)
 
+
+
         gpib_addr = str(parameters["gpib_addr_f"])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-        if self.instance is None:
-            self.instance = self.resource_manager.open_resource(gpib_addr,
-                                                                write_termination='\n', read_termination='\n')
+        try:
 
-        first_run = True
+            if self.instance is None:
+                self.instance = self.resource_manager.open_resource(gpib_addr,
+                                                                    write_termination='\n', read_termination='\n')
+                self.instance.timeout=20000
+        except (OpenError, CommunicationError):
+            #current_app.set_instrument_state(slug="field_strength_hp", state=-1)
+            self.logger.warning('HP-FS , occured error during the communication, in meas config')
+            raise
+
+
         start_time = time.time()
         index=1
         for x in range(0, (int(interval / period))):
+
             cyc_begin_time=time.time()
-            self.write_instance('MKPK HI')
-            sweep_time = self.query_instance("ST?")
-            mk_lev=measurement = float(self.query_instance('MKA?'))
-            self.write_instance('MKOFF ALL')
-
-            self.write_instance('RL ' + str(int(mk_lev) + 10))  # set the required reference level
-            reference = float(self.query_instance("RL?"))
-            # print('Reference level.....:' + str(reference))
-
-            # auto attenuation setting
-            if float(mk_lev) >= 0:
-                self.write_instance('AT 20')
-                attenuator = 20
-            elif float(mk_lev) >= -10:
-                self.write_instance('AT 10')
-                attenuator = 10
-            else:
-                self.write_instance('AT 0')
-                attenuator = 0
-
-            sweep_t= float(('%f' % float(sweep_time)))
-            time.sleep(2 * sweep_t)
-
             try:
+                
+
+                time.sleep(2 * float(self.sweep_time))
+
+                print('BEGIN to request TRA?:')
                 trac=str(self.query_instance('TRA?'))
-            except visa.VisaIOError:
-                self.logger.warning('occured a tmo in hp fs req data')
 
-                return 0
 
-            trac_elem = trac.split(',')
-            trac = ""
-            for i_err_handle in range(0, 401):  # TODO get the no of values from sw
-                try:
-                    act_elem = float(trac_elem[i_err_handle])
-                    if i_err_handle == 0:
-                        trac = str(act_elem)
-                    else:
-                        trac = trac + ',' + str(act_elem)
-                except (IndexError, ValueError):
-                    print('occured a value or index error')
-                    self.logger.warning('occured a value or index error')
-                    act_elem = float('-100.02')
-                    if i_err_handle == 1:
-                        trac = str(act_elem)
-                    else:
-                        trac = trac + ',' + str(act_elem)
+                trac_elem = trac.split(',')
+                trac = ""
+                for i_err_handle in range(0, 401):  # TODO get the no of values from sw
+                    try:
+                        act_elem = float(trac_elem[i_err_handle])
+                        if i_err_handle == 0:
+                            trac = str(act_elem)
+                        else:
+                            trac = trac + ',' + str(act_elem)
+                    except (IndexError, ValueError):
+                        print('occured a value or index error')
+                        self.logger.warning('occured a value or index error')
+                        act_elem = float('-100.02')
+                        if i_err_handle == 1:
+                            trac = str(act_elem)
+                        else:
+                            trac = trac + ',' + str(act_elem)
 
-            result=trac
+                result=trac
 
-            measurement=max(result)
+                measurement=max(result)
 
-            single_time_domain_result = trac
+                #single_time_domain_result = trac
 
-            '''
-            act_time = start_time+(period*x)
-            end_time = start_time+(interval)
+                '''
+                act_time = start_time+(period*x)
+                end_time = start_time+(interval)
+    
+                print('time calc:'+str(act_time)+','+str(end_time))
+                '''
 
-            print('time calc:'+str(act_time)+','+str(end_time))
-            '''
+                act_time=time.time()
+                end_time=start_time+period*index
 
-            act_time=time.time()
-            end_time=start_time+period*index
+                start_date=datetime.datetime.fromtimestamp(start_time).strftime('%Y-%m-%d %H:%M:%S')
 
-            start_date=datetime.datetime.fromtimestamp(start_time).strftime('%Y-%m-%d %H:%M:%S')
+                end_date = datetime.datetime.fromtimestamp(end_time).strftime('%Y-%m-%d %H:%M:%S')
 
-            end_date = datetime.datetime.fromtimestamp(end_time).strftime('%Y-%m-%d %H:%M:%S')
+                print('curr esmb meas data hp' + str(measurement))
 
-            print('curr esmb meas data hp' + str(measurement))
-
-            yield dict(
-                    start_time=start_time,
-                    end_time=end_time,
-                    time=act_time,
-                    result=measurement,
-                    time_domain_result=result.strip("\r\n\t").split(','),
-                    attenuator=attenuator,
-                    sweep_time=float(sweep_time),
-                    reference=reference
-            )
-
-            #yield dict(time=start_time, result=measurement, amp_k_fact=0)
-
-            first_run = False
+                yield dict(
+                        start_time=start_time,
+                        end_time=end_time,
+                        time=act_time,
+                        result=measurement,
+                        time_domain_result=result.strip("\r\n\t").split(','),
+                        attenuator=self.attenuator,
+                        sweep_time=float(self.sweep_time),
+                        reference=self.reference
+                )
+            except (OpenError, CommunicationError):
+                #current_app.set_instrument_state(slug="field_strength_hp", state=-1)
+                self.logger.warning('HP-FS, occured error during the communication, no meas data')
+                act_time=time.time()
+                raise
 
             index=index+1
             sl = period - (act_time - cyc_begin_time)
