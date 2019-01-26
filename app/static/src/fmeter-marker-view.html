@@ -927,6 +927,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             downloadCanvasAsImage() {
                 let filename = this.get("measureName") + " - " + moment().format("YYYY-MM-DD HH:mm:ss");
                 downloadCanvas(this.canvas, false, filename);
+                console.debug("Canvas saved as " + filename);
             }
 
         }

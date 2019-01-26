@@ -239,6 +239,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             onSave() {
                 let filename = this.get("measureName") + "-" + this.get("timeseriesParams.begin") + "-" + this.get("timeseriesParams.end") + ".png";
                 downloadCanvas(this.$.canvas, false, filename);
+                console.debug("Canvas saved as " + filename);
             }
 
 
