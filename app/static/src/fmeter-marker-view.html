@@ -18,6 +18,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 <link rel="import" href="fmeter-shared-styles.html">
 
+<script type="text/javascript" src="../js/charts/download_helper.js"></script>
+
 <dom-module id="fmeter-marker-view">
     <template>
         <style include="fmeter-shared-styles">
@@ -79,7 +81,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <paper-button class="bg-green" raised dialog-confirm on-tap="onAddMarker">Hozzáadás</paper-button>
             </div>
         </paper-dialog>
-        
+
         <paper-dialog id="markerDeleteModal">
             <div>
                 <template is="dom-repeat" items="[[points]]">
@@ -93,6 +95,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         </paper-dialog>
 
         <div>
+            <paper-icon-button on-tap="downloadCanvasAsImage" class="hoverable float-right" icon="fmeter-icons:file-download">
+            </paper-icon-button>
             <paper-icon-button on-tap="openMarkerDeleteModal" class="hoverable float-right" icon="fmeter-icons:comment">
             </paper-icon-button>
         </div>
@@ -179,6 +183,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         type: String,
                         notify: true
                     },
+                    equipmentName: {
+                        type: String,
+                        notify: true
+                    },
+                    measureName: {
+                        type: String,
+                        notify: true
+                    }
                 };
             }
 
@@ -915,6 +927,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             assembleLabelForX(point) {
                 return point.title;
             }
+
+            downloadCanvasAsImage() {
+                let filename = this.get("measureName") + " - " + moment().format("YYYY-MM-DD HH:mm:ss");
+                downloadCanvas(this.canvas, false, filename);
+            }
+
         }
 
         window.customElements.define(FmeterMarkerView.is, FmeterMarkerView);

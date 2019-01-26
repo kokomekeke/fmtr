@@ -10,7 +10,6 @@ function downloadCanvas(canvas, keepTransparency, filename) {
     }
 
     let tempImage = document.createElement("img");
-    let _this = this;
     tempImage.onload = function() {
         tempCanvasContext.drawImage(tempImage, 0, 0);
         let tempLink = document.createElement("a");

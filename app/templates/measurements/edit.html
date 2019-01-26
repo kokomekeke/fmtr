@@ -29,7 +29,7 @@
     <div class="row">
         <div class="col-sm-9">
             <div class="slim-card">
-                <fmeter-marker-view id="markers" slug="{{ equipment.slug }}" canvas-id="{{ equipment.slug }}_chart"></fmeter-marker-view>
+                <fmeter-marker-view id="markers" slug="{{ equipment.slug }}" canvas-id="{{ equipment.slug }}_chart" equipment-name="{{ equipment.name }}" measure-name="{{ measure.name }}"></fmeter-marker-view>
                 <canvas id="{{ equipment.slug }}_chart" width="500" height="300"></canvas>
              </div>
             <div class="row">
