@@ -128,7 +128,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         type: String,
                         notify: true
                     },
-                    equipmentName: {
+                    measureName: {
                         type: String,
                         notify: true
                     },
@@ -237,7 +237,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
             onSave() {
-                let filename = this.get("equipmentName") + "-" + this.get("timeseriesParams.begin") + "-" + this.get("timeseriesParams.end") + ".png";
+                let filename = this.get("measureName") + "-" + this.get("timeseriesParams.begin") + "-" + this.get("timeseriesParams.end") + ".png";
                 downloadCanvas(this.$.canvas, false, filename);
             }
 
