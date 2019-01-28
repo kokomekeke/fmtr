@@ -23,6 +23,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="fmeter-chart-resize-mixin.html">
 <link rel="import" href="fmeter-datetime-picker-element.html">
 
+<script type="text/javascript" src="../js/charts/download_helper.js"></script>
 <script type="text/javascript" src="../node_modules/chart.js/dist/Chart.bundle.js"></script>
 <script type="text/javascript"
         src="../node_modules/chartjs-plugin-datalabels/dist/chartjs-plugin-datalabels.js"></script>
@@ -98,6 +99,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
                     <paper-button on-tap="onFilter">Szűrés</paper-button>
+                    <paper-button on-tap="onSave">Mentés</paper-button>
                 </div>
             </div>
         </div>
@@ -123,6 +125,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             static get properties() {
                 return {
                     measureId: {
+                        type: String,
+                        notify: true
+                    },
+                    measureName: {
                         type: String,
                         notify: true
                     },
@@ -228,6 +234,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         console.warn('filter error', error);
                     }
                 );
+            }
+
+            onSave() {
+                let filename = this.get("measureName") + "-" + this.get("timeseriesParams.begin") + "-" + this.get("timeseriesParams.end") + ".png";
+                downloadCanvas(this.$.canvas, false, filename);
+                console.debug("Canvas saved as " + filename);
             }
 
 
