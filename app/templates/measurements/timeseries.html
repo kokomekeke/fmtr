@@ -23,8 +23,8 @@
         <h2 class="title">Mérés Eredmény Idősor: {{ measure.equipment.name }} - {{ measure.name }}</h2>
 
     </div>
-
-    <fmeter-timeseries-view measure-id="{{ measure.id }}" measure-name="{{ measure.name }}"></fmeter-timeseries-view>
+    
+    <fmeter-timeseries-view measure-id="{{ measure.id }}" measure-name="{{ measure.name }}" additional-calculation-labels="{{additionalCalculationLabels}}"></fmeter-timeseries-view>
 </div>
 
 

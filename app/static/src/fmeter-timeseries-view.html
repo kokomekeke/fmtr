@@ -143,6 +143,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                             };
                         }
                     },
+
+                    additionalCalculationLabels: {
+                        type: Object,
+                        notify: true
+                    }
                 };
             }
 
@@ -164,12 +169,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 this.set('timeseriesParams.begin', moment().format('YYYY-MM-DD 00:00:00'));
                 this.set('timeseriesParams.end', moment().add(1, "days").format('YYYY-MM-DD 00:00:00'));
                 this.set('timeseriesParams.keys', ['median']);
-
                 let scales = {
                     yAxes: [{
                         scaleLabel: {
                             display: true,
-                            labelString: 'dd',
+                            labelString: this.get("additionalCalculationLabels.median"),
                         },
                     }],
                     xAxes: [{

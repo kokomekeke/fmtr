@@ -78,7 +78,8 @@ def timeseries(measure_id):
     measure_entity = db_session.query(Measure).get(measure_id)
     return render_template(
         'measurements/timeseries.html',
-        measure=measure_entity
+        measure=measure_entity,
+        additionalCalculationLabels=json.dumps(LabelMap.get_labels("additional_calculations"))
     )
 
 
