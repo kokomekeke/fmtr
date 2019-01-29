@@ -66,7 +66,10 @@ class QueueHandler(LoggableMixin):
                 job = self.queue.pop()
                 self.emit_queue_change(socketio=kernel.socketio)
                 # print("pre run job")
-                self.run_job(job)
+                try:
+                    self.run_job(job)
+                except AttributeError:
+                    self.logger.error('ERROR occured running job')
 
             # DEBUG
             time.sleep(0.001)  # todo Ez kell még, vagy csak debug miatt van bent?
