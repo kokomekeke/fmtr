@@ -66,6 +66,19 @@ socket = app.kernel().socketio
 
 current_kernel = app.kernel()
 
+measurement_slug_timeseries_data = {
+    "fft_frequency_corr": "freq_error",
+    "frequency_ek_fft": "seek_level",
+    "field_strength_ek": "",
+    "esmb_fft_frequency_corr": "",
+    "field_strength_esmb_fft": "seek_level",
+    "field_strength_esmb": "",
+    "gps_request": "",
+    "occupancy_hp": "",
+    "field_strength_hp": "median",
+    "narda": ""
+}
+
 
 @current_kernel.app.after_request
 def after_all_requests(response):
@@ -79,7 +92,8 @@ def timeseries(measure_id):
     return render_template(
         'measurements/timeseries.html',
         measure=measure_entity,
-        additionalCalculationLabels=json.dumps(LabelMap.get_labels("additional_calculations"))
+        additionalCalculationLabels=json.dumps(LabelMap.get_labels("additional_calculations")),
+        measureDataToDraw=measurement_slug_timeseries_data[measure_entity.equipment.slug]
     )
 
 

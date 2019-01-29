@@ -131,6 +131,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         type: String,
                         notify: true
                     },
+
                     measureName: {
                         type: String,
                         notify: true
@@ -149,6 +150,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                     additionalCalculationLabels: {
                         type: Object,
+                        notify: true
+                    },
+
+                    measureDataToDraw: {
+                        type: String,
                         notify: true
                     }
                 };
@@ -171,13 +177,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                 this.set('timeseriesParams.begin', moment().format('YYYY-MM-DD 00:00:00'));
                 this.set('timeseriesParams.end', moment().add(1, "days").format('YYYY-MM-DD 00:00:00'));
-                this.set('timeseriesParams.keys', ['median']);
+                this.set('timeseriesParams.keys', [this.get("measureDataToDraw")]);
                 let scales = {
                     yAxes: [{
-                        scaleLabel: {
+                        scaleLabel: [{
                             display: true,
-                            labelString: this.get("additionalCalculationLabels.median"),
-                        },
+                            labelString: this.get("additionalCalculationLabels." + this.get("measureDataToDraw")),
+                        }],
                     }],
                     xAxes: [{
                         type: "time",

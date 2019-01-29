@@ -24,7 +24,12 @@
 
     </div>
 
-    <fmeter-timeseries-view measure-id="{{ measure.id }}" measure-name="{{ measure.name }}" additional-calculation-labels="{{additionalCalculationLabels}}"></fmeter-timeseries-view>
+    <fmeter-timeseries-view
+            measure-id="{{ measure.id }}"
+            measure-name="{{ measure.name }}"
+            additional-calculation-labels="{{additionalCalculationLabels}}"
+            measure-data-to-draw="{{ measureDataToDraw }}"
+    ></fmeter-timeseries-view>
 </div>
 
 
