@@ -85,7 +85,8 @@ def timeseries(measure_id):
 
 @blueprint.route("/api/additional_calculations/", methods=['GET'])
 def api_additional_calculations():
-    return jsonify(LabelMap.get_label_value_map('additional_calculations'))
+    return jsonify(LabelMap.get_label_value_map('additional_calculations'))  # FIXME: Ez így nem jó, most ki van
+                                                                             # kommentelve ahol "használjuk", de ez így nem fut
 
 
 @blueprint.route("/api/timeseries/<int:measure_id>/", methods=['POST'])
