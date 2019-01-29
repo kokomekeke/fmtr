@@ -47,10 +47,10 @@ class EquipmentOccupancyHP(Equipment):
 
             #print('query instance')
 
-            self.write_instance('IP')
+            self.write_instance('IP') #push reset
 
-            time.sleep(5)
-            #self.write_instance('ST AUTO')
+            time.sleep(8)
+            self.write_instance('ST AUTO')
 
             start_freq = start_freq / 1000  # start freq in kHz
             if start_freq < 1000:

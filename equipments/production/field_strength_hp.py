@@ -42,7 +42,10 @@ class EquipmentFieldStrengthHP(Equipment):
                                                                 read_termination='\n')
             self.instance.timeout = 20000
 
-            #self.write_instance('IP')
+            self.write_instance('IP')  # push reset
+
+            time.sleep(8)
+
             self.write_instance('CLRW TRA') #clear tra before measure
 
             self.write_instance('ST 1 s')
