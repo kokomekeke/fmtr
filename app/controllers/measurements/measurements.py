@@ -66,18 +66,18 @@ socket = app.kernel().socketio
 
 current_kernel = app.kernel()
 
-measurement_slug_timeseries_data = {
-    "fft_frequency_corr": "freq_error",
-    "frequency_ek_fft": "seek_level",
-    "field_strength_ek": "median",
-    "esmb_fft_frequency_corr": "freq_error",
-    "field_strength_esmb_fft": "seek_level",
-    "field_strength_esmb": "median",
-    "gps_request": "locked",
-    "occupancy_hp": "sweep_time",
-    "field_strength_hp": "median",
-    "narda": "sweep_time"
-}
+measurement_slug_timeseries_data = dict(
+    fft_frequency_corr="freq_error",
+    frequency_ek_fft="seek_level",
+    field_strength_ek="median",
+    esmb_fft_frequency_corr="freq_error",
+    field_strength_esmb_fft="seek_level",
+    field_strength_esmb="median",
+    gps_request="locked",
+    occupancy_hp="sweep_time",
+    field_strength_hp="median",
+    narda="sweep_time"
+)
 
 
 @current_kernel.app.after_request

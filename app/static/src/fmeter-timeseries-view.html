@@ -180,10 +180,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 this.set('timeseriesParams.keys', [this.get("measureDataToDraw")]);
                 let scales = {
                     yAxes: [{
-                        scaleLabel: [{
+                        scaleLabel: {
                             display: true,
                             labelString: this.get("additionalCalculationLabels." + this.get("measureDataToDraw")),
-                        }],
+                        },
                     }],
                     xAxes: [{
                         type: "time",
