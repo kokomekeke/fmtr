@@ -69,14 +69,14 @@ current_kernel = app.kernel()
 measurement_slug_timeseries_data = {
     "fft_frequency_corr": "freq_error",
     "frequency_ek_fft": "seek_level",
-    "field_strength_ek": "",
-    "esmb_fft_frequency_corr": "",
+    "field_strength_ek": "median",
+    "esmb_fft_frequency_corr": "freq_error",
     "field_strength_esmb_fft": "seek_level",
-    "field_strength_esmb": "",
+    "field_strength_esmb": "median",
     "gps_request": "",
-    "occupancy_hp": "",
+    "occupancy_hp": "sweep_time",
     "field_strength_hp": "median",
-    "narda": ""
+    "narda": "sweep_time"
 }
 
 
