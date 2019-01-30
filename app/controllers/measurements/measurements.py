@@ -73,7 +73,7 @@ measurement_slug_timeseries_data = {
     "esmb_fft_frequency_corr": "freq_error",
     "field_strength_esmb_fft": "seek_level",
     "field_strength_esmb": "median",
-    "gps_request": "",
+    "gps_request": "locked",
     "occupancy_hp": "sweep_time",
     "field_strength_hp": "median",
     "narda": "sweep_time"
@@ -126,7 +126,10 @@ def api_timeseries(measure_id):
 
     )
 
-    value = lambda d: float(d.split(' ')[0])
+    def value(d):
+        if measure_entity.equipment.slug == "gps_request":
+            return 1 if d == "IGEN" else 0
+        return float(d.split(' ')[0])
 
     datasets = [dict(
             label=LabelMap.get_label('additional_calculations', d),
