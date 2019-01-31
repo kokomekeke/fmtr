@@ -84,11 +84,11 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
 
     @property
     def horizontal_title(self):
-        return 'Frekvencia'
+        return 'Frekvencia [Hz]'
 
     @property
     def vertical_title(self):
-        return 'Térerősség [dBuV/m]'
+        return 'Térerősség [dBuV]'
 
     @property
     def presentation(self):

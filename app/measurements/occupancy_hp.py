@@ -77,7 +77,7 @@ class MeasureServiceOccupancyHP(MeasureService):
 
     @property
     def horizontal_title(self):
-        return 'Frekvencia'
+        return 'Frekvencia [Hz]'
 
     @property
     def vertical_title(self):
