@@ -1172,8 +1172,10 @@ class ExportImageFileWriter(LoggableMixin):
         self.plt.title(measure_service.graph_title(
             measure=measure,
             equipment=equipment,
-            timestamp=timestamp+';'+str(measure_service.additional_label),
+            timestamp=timestamp,
         ))
+
+        #';'+str(measure_service.presentation
 
         self.plt.ylabel(measure_service.vertical_title)
         self.plt.xlabel(measure_service.horizontal_title)

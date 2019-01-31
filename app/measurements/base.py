@@ -1256,8 +1256,20 @@ class MeasureService(LoggableMixin):
     def generate_export_columns(self, measure, measure_run, workstation, items):
         return None
 
+    def additinal_title(self, measure: MeasureModel, equipment: EquipmentModel, timestamp=""):
+        return measure.config
+
+
+
     def graph_title(self, measure: MeasureModel, equipment: EquipmentModel, timestamp=""):
-        return '%s: %s %s' % (equipment.name, measure.name, timestamp)
+        try:
+            jsonable_cnfg=(json.loads(measure.config))
+            #print('curr rec freq:'+str(jsonable_cnfg['receiver_frequency_f']))
+            add_title=';Frequency:'+str(jsonable_cnfg['receiver_frequency_f'])+str(' Hz')
+        except:
+            add_title=''
+
+        return '%s: %s %s %s' % (equipment.name, measure.name, timestamp, add_title)
 
     @property
     def additional_label(self):
