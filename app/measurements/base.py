@@ -1264,8 +1264,8 @@ class MeasureService(LoggableMixin):
     def graph_title(self, measure: MeasureModel, equipment: EquipmentModel, timestamp=""):
         try:
             jsonable_cnfg=(json.loads(measure.config))
-            #print('curr rec freq:'+str(jsonable_cnfg['receiver_frequency_f']))
-            add_title=';Frequency:'+str(jsonable_cnfg['receiver_frequency_f'])+str(' Hz')
+            print('curr rec freq:'+str(jsonable_cnfg))
+            add_title=';Frequency:'+str(jsonable_cnfg['receiver_frequency_f'])+str(' Hz')+';BW:'+str(jsonable_cnfg['bw_f'])+str(' Hz')
         except:
             add_title=''
 
