@@ -113,8 +113,7 @@ def api_timeseries(measure_id):
 
     q = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(*[
         MeasureRun.measure_id == measure_entity.id,
-        MeasureRun.start_at > begin,
-        MeasureRun.start_at < end,
+        MeasureRun.start_at.between(begin, end),
     ]).order_by(asc(MeasureResult.created_at))
 
     app.kernel().app.logger.info(
