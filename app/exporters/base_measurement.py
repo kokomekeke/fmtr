@@ -1175,8 +1175,8 @@ class ExportImageFileWriter(LoggableMixin):
             timestamp=timestamp
         ))
 
-        self.plt.ylabel(measure_service.vertical_title) #TODO not proper
-        self.plt.xlabel(measure_service.horizontal_title) #TODO not proper
+        self.plt.ylabel(measure_service.vertical_title)
+        self.plt.xlabel(measure_service.horizontal_title)
 
         measure_service.apply_horizontal_axis(figurine=self.fig)
         measure_service.apply_vertical_axis(figurine=self.fig)
