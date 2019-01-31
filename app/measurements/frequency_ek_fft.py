@@ -7,6 +7,7 @@ from app.models import Equipment as Equipment_db, Measure
 class MeasureServiceFrequencyEKFFT(MeasureService):
     # Data calculation precision
     DATA_PRECISION = 6
+    ek_freq=0
 
     SHIFT_NUMBER = 120
     name = 'frequency_ek_fft'
@@ -87,6 +88,13 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         """
         if 'ek_id' in run.measure.configuration:
             run.measure.esmb_measure = db_session.query(Measure).get(run.measure.configuration['ek_id'])
+
+    @property
+    def additional_label(self):
+        # TODO returns smtg extra
+        print('aval ek freq')
+        print('ek freq:'+str(self.config))
+        return self.ek_freq
 
     @property
     def horizontal_title(self):
