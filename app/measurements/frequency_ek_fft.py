@@ -304,7 +304,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
             right_freq=round(kwargs['obw_data']['right_freq'], 6) - (
             self.config['frequency_f'] - float(self.ek_freq)) - self.equipment_params['ek895_fft_freq_error'],
             obw=(round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)) - self.equipment_params['ek895_fft_freq_error'])-(round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)) -self.equipment_params['ek895_fft_freq_error']),
-            seek_freq=kwargs['seek_freq'],
+            seek_freq=round(kwargs['seek_freq'], 3),
             seek_level=kwargs['seek_level'],
         )
 
