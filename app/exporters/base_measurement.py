@@ -1168,14 +1168,15 @@ class ExportImageFileWriter(LoggableMixin):
         self.ax.grid()
 
         timestamp = datetime.utcfromtimestamp(measure_result.data['time']).strftime("-%Y_%m_%d-%H_%M_%S")
+        #TODO change
         self.plt.title(measure_service.graph_title(
             measure=measure,
             equipment=equipment,
             timestamp=timestamp
         ))
 
-        self.plt.ylabel(measure_service.vertical_title)
-        self.plt.xlabel(measure_service.horizontal_title)
+        self.plt.ylabel(measure_service.vertical_title) #TODO not proper
+        self.plt.xlabel(measure_service.horizontal_title) #TODO not proper
 
         measure_service.apply_horizontal_axis(figurine=self.fig)
         measure_service.apply_vertical_axis(figurine=self.fig)
