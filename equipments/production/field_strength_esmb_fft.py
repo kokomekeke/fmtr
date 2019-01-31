@@ -93,7 +93,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 esmb_ip_addr,
                 write_termination='\n', read_termination='\n')
 
-            self.esmb_instance.timeout=10000
+            self.esmb_instance.timeout=100000
 
             ref_osc = str(self.esmb_instance.query('ROSC:SOUR?'))
             ref_osc = str(ref_osc[0] + ref_osc[1] + ref_osc[2])
@@ -135,12 +135,20 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             print('curr esmb meas level: ' + str(self.esmb_lev) + ' dBuV')
 
             # self.instance.timeout = 5000 #tmo in ms
-            self.instance.timeout = 20000  # tmo in ms szerintem 2sec boven eleg...
+            self.instance.timeout = 200000  # tmo in ms szerintem 2sec boven eleg...
 
             # self.instance.write('SRQ1')
             # time.sleep(0.5)
 
             self.delay_non_blocking(15+5.0, 'CONFIG')
+            self.write_instance('DEL2')  # cr+lf+eoi (1-LF) delimiter can be use
+            time.sleep(1)
+            print('REQ data num in cnfg')
+            #self.no_val = str(self.instance.query('REQDT'))
+
+            print('CURR DT num:'+str(self.no_val))
+
+            time.sleep(1)
 
             # delay 2.5sec
             self.instance.write('STOP') # ha esetleg menne valami a futo meres leallitasa
@@ -286,8 +294,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                                                                     write_termination='\n',
                                                                     read_termination='\n')
 
-            self.instance.timeout=10000
-            self.esmb_instance.timeout=10000
+            self.instance.timeout=100000
+            self.esmb_instance.timeout=100000
 
             fft_calculations_instance = fft_func.Fft_functions()
 
@@ -302,7 +310,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             print('CURR amp k fact:'+str(self.amp_k_fact))
 
 
-            #self.write_instance('DEL2') #cr+lf+eoi (1-LF) delimiter can be use
+            self.write_instance('DEL2') #cr+lf+eoi (1-LF) delimiter can be use
             self.delay_non_blocking(15 + 10, "PREPARE")
             # 15 sec delay
             if parameters['avg_mode_f'] == 'SUM':
@@ -355,13 +363,13 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
 
             trace = self.query_instance('REQDT')  # todo only for same instrument
+            print('trac read from inst:'+str(trace))
 
-
-            trac = trace.split(' ')[1]
-            print('trace split.......: ', trac)
+            #trac = trace.split(' ')[1]
+            print('trace split.......: ', trace)
 
             # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
-            trac_elem = trac.split(',')
+            trac_elem = trace.split(',')
             print('trac len..........: ' + str(len(trac_elem)))
             #print('trac elements max.....: ' + str(max(trac_elem)+120))
             self.no_val = len(trac_elem)

@@ -125,7 +125,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         try:
             self.equipment_params['ch_selector_f'] = self.config['ch_selector_f']
         except:
-            self.equipment_params['ch_selector_f'] ='B'
+            self.equipment_params['ch_selector_f'] ='A'
 
         self.equipment_params['esmb_fft_mixer'] = GlobalVar.get(key='esmb_fft_mixer').value
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT

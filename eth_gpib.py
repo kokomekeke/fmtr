@@ -418,7 +418,7 @@ class ResourceManager(Thread):
         parity = constants_visa.Parity.odd
         read_termination=None
         write_termination=None
-        timeout=10000
+        timeout=100000
         #read_str=None
 
 
@@ -516,7 +516,7 @@ class ResourceManager(Thread):
 
                         self.card = self.rm.open_resource('TCPIP::' + str(ResourceManager.second_card_addr) + '::' + str(ResourceManager.second_card_port) + '::SOCKET', write_termination='\n',read_termination='\n')
 
-                        self.card.timeout = 30000
+                        self.card.timeout = 300000
 
                         addr_peeled = peel_proc.addr_peel()
 
@@ -724,7 +724,7 @@ class ResourceManager(Thread):
                             write_termination='\n',
                             read_termination='\n')
 
-                        #self.card.timeout = self.timeout
+                        self.card.timeout = self.timeout
 
                         self.card.write('++eos 3')
                         self.card.write('++eoi 1')
@@ -774,7 +774,8 @@ class ResourceManager(Thread):
                             write_termination='\n',
                             read_termination='\n')
 
-                        #self.card.timeout = self.timeout
+                        self.card.timeout = self.timeout
+                        print('number 2 card tmo wrt:' + str(self.timeout))
 
                         self.card.write('++mode 1')
                         self.card.write('++eot_enable 1')
@@ -968,6 +969,9 @@ class ResourceManager(Thread):
                             write_termination='\n',
                             read_termination='\n')
 
+                        self.card.timeout = self.timeout
+
+
                         #self.card.timeout = 30000
 
                         #todo turn off spoll
@@ -1070,6 +1074,10 @@ class ResourceManager(Thread):
                             'TCPIP::' + ResourceManager.second_card_addr + '::' + ResourceManager.second_card_port + '::SOCKET',
                             write_termination='\n',
                             read_termination='\n')
+
+                        print('number 2 card tmo:' + str(self.timeout))
+
+                        self.card.timeout=self.timeout
 
                         self.card.write('++mode 1')
                         self.card.write('++eot_enable 1')

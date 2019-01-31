@@ -154,7 +154,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         try:
             self.equipment_params['ch_selector_f'] = self.config['ch_selector_f']
         except:
-            self.equipment_params['ch_selector_f'] ='B'
+            self.equipment_params['ch_selector_f'] ='A'
         #print('act db:' + str(additional_eq_db))
 
         self.logger.info("full esmb fft config:" + str(self.config))

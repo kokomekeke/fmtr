@@ -153,6 +153,8 @@ class EquipmentFftFrequencyCorr(Equipment):
 
             self.delay_non_blocking(15 + 5.0, 'CONFIG')
 
+            self.write_instance('DEL2')  # cr+lf+eoi (1-LF) delimiter can be use
+            time.sleep(2)
             # delay 2.5sec
             self.instance.write('STOP')  # ha esetleg menne valami a futo meres leallitasa
             time.sleep(0.5)
@@ -315,6 +317,8 @@ class EquipmentFftFrequencyCorr(Equipment):
 
 
             self.delay_non_blocking(15 + 10, "PREPARE")
+            self.write_instance('DEL2')  # cr+lf+eoi (1-LF) delimiter can be use
+            time.sleep(2)
             # 15 sec delay
             if parameters['avg_mode_f'] == 'SUM':
                 self.write_instance('AVGSUM')
@@ -368,14 +372,14 @@ class EquipmentFftFrequencyCorr(Equipment):
             trace = self.query_instance('REQDT')  # todo only for same instrument
 
 
-            print('trace raw.........: ' + str(trace))
+            #print('trace raw.........: ' + str(trace))
 
 
-            trac = trace.split(' ')[1]
-            print('trace split.......: ', trac)
+            #trac = trace.split(' ')[1]
+            #print('trace split.......: ', trac)
 
             # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
-            trac_elem = trac.split(',')
+            trac_elem = trace.split(',')
             print('trac len..........: ' + str(len(trac_elem)))
             print('trac elements.....: ' + str(trac_elem))
             self.no_val = len(trac_elem)
@@ -435,6 +439,6 @@ class EquipmentFftFrequencyCorr(Equipment):
                         freq_error=self.freq_error,
                         seek_freq=0)
         except CommunicationError:
-            current_app.set_instrument_state(slug="esmb_fft_frequency_corr", state=-1)
+            #current_app.set_instrument_state(slug="esmb_fft_frequency_corr", state=-1)
             self.logger.warning('ESMB-FFT corr, occured error during the communication, no data result')
             raise
