@@ -1168,11 +1168,14 @@ class ExportImageFileWriter(LoggableMixin):
         self.ax.grid()
 
         timestamp = datetime.utcfromtimestamp(measure_result.data['time']).strftime("-%Y_%m_%d-%H_%M_%S")
+        #TODO change
         self.plt.title(measure_service.graph_title(
             measure=measure,
             equipment=equipment,
-            timestamp=timestamp
+            timestamp=timestamp,
         ))
+
+        #';'+str(measure_service.presentation
 
         self.plt.ylabel(measure_service.vertical_title)
         self.plt.xlabel(measure_service.horizontal_title)

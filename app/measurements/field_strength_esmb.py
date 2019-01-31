@@ -69,7 +69,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
 
     @property
     def horizontal_title(self):
-        return 'Idő'
+        return 'Idő [HH:MM:SS]'
 
     @property
     def vertical_title(self):

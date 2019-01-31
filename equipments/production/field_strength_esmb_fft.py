@@ -412,6 +412,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
             self.highest = fft_calculations_instance.calculate_highest_level_parabolic(120 + float(self.k_fact)+float(self.amp_k_fact)+float(self.mixer_fact), 0, spectrum_array, self.start_freq,       self.span)
             # self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.esmb_freq),s
+            #self.highest['seek_freq']=round(self.highest['seek_freq'], 3)
 
             # print("curr esmb level:" + str(self.esmb_measure))
             # print('curr esmb kfact:' + str(self.k_fact))

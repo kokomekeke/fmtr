@@ -356,6 +356,7 @@ class MeasureService(LoggableMixin):
                 labels_key='labels',
                 horizontal_title=self.horizontal_title,
                 vertical_title=self.vertical_title,
+                additional_label=self.additional_label,
                 horizontal_unit='s',
                 vertical_unit='s',
             )
@@ -1255,8 +1256,31 @@ class MeasureService(LoggableMixin):
     def generate_export_columns(self, measure, measure_run, workstation, items):
         return None
 
+
+
     def graph_title(self, measure: MeasureModel, equipment: EquipmentModel, timestamp=""):
-        return '%s: %s %s' % (equipment.name, measure.name, timestamp)
+        jsonable_cnfg = (json.loads(measure.config))
+
+
+
+        try:
+            try:
+                rec_freq=jsonable_cnfg['receiver_frequency_f']
+            except:
+                rec_freq=jsonable_cnfg['frequency_f']
+
+
+            print('curr rec freq:'+str(jsonable_cnfg))
+            add_title=';Frequency:'+str(rec_freq)+str(' Hz')+';BW:'+str(jsonable_cnfg['bw_f'])+str(' Hz')
+        except:
+            add_title=''
+
+
+        return '%s: %s %s %s' % (equipment.name, measure.name, timestamp, add_title)
+
+    @property
+    def additional_label(self):
+        return ''
 
     @property
     def horizontal_title(self):
@@ -1265,6 +1289,7 @@ class MeasureService(LoggableMixin):
     @property
     def vertical_title(self):
         return ''
+
 
     @property
     def horizontal_unit(self):
