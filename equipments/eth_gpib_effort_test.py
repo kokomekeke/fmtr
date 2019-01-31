@@ -4,40 +4,62 @@ import visa
 import time
 
 
-def effort_test_hp():
+def effort_test_hp(addr):
+
     rm=visa.ResourceManager('@py')
     card = rm.open_resource('TCPIP::10.0.1.5::1234::SOCKET', read_termination='\n', write_termination='\n')
     #call only the eth_gpib module
-    card.write('++eos 3')
+    card.timeout=10000
+    card.write('++eos 2')
     card.write('++eoi 1')
     card.write('++read_tmo_ms 3000')
-    # card.write('++addr 18')
+    card.write('++addr 18')
     card.write('++eot_enable 0')
     card.write('++mode 1')
-    # card.write('++read eoi')
+    card.write('++read eoi')
     card.write('++addr 18')
     time.sleep(0.5)
 
     card.write('++auto 0')
     card.write('RL?')
-    card.write('++read eoi')
+    card.write('++read 10')
 
-    read_str = str(card.read())
+    try:
 
-    print('resp:'+str(read_str))
+        read_str = str(card.read())
 
 
-    time.sleep(0.5)
+        print('resp:'+str(read_str))
 
-    card.write('++auto 0')
-    card.write('TRA?')
-    card.write('++read eoi')
 
-    read_str = str(card.read())
+        time.sleep(0.5)
 
-    print(str(time.time())+'resp:' + str(read_str))
-    # print('res from read:'+str(self.read_str))
+        card.write('++auto 0')
+        card.write('TRA?')
+        card.write('++read eoi')
+
+        read_str = str(card.read())
+
+        print(str(time.time())+'resp:' + str(read_str))
+        # print('res from read:'+str(self.read_str))
+        print('SUCC on ADDR:'+str(addr))
+    except:
+        print('ERROR on addr:'+str(addr))
     card.close()
+
+''' 
+def hp_simple_test():
+    rm = visa.ResourceManager('@py')
+
+    # TODO try open close connection in each round
+    card = rm.open_resource('TCPIP::10.0.1.8::1234::SOCKET', read_termination='\n', write_termination='\n')
+
+    card.timeout = 10000
+    card.write('++mode 1')
+    card.write('++auto 0')
+    card.query('RL?')
+    card.
+'''
 
 def effort_test_fft():
     rm = visa.ResourceManager('@py')
@@ -45,6 +67,7 @@ def effort_test_fft():
     #TODO try open close connection in each round
     card = rm.open_resource('TCPIP::10.0.1.8::1234::SOCKET', read_termination='\n', write_termination='\n')
 
+    card.timeout=10000
     card.write('++mode 1')
     card.write('++eot_enable 1')
     card.write('++eot_char 10')
@@ -70,5 +93,7 @@ def effort_test_fft():
     print('Curr read:'+str(read_str))
 
 
-while(1):
-    effort_test_hp()
+#while(1):
+#for i in range(1,30, 1):
+effort_test_hp(18)
+#effort_test_fft()
