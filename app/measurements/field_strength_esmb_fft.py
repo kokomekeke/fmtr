@@ -100,12 +100,18 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             run.measure.esmb_measure = db_session.query(Measure).get(run.measure.configuration['esmb_id'])
 
     @property
+    def additional_label(self):
+        #TODO returns smtg extra
+        return self.equipment_params['frequency_f']
+
+    @property
     def horizontal_title(self):
         return 'Frekvencia [Hz]'
 
     @property
     def vertical_title(self):
         return 'Térerősség [dBuV/m]'
+
 
     def apply_horizontal_axis(self, figurine):
         pass

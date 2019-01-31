@@ -356,6 +356,7 @@ class MeasureService(LoggableMixin):
                 labels_key='labels',
                 horizontal_title=self.horizontal_title,
                 vertical_title=self.vertical_title,
+                additional_label=self.additional_label,
                 horizontal_unit='s',
                 vertical_unit='s',
             )
@@ -1259,12 +1260,17 @@ class MeasureService(LoggableMixin):
         return '%s: %s %s' % (equipment.name, measure.name, timestamp)
 
     @property
+    def additional_label(self):
+        return ''
+
+    @property
     def horizontal_title(self):
         return 'Idő'
 
     @property
     def vertical_title(self):
         return ''
+
 
     @property
     def horizontal_unit(self):
