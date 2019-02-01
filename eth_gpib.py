@@ -59,7 +59,7 @@ def gpib_status_request(rm, addr_to_check):
 
 
         try:
-            instr_state_resp = gpib_instr.query('REDDTN')
+            instr_state_resp = gpib_instr.query('REQDTN')
             status = 1
             print('curr point num:'+str(instr_state_resp))
         except:
