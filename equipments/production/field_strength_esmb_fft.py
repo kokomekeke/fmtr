@@ -109,7 +109,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
             self.esmb_instance.write('FREQ ' + str(esmb_frequency) + ' HZ')
             self.esmb_instance.write('BAND ' + str(esmb_bw) + ' Hz')
-            self.esmb_instance.write('INP:ATT:MODE LOWN')
+            self.esmb_instance.write('INP:ATT:MODE LOWD')#TODO set
             self.esmb_instance.write('INP:ATT:AUTO OFF')
             self.esmb_instance.write('INP:ATT:STAT OFF')
             self.esmb_instance.write('MEAS:TIME ' + str(esmb_meas_time) + ' ms')
@@ -156,7 +156,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.instance.write('MSPECTRM')
             time.sleep(0.5)
             self.instance.write('POWERSCP')
-            time.sleep(0.5)
+            time.sleep(2)
             self.instance.write('LINFRES')
             time.sleep(0.5)
             self.instance.write('SINGLET')  # single display mode
@@ -192,7 +192,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             time.sleep(0.5)
             self.instance.write('COUPLE1')  # AC coupling
             time.sleep(0.5)
-
+            #self.write_instance('SENS10')
             self.write_instance('SENS' + str(self.ch_selector) + '0') # manual sens
             time.sleep(0.5)
 
@@ -201,6 +201,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             # print('curr esmb lev: ' + str(self.esmb_lev) +' dBuV')
             sens_level = int(float(self.esmb_lev)-120+20+20)  # dbuV to dBV conversion and add 20dB margin and 10dB gain of esmb preamp (ATT:MODE LOWN/NORM)
             # sens_level=0
+
             if sens_level <= -60:
                 sens_level = -60  # limit the lower sens level to -60
             print('curr sens level: ' + str(sens_level) + ' dBV')
@@ -208,10 +209,15 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.instance.write('SENS' + str(self.ch_selector) + 'DV' + str(sens_level))
             # print('SENS' + str(self.ch_selector) + 'DV' + str(sens_level))
             time.sleep(0.5)
+            '''
+            self.write_instance('SENSA1')
+            time.sleep(2)
+            self.write_instance('SENSADV10')
+            time.sleep(2)
 
-            """
+            '''
             if float(self.esmb_lev) >= 60:
-                self.instance.write('SENS'+str(self.ch_selector)+'DV30')  # manual sens level
+                self.instance.write('SENS'+str(self.ch_selector)+'DV0')  # manual sens level
                 print('sens level 30')
             elif float(self.esmb_lev) >= 40:
                 self.instance.write('SENS'+str(self.ch_selector)+'DV-20')  # manual sens level
@@ -226,9 +232,9 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 self.instance.write('SENS'+str(self.ch_selector)+'DV-80')  # manual sens level
                 print('sens level -80')
             time.sleep(0.5)
-            """
 
-            # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
+
+            #self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
             # time.sleep(0.5)
             # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
             # self.instance.write('CH' + str(self.ch_selector) + 'SPCTI')
@@ -240,14 +246,19 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             # time.sleep(0.5)
 
 
-            # self.instance.write('YSCAUTO')
-            # time.sleep(2.5)
+            #self.instance.write('YSCAUTO')
+            time.sleep(2.5)
 
             self.instance.write('YSCUPDB' + str(sens_level))
             time.sleep(0.5)
             self.instance.write('YSCLOWDB' + str(sens_level - 100))
             time.sleep(0.5)
-
+            '''
+            self.write_instance('YSCUPDB80')
+            time.sleep(0.5)
+            self.write_instance('YSCLOWDB-20')
+            time.sleep(0.5)
+                '''
             # end of frequency req and set
 
             # self.instance.write('START')

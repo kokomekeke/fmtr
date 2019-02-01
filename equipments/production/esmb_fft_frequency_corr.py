@@ -94,7 +94,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
             self.esmb_instance.write('FREQ ' + str(esmb_frequency) + ' HZ')
             self.esmb_instance.write('BAND ' + str(esmb_bw) + ' Hz')
-            self.esmb_instance.write('INP:ATT:MODE LOWN')
+            self.esmb_instance.write('INP:ATT:MODE LOWD')
             self.esmb_instance.write('INP:ATT:AUTO OFF')
             self.esmb_instance.write('INP:ATT:STAT OFF')
             self.esmb_instance.write('MEAS:TIME ' + str(esmb_meas_time) + ' ms')
@@ -161,7 +161,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.instance.write('MSPECTRM')
             time.sleep(0.5)
             self.instance.write('POWERSCP')
-            time.sleep(0.5)
+            time.sleep(2)
             self.instance.write('LINFRES')
             time.sleep(0.5)
             self.instance.write('SINGLET')  # single display mode

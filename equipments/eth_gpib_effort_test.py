@@ -82,8 +82,38 @@ def effort_test_fft():
     time.sleep(0.5)
     #app.kernel().app.logger.warning("eth gpib write for hp addr:" + str(self.addressing))
 
+    card.write('YSCUPDB40')
+    time.sleep(2)
+    card.write('MSPECTRM')
+    time.sleep(2)
+    card.write('POWERSCP')
+    time.sleep(2)
+    card.write('LINFRES')
+    time.sleep(2)
+    card.write('SINGLET')  # single display mode
+    time.sleep(2)
+
+    # delay 12.5sec
+    card.write('FRANGKHZ100')  # set up the upper frequency range to 100KHz
+    time.sleep(2.5)
+    # self.instance.write('STRFHZ0')
+    # time.sleep(5)
+    # self.instance.write('STPFHZ80000')
+    # time.sleep(5)
+    #self.start_freq_m = int(1000 * self.start_freq)
+    card.write('STRFMHZ74800000')
+    time.sleep(5)
+
+    card.write('STPFMHZ75200000')
+    time.sleep(5)
+
+
+    card.write('CHANNEL1')  # refer to A
+
+
+
     card.write('++auto 0')
-    card.write('REQDT')
+    card.write('LWBAND?')
     time.sleep(1)
     card.write('++read 10')
     # card.write('++auto 1')
@@ -95,5 +125,5 @@ def effort_test_fft():
 
 #while(1):
 #for i in range(1,30, 1):
-effort_test_hp(18)
-#effort_test_fft()
+#effort_test_hp(18)
+effort_test_fft()
