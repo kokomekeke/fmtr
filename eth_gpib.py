@@ -55,7 +55,9 @@ def gpib_status_request(rm, addr_to_check):
         event3.clear()
 
 
+        #print('curr addr to check:'+str(addr_to_check))
         gpib_instr = rm.open_resource(addr_to_check)
+        #print('curr resources:'+str(rm.list_resources()))
 
 
         try:
