@@ -92,6 +92,17 @@ class EquipmentFftFrequencyCorr(Equipment):
                 esmb_ip_addr,
                 write_termination='\n', read_termination='\n')
 
+            ref_osc = str(self.esmb_instance.query('ROSC:SOUR?'))
+            ref_osc = str(ref_osc[0] + ref_osc[1] + ref_osc[2])
+
+            if ref_osc == 'EXT':
+                self.logger.info('ESMB ref osc works properly')
+
+            else:
+                self.esmb_instance.write('ROSC:SOUR EXT')
+                self.logger.warning('ESMB receiver ref clock set to external')
+                time.sleep(10)
+
             self.esmb_instance.write('FREQ ' + str(esmb_frequency) + ' HZ')
             self.esmb_instance.write('BAND ' + str(esmb_bw) + ' Hz')
             self.esmb_instance.write('INP:ATT:MODE LOWD')
@@ -110,6 +121,8 @@ class EquipmentFftFrequencyCorr(Equipment):
                 amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
             else:
                 amp_k_fact = 0
+            self.logger.warning('curr esmb attenuator: ' + str(amp_k_fact) +' dB')
+
 
             self.esmb_lev = float(self.esmb_instance.query('SENS:DATA?'))
             # print('curr esmb lev: ' + str(self.esmb_lev) +' dBuV')
@@ -120,52 +133,32 @@ class EquipmentFftFrequencyCorr(Equipment):
             print('curr sens level: ' + str(sens_level) +' dBV')
 
             # request ref osc state
-            ref_osc = str(self.esmb_instance.query('ROSC:SOUR?'))
-            ref_osc = str(ref_osc[0] + ref_osc[1] + ref_osc[2])
+
+            time.sleep(2 * (esmb_meas_time / 1000))
 
             self.esmb_lev = float(self.esmb_instance.query('SENS:DATA?'))
-            self.instance.write('SENS' + str(self.ch_selector) + 'DV' + str(sens_level))
-            # print('SENS' + str(self.ch_selector) + 'DV' + str(sens_level))
-            time.sleep(0.5)
 
-
-
-            if float(self.esmb_lev) >= 60:
-                self.instance.write('SENS'+str(self.ch_selector)+'DV30')  # manual sens level
-                print('sens level 30')
-            elif float(self.esmb_lev) >= 40:
-                self.instance.write('SENS'+str(self.ch_selector)+'DV-20')  # manual sens level
-                print('sens level -20')
-            elif float(self.esmb_lev) >= 20:
-                self.instance.write('SENS'+str(self.ch_selector)+'DV-40')  # manual sens level
-                print('sens level -40')
-            elif float(self.esmb_lev) >= 0:
-                self.instance.write('SENS'+str(self.ch_selector)+'DV-60')  # manual sens level
-                print('sens level -60')
-            else:
-                self.instance.write('SENS'+str(self.ch_selector)+'DV-80')  # manual sens level
-                print('sens level -80')
 
             self.instance.timeout = 20000  # tmo in ms szerintem 2sec boven eleg...
 
             # self.instance.write('SRQ1')
             # time.sleep(0.5)
 
-            self.delay_non_blocking(15 + 5.0, 'CONFIG')
+            self.delay_non_blocking(15 + 10.0, 'CONFIG')
 
             self.write_instance('DEL2')  # cr+lf+eoi (1-LF) delimiter can be use
             time.sleep(2)
             # delay 2.5sec
-            self.instance.write('STOP')  # ha esetleg menne valami a futo meres leallitasa
-            time.sleep(0.5)
+            self.instance.write('STOP\C')  # ha esetleg menne valami a futo meres leallitasa
+            time.sleep(2)
             self.instance.write('MSPECTRM')
-            time.sleep(0.5)
+            time.sleep(2)
             self.instance.write('POWERSCP')
             time.sleep(2)
             self.instance.write('LINFRES')
-            time.sleep(0.5)
+            time.sleep(2)
             self.instance.write('SINGLET')  # single display mode
-            time.sleep(0.5)
+            time.sleep(2)
 
             # delay 12.5sec
             self.instance.write('FRANGKHZ100')  # set up the upper frequency range to 100KHz
@@ -203,6 +196,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
             # TODO calculation sensitivity level
 
+            '''
             # print('curr esmb lev: ' + str(self.esmb_lev) +' dBuV')
             sens_level = int(float(
                 self.esmb_lev) - 120 + 20 + 20)  # dbuV to dBV conversion and add 20dB margin and 10dB gain of esmb preamp (ATT:MODE LOWN/NORM)
@@ -214,10 +208,10 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.instance.write('SENS' + str(self.ch_selector) + 'DV' + str(sens_level))
             # print('SENS' + str(self.ch_selector) + 'DV' + str(sens_level))
             time.sleep(0.5)
+            '''
 
-            """
             if float(self.esmb_lev) >= 60:
-                self.instance.write('SENS'+str(self.ch_selector)+'DV30')  # manual sens level
+                self.instance.write('SENS'+str(self.ch_selector)+'DV00')  # manual sens level
                 print('sens level 30')
             elif float(self.esmb_lev) >= 40:
                 self.instance.write('SENS'+str(self.ch_selector)+'DV-20')  # manual sens level
@@ -231,8 +225,8 @@ class EquipmentFftFrequencyCorr(Equipment):
             else:
                 self.instance.write('SENS'+str(self.ch_selector)+'DV-80')  # manual sens level
                 print('sens level -80')
-            time.sleep(0.5)
-            """
+            time.sleep(2)
+
 
             # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
             # time.sleep(0.5)
@@ -313,6 +307,8 @@ class EquipmentFftFrequencyCorr(Equipment):
                 self.amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
             else:
                 self.amp_k_fact = 0
+            self.logger.warning('curr esmb-fft-corr amp_k_fact: ' + str(self.amp_k_fact) +' dB')
+
 
 
 
@@ -355,7 +351,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             # self.logger.debug('queried number of values: ', str(self.no_val))
 
             fft_delay = int(self.no_val / self.span)+1
-            self.delay_blocking(int(fft_delay*1.5), "MEASURE")
+            self.delay_blocking(int(40+(fft_delay*2)), "MEASURE")
             self.delay_blocking(self.avg_no, "AVERAGE")
             self.delay_non_blocking(10.0, "READOUT")
 

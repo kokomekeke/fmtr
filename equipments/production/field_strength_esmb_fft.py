@@ -124,14 +124,14 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
             else:
                 amp_k_fact = 0
-            print('curr esmb attenuator: ' + str(amp_k_fact) +' dB')
+            self.logger.warning('curr esmb attenuator: ' + str(amp_k_fact) +' dB')
 
 
             self.esmb_lev = float(self.esmb_instance.query('SENS:DATA?'))
-            time.sleep(0.5)
+            time.sleep(2*(esmb_meas_time/1000))
             print('curr esmb meas level: ' + str(self.esmb_lev) +' dBuV')
             self.esmb_lev = float(self.esmb_instance.query('SENS:DATA?'))
-            time.sleep(0.5)
+            #time.sleep(0.5)
             print('curr esmb meas level: ' + str(self.esmb_lev) + ' dBuV')
 
             # self.instance.timeout = 5000 #tmo in ms
@@ -151,16 +151,16 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             time.sleep(1)
 
             # delay 2.5sec
-            self.instance.write('STOP') # ha esetleg menne valami a futo meres leallitasa
-            time.sleep(0.5)
+            self.instance.write('STOP\C') # ha esetleg menne valami a futo meres leallitasa
+            time.sleep(2)
             self.instance.write('MSPECTRM')
-            time.sleep(0.5)
+            time.sleep(2)
             self.instance.write('POWERSCP')
             time.sleep(2)
             self.instance.write('LINFRES')
-            time.sleep(0.5)
+            time.sleep(2)
             self.instance.write('SINGLET')  # single display mode
-            time.sleep(0.5)
+            time.sleep(2)
 
             # delay 12.5sec
             self.instance.write('FRANGKHZ100')  #set up the upper frequency range to 100KHz
@@ -318,7 +318,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             else:
                 self.amp_k_fact = 0
 
-            print('CURR amp k fact:'+str(self.amp_k_fact))
+            self.logger.warning('curr esmb-fft amp_k_fact: ' + str(self.amp_k_fact) +' dB')
+
 
 
             self.write_instance('DEL2') #cr+lf+eoi (1-LF) delimiter can be use
@@ -358,7 +359,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             # self.logger.debug('queried number of values: ', str(self.no_val))
 
             fft_delay = float(self.no_val / self.span) + 1
-            self.delay_blocking(int(fft_delay*1.5), "MEASURE")
+            self.delay_blocking(int(40+(fft_delay*2)), "MEASURE")
             self.delay_blocking(self.avg_no, "AVERAGE")
             self.delay_non_blocking(10.0, "READOUT")
 
