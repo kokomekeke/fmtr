@@ -33,6 +33,9 @@ event3 = Event()
 event3.set()
 event_serial = Event()
 event_serial.set()
+
+
+
 #event_gpib_pci = Event()
 #event_gpib_pci.set()
 
@@ -109,7 +112,8 @@ class ResourceManager(Thread):
     first_card_port=''
     second_card_addr=''
     second_card_port=''
-    print('lock2 stat res:' + str(lock2))
+    #print('lock2 stat res:' + str(lock2))
+
 
     def __init__(self, backend):
         self.backend=ResourceManager.backend_for_phy=backend
@@ -422,6 +426,8 @@ class ResourceManager(Thread):
         write_termination=None
         timeout=100000
         #read_str=None
+        eth_gpib1_cntr = 0
+        eth_gpib2_cntr = 0
 
 
         def __init__(self, addr, read_termination, write_termination):
@@ -568,7 +574,7 @@ class ResourceManager(Thread):
                     #print('GPIB3 open resource:'+str(addr))
                     lock3.acquire()
                     try:
-                        self.card = self.rmopen_resource('ASRL/dev/ttyUSB0::INSTR',write_termination='\r\n', read_termination='\n')
+                        self.card = self.rm.open_resource('ASRL/dev/ttyUSB0::INSTR',write_termination='\r\n', read_termination='\n')
                         self.card.timeout = self.timeout
 
                         #print('rst request')
@@ -1005,12 +1011,18 @@ class ResourceManager(Thread):
                     except Exception as ex_qr:
                         app.kernel().app.logger.warning('OCC error ETH GPIB HP true query:' + str(ex_qr))
                         #lock2.release()
-                        try:
-                            self.card.close()
-                        except:
-                            app.kernel().app.logger.warning('ETH GPIB HP Not available xisted card:')
-                        event2.set()
-                        raise CommunicationError
+
+                        if self.eth_gpib1_cntr>int(1):
+                            try:
+                                self.card.close()
+                            except:
+                                app.kernel().app.logger.warning('ETH GPIB HP Not available xisted card:')
+                            event2.set()
+                            raise CommunicationError
+                        else:
+                            time.sleep(15)
+                            self.eth_gpib1_cntr=+1
+                            self.query(string_qr)
 
                     #print('finish 2 board query:'+str(self.read_str))
                     try:
@@ -1109,13 +1121,18 @@ class ResourceManager(Thread):
                     except Exception as ex_qr:
                         app.kernel().app.logger.warning('OCC error ETH GPIB FFT query:' + str(ex_qr))
                         #lock1.release()
-                        try:
-                            self.card.close()
-                        except:
-                            app.kernel().app.logger.warning('ETH GPIB FFT Not available xisted card:')
-                        event1.set()
-                        raise CommunicationError
 
+                        if self.eth_gpib2_cntr>1:
+                            try:
+                                self.card.close()
+                            except:
+                                app.kernel().app.logger.warning('ETH GPIB FFT Not available xisted card:')
+                            event1.set()
+                            raise CommunicationError
+                        else:
+                            time.sleep(15)
+                            self.eth_gpib2_cntr=+1
+                            self.query(string_qr)
                     try:
                         self.card.close()
                     except:

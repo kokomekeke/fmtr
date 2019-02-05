@@ -373,47 +373,59 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             _start = datetime.datetime.now()
             # 3sec adat kiolvasas
 
+            i_read=0
 
-            trace = self.query_instance('REQDT')  # todo only for same instrument
-            print('trac read from inst:'+str(trace))
+            while(i_read<10):
+                trace = self.query_instance('REQDT')  # todo only for same instrument
+                print('trac read from inst:'+str(trace))
 
-            #trac = trace.split(' ')[1]
-            print('trace split.......: ', trace)
+                #trac = trace.split(' ')[1]
+                print('trace split.......: ', trace)
 
-            # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
-            trac_elem = trace.split(',')
-            print('trac len..........: ' + str(len(trac_elem)))
-            #print('trac elements max.....: ' + str(max(trac_elem)+120))
-            self.no_val = len(trac_elem)
-            trac = ""
-            for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
-                # print('zero samp:'+str(trac_elem[0]))
-                # print('end samp:' + str(trac_elem[799]))
-                try:
-                    act_elem = float(trac_elem[i_err_handle])
-                    if i_err_handle == 0:
-                        trac = str(act_elem)
-                    else:
-                        trac = trac + ',' + str(act_elem)
-                except (ValueError):
-                    # print('occured a value or index error')
-                    self.logger.warning('occured a value error with element:' + str(trac_elem[i_err_handle]))
-                    act_elem = float('-100.02E+00')
-                    if i_err_handle == 1:
-                        trac = str(act_elem)
-                    else:
-                        trac = trac + ',' + str(act_elem)
+                # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
+                trac_elem = trace.split(',')
+                print('trac len..........: ' + str(len(trac_elem)))
+                #print('trac elements max.....: ' + str(max(trac_elem)+120))
+                self.no_val = len(trac_elem)
+                trac = ""
+                for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
+                    # print('zero samp:'+str(trac_elem[0]))
+                    # print('end samp:' + str(trac_elem[799]))
+                    try:
+                        act_elem = float(trac_elem[i_err_handle])
+                        if i_err_handle == 0:
+                            trac = str(act_elem)
+                        else:
+                            trac = trac + ',' + str(act_elem)
+                    except (ValueError):
+                        # print('occured a value or index error')
+                        self.logger.warning('occured a value error with element:' + str(trac_elem[i_err_handle]))
+                        act_elem = float('-100.02E+00')
+                        if i_err_handle == 1:
+                            trac = str(act_elem)
+                        else:
+                            trac = trac + ',' + str(act_elem)
 
-            # print('trac len before parse:' + str((trac)))
+                    # print('trac len before parse:' + str((trac)))
 
-            spectrum_array =  fft_calculations_instance.parse_trace(trac)
+                    spectrum_array =  fft_calculations_instance.parse_trace(trac)
 
-            # print('trac len after parse:' + str(len(spectrum_array)))
+                    # print('trac len after parse:' + str(len(spectrum_array)))
 
-            if float(min(spectrum_array)) < -800:
-                self.logger.warning('occured instrument error during readout')
-                self.logger.info('ESMB-FFT-FREQ invalid spectrum')
-                raise MeasureException
+                if float(min(spectrum_array)) < -800:
+                        self.logger.warning('occured instrument error during readout')
+                        self.logger.info('ESMB-FFT-FREQ final invalid spectrum')
+                        #print('not valid spectr fft'+str(spectrum_array))
+                        if i_read>5:
+                            #print('Raise meas exc in fft')
+                            raise MeasureException
+                        else:
+                            i_read += 1
+                            #print('step in fft')
+                            time.sleep(30)
+                else:
+                    #print('Break in fft')
+                    break
 
 
             self.spectrum_array_old=spectrum_array

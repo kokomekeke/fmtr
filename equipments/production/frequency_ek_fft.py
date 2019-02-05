@@ -309,52 +309,59 @@ class EquipmentFrequencyEKFFT(Equipment):
 
             _start = datetime.datetime.now()
             # 3sec adat kiolvasas
+            i_read=0
+            while(i_read<10):
+                trac = self.query_instance('REQDT')  # todo only for same instrument
 
 
-            trac = self.query_instance('REQDT')  # todo only for same instrument
 
+                print('ek_fft trac:'+str(trac))
+                trac = trac.split(' ')[1]
+                print('trac..........: ', trac)
+                # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
+                trac_elem = trac.split(',')
+                print('trac len:' + str(len(trac_elem)))
+                print('trac elements:' + str(trac_elem))
+                self.no_val = len(trac_elem)
+                trac = ""
 
+                #self.normalization_level = format(str((self.ek_instance.query('A00L?')).split('\nL')[1]))
+                self.compensation_level=self.ek_module.compensation_level
 
-            print('ek_fft trac:'+str(trac))
-            trac = trac.split(' ')[1]
-            print('trac..........: ', trac)
-            # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
-            trac_elem = trac.split(',')
-            print('trac len:' + str(len(trac_elem)))
-            print('trac elements:' + str(trac_elem))
-            self.no_val = len(trac_elem)
-            trac = ""
+                self.normalization_level=self.compensation_level
+                self.logger.info('EK-FFT-FS occured normaization lev;' + str(self.normalization_level))
 
-            #self.normalization_level = format(str((self.ek_instance.query('A00L?')).split('\nL')[1]))
-            self.compensation_level=self.ek_module.compensation_level
+                #self.logger.error('EK-FFT occured ek freq;' +self.ek_instance.query('A00F?'))
 
-            self.normalization_level=self.compensation_level
-            self.logger.info('EK-FFT-FS occured normaization lev;' + str(self.normalization_level))
+                for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
+                    try:
+                        act_elem = (float(trac_elem[i_err_handle]))
+                        if i_err_handle == 0:
+                            trac = str(act_elem)
+                        else:
+                            trac = trac + ',' + str(act_elem)
+                    except (ValueError):
+                        # print('occured a value or index error')
+                        self.logger.warning('occured a value error with element:' + str(trac_elem[i_err_handle]))
+                        act_elem = float('-100.02E+00')
+                        if i_err_handle == 1:
+                            trac = str(act_elem)
+                        else:
+                            trac = trac + ',' + str(act_elem)
 
-            #self.logger.error('EK-FFT occured ek freq;' +self.ek_instance.query('A00F?'))
+                spectrum_array = fft_calculations_instance.parse_trace(trac)
 
-            for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
-                try:
-                    act_elem = (float(trac_elem[i_err_handle]))
-                    if i_err_handle == 0:
-                        trac = str(act_elem)
+                if float(min(spectrum_array)) < -800:
+                    self.logger.warning('occured instrument error during readout')
+                    self.logger.info('ESMB-FFT-FREQ final invalid spectrum')
+                    if i_read > 5:
+                        raise MeasureException
                     else:
-                        trac = trac + ',' + str(act_elem)
-                except (ValueError):
-                    # print('occured a value or index error')
-                    self.logger.warning('occured a value error with element:' + str(trac_elem[i_err_handle]))
-                    act_elem = float('-100.02E+00')
-                    if i_err_handle == 1:
-                        trac = str(act_elem)
-                    else:
-                        trac = trac + ',' + str(act_elem)
-
-            spectrum_array = fft_calculations_instance.parse_trace(trac)
-
-            if float(spectrum_array[1]) < -800:
-                # ha nagyon nem jo a spektrum loggoljuk az esemenyt
-                self.logger.info('EK-FFT-FREQ invalid spectrum')
-                raise MeasureException
+                        i_read += 1
+                        time.sleep(30)
+                else:
+                    #spectr is valid
+                    break
 
             self.spectrum_array_old = spectrum_array
             self.count += 1
