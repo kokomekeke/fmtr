@@ -61,11 +61,12 @@ class QueueHandler(LoggableMixin):
         # current_app.logger.info("Execute worker for queue %s" % self.measure_name)
         while True:
             if len(self.queue):
-                #print('curr meas name:'+str(self.measure_name), len(self.queue), self.queue)
+                print('curr meas name:'+str(self.measure_name), len(self.queue), self.queue)
                 
                 job = self.queue.pop()
                 self.emit_queue_change(socketio=kernel.socketio)
                 # print("pre run job")
+
                 self.run_job(job)
 
             # DEBUG
@@ -89,7 +90,8 @@ class QueueHandler(LoggableMixin):
                 'schedule_id': schedule_id,
                 'schedule': schedule_db,
                 'measure_data': measure_data,
-                'run_type': run_type
+                'run_type': run_type,
+                'equipment_name': equipment.name
             })
             #TODO before should be have some process_quque_x
             self.emit_queue_change(socketio=kernel.socketio)
@@ -107,17 +109,21 @@ class QueueHandler(LoggableMixin):
         #print('act runnable que:'+str(self.measure_name))
 
         with app.flask_app.app_context():
-            schedule_id=((job['schedule_id']))
-            schedule_db = db_session.query(Schedule).get(int(schedule_id))
+            try:
+                schedule_id=((job['schedule_id']))
+                schedule_db = db_session.query(Schedule).get(int(schedule_id))
 
-            eq_id=((schedule_db.equipment_id))
-            equipment_db = db_session.query(Equipment).get(int(eq_id))
-            eq_name=str(equipment_db.slug)
+                eq_id=((schedule_db.equipment_id))
+                equipment_db = db_session.query(Equipment).get(int(eq_id)) #TODO occured none type
+                eq_name=str(equipment_db.slug)
 
-            self.measure = kernel.service(eq_name)
+                self.measure = kernel.service(eq_name)
 
-            self.running_job = job
-            self.emit_queue_change(socketio=kernel.socketio)
+                self.running_job = job
+                self.emit_queue_change(socketio=kernel.socketio)
+            except AttributeError:
+                self.logger.error('ERROR in args')
+                raise MeasureException
 
             play_alert("measure-sound.wav")
 
@@ -204,9 +210,9 @@ class QueueHandler(LoggableMixin):
         time.sleep(0.2)
         self.logger.debug("Queue emitted to Socket: \n JOB: %s \n EMIT_QUEUE: %s" % (str(self.run_job),
                                                                                      str(emit_queue)))
-
-        if self.running_job and not isinstance(self.running_job["schedule"], dict):
-            self.running_job["schedule"] = self.running_job["schedule"].to_json()
+        # FIXME: Elvileg nem kell, de ennek utánna kell még járni
+        # if self.running_job and not isinstance(self.running_job["schedule"], dict):
+        #    self.running_job["schedule"] = self.running_job["schedule"].to_json()
         socket.emit('process_queue_' + str(self.que_id), dict(
             running_job=self.running_job,
             queue=emit_queue,

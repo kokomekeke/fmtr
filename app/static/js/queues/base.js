@@ -19,6 +19,7 @@ class QueueWidget {
                   <div class="card-header">Mérési sor</div>
                     <table class="table table-striped table-hover">
                         <thead>
+                            <th>Eszköz</th>
                             <th>Mérés</th>
                             <th>Típus</th>
                             <th>Státusz</th>
@@ -65,8 +66,10 @@ class QueueWidget {
         */
 
         console.debug('Queue update', priority, run_type, status, job, creator.username);
+        console.log(job);
         let start_date = new Date(job.schedule.start_date);
         return `<tr>
+                    <td>${job.equipment_name}</td>
                     <td>${job.measure_name}</td>
                     <td>${(run_type=='immediate'?'Manual':'Scheduled')}</td>
                     <td>
@@ -74,7 +77,8 @@ class QueueWidget {
                     </td>
 			        <td>${creator.username}</td>
 			        <td>
-			            <a onclick="queue.handleJobKill('+job.schedule.id+')" class="btn sgx-btn-blue btn-xs">
+			            
+			            <a onclick="queue.handleJobKill(`+job.schedule.id+`)" class="btn sgx-btn-blue btn-xs">
 			                Leállít
 			            </a>
 			        </td>

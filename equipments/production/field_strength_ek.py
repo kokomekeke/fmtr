@@ -11,19 +11,22 @@ from app.exceptions import CommunicationError
 @kernel.service_decorator('field_strength_ek_eq')
 class EquipmentFieldStrengthEK(Equipment):
 
+    compensation_level=0
+
     def config(self, parameters):
         self.check_parameters([
-            "frequency_f",
+            "receiver_frequency_f",
             "meas_time_f",
             "bw_f",
             "dem_f",
             "serial_args",
-            "port_f"
+            "port_ek_f"
         ], parameters)
 
 
 
-        frequency = int(parameters['frequency_f'])
+        frequency = int(parameters['receiver_frequency_f'])
+        print('curr used freq in ek:'+str(frequency))
         meas_time = float(parameters['meas_time_f'])
         bw = int(parameters['bw_f'])
         dem = str(parameters['dem_f'])
@@ -64,7 +67,7 @@ class EquipmentFieldStrengthEK(Equipment):
             self.data_bits=8
 
 
-        port=str(parameters['port_f'])
+        port=str(parameters['port_ek_f'])
 
 
         visa_resource_address = self.resolve_serial_address_platform_independent(address_part=port)
@@ -91,19 +94,23 @@ class EquipmentFieldStrengthEK(Equipment):
 
             # set to AGC to setup the measured level
             self.write_instance('A00R0')
+            time.sleep(0.2)
             # print('erre atall'+str(self.query_instance('A00R?')))
 
             print('ek frei:' + str(frequency))
             self.write_instance('A00F' + str(frequency))
+            time.sleep(0.2)
             # try:
             #     print('eq freq', self.query_instance(('A00F?')))
             # except IOError:
             #     print("error in querying instance")
             # itt miert irjuk ki ujra az AGC modot?
             self.write_instance('A00R0')
+            time.sleep(0.2)
             self.write_instance('A00DWC' + str(meas_time))
             # ezt a szunetet miert irjuk ki? nem okoz ez valami ismeretlen parancs valaszt?
-            self.write_instance(" ")
+            #self.write_instance(" ")
+            time.sleep(0.2)
 
             # set demodulation mode
             if dem == "AM":
@@ -114,37 +121,41 @@ class EquipmentFieldStrengthEK(Equipment):
                 self.instance.write('A00I3')
             if dem == "USB":
                 self.instance.write('A00I2')
+            time.sleep(0.2)
 
             """ Itt állítjuk be a sávszéleséget. """
             self.write_instance('A00W' + str(bw))
+            time.sleep(0.2)
+            #self.instance.write('A00IF1,1,12000')  # set IF Frequ to 12KHz
 
             # itt harmadszor irjuk ki az AGC modot, tenyleg kell ennyiszer?
             self.instance.write('A00R0')  # set the receiver to AGC
-
+            time.sleep(0.2)
             print('EK895REC: start the measurement')
             # start the measurement
             self.write_instance('A00STC')
+            time.sleep(0.2)
             self.write_instance('ACO')
 
             i = 0
             while (i <= 100):
                 try:
                     raw_level = str((self.instance.query('A00L?')))
-                    print('raw level:' + str(raw_level))
+                    #print('raw level:' + str(raw_level))
                     raw_level.split()
-                    self.compensation_level = raw_level.strip('\nL')
+                    self.compensation_level = int(raw_level.strip('\nL'))
                     print('curr comp lev:' + str(self.compensation_level))
-                    if raw_level == '\nP0' or raw_level == '\nP1':
+                    #if raw_level == '\nP0' or raw_level == '\nP1':
 
-                        self.logger.info('EK seral req fail')
-                    elif i == 100:
+                    #self.logger.info('EK seral req fail')
+                    if i == 100:
                         self.compensation_level = 0
                         self.logger.info('EK seral req achieved lev')
                         break
                     else:
-                        break
-                except UnicodeDecodeError:
-                    self.logger.info('EK serial problem')
+                        break #if there is no error it finish the cycling
+                except Exception as ex:
+                    self.logger.info('EK serial problem during level req:'+str(ex))
                 i += 1
                 time.sleep(0.01)
 
@@ -152,9 +163,11 @@ class EquipmentFieldStrengthEK(Equipment):
             measurement = int(self.compensation_level)
 
 
-            # print('ez a dgc szintje' + str(measurement))
+            print('ez a comp level' + str(measurement))
             # measurement=10
             self.instance.write('A00R2')  # set to DGC
+
+            time.sleep(0.2)
 
             self.instance.write('A00D' + str(int(measurement)-6))
         except CommunicationError:
@@ -169,15 +182,15 @@ class EquipmentFieldStrengthEK(Equipment):
 
         print('begin ek measure')
 
-        self.check_parameters(["frequency_f", "meas_time_f", "bw_f", "dem_f", "port_f", "interval", "period"],
+        self.check_parameters(["receiver_frequency_f", "meas_time_f", "bw_f", "dem_f", "port_ek_f", "interval", "period"],
                               parameters)
 
         print('begin ek measure after check')
-        port = str(parameters['port_f'])
+        port = str(parameters['port_ek_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
         print('ek measure port:' + str(port))
-        port = str(parameters['port_f'])
+        port = str(parameters['port_ek_f'])
 
         #port='ASRL/dev/ttyS1' #TODO ez mukodik a deployment gepen
         # port = 'ASRL1'  # TODO ez mukodik sim/yaml el windows ban
@@ -226,21 +239,22 @@ class EquipmentFieldStrengthEK(Equipment):
                 while (i <= 100):
                     try:
                         raw_level = str((self.instance.query('A00L?')))
-                        print('raw level:' + str(raw_level))
+                        # print('raw level:' + str(raw_level))
                         raw_level.split()
-                        self.compensation_level = raw_level.strip('\nL')
+                        self.compensation_level = int(raw_level.strip('\nL'))
                         print('curr comp lev:' + str(self.compensation_level))
-                        if raw_level == '\nP0' or raw_level == '\nP1':
+                        # if raw_level == '\nP0' or raw_level == '\nP1':
 
-                            self.logger.info('EK seral req fail')
-                        elif i == 100:
+                        # self.logger.info('EK seral req fail')
+                        if i == 100:
                             self.compensation_level = 0
                             self.logger.info('EK seral req achieved lev')
                             break
                         else:
-                            break
-                    except UnicodeDecodeError:
-                        self.logger.info('EK serial problem')
+                            break  # if there is no error it finish the cycling
+                    except Exception as ex:
+                        self.compensation_level = 0
+                        self.logger.info('EK serial problem during level req:' + str(ex))
                     i += 1
                     time.sleep(0.01)
 

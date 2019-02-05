@@ -80,7 +80,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
 
     @property
     def horizontal_title(self):
-        return 'Frekvencia'
+        return 'Frekvencia [Hz]'
 
     @property
     def vertical_title(self):
@@ -369,7 +369,14 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
                                                     antenna=antenna)
 
+        #print('esmb fft corr header map:' + str(header_map))
         # header_map['antenna']['value'] = antenna.name
+        header_map['frequency_f']['value'] = str(header_map['frequency_f']['value']) + " Hz"
+        header_map['span_f']['value'] = str(header_map['span_f']['value']) + " Hz"
+        header_map['bw_f']['value'] = str(header_map['bw_f']['value']) + " Hz"
+        header_map['meas_time_f']['value'] = str(header_map['meas_time_f']['value']) + " ms"
+        header_map['obw']['value'] = str(header_map['obw']['value']) + " %"
+        header_map['interval']['value'] = str(header_map['interval']['value']) + " s"
 
         return header_map
 

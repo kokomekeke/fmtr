@@ -93,7 +93,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 esmb_ip_addr,
                 write_termination='\n', read_termination='\n')
 
-            self.esmb_instance.timeout=1000
+            self.esmb_instance.timeout=10000
 
             ref_osc = str(self.esmb_instance.query('ROSC:SOUR?'))
             ref_osc = str(ref_osc[0] + ref_osc[1] + ref_osc[2])
@@ -135,7 +135,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             print('curr esmb meas level: ' + str(self.esmb_lev) + ' dBuV')
 
             # self.instance.timeout = 5000 #tmo in ms
-            self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
+            self.instance.timeout = 20000  # tmo in ms szerintem 2sec boven eleg...
 
             # self.instance.write('SRQ1')
             # time.sleep(0.5)
@@ -286,8 +286,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                                                                     write_termination='\n',
                                                                     read_termination='\n')
 
-            self.instance.timeout=10
-            self.esmb_instance.timeout=10
+            self.instance.timeout=10000
+            self.esmb_instance.timeout=10000
 
             fft_calculations_instance = fft_func.Fft_functions()
 
@@ -298,6 +298,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 self.amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
             else:
                 self.amp_k_fact = 0
+
+            print('CURR amp k fact:'+str(self.amp_k_fact))
 
 
             #self.write_instance('DEL2') #cr+lf+eoi (1-LF) delimiter can be use
@@ -329,15 +331,15 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             # fft_delay = fft_delay+int(avg_no)
             # fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
             try:
-                self.no_val = int(self.instance.query('REQDTN'))
+                self.no_val = int(self.instance.query('REQDTN').strip('REQDTN\r'))
             except Exception as ex:
                 self.no_val=800
                 self.logger.error('ESMB-FFT-FS occured error in data num req;'+str(ex))
             print('queried number of values: ' + str(self.no_val))
             # self.logger.debug('queried number of values: ', str(self.no_val))
 
-            fft_delay = int(self.no_val / self.span) + 1
-            self.delay_blocking(fft_delay, "MEASURE")
+            fft_delay = float(self.no_val / self.span) + 1
+            self.delay_blocking(int(fft_delay*1.5), "MEASURE")
             self.delay_blocking(self.avg_no, "AVERAGE")
             self.delay_non_blocking(10.0, "READOUT")
 
@@ -361,7 +363,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
             trac_elem = trac.split(',')
             print('trac len..........: ' + str(len(trac_elem)))
-            print('trac elements.....: ' + str(trac_elem))
+            #print('trac elements max.....: ' + str(max(trac_elem)+120))
             self.no_val = len(trac_elem)
             trac = ""
             for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
@@ -410,6 +412,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
             self.highest = fft_calculations_instance.calculate_highest_level_parabolic(120 + float(self.k_fact)+float(self.amp_k_fact)+float(self.mixer_fact), 0, spectrum_array, self.start_freq,       self.span)
             # self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.esmb_freq),s
+            #self.highest['seek_freq']=round(self.highest['seek_freq'], 3)
 
             # print("curr esmb level:" + str(self.esmb_measure))
             # print('curr esmb kfact:' + str(self.k_fact))

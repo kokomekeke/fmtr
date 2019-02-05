@@ -84,11 +84,11 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
 
     @property
     def horizontal_title(self):
-        return 'Frekvencia'
+        return 'Frekvencia [Hz]'
 
     @property
     def vertical_title(self):
-        return 'Térerősség [dBuV/m]'
+        return 'Térerősség [dBuV]'
 
     @property
     def presentation(self):
@@ -127,7 +127,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         self.additional_inst_id = 5  # Additional eq address
         additional_eq_db = db_session.query(Equipment_db).get(int(self.additional_inst_id))  #
 
-        self.equipment_params['port_f'] = db_session.query(Equipment_db).get(additional_eq_db.id).peeled_addr
+        self.equipment_params['port_ek_f'] = db_session.query(Equipment_db).get(additional_eq_db.id).peeled_addr
         self.equipment_params['serial_args'] = additional_eq_db.port
         try:
             self.equipment_params['ch_selector_f'] = self.config['ch_selector_f']
@@ -355,8 +355,17 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
                                                     antenna=antenna)
 
+        #print('ek fft corr header map:' + str(header_map))
         # header_map['antenna']['value'] = antenna.name
+        header_map['frequency_f']['value'] = str(header_map['frequency_f']['value']) + " Hz"
+        header_map['span_f']['value'] = str(header_map['span_f']['value']) + " Hz"
+        header_map['bw_f']['value'] = str(header_map['bw_f']['value']) + " Hz"
+        header_map['meas_time_f']['value'] = str(header_map['meas_time_f']['value']) + " ms"
+        header_map['obw']['value'] = str(header_map['obw']['value']) + " %"
+        header_map['interval']['value'] = str(header_map['interval']['value']) + " s"
+        header_map['delay_time']['value'] = str(header_map['delay_time']['value']) + " s"
 
+        header_map['level_units']['value'] = "dBuV"
         return header_map
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):

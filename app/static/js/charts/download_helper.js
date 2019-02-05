@@ -1,0 +1,21 @@
+function downloadCanvas(canvas, keepTransparency, filename) {
+    let tempCanvas = document.createElement("canvas");
+    tempCanvas.width = canvas.width;
+    tempCanvas.height = canvas.height;
+
+    let tempCanvasContext = tempCanvas.getContext("2d");
+    if (!keepTransparency) {
+        tempCanvasContext.fillStyle = "#ffffff";
+        tempCanvasContext.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+    }
+
+    let tempImage = document.createElement("img");
+    tempImage.onload = function() {
+        tempCanvasContext.drawImage(tempImage, 0, 0);
+        let tempLink = document.createElement("a");
+        tempLink.setAttribute("download", filename);
+        tempLink.href = tempCanvas.toDataURL("image/png");
+        tempLink.click();
+    };
+    tempImage.src = canvas.toDataURL("image/png");
+}
