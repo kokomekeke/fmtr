@@ -149,7 +149,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.write_instance('DEL2')  # cr+lf+eoi (1-LF) delimiter can be use
             time.sleep(2)
             # delay 2.5sec
-            self.instance.write('STOP\C')  # ha esetleg menne valami a futo meres leallitasa
+            self.instance.write('STOP/C')  # ha esetleg menne valami a futo meres leallitasa
             time.sleep(2)
             self.instance.write('MSPECTRM')
             time.sleep(2)

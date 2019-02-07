@@ -151,7 +151,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             time.sleep(1)
 
             # delay 2.5sec
-            self.instance.write('STOP\C') # ha esetleg menne valami a futo meres leallitasa
+            self.instance.write('STOP/C') # ha esetleg menne valami a futo meres leallitasa
             time.sleep(2)
             self.instance.write('MSPECTRM')
             time.sleep(2)
