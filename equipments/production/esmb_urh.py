@@ -43,7 +43,7 @@ class EquipmentEsmbURH(Equipment):
             rotator_module.config(parameters)
 
 
-        self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
+        self.instance = self.resource_manager.open_resource(ip_addr,
                                                             write_termination='\n', read_termination='\n')
         print('addressing' + str(ip_addr))
         self.write_instance('FREQ ' + str(frequency) + ' HZ')
@@ -69,7 +69,7 @@ class EquipmentEsmbURH(Equipment):
         period = int(parameters["period"])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
+            self.instance = self.resource_manager.open_resource(ip_addr,
                                                                 write_termination='\n', read_termination='\n')
 
             # choose the required measure mode

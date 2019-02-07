@@ -12,7 +12,7 @@ class EquipmentURHBandMeasureHP(Equipment):
     obw_data = dict()
     def config(self, parameters):
 
-        #print('hp actual parameters:' + str(parameters))
+        print('hp actual parameters:' + str(parameters))
 
         self.check_parameters(["start_f", "stop_f", "gpib_addr_f", "det_f", "rbw_f", "rbw_vbw_f", "ref_level_f",
                                "tracemode_f", "inp_att_f", "sweep_time", "no_val_f"], parameters)
@@ -20,6 +20,8 @@ class EquipmentURHBandMeasureHP(Equipment):
         start_freq = float(parameters['start_f'])
         stop_freq = float(parameters['stop_f'])
         gpib_addr = str(parameters['gpib_addr_f'])
+
+        print('curr gpib addr:'+str(gpib_addr))
         mode = (parameters['tracemode_f'])
         inp_att = str(parameters['inp_att_f'])
         rot_req = (parameters['rot_req_f'])
@@ -37,13 +39,13 @@ class EquipmentURHBandMeasureHP(Equipment):
             rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
             rotator_module.config(parameters)
 
-        miki_module = miki_selector.EquipmentMikiSELECTOR()
+        miki_module = miki_selector.EquipmentMikiSELECTOR() #TODO need addr
         miki_module.config(parameters)
 
-        adam_module=adam_relay.EquipmentAdamRELAY()
+        adam_module=adam_relay.EquipmentAdamRELAY() #TODO need addr
         adam_module.config(parameters)
 
-        self.instance = self.resource_manager.open_resource('GPIB3::' + gpib_addr + '::INSTR', write_termination='\n',
+        self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
                                                             read_termination='\n')
         self.instance.timeout = 2000000
 
@@ -142,7 +144,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         period = int(parameters["period"])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB3::' + gpib_addr + '::INSTR',
+            self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                 write_termination='\n', read_termination='\n')
 
         #print('agilent almost ready')

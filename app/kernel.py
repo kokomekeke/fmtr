@@ -2,7 +2,7 @@ import glob
 import logging
 import signal
 
-from sqltap.wsgi import SQLTapMiddleware
+#from sqltap.wsgi import SQLTapMiddleware
 from app.middlewares import StaticMiddleware
 
 import sys
@@ -697,7 +697,7 @@ class Server(Kernel, Command):
 
 
             que_id_start=1
-            self.max_que_id=6
+            self.max_que_id=15
 
             for que_id in range(que_id_start, int(self.max_que_id)+1, 1): #here we set the number of the queues
 
@@ -712,7 +712,7 @@ class Server(Kernel, Command):
                 queue_handler.start_worker()
 
                 self.register_service('queue_handler_' + str(que_id), queue_handler)
-                #print('put into que handler:'+'id:'+str(que_id))
+                print('put into que handler:'+'id:'+str(que_id))
 
         except BaseException as ex:
             traceback.print_exc()
@@ -827,7 +827,7 @@ class Server(Kernel, Command):
         """
         Debug Tool for SQL Query-s
         """
-        self.app.wsgi_app = SQLTapMiddleware(self.app.wsgi_app)
+        #self.app.wsgi_app = SQLTapMiddleware(self.app.wsgi_app)
 
 
     @staticmethod

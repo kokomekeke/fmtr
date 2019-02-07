@@ -297,6 +297,7 @@ class Scheduler:
         with app.kernel().app.app_context():
             equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).first()
             que_id = str(equipment.que_id)
+            #que_id='11' #TODO not
 
         app.kernel().app.logger.info(
             "Scheduler queueing job for schedule[%s], measure '%s' on equipment '%s' with que id '%s'" % (
@@ -305,6 +306,7 @@ class Scheduler:
                 eq_name,
                 que_id
             ))
+        print('curr queue id:'+str(que_id)+'eq name :'+str(eq_name))
         queue_handler = app.kernel().service('queue_handler_' + str(que_id))  # type: QueueHandler
 
         queue_handler.add_job(
