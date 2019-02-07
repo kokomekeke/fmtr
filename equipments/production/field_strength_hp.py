@@ -30,7 +30,7 @@ class EquipmentFieldStrengthHP(Equipment):
         mode = (parameters['tracemode_f'])
         inp_att = str(parameters['inp_att_f'])
         # self.sweep_time = str(parameters['self.sweep_time_f'])
-        #self.sweep_time = int(parameters["period"])
+        self.sweep_time = int(parameters["period"])
 
         resolution = float(parameters['rbw_f'])
         vbw_rbw = str(parameters['rbw_vbw_f'])
@@ -57,6 +57,7 @@ class EquipmentFieldStrengthHP(Equipment):
             #print('TRA in hp:'+str(trac))
 
             self.write_instance('ST 1 s')
+            self.write_instance('ST '+str(self.sweep_time)+' s')
 
             start_freq = start_freq / 1000  # start freq in kHz
             if start_freq < 1000:
@@ -170,7 +171,7 @@ class EquipmentFieldStrengthHP(Equipment):
             try:
                 
 
-                time.sleep(2 * float(self.sweep_time))
+                time.sleep(float(self.sweep_time))
 
                 print('BEGIN to request TRA?:')
                 trac=str(self.query_instance('TRA?'))

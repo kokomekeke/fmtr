@@ -191,8 +191,8 @@ class EquipmentFftFrequencyCorr(Equipment):
 
             # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
             # time.sleep(0.5)
-            # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
-            self.instance.write('STOP')
+            self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
+            #self.instance.write('STOP')
             time.sleep(2)
             self.instance.write('MSPECTRM')
             time.sleep(0.5)
