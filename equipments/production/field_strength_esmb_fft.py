@@ -415,13 +415,13 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 if float(min(spectrum_array)) < -800:
                         self.logger.warning('occured instrument error during readout')
                         self.logger.info('ESMB-FFT-FREQ final invalid spectrum')
-                        #print('not valid spectr fft'+str(spectrum_array))
-                        if i_read>5:
-                            #print('Raise meas exc in fft')
+                        print('not valid spectr fft'+str(spectrum_array))
+                        if i_read>8:
+                            print('Raise meas exc in fft')
                             raise MeasureException
                         else:
                             i_read += 1
-                            #print('step in fft')
+                            print('step in fft')
                             time.sleep(30)
                 else:
                     #print('Break in fft')

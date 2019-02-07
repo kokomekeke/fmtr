@@ -141,11 +141,13 @@ class QueueHandler(LoggableMixin):
 
                 self.log_event(message='Mérési hiba: %s' % str(e))
             except OpenError as ex:
+                self.logger.error('QUEUEHANDLER hiba:'+str(ex))
                 self.measure.set_working(False)
                 self.log_event(message=str(ex),
                                equipment_id=equipment_db.id,
                                measure_id=schedule_db.measure.id)
             except CommunicationError as ex:
+                self.logger.error('QUEUEHANDLER hiba:'+str(ex))
                 self.measure.set_working(False)
                 self.log_event(message=str(ex),
                                equipment_id=equipment_db.id,

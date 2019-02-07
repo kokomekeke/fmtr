@@ -118,7 +118,7 @@ class IsWorkingDataAccessObject:
 
 
 class IsWorking:
-    REFRESH_INTERVAL = 0.3
+    REFRESH_INTERVAL = 1
     INSTRUMENT_REFRESH_INTERVAL = 20
 
     def __init__(self, app=None):
