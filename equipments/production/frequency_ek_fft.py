@@ -310,7 +310,7 @@ class EquipmentFrequencyEKFFT(Equipment):
             _start = datetime.datetime.now()
             # 3sec adat kiolvasas
             i_read=0
-            while(i_read<10):
+            while(i_read<30):
                 trac = self.query_instance('REQDT')  # todo only for same instrument
 
 
@@ -354,9 +354,10 @@ class EquipmentFrequencyEKFFT(Equipment):
                 if float(min(spectrum_array)) < -800:
                     self.logger.warning('occured instrument error during readout')
                     self.logger.info('ESMB-FFT-FREQ final invalid spectrum')
-                    if i_read > 5:
+                    if i_read > 28:
                         raise MeasureException
                     else:
+                        self.delay_non_blocking(30.0, "READOUT")
                         i_read += 1
                         time.sleep(30)
                 else:

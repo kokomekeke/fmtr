@@ -366,7 +366,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             # 3sec adat kiolvasas
 
             i_read=0
-            while(i_read<10):
+            while(i_read<30):
 
                 trace = self.query_instance('REQDT')  # todo only for same instrument
 
@@ -408,11 +408,12 @@ class EquipmentFftFrequencyCorr(Equipment):
                 if float(min(spectrum_array)) < -800:
                     self.logger.warning('occured instrument error during readout')
                     self.logger.info('ESMB-FFT-FREQ final invalid spectrum')
-                    if i_read > 5:
+                    if i_read > 28:
                         raise MeasureException
                     else:
+                        self.delay_non_blocking(60.0, "READOUT")
                         i_read += 1
-                        time.sleep(30)
+                        time.sleep(60)
                 else:
                     break
                 # print('trac len after parse:' + str(len(spectrum_array)))
