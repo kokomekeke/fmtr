@@ -375,7 +375,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
             i_read=0
 
-            while(i_read<10):
+            while(i_read<30):
                 trace = self.query_instance('REQDT')  # todo only for same instrument
                 print('trac read from inst:'+str(trace))
 
@@ -416,10 +416,11 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                         self.logger.warning('occured instrument error during readout')
                         self.logger.info('ESMB-FFT-FREQ final invalid spectrum')
                         print('not valid spectr fft'+str(spectrum_array))
-                        if i_read>8:
+                        if i_read>28:
                             print('Raise meas exc in fft')
                             raise MeasureException
                         else:
+                            self.delay_non_blocking(30.0, "READOUT")
                             i_read += 1
                             print('step in fft')
                             time.sleep(30)
