@@ -108,7 +108,7 @@ class QueueHandler(LoggableMixin):
 
         # TODO request eq_name from schedule db, by schedule_id
         #print('act runnable que:'+str(self.measure_name))
-        que_error=False
+        self.que_error=False
 
         with app.flask_app.app_context():
 
@@ -128,13 +128,13 @@ class QueueHandler(LoggableMixin):
                 self.logger.error('ERROR in args')
                 self.running_job = None
                 self.emit_queue_change(socketio=kernel.socketio)
-                que_error=True
+                self.que_error=True
                 #raise MeasureException #we should forget it
 
 
             play_alert("measure-sound.wav")
 
-            if que_error == False:
+            if self.que_error == False:
                 try:
                     schedule_db = db_session.query(Schedule).get(int(job['schedule_id']))
                     self.measure.set_measure(schedule_db.measure)
