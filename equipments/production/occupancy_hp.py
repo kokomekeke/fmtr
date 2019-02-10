@@ -48,6 +48,9 @@ class EquipmentOccupancyHP(Equipment):
             #print('query instance')
 
             #self.write_instance('IP') #push reset
+            self.write_instance('CLS')
+
+            self.write_instance('RQS 4')
 
             #time.sleep(8)
             self.write_instance('ST AUTO')
@@ -113,13 +116,21 @@ class EquipmentOccupancyHP(Equipment):
 
             self.write_instance('RL 20')
             #TODO set RL proper
+            self.write_instance('MEASOFF')
+            # self.write_instance('CONTS')
+            self.write_instance('SNGLS')
+            self.write_instance('TS')
+            bef_srq = time.time()
+            self.instance.wait_for_srq()
+            aft_srq = time.time()
+            print('waiting time for srq:' + str(aft_srq - bef_srq))
 
             st_num = float(self.query_instance('ST?'))
             sweep_time = float(('%f' % st_num))
             #print('Sweep time1........:' + str(sweep_time))
 
             #varunk egy kicsit h biztosan valid spektrum legzyen a kepernyon
-            time.sleep(sweep_time)
+            #time.sleep(sweep_time)
 
 
             app.kernel().app.logger.warning("HP occupancy CONFIG took {} s"
@@ -167,6 +178,12 @@ class EquipmentOccupancyHP(Equipment):
         for x in range(0, (int(interval / period)+1)):
             start_time = time.time()
             try:
+
+                self.write_instance('TS')
+                bef_srq = time.time()
+                self.instance.wait_for_srq()
+                aft_srq = time.time()
+                print('waiting time for srq in occ:' + str(aft_srq - bef_srq))
                 self.write_instance('MKPK HI')
 
                 mk_lev = int(round(float(str(self.query_instance("MKA?"))), 0))
@@ -195,9 +212,16 @@ class EquipmentOccupancyHP(Equipment):
 
                 #print('curr resp trac:'+str(self.query_instance('TRA?')))
                 #TODO waiting for srq event
-                #self.wait_for_srq()
+                self.write_instance('MEASOFF')
+                # self.write_instance('CONTS')
+                self.write_instance('SNGLS')
+                self.write_instance('TS')
+                bef_srq = time.time()
+                self.instance.wait_for_srq()
+                aft_srq = time.time()
+                print('waiting time for srq in readout:' + str(aft_srq - bef_srq))
 
-                time.sleep(2*sweep_time)
+
 
 
                 trac = self.query_instance('TRA?')

@@ -48,6 +48,10 @@ class EquipmentFieldStrengthHP(Equipment):
 
             #print('BEGIN to request trac')
 
+            self.write_instance('CLS')
+
+            self.write_instance('RQS 4')
+
             self.write_instance('AUNITS DBM')
 
             self.write_instance('CLRW TRA') #clear tra before measure
@@ -56,7 +60,8 @@ class EquipmentFieldStrengthHP(Equipment):
 
             #print('TRA in hp:'+str(trac))
 
-            self.write_instance('ST 1 s')
+
+            #self.write_instance('ST 10 s')
             self.write_instance('ST '+str(self.sweep_time)+' s')
 
             start_freq = start_freq / 1000  # start freq in kHz
@@ -98,18 +103,25 @@ class EquipmentFieldStrengthHP(Equipment):
             else:
                 self.write_instance('CLRW TRA')
 
+            self.write_instance('INZ 50')
+
 
             self.write_instance('MEASOFF')
-            self.write_instance('CONTS')
-            self.write_instance('MKPK HI')
+            #self.write_instance('CONTS')
+            self.write_instance('SNGLS')
+            self.write_instance('TS')
+            bef_srq=time.time()
+            self.instance.wait_for_srq()
+            aft_srq=time.time()
+            print('waiting time for srq:'+str(aft_srq-bef_srq))
+            #self.write_instance('MKPK HI')
             # input impedance config to 50 OHm
-            self.write_instance('INZ 50')
 
             self.sweep_time = self.query_instance("ST?")
 
 
             print('st from cnfg:' + str(self.sweep_time))
-            time.sleep(2*float(self.sweep_time)) #before first cycle required to waiting for one clear trace
+            #time.sleep(2*float(self.sweep_time)) #before first cycle required to waiting for one clear trace
 
             self.write_instance('MKPK HI')
 
@@ -131,6 +143,8 @@ class EquipmentFieldStrengthHP(Equipment):
             else:
                 self.write_instance('AT 0')
                 self.attenuator = 0
+
+            time.sleep(2)
         
         except (OpenError, CommunicationError):
             #current_app.set_instrument_state(slug="field_strength_hp", state=-1)
@@ -169,9 +183,17 @@ class EquipmentFieldStrengthHP(Equipment):
 
             cyc_begin_time=time.time()
             try:
+                self.write_instance('MEASOFF')
+                # self.write_instance('CONTS')
+                self.write_instance('SNGLS')
+                self.write_instance('TS')
+                bef_srq = time.time()
+                self.instance.wait_for_srq()
+                aft_srq = time.time()
+                print('waiting time for srq in meas:' + str(aft_srq - bef_srq))
                 
 
-                time.sleep(float(self.sweep_time))
+                #time.sleep(float(self.sweep_time))
 
                 print('BEGIN to request TRA?:')
                 trac=str(self.query_instance('TRA?'))
