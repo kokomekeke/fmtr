@@ -156,6 +156,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     measureDataToDraw: {
                         type: String,
                         notify: true
+                    },
+
+                    measureUnitName: {
+                        type: String,
+                        notify: true
                     }
                 };
             }
@@ -182,7 +187,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     yAxes: [{
                         scaleLabel: {
                             display: true,
-                            labelString: this.get("additionalCalculationLabels." + this.get("measureDataToDraw")),
+                            labelString: this.get("additionalCalculationLabels." + this.get("measureDataToDraw")) + " (" + this.get("measureUnitName") + ")",
                         },
                     }],
                     xAxes: [{

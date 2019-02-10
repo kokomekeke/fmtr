@@ -80,7 +80,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
 
     @property
     def horizontal_title(self):
-        return 'Frekvencia'
+        return 'Frekvencia [Hz]'
 
     @property
     def vertical_title(self):
@@ -123,9 +123,9 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
 
         self.equipment_params['ip_addr_f'] = additional_eq_db.visa_addr
         try:
-            self.equipment_params['ch_selector_f'] = self.config['ch_selector_f']
+            self.equipment_params['ch_selector_f'] = 'A'#self.config['ch_selector_f']
         except:
-            self.equipment_params['ch_selector_f'] ='B'
+            self.equipment_params['ch_selector_f'] ='A'
 
         self.equipment_params['esmb_fft_mixer'] = GlobalVar.get(key='esmb_fft_mixer').value
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT

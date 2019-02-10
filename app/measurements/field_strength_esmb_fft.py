@@ -100,12 +100,18 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             run.measure.esmb_measure = db_session.query(Measure).get(run.measure.configuration['esmb_id'])
 
     @property
+    def additional_label(self):
+        #TODO returns smtg extra
+        return self.equipment_params['frequency_f']
+
+    @property
     def horizontal_title(self):
-        return 'Frekvencia'
+        return 'Frekvencia [Hz]'
 
     @property
     def vertical_title(self):
         return 'Térerősség [dBuV/m]'
+
 
     def apply_horizontal_axis(self, figurine):
         pass
@@ -152,9 +158,9 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.equipment_params['ip_addr_f'] = additional_eq_db.visa_addr
 
         try:
-            self.equipment_params['ch_selector_f'] = self.config['ch_selector_f']
+            self.equipment_params['ch_selector_f'] = 'A'#self.config['ch_selector_f']
         except:
-            self.equipment_params['ch_selector_f'] ='B'
+            self.equipment_params['ch_selector_f'] ='A'
         #print('act db:' + str(additional_eq_db))
 
         self.logger.info("full esmb fft config:" + str(self.config))
@@ -319,7 +325,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             left_freq=round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)) - self.equipment_params['esmb_fft_freq_error'],
             right_freq=round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)) - self.equipment_params['esmb_fft_freq_error'],
             obw=(round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)) - self.equipment_params['esmb_fft_freq_error'])-(round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)) - self.equipment_params['esmb_fft_freq_error']),
-            seek_freq=kwargs['seek_freq'],
+            seek_freq=round(kwargs['seek_freq'], 3),
             seek_level=kwargs['seek_level'],
         )
 

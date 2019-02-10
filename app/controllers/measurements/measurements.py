@@ -89,11 +89,17 @@ def after_all_requests(response):
 @blueprint.route("/timeseries/<int:measure_id>/", methods=['GET'])
 def timeseries(measure_id):
     measure_entity = db_session.query(Measure).get(measure_id)
+    first_measure_result = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(
+        MeasureRun.measure_id == measure_id
+    ).one_or_none()
     return render_template(
         'measurements/timeseries.html',
         measure=measure_entity,
         additionalCalculationLabels=json.dumps(LabelMap.get_labels("additional_calculations")),
-        measureDataToDraw=measurement_slug_timeseries_data[measure_entity.equipment.slug]
+        measureDataToDraw=measurement_slug_timeseries_data[measure_entity.equipment.slug],
+        measureUnitName=first_measure_result.additional_calculation_data(
+            measurement_slug_timeseries_data[measure_entity.equipment.slug]
+        ).split(" ")[-1]
     )
 
 

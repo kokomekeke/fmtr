@@ -7,6 +7,7 @@ from app.models import Equipment as Equipment_db, Measure
 class MeasureServiceFrequencyEKFFT(MeasureService):
     # Data calculation precision
     DATA_PRECISION = 6
+    ek_freq=0
 
     SHIFT_NUMBER = 120
     name = 'frequency_ek_fft'
@@ -89,12 +90,20 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
             run.measure.esmb_measure = db_session.query(Measure).get(run.measure.configuration['ek_id'])
 
     @property
+    def additional_label(self):
+        # TODO returns smtg extra
+        print('aval ek freq')
+        print('ek freq:'+str(self.config))
+        print('eq freq:' + str(self.equipment_params))
+        return self.ek_freq
+
+    @property
     def horizontal_title(self):
-        return 'Frekvencia'
+        return 'Frekvencia [Hz]'
 
     @property
     def vertical_title(self):
-        return 'Térerősség [dBuV/m]'
+        return 'Térerősség [dBuV]'
 
     @property
     def presentation(self):
@@ -304,7 +313,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
             right_freq=round(kwargs['obw_data']['right_freq'], 6) - (
             self.config['frequency_f'] - float(self.ek_freq)) - self.equipment_params['ek895_fft_freq_error'],
             obw=(round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)) - self.equipment_params['ek895_fft_freq_error'])-(round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)) -self.equipment_params['ek895_fft_freq_error']),
-            seek_freq=kwargs['seek_freq'],
+            seek_freq=round(kwargs['seek_freq'], 3),
             seek_level=kwargs['seek_level'],
         )
 

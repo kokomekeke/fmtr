@@ -66,9 +66,10 @@ class QueueHandler(LoggableMixin):
                 job = self.queue.pop()
                 self.emit_queue_change(socketio=kernel.socketio)
                 # print("pre run job")
-
+                #try:
                 self.run_job(job)
-
+                #except MeasureException:
+                 #   self.logger.error('RUn JOB not succeded')
             # DEBUG
             time.sleep(0.001)  # todo Ez kell még, vagy csak debug miatt van bent?
         # self.logger.info("Finished worker for queue %s" % self.measure_name)
@@ -109,6 +110,7 @@ class QueueHandler(LoggableMixin):
         #print('act runnable que:'+str(self.measure_name))
 
         with app.flask_app.app_context():
+
             try:
                 schedule_id=((job['schedule_id']))
                 schedule_db = db_session.query(Schedule).get(int(schedule_id))
@@ -123,7 +125,10 @@ class QueueHandler(LoggableMixin):
                 self.emit_queue_change(socketio=kernel.socketio)
             except AttributeError:
                 self.logger.error('ERROR in args')
+                self.running_job = None
+                self.emit_queue_change(socketio=kernel.socketio)
                 raise MeasureException
+
 
             play_alert("measure-sound.wav")
 
@@ -141,11 +146,13 @@ class QueueHandler(LoggableMixin):
 
                 self.log_event(message='Mérési hiba: %s' % str(e))
             except OpenError as ex:
+                self.logger.error('QUEUEHANDLER hiba:'+str(ex))
                 self.measure.set_working(False)
                 self.log_event(message=str(ex),
                                equipment_id=equipment_db.id,
                                measure_id=schedule_db.measure.id)
             except CommunicationError as ex:
+                self.logger.error('QUEUEHANDLER hiba:'+str(ex))
                 self.measure.set_working(False)
                 self.log_event(message=str(ex),
                                equipment_id=equipment_db.id,

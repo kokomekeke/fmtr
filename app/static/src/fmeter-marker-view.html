@@ -393,7 +393,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
                     console.log('VALUE;'+(level_corr));
-                    this.points[index].title = seek_freq;
+                    this.points[index].title = seek_freq.toFixed(3);
                     this.points[index].label = Number(this.chartData.datasets[0].data[index]['y'])+level_corr;
                 }
 
