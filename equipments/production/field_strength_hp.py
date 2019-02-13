@@ -96,7 +96,9 @@ class EquipmentFieldStrengthHP(Equipment):
 
             self.write_instance('AT 10')
             self.write_instance('RL 20')
-            self.write_instance('DET ' + det)
+            time.sleep(2)
+            self.write_instance('RL 20')
+            #self.write_instance('DET ' + det) TODO
 
             if mode == "MH":
                 self.write_instance('MXMH TRA')
@@ -111,7 +113,8 @@ class EquipmentFieldStrengthHP(Equipment):
             self.write_instance('SNGLS')
             self.write_instance('TS')
             bef_srq=time.time()
-            self.instance.wait_for_srq()
+            time.sleep(2 * self.sweep_time)
+            #self.instance.wait_for_srq()
             aft_srq=time.time()
             print('waiting time for srq:'+str(aft_srq-bef_srq))
             #self.write_instance('MKPK HI')
@@ -128,7 +131,20 @@ class EquipmentFieldStrengthHP(Equipment):
             mk_lev = measurement = float(self.query_instance('MKA?'))
             self.write_instance('MKOFF ALL')
 
-            self.write_instance('RL ' + str(int(mk_lev) + 30))  # set the required self.reference level
+            if -10<=float(mk_lev)<10:
+                self.write_instance('RL 20')
+            if -30<float(mk_lev)<-10:
+                self.write_instance('RL 0')
+            if -50 <= float(mk_lev) < -30:
+                self.write_instance('RL -20')
+            if -70 <= float(mk_lev) < -50:
+                self.write_instance('RL -40')
+            if float(mk_lev)<-70:
+                self.write_instance('RL -60')
+
+            time.sleep(2)
+
+                #self.write_instance('RL ' + str(int(mk_lev) + 30))  # set the required self.reference level
             self.instance.timeout = 20000
             self.reference = float(self.query_instance("RL?"))
             print('self.reference level.....:' + str(self.reference))
@@ -188,7 +204,8 @@ class EquipmentFieldStrengthHP(Equipment):
                 self.write_instance('SNGLS')
                 self.write_instance('TS')
                 bef_srq = time.time()
-                self.instance.wait_for_srq()
+                time.sleep(1.5*period)
+                #self.instance.wait_for_srq()
                 aft_srq = time.time()
                 print('waiting time for srq in meas:' + str(aft_srq - bef_srq))
                 
@@ -221,6 +238,18 @@ class EquipmentFieldStrengthHP(Equipment):
 
                 measurement=max(result)
 
+                if -10 <= float(measurement) < 10:
+                    self.write_instance('RL 20')
+                if -30 <= float(measurement) < -10:
+                    self.write_instance('RL 0')
+                if -50 <= float(measurement) < -30:
+                    self.write_instance('RL -20')
+                if -70 <= float(measurement) < -50:
+                    self.write_instance('RL -40')
+                if float(measurement) < -70:
+                    self.write_instance('RL -60')
+
+                time.sleep(1)
                 #single_time_domain_result = trac
 
                 '''

@@ -64,7 +64,7 @@ def gpib_status_request(rm, addr_to_check):
 
 
         try:
-            instr_state_resp = gpib_instr.query('REQDTN')
+            instr_state_resp =1# gpib_instr.query('REQDTN')
             status = 1
             print('curr point num:'+str(instr_state_resp))
         except:
@@ -1445,13 +1445,13 @@ class ResourceManager(Thread):
                             write_termination='\n',
                             read_termination='\n')
 
-                        self.card.timeout = self.timeout
-                        self.srq_tmo = 1000  # in sec
+                        self.card.timeout = 30
+                        self.srq_tmo = 100  # in sec
                         self.srq_stat = False
 
                         # TODO cyclic here
 
-                        self.req_resolution = 0.1
+                        self.req_resolution = 0.5
                         srq_i = 0
                         while (srq_i < self.srq_tmo):
 
@@ -1473,12 +1473,13 @@ class ResourceManager(Thread):
                         # print('res from read:'+str(self.read_str))
 
 
-                        time.sleep(0.5)
+                        #time.sleep(0.5)
                     except Exception as ex_qr:
                         app.kernel().app.logger.warning('OCC error ETH GPIB HP true query:' + str(ex_qr))
                         #lock2.release()
+                        '''
 
-                        if self.eth_gpib1_cntr_srq>int(1):
+                        if self.eth_gpib1_cntr_srq>int(10):
                             try:
                                 self.card.close()
                             except:
@@ -1486,9 +1487,17 @@ class ResourceManager(Thread):
                             event2.set()
                             raise CommunicationError
                         else:
-                            time.sleep(1)
+                            time.sleep(2)
                             self.eth_gpib1_cntr_srq=+1
                             self.wait_for_srq()
+                        '''
+                        time.sleep(self.srq_tmo/2)
+                        try:
+                            self.card.close()
+                        except:
+                            app.kernel().app.logger.warning('ETH GPIB HP Not available xisted card:')
+                        event2.set()
+                        #raise CommunicationError
                     event2.set()
                         # print('RELEASE gpib 2 in QUERY:' + str(lock2))
 

@@ -121,16 +121,43 @@ class EquipmentOccupancyHP(Equipment):
             self.write_instance('SNGLS')
             self.write_instance('TS')
             bef_srq = time.time()
-            self.instance.wait_for_srq()
+
+            #self.instance.wait_for_srq()
             aft_srq = time.time()
             print('waiting time for srq:' + str(aft_srq - bef_srq))
 
             st_num = float(self.query_instance('ST?'))
             sweep_time = float(('%f' % st_num))
+            time.sleep(1.5 * sweep_time)
             #print('Sweep time1........:' + str(sweep_time))
 
-            #varunk egy kicsit h biztosan valid spektrum legzyen a kepernyon
-            #time.sleep(sweep_time)
+            self.write_instance('MKPK HI')
+
+            mk_lev = measurement = float(self.query_instance('MKA?'))
+            self.write_instance('MKOFF ALL')
+
+
+            if -10<=float(mk_lev)<10:
+                self.write_instance('RL 20')
+            if -30<=float(mk_lev)<-10:
+                self.write_instance('RL 0')
+            if -50 <= float(mk_lev) < -30:
+                self.write_instance('RL -20')
+            if -70 <= float(mk_lev) < -50:
+                self.write_instance('RL -40')
+            if float(mk_lev)<-70:
+                self.write_instance('RL -60')
+
+                # auto attenuation setting
+            if float(mk_lev) >= 0:
+                    self.write_instance('AT 20')
+                    attenuator = 20
+            elif float(mk_lev) >= -10:
+                    self.write_instance('AT 10')
+                    attenuator = 10
+            else:
+                    self.write_instance('AT 0')
+                    attenuator = 0
 
 
             app.kernel().app.logger.warning("HP occupancy CONFIG took {} s"
@@ -179,32 +206,7 @@ class EquipmentOccupancyHP(Equipment):
             start_time = time.time()
             try:
 
-                self.write_instance('TS')
-                bef_srq = time.time()
-                self.instance.wait_for_srq()
-                aft_srq = time.time()
-                print('waiting time for srq in occ:' + str(aft_srq - bef_srq))
-                self.write_instance('MKPK HI')
 
-                mk_lev = int(round(float(str(self.query_instance("MKA?"))), 0))
-                print('Marker level........:' + str(mk_lev))
-                self.write_instance('MKOFF ALL')
-
-                self.write_instance('RL ' + str(mk_lev + 10))  # set the required reference level
-                self.instance.timeout = 20000
-                reference=float(self.query_instance("RL?"))
-                #print('Reference level.....:' + str(reference))
-
-                #auto attenuation setting
-                if float(mk_lev)>=0:
-                    self.write_instance('AT 20')
-                    attenuator=20
-                elif float(mk_lev)>=-10:
-                    self.write_instance('AT 10')
-                    attenuator=10
-                else:
-                    self.write_instance('AT 0')
-                    attenuator=0
 
                 st_num = float(self.query_instance('ST?'))
                 sweep_time = float(('%f' % st_num))
@@ -217,11 +219,10 @@ class EquipmentOccupancyHP(Equipment):
                 self.write_instance('SNGLS')
                 self.write_instance('TS')
                 bef_srq = time.time()
-                self.instance.wait_for_srq()
+                time.sleep(1.5 * int(sweep_time))
+                #self.instance.wait_for_srq()
                 aft_srq = time.time()
                 print('waiting time for srq in readout:' + str(aft_srq - bef_srq))
-
-
 
 
                 trac = self.query_instance('TRA?')
@@ -245,7 +246,31 @@ class EquipmentOccupancyHP(Equipment):
                             trac = str(act_elem)
                         else:
                             trac = trac + ',' + str(act_elem)
+                if -10 <= float(max(trac_elem)) < 10:
+                    self.write_instance('RL 20')
+                    reference=20
+                if -30 <= float(max(trac_elem)) < -10:
+                    self.write_instance('RL 0')
+                    reference=0
+                if -50 <= float(max(trac_elem)) < -30:
+                    self.write_instance('RL -20')
+                    reference = -20
+                if -70 <= float(max(trac_elem)) < -50:
+                    self.write_instance('RL -40')
+                    reference = -40
+                if float(max(trac_elem)) < -70:
+                    self.write_instance('RL -60')
+                    reference = -60
 
+                if float(max(trac_elem)) >= 0:
+                    self.write_instance('AT 20')
+                    attenuator = 20
+                elif float(max(trac_elem)) >= -10:
+                    self.write_instance('AT 10')
+                    attenuator = 10
+                else:
+                    self.write_instance('AT 0')
+                    attenuator = 0
 
                 result=trac
 
