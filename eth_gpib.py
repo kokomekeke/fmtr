@@ -407,6 +407,7 @@ class ResourceManager(Thread):
 
 
                     try:
+
                         print('query on addr:' + str(addr_to_check))
                         rot_instance = ResourceManager.open_resource('ASRL'+str(addr_to_check)+'::INSTR', read_termination='\r\n',
                                                                             write_termination='\r\n')
