@@ -764,7 +764,7 @@ class ResourceManager(Thread):
                         print('curr wr status:'+str(wr_status))
 
                         if (wr_status == constants_visa.StatusCode.success and self.eth_gpib1_cntr<2):
-                            print('get into circulating')
+                            #print('get into circulating')
                             time.sleep(15)
 
                             self.eth_gpib1_cntr+=1
