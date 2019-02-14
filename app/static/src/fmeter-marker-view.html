@@ -332,9 +332,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     let end_index = 1000;
                     let iter_step = (x5 - x4) / ((end_index) - 1);
                     let iter_level;
-                    let seek_level=C0 + C1 * (x - x1) + (C2 * (x - x1) ** 2) + (C3 * (x - x1) ** 3) + (C4 * (x - x1) ** 4);
-                    let x;
+
                     let seek_freq=left_left_freq;
+                    let x =  seek_freq;
+                    let seek_level = C0 + C1 * (x - x1) + (C2 * (x - x1) ** 2) + (C3 * (x - x1) ** 3) + (C4 * (x - x1) ** 4);
+
                     let iter_i;
                     let interp_left;
                     if (y2 >= y4) {
