@@ -258,7 +258,7 @@ class EquipmentDuodem(Equipment):
                 '''
 
 
-                wait_stat=self.ready.wait(timeout=100)
+                wait_stat=self.ready.wait(timeout=20)
                 if wait_stat==False:
 
                     raise CommunicationError
