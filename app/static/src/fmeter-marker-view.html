@@ -471,8 +471,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
                     console.log('VALUE;'+(level_corr));
-                    this.points[index].title = seek_freq.toFixed(3);
-                    this.points[index].label = (Number(this.chartData.datasets[0].data[index]['y'])+level_corr).toFixed(3);
+                    this.points[index].title = `Frekvencia ${seek_freq.toFixed(3)} Hz`;
+
+                    let is_esmb = this.slug==("field_strength_esmb_fft") || this.slug==("esmb_fft_frequency_corr");
+
+                    let label =  is_esmb ? 'Térerősség':'Jelszint';
+                    let unit = is_esmb ? 'dBuV/m':'dBuV';
+                    let value = (Number(this.chartData.datasets[0].data[index]['y'])+level_corr).toFixed(3);
+
+                    this.points[index].label = `${label}: ${value} ${unit}`;
                 }
 
 
