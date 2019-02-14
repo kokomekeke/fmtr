@@ -5,7 +5,7 @@ import os
 class Config(object):
     NAME = "DEFAULT"
 
-    SECRET_KEY = os.urandom(2048)
+    SECRET_KEY = "XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9MA"
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_POOL_SIZE = 800
     SQLALCHEMY_POOL_TIMEOUT = 5
@@ -102,10 +102,10 @@ class Config(object):
     # FIXME: Egyes funkciók duplikálva indulnak el
     USE_RELOADER = False
 
+
 class DevelopmentConfig(Config):
     NAME = "DEVELOPMENT"
 
-    SECRET_KEY = "XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9MA"
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     # SQLALCHEMY_POOL_SIZE = 100
     # SQLALCHEMY_POOL_TIMEOUT = 100
@@ -127,7 +127,6 @@ class DevelopmentConfig(Config):
 class StagingConfig(Config):
     NAME = "STAGING"
 
-    SECRET_KEY = "XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9MA"
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     # SQLALCHEMY_POOL_SIZE = 100
     # SQLALCHEMY_POOL_TIMEOUT = 100
