@@ -1020,7 +1020,10 @@ class MeasureService(LoggableMixin):
         if isinstance(value, str):
             try:
                 tokens = value.split(' ')
-                return float(tokens[0])
+                if isinstance(tokens[0], str):
+                    return float(tokens[1])
+                else:
+                    return float(tokens[0])
             except BaseException as e:
                 self.logger.warning('Could not parse marker value to strip unit: %s' % value)
                 traceback.print_exc()
