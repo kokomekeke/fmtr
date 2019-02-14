@@ -9,7 +9,8 @@ import numpy as np
 import binascii
 import struct
 import datetime
-import threading
+import multiprocessing
+from app.exceptions import CommunicationError
 
 import threading
 from threading import Thread, Event
@@ -239,7 +240,31 @@ class EquipmentDuodem(Equipment):
             # print('objet is alive:' + str(thread_obj.is_alive()))
             if thread_obj.isAlive():
                 # here do the function
-                self.ready.wait()
+
+                print('begin to wait in duod:')
+
+                #TODO assert a tmo, use multiprocessing
+
+                '''
+                tmo_duod=multiprocessing.Process(target=self.ready.wait)
+                tmo_duod.start()
+                tmo_duod.join(10)
+
+        
+                if tmo_duod.is_alive():
+                    print('tmo occured')
+                    tmo_duod.terminate()
+                    tmo_duod.join()
+                '''
+
+
+                wait_stat=self.ready.wait(timeout=100)
+                if wait_stat==False:
+
+                    raise CommunicationError
+
+
+                print('wait stat:'+str(wait_stat))
                 # print('wait for data:' + str(time.time() - before_waiting))
                 # time.sleep(0.2)
                 # print('current duodem inputval:'+str(duod.inputval))

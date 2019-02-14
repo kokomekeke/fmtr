@@ -2,7 +2,7 @@ import glob
 import logging
 import signal
 
-#from sqltap.wsgi import SQLTapMiddleware
+from sqltap.wsgi import SQLTapMiddleware
 from app.middlewares import StaticMiddleware
 
 import sys
@@ -827,7 +827,7 @@ class Server(Kernel, Command):
         """
         Debug Tool for SQL Query-s
         """
-        #self.app.wsgi_app = SQLTapMiddleware(self.app.wsgi_app)
+        self.app.wsgi_app = SQLTapMiddleware(self.app.wsgi_app)
 
 
     @staticmethod

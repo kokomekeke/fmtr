@@ -1059,7 +1059,7 @@ class ResourceManager(Thread):
                         self.card= self.rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r\n',
                                                          read_termination='\n')
 
-                        self.card.timeout = 30000
+                        self.card.timeout = self.timeout
                         self.card.write(self.addressing)
                         time.sleep(0.5)
                         app.kernel().app.logger.warning("eth gpib write for hp addr:" + str(self.addressing))
