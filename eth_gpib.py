@@ -432,6 +432,7 @@ class ResourceManager(Thread):
         #read_str=None
         eth_gpib1_cntr = 0
         eth_gpib2_cntr = 0
+        eth_gpib_usb_cntr=0
 
 
         def __init__(self, addr, read_termination, write_termination):
@@ -1079,9 +1080,17 @@ class ResourceManager(Thread):
 
                     except Exception as ex_qr:
 
-                        app.kernel().app.logger.warning('OCC err gpib usb query:' + str(ex_qr))
-                        event_usb_gpib.set()
-                        raise CommunicationError
+                        if self.eth_gpib_usb_cntr>int(1):
+                            try:
+                                self.card.close()
+                            except:
+                                app.kernel().app.logger.warning('ETH GPIB USB Not available xisted card:')
+                            event2.set()
+                            raise CommunicationError
+                        else:
+                            time.sleep(15)
+                            self.eth_gpib1_cntr=+1
+                            self.query(string_qr)
 
 
                     event_usb_gpib.set()
