@@ -1016,14 +1016,22 @@ class MeasureService(LoggableMixin):
     def export_labelmap_key(self):
         return self.name if self.export_header_labelmap is None else self.export_header_labelmap
 
+    @staticmethod
+    def _is_float(string_to_test):
+        try:
+            float(string_to_test)
+            return True
+        except ValueError:
+            return False
+
     def strip_unit(self, value):
         if isinstance(value, str):
             try:
                 tokens = value.split(' ')
-                if isinstance(tokens[0], str):
-                    return float(tokens[1])
-                else:
+                if self.is_float(string_to_test=tokens[0]):
                     return float(tokens[0])
+                else:
+                    return float(tokens[1])
             except BaseException as e:
                 self.logger.warning('Could not parse marker value to strip unit: %s' % value)
                 traceback.print_exc()
@@ -1313,10 +1321,15 @@ class MeasureService(LoggableMixin):
     def get_representable_value(self, value, time_zero=None):
         try:
             if isinstance(value, str):
-                return float(value.split(' ')[0])
+                tokens = value.split(' ')
+                if self._is_float(string_to_test=tokens[0]):
+                    return float(tokens[0])
+                else:
+                    return float(tokens[1])
             else:
                 return float(value)
         except ValueError as e:
+            print(e)
             return self.interpolated_timestamp(value, time_zero)
 
     def interpolated_timestamp(self, value, create_date: datetime):
