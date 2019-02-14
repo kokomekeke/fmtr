@@ -142,7 +142,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                             <tr>
                                 <td class="center-in-cell" style="width: 50px;">[[index]]</td>
-                                <td class="center-in-cell" style="width: 50px;">[[item.index]]</td>
+                                <td class="center-in-cell" style="width: 50px;">[[item.title]]</td>
                                 <td class="center-in-cell" style="width: 140px;">[[item.label]]</td>
                                 <td class="pd-5">
                                     <paper-input  no-label-float class="small-input" value="{{item.text}}">
@@ -472,7 +472,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                     console.log('VALUE;'+(level_corr));
                     this.points[index].title = seek_freq.toFixed(3);
-                    this.points[index].label = Number(this.chartData.datasets[0].data[index]['y'])+level_corr;
+                    this.points[index].label = (Number(this.chartData.datasets[0].data[index]['y'])+level_corr).toFixed(3);
                 }
 
 
