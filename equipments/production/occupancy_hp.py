@@ -138,25 +138,25 @@ class EquipmentOccupancyHP(Equipment):
 
 
             if -10<=float(mk_lev)<10:
-                self.write_instance('RL 20')
+                self.write_instance('RL 20DB')
             if -30<=float(mk_lev)<-10:
-                self.write_instance('RL 0')
+                self.write_instance('RL 0DB')
             if -50 <= float(mk_lev) < -30:
-                self.write_instance('RL -20')
+                self.write_instance('RL -20DB')
             if -70 <= float(mk_lev) < -50:
-                self.write_instance('RL -40')
+                self.write_instance('RL -40DB')
             if float(mk_lev)<-70:
-                self.write_instance('RL -60')
+                self.write_instance('RL -60DB')
 
                 # auto attenuation setting
             if float(mk_lev) >= 0:
-                    self.write_instance('AT 20')
+                    self.write_instance('AT 20DB')
                     attenuator = 20
             elif float(mk_lev) >= -10:
-                    self.write_instance('AT 10')
+                    self.write_instance('AT 10DB')
                     attenuator = 10
             else:
-                    self.write_instance('AT 0')
+                    self.write_instance('AT 0DB')
                     attenuator = 0
 
 
@@ -247,29 +247,29 @@ class EquipmentOccupancyHP(Equipment):
                         else:
                             trac = trac + ',' + str(act_elem)
                 if -10 <= float(max(trac_elem)) < 10:
-                    self.write_instance('RL 20')
+                    self.write_instance('RL 20DB')
                     reference=20
                 if -30 <= float(max(trac_elem)) < -10:
-                    self.write_instance('RL 0')
+                    self.write_instance('RL 0DB')
                     reference=0
                 if -50 <= float(max(trac_elem)) < -30:
-                    self.write_instance('RL -20')
+                    self.write_instance('RL -20DB')
                     reference = -20
                 if -70 <= float(max(trac_elem)) < -50:
-                    self.write_instance('RL -40')
+                    self.write_instance('RL -40DB')
                     reference = -40
                 if float(max(trac_elem)) < -70:
-                    self.write_instance('RL -60')
+                    self.write_instance('RL -60DB')
                     reference = -60
 
                 if float(max(trac_elem)) >= 0:
-                    self.write_instance('AT 20')
+                    self.write_instance('AT 20DB')
                     attenuator = 20
                 elif float(max(trac_elem)) >= -10:
-                    self.write_instance('AT 10')
+                    self.write_instance('AT 10DB')
                     attenuator = 10
                 else:
-                    self.write_instance('AT 0')
+                    self.write_instance('AT 0DB')
                     attenuator = 0
 
                 result=trac

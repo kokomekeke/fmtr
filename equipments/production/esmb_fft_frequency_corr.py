@@ -144,10 +144,20 @@ class EquipmentFftFrequencyCorr(Equipment):
             # self.instance.write('SRQ1')
             # time.sleep(0.5)
 
+            #self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
+
             self.delay_non_blocking(15 + 10.0, 'CONFIG')
 
-            self.write_instance('DEL2')  # cr+lf+eoi (1-LF) delimiter can be use
+            self.write_instance('DEL 0')  # cr+lf+eoi (1-LF) delimiter can be use
+            # self.write_instance('DEL 2') #only eoi used
             time.sleep(2)
+            self.instance.write('MSK 251')
+            time.sleep(2)
+            self.instance.write('CES')
+            time.sleep(2)
+            self.instance.write('CSB')
+            time.sleep(2)
+            self.instance.write('SRQ 1')
             # delay 2.5sec
             self.instance.write('STOP/C')  # ha esetleg menne valami a futo meres leallitasa
             time.sleep(2)

@@ -130,6 +130,11 @@ class QueueHandler(LoggableMixin):
                 self.emit_queue_change(socketio=kernel.socketio)
                 self.que_error=True
                 #raise MeasureException #we should forget it
+                #event_log
+                self.log_event(message=str('NONE type problem'),
+                               equipment_id=None,
+                               measure_id=None)
+
 
 
             play_alert("measure-sound.wav")

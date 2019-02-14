@@ -132,15 +132,15 @@ class EquipmentFieldStrengthHP(Equipment):
             self.write_instance('MKOFF ALL')
 
             if -10<=float(mk_lev)<10:
-                self.write_instance('RL 20')
+                self.write_instance('RL 20DB')
             if -30<float(mk_lev)<-10:
-                self.write_instance('RL 0')
+                self.write_instance('RL 0DB')
             if -50 <= float(mk_lev) < -30:
-                self.write_instance('RL -20')
+                self.write_instance('RL -20DB')
             if -70 <= float(mk_lev) < -50:
-                self.write_instance('RL -40')
+                self.write_instance('RL -40DB')
             if float(mk_lev)<-70:
-                self.write_instance('RL -60')
+                self.write_instance('RL -60DB')
 
             time.sleep(2)
 
@@ -151,13 +151,13 @@ class EquipmentFieldStrengthHP(Equipment):
 
             # auto attenuation setting
             if float(mk_lev) >= 0:
-                self.write_instance('AT 20')
+                self.write_instance('AT 20DB')
                 self.attenuator = 20
             elif float(mk_lev) >= -10:
-                self.write_instance('AT 10')
+                self.write_instance('AT 10DB')
                 self.attenuator = 10
             else:
-                self.write_instance('AT 0')
+                self.write_instance('AT 0DB')
                 self.attenuator = 0
 
             time.sleep(2)
@@ -203,6 +203,7 @@ class EquipmentFieldStrengthHP(Equipment):
                 # self.write_instance('CONTS')
                 self.write_instance('SNGLS')
                 self.write_instance('TS')
+                #self.write_instance('TS')
                 bef_srq = time.time()
                 time.sleep(1.5*period)
                 #self.instance.wait_for_srq()
@@ -214,6 +215,7 @@ class EquipmentFieldStrengthHP(Equipment):
 
                 print('BEGIN to request TRA?:')
                 trac=str(self.query_instance('TRA?'))
+                print('tra from hp:'+str(trac))
 
 
                 trac_elem = trac.split(',')
@@ -239,15 +241,15 @@ class EquipmentFieldStrengthHP(Equipment):
                 measurement=max(result)
 
                 if -10 <= float(measurement) < 10:
-                    self.write_instance('RL 20')
+                    self.write_instance('RL 20DB')
                 if -30 <= float(measurement) < -10:
-                    self.write_instance('RL 0')
+                    self.write_instance('RL 0DB')
                 if -50 <= float(measurement) < -30:
-                    self.write_instance('RL -20')
+                    self.write_instance('RL -20DB')
                 if -70 <= float(measurement) < -50:
-                    self.write_instance('RL -40')
+                    self.write_instance('RL -40DB')
                 if float(measurement) < -70:
-                    self.write_instance('RL -60')
+                    self.write_instance('RL -60DB')
 
                 time.sleep(1)
                 #single_time_domain_result = trac

@@ -13,11 +13,11 @@ def effort_test_hp(addr):
     card.write('++eos 2')
     card.write('++eoi 1')
     card.write('++read_tmo_ms 3000')
-    card.write('++addr 18')
+
     card.write('++eot_enable 0')
     card.write('++mode 1')
     card.write('++read eoi')
-    card.write('++addr 18')
+    card.write('++addr '+str(addr))
     time.sleep(0.5)
 
     card.write('++auto 0')
@@ -124,6 +124,6 @@ def effort_test_fft():
 
 
 #while(1):
-#for i in range(1,30, 1):
-#effort_test_hp(18)
-effort_test_fft()
+for i in range(1,30, 1):
+    effort_test_hp(i)
+#effort_test_fft()

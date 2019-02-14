@@ -165,13 +165,13 @@ class ResourceManager(Thread):
 
             # print('result rd string:' + str(read_in_str))
             status_byte = int(read_in_str)
-            print('status bytes:' + str(status_byte))
+            print('status bytes first:' + str(status_byte)+'GPIB addr:'+str(gpib_addr))
 
             status = 1
             gpib_eth_card.close()
 
         except Exception as ex_qr:
-            # print('CURR exc occured:'+str(ex_qr))
+            print('CURR exc occured in first:'+str(ex_qr))
             #gpib_eth_card.close()
             status = -1
 
@@ -179,6 +179,7 @@ class ResourceManager(Thread):
 
     @staticmethod
     def prologix_inst_stat_second(gpib_addr, resource_ip_addr, resource_port):
+
 
         try:
 
@@ -208,7 +209,7 @@ class ResourceManager(Thread):
 
             print('result rd string:' + str(read_in_str))
             status_byte = int(read_in_str)
-            print('status bytes:' + str(status_byte))
+            print('status bytes in second:' + str(status_byte)+'GPIB addr:'+str(gpib_addr))
             status = 1
             gpib_eth_card.close()
 
@@ -735,10 +736,17 @@ class ResourceManager(Thread):
 
                         self.card.timeout = self.timeout
 
+                        self.card.write('++eos 2')
+                        self.card.write('++eoi 1')
+                        self.card.write('++read_tmo_ms 3000')
+
+                        self.card.write('++eot_enable 0')
+                        '''
                         self.card.write('++eos 3')
                         self.card.write('++eoi 1')
                         self.card.write('++read_tmo_ms 3000')
                         # card.write('++addr 18')
+                        '''
                         self.card.write('++eot_enable 0')
                         self.card.write('++mode 1')
                         # card.write('++read eoi')
@@ -752,7 +760,17 @@ class ResourceManager(Thread):
                         # self.card.write('++auto 0')
 
                         self.card.write(string_wr)
+                        i_stb = 0
+                        '''
+                        while i_stb < 5:
+                            self.card.write(self.addressing)
+                            self.card.write('++spoll ' + str(18))
+                            self.stb = self.card.query('++status')
 
+                            print('HP STB:' + str(self.stb))
+                            time.sleep(1)
+                            i_stb += 1
+                        '''
                     except Exception as ex_wr:
                         app.kernel().app.logger.warning('NO OPEN ETH GPIB HP resource:'+str(ex_wr))
                         #lock2.release()
@@ -807,8 +825,19 @@ class ResourceManager(Thread):
 
                         wr_status=self.card.write(string_wr)
 
-                        # self.card.write('++auto 1')
+                        #TODO stb mask
+                        '''
+                        i_stb=0
+                        while i_stb<50:
+                            self.card.write(self.addressing)
+                            self.card.write('++spoll ' + str(8))
+                            self.stb = self.card.query('++status')
 
+                            print('FFT STB:'+str(self.stb))
+                            time.sleep(1)
+                            i_stb+=1
+                        # self.card.write('++auto 1')
+                        '''
                     except Exception as ex_wr:
                         app.kernel().app.logger.warning('NO OPEN ETH GPIB FFT resource:'+str(ex_wr))
                         #lock1.release()
@@ -985,13 +1014,19 @@ class ResourceManager(Thread):
 
                         #todo turn off spoll
                         #print('QRY 2 begin')
+                        self.card.write('++eos 2')
+                        self.card.write('++eoi 1')
+                        self.card.write('++read_tmo_ms 3000')
 
+                        self.card.write('++eot_enable 0')
+                        '''
                         #self.card.write('++spoll 18')
                         self.card.write('++eos 3')
                         self.card.write('++eoi 1')
                         self.card.write('++read_tmo_ms 3000')
                         # self.card.write('++addr 18')
                         self.card.write('++eot_enable 0')
+                        '''
                         self.card.write('++mode 1')
                         # self.card.write('++read eoi')
                         self.card.write(self.addressing)
@@ -1000,12 +1035,13 @@ class ResourceManager(Thread):
 
                         self.card.write('++auto 0')
                         self.card.write(string_qr)
+                        #self.card.write('++read 10') #use lf
                         self.card.write('++read eoi')
 
                         self.read_str = str(self.card.read())
 
 
-                        #print('res from read:'+str(self.read_str))
+                        print('res from read in hp:'+str(self.read_str))
 
 
                         time.sleep(0.5)
