@@ -51,7 +51,16 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         #print('query instance')
 
-        #print('hp urh id' + str(self.query_instance('*IDN?')))
+        '''
+        ref_osc=(self.query_instance(':CAL:FREQ:REF?'))
+
+        print('curr reference osc:'+str(ref_osc))
+        if ref_osc=='EXT':
+            self.write_instance(':CAL:FREQ:REF INT')
+            print('set to internal')
+        '''
+        self.write_instance('SENS:SWE:POIN ' + str(self.points_num))
+
 
         self.write_instance('SENS:SWE:POIN '+str(self.points_num))
 
@@ -85,6 +94,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         # TODO attenuator set to automatically so we need ommit this parameter
 
         if inp_att != "-1":
+            #print('att set auto in hp urh')
             self.write_instance(':POW:ATT:AUTO ON')
         else:
             self.write_instance(':POW:ATT:AUTO OFF')
@@ -116,11 +126,11 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         #self.average=':SENS:AVER:COUN '+str(self.average_number)
         #self.write_instance(str(self.average)) #TODO set avg
-        #self.write_instance(':SENS:AVER:STAT OFF')
+        self.write_instance(':SENS:AVER:STAT OFF')
 
         #self.write_instance('*SRE')
 
-        #self.write_instance('SWE:TIME:AUTO ON')
+        self.write_instance('SWE:TIME:AUTO ON')
 
         #self.write_instance(':STAT:PRES')
 
@@ -131,7 +141,7 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         #reset opc reg
         #self.write_instance('*OPC 0')
-        print('opc read by cmd:' + str(self.query_instance('*OPC?')))
+        #print('opc read by cmd:' + str(self.query_instance('*OPC?')))
 
 
         #buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
@@ -145,13 +155,15 @@ class EquipmentURHBandMeasureHP(Equipment):
         #self.write_instance('STAT:PRES')
 
 
-        print('stb read by cmd:'+str(self.query_instance('*STB?')))
-        print('sre read by cmd:' + str(self.query_instance('*SRE?')))
-        print('sre read by cmd:' + str(self.query_instance('*ESE?')))
-        print('esr read by cmd:' + str(self.query_instance('*ESR?')))
+        #print('stb read by cmd:'+str(self.query_instance('*STB?')))
+        #print('sre read by cmd:' + str(self.query_instance('*SRE?')))
+        #print('sre read by cmd:' + str(self.query_instance('*ESE?')))
+        #print('esr read by cmd:' + str(self.query_instance('*ESR?')))
         #print('opc read by cmd:' + str(self.query_instance('*OPC?')))
         bef_srq=time.time()
-        self.instance.wait_for_srq()
+        #TODO self.instance.wait_for_srq()
+        time.sleep(float(swe_time))
+        #WAIT till the end of sweep
         aft_srq=time.time()
 
 
