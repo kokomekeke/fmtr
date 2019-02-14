@@ -759,8 +759,19 @@ class ResourceManager(Thread):
 
                         # self.card.write('++auto 0')
 
-                        self.card.write(string_wr)
-                        i_stb = 0
+                        wr_status=self.card.write(string_wr)
+
+                        print('curr wr status:'+str(wr_status))
+
+                        if (wr_status == constants_visa.StatusCode.success and self.eth_gpib1_cntr<2):
+                            print('get into circulating')
+                            time.sleep(15)
+
+                            self.eth_gpib1_cntr+=1
+
+                            self.write(string_wr)
+
+
                         '''
                         while i_stb < 5:
                             self.card.write(self.addressing)

@@ -94,10 +94,10 @@ class EquipmentFieldStrengthHP(Equipment):
             '''
             #self.write_instance('RL ' + self.reference_level)
 
-            self.write_instance('AT 10')
-            self.write_instance('RL 20')
+            self.write_instance('AT 10DB')
+            self.write_instance('RL 0DB')
             time.sleep(2)
-            self.write_instance('RL 20')
+
             #self.write_instance('DET ' + det) TODO
 
             if mode == "MH":
@@ -111,6 +111,7 @@ class EquipmentFieldStrengthHP(Equipment):
             self.write_instance('MEASOFF')
             #self.write_instance('CONTS')
             self.write_instance('SNGLS')
+            time.sleep(1)
             self.write_instance('TS')
             bef_srq=time.time()
             time.sleep(2 * self.sweep_time)
@@ -127,6 +128,7 @@ class EquipmentFieldStrengthHP(Equipment):
             #time.sleep(2*float(self.sweep_time)) #before first cycle required to waiting for one clear trace
 
             self.write_instance('MKPK HI')
+            time.sleep(1)
 
             mk_lev = measurement = float(self.query_instance('MKA?'))
             self.write_instance('MKOFF ALL')

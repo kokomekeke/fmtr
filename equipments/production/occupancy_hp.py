@@ -112,9 +112,9 @@ class EquipmentOccupancyHP(Equipment):
             # input impedance config to 50 OHm
             self.write_instance('INZ 50')
 
-            self.write_instance('AT 10')
+            self.write_instance('AT 10DB')
 
-            self.write_instance('RL 20')
+            self.write_instance('RL 0DB')
             #TODO set RL proper
             self.write_instance('MEASOFF')
             # self.write_instance('CONTS')
@@ -147,6 +147,8 @@ class EquipmentOccupancyHP(Equipment):
                 self.write_instance('RL -40DB')
             if float(mk_lev)<-70:
                 self.write_instance('RL -60DB')
+
+            time.sleep(2)
 
                 # auto attenuation setting
             if float(mk_lev) >= 0:
