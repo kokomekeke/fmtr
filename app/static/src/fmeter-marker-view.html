@@ -57,7 +57,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
             #markerDeleteModal {
-                width: 650px;
+                width: 850px;
             }
 
             .small-input {
@@ -142,8 +142,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                             <tr>
                                 <td class="center-in-cell" style="width: 50px;">[[index]]</td>
-                                <td class="center-in-cell" style="width: 50px;">[[item.title]]</td>
-                                <td class="center-in-cell" style="width: 140px;">[[item.label]]</td>
+                                <td class="center-in-cell" style="width: 220px;">[[item.title]]</td>
+                                <td class="center-in-cell" style="width: 220px;">[[item.label]]</td>
                                 <td class="pd-5">
                                     <paper-input  no-label-float class="small-input" value="{{item.text}}">
                                     </paper-input>
@@ -471,7 +471,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
                     console.log('VALUE;'+(level_corr));
-                    this.points[index].title = `Frekvencia ${seek_freq.toFixed(3)} Hz`;
+                    this.points[index].title = `Frekvencia: ${seek_freq.toFixed(3)} Hz`;
 
                     let is_esmb = this.slug==("field_strength_esmb_fft") || this.slug==("esmb_fft_frequency_corr");
 
