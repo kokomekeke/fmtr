@@ -45,6 +45,8 @@ class EquipmentEsmbURH(Equipment):
 
         self.instance = self.resource_manager.open_resource(ip_addr,
                                                             write_termination='\n', read_termination='\n')
+
+        self.instance.timeout = 10
         print('addressing' + str(ip_addr))
         self.write_instance('FREQ ' + str(frequency) + ' HZ')
         self.write_instance('BAND ' + str(bw) + ' Hz')
@@ -139,6 +141,8 @@ class EquipmentEsmbURH(Equipment):
                                                                 write_termination='\n', read_termination='\n')
 
             # choose the required measure mode
+
+        self.instance.timeout=10
 
         self.write_instance("SENS:FUNC 'FREQuency:OFFSet'")
         self.write_instance("SENS:FUNC 'BAND'")

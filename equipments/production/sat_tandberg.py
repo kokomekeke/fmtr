@@ -6,6 +6,7 @@ from equipments.equipment_base import *
 from pprint import pprint
 import json
 from app.common import AddressPeel as peel
+from app.exceptions import CommunicationError
 
 
 SNMP_PORT = 161
@@ -126,8 +127,11 @@ class EquipmentSATTandberg(Equipment):
 
                     value = str(meas_result[3])
                     value_sp = value.split('payload')
-                    value_data = (value_sp[2]).split('>')
-                    value_data = value_data[0]
+                    try:
+                        value_data = (value_sp[2]).split('>')
+                        value_data = value_data[0]
+                    except IndexError:
+                        raise CommunicationError
                     #print(value_data)
                     forwarded_data = value_data.replace(']', ' ')
                     forwarded_data = forwarded_data.replace('[', ' ')

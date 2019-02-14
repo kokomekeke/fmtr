@@ -220,6 +220,8 @@ class ResourceManager(Thread):
 
         return status
 
+
+
     @staticmethod
     def test(addr_to_check):
         #for IP devices
@@ -343,12 +345,20 @@ class ResourceManager(Thread):
                     card_resource =  rm.open_resource('ASRL/dev/ttyUSB0::INSTR',write_termination='\r\n', read_termination='\n')
 
                     card_resource.timeout = 30000
-                    status = ResourceManager.prologix_inst_stat(gpib_addr_to_check, ResourceManager.first_card_addr,
-                                                                ResourceManager.first_card_port)
+
+                    card_resource.write('++addr ' + str(gpib_addr_to_check))
+
+                    card_resource.write('++poll ' + str(gpib_addr_to_check))
+
+                    card_resource.write('++status ' + str(gpib_addr_to_check))
+                    status=1
+
                 except Exception as ex:
                     #print('NO available resource:'+str(ex))
 
                     status=-1
+
+                
 
                 event_usb_gpib.set()
 
