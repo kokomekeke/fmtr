@@ -6,12 +6,12 @@ const visualization = {
 
 
             title: function (tooltipItems, data) {
-                return (tooltipItems[0].xLabel);
+                return `Időbélyeg: ${tooltipItems[0].xLabel}`;
             },
             label: function (tooltipItem, data) {
                 let label = data.datasets[tooltipItem.datasetIndex].label;
                 //let value = data.datasets[tooltipItem.datasetIndex].data[tooltipItem.index];
-                return [label + ':' + tooltipItem.yLabel];
+                return `${label}: ${tooltipItem.yLabel}`;
             }
 
         };
