@@ -221,6 +221,7 @@ class duodem(EventSystem):
         self.port = port
         self.ser = serial.Serial(self.port)
 
+
         self.ser.parity = serial.PARITY_NONE
         self.ser.bytesize = serial.EIGHTBITS
         self.ser.stopbits = serial.STOPBITS_TWO
@@ -282,6 +283,7 @@ class duodem(EventSystem):
     def read_byte(self, port):
         self.port = port
         self.ser = serial.Serial(self.port)
+        print('curr duodem port:' + str(self.port))
 
         self.ser.parity = serial.PARITY_NONE
         self.ser.bytesize = serial.EIGHTBITS

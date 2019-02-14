@@ -358,7 +358,7 @@ class ResourceManager(Thread):
 
                     status=-1
 
-                
+
 
                 event_usb_gpib.set()
 
@@ -402,27 +402,69 @@ class ResourceManager(Thread):
 
                 event_serial = Event()
                 event_serial.clear()
+                if addr_to_check=='/dev/ttyS0':
 
-                try:
-                    #TODO request serial status
-                    check_ser=serial.Serial(addr_to_check)
-                    #print('check_ser:'+str(check_ser.getCTS()))
-                    #probably address is enough to obtaiin the proper state
-                    card = serial.Serial(str(addr_to_check), rtscts=1)
-                    #card.bytesize = serial.SEVENBITS
-                    #card.parity = serial.PARITY_ODD
-                    cts_pin=card.getCTS() #OK if instr present it is true
 
-                    #print('curr pin1 stat:' + str(cts_pin))
 
-                    card.close()
+                    try:
+                        print('query on addr:' + str(addr_to_check))
+                        rot_instance = ResourceManager.open_resource('ASRL'+str(addr_to_check)+'::INSTR', read_termination='\r\n',
+                                                                            write_termination='\r\n')
 
-                    if bool(cts_pin)==True:
+                        rot_instance.baud_rate = 9600
+                        rot_instance.data_bits = 8
+                        rot_instance.timeout = 2000
+
+                        rot_instance.parity = constants_visa.Parity.none
+
+                        act_pos = rot_instance.query('C')
+
+                        print('act pos:'+str(act_pos))
                         status=1
-                    else:
+                    except Exception as ex:
                         status=-1
-                except:
-                    status=-1
+                        print('act pos not succ:' + str(ex))
+                elif addr_to_check=='/dev/ttyS7':
+                    #TODO for duodem
+
+                    try:
+                        card = serial.Serial(str(addr_to_check))
+                        # card.bytesize = serial.SEVENBITS
+                        # card.parity = serial.PARITY_ODD
+                        cts_pin = card.getDSR()  # OK if instr present it is true
+
+                        print('curr pin1 stat:' + str(cts_pin))
+
+                        if bool(cts_pin) == True:
+                            status = 1
+                        else:
+                            status = -1
+                    except:
+                        status = -1
+
+
+                else:
+                    try:
+
+                        #TODO request serial status
+                        check_ser=serial.Serial(addr_to_check)
+                        #print('check_ser:'+str(check_ser.getCTS()))
+                        #probably address is enough to obtaiin the proper state
+                        card = serial.Serial(str(addr_to_check), rtscts=1)
+                        #card.bytesize = serial.SEVENBITS
+                        #card.parity = serial.PARITY_ODD
+                        cts_pin=card.getCTS() #OK if instr present it is true
+
+                        #print('curr pin1 stat:' + str(cts_pin))
+
+                        card.close()
+
+                        if bool(cts_pin)==True:
+                            status=1
+                        else:
+                            status=-1
+                    except:
+                        status=-1
 
                 event_serial.set()
 
