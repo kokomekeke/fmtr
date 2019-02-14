@@ -108,6 +108,7 @@ class QueueHandler(LoggableMixin):
 
         # TODO request eq_name from schedule db, by schedule_id
         #print('act runnable que:'+str(self.measure_name))
+        self.que_error=False
 
         with app.flask_app.app_context():
 
@@ -127,45 +128,52 @@ class QueueHandler(LoggableMixin):
                 self.logger.error('ERROR in args')
                 self.running_job = None
                 self.emit_queue_change(socketio=kernel.socketio)
-                raise MeasureException
+                self.que_error=True
+                #raise MeasureException #we should forget it
+                #event_log
+                self.log_event(message=str('NONE type problem'),
+                               equipment_id=None,
+                               measure_id=None)
+
 
 
             play_alert("measure-sound.wav")
 
-            try:
-                schedule_db = db_session.query(Schedule).get(int(job['schedule_id']))
-                self.measure.set_measure(schedule_db.measure)
-                self.measure.config_equipment(config=job['measure_data'])
-                self.measure.do_measure(queue_handler=self)
-            except MeasureException as e:
-                traceback.print_exc()
-                if job['run_type'] == Schedule.RUN_TYPE_IMMEDIATE:
-                    raise e
-                else:
-                    self.logger.error("an error occured %s" % e)
+            if self.que_error == False:
+                try:
+                    schedule_db = db_session.query(Schedule).get(int(job['schedule_id']))
+                    self.measure.set_measure(schedule_db.measure)
+                    self.measure.config_equipment(config=job['measure_data'])
+                    self.measure.do_measure(queue_handler=self)
+                except MeasureException as e:
+                    traceback.print_exc()
+                    if job['run_type'] == Schedule.RUN_TYPE_IMMEDIATE:
+                        raise e
+                    else:
+                        self.logger.error("an error occured %s" % e)
 
-                self.log_event(message='Mérési hiba: %s' % str(e))
-            except OpenError as ex:
-                self.logger.error('QUEUEHANDLER hiba:'+str(ex))
-                self.measure.set_working(False)
-                self.log_event(message=str(ex),
-                               equipment_id=equipment_db.id,
-                               measure_id=schedule_db.measure.id)
-            except CommunicationError as ex:
-                self.logger.error('QUEUEHANDLER hiba:'+str(ex))
-                self.measure.set_working(False)
-                self.log_event(message=str(ex),
-                               equipment_id=equipment_db.id,
-                               measure_id=schedule_db.measure.id)
-            except BaseException as e:
-                self.logger.error(str(e))
-                traceback.print_exc()
-                self.measure.set_working(False)
+                    self.log_event(message='Mérési hiba: %s' % str(e))
+                except OpenError as ex:
+                    self.logger.error('QUEUEHANDLER hiba:'+str(ex))
+                    self.measure.set_working(False)
+                    self.log_event(message=str(ex),
+                                   equipment_id=equipment_db.id,
+                                   measure_id=schedule_db.measure.id)
+                except CommunicationError as ex:
+                    self.logger.error('QUEUEHANDLER hiba:'+str(ex))
+                    self.measure.set_working(False)
+                    self.log_event(message=str(ex),
+                                   equipment_id=equipment_db.id,
+                                   measure_id=schedule_db.measure.id)
+                except BaseException as e:
+                    self.logger.error(str(e))
+                    traceback.print_exc()
+                    self.measure.set_working(False)
 
-                self.log_event(message='Hiba mérés közben: %s' % str(e))
-            finally:
-                self.running_job = None
-                self.emit_queue_change(socketio=kernel.socketio)
+                    self.log_event(message='Hiba mérés közben: %s' % str(e))
+                finally:
+                    self.running_job = None
+                    self.emit_queue_change(socketio=kernel.socketio)
 
     def remove_job(self, schedule_id: int):
         """

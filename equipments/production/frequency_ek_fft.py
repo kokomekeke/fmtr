@@ -140,6 +140,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
 
             #self.instance.write('DUALT')
+            self.write_instance('DEL 2')  # only eoi used
             time.sleep(1)
             if self.ch_selector=='A':
                 self.instance.write('CHANNEL1') #refer to A
