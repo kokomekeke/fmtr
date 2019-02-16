@@ -430,6 +430,7 @@ class ResourceManager(Thread):
         eth_gpib1_cntr = 0
         eth_gpib2_cntr = 0
         eth_gpib1_cntr_srq=0
+        pci_gpib_cntr=0
 
 
         def __init__(self, addr, read_termination, write_termination):
@@ -895,11 +896,16 @@ class ResourceManager(Thread):
                         gpib_status =self.card.write(str(string_wr))
                         if gpib_status == constants_visa.StatusCode.success:
                             wr_status=1
-                            self.write_lock.release()
+                            #self.write_lock.release()
+                            event3.set()
                         else:
-                            #it happens when at least 1 gpib inst is connected to the gpib-pci card
-                            self.write_lock.release()
-                            wr_status = 1 #TODO
+                            if self.pci_gpib_cntr>int(1):
+                                event3.set()
+                                raise CommunicationError
+                            else:
+                                time.sleep(15)
+                                self.query(str(string_wr))
+                                self.pci_gpib_cntr+=1
                             #raise CommunicationError
 
 
@@ -1198,15 +1204,23 @@ class ResourceManager(Thread):
 
                         gpib_wr_status = self.card.write(str(string_qr))
                         self.read_str = str(self.card.read())
+                        #if self.eth_gpib1_cntr > int(1):
                         if gpib_wr_status != constants_visa.StatusCode.success and self.read_str=='':
                             # it happens when at least 1 gpib inst is connected to the gpib-pci card
-                            try:
-                                self.card.close()
-                            except:
-                                app.kernel().app.logger.warning('PCI GPIB Not available xisted card:')
-                            event3.set()
+                            if self.pci_gpib_cntr>int(1):
+                                try:
+                                    #TODO request again
+                                    self.card.close()
+                                except:
+                                    app.kernel().app.logger.warning('PCI GPIB Not available xisted card:')
+                                event3.set()
 
-                            raise CommunicationError
+                                raise CommunicationError
+                            else:
+                                time.sleep(15)
+                                self.query(str(string_qr))
+                                self.pci_gpib_cntr+=1
+
 
                     except Exception as ex_qr:
                         app.kernel().app.logger.warning('OCC error GPIB PCI query:' + str(ex_qr))
