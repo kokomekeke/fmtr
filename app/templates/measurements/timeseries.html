@@ -18,8 +18,12 @@
 {% block body %}
 
 <div>
-    <h2 class="title">Mérés Eredmény Idősor: {{ measure.equipment.name }} - {{ measure.name }}</h2>
-
+    <div>
+        <h2 class="title">Mérés Eredmény <small>( idősor nézet )</small></h2>
+        <h4>Név: {{ measure.name }}</h4>
+        <h5>Típus: {{ measure.equipment.name }}</h5>
+    </div>
+    
     <fmeter-timeseries-view
             measure-id="{{ measure.id }}"
             measure-name="{{ measure.name }}"
