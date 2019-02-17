@@ -80,7 +80,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <template id="runRepeater" is="dom-repeat" items="[[runs.items]]" as="run">
                     <paper-item id="container">
                         <a class="results-item flex" href="[[measureRunDetailEndpoint]][[run.id]]" target="_blank" tabindex="-1">
-                            <paper-item-body class="flex" two-line title="[[run.id]]">
+                            <paper-item-body class="flex" title="[[run.id]]">
                                 <moment-js date="[[run.start_at]]" 
                                         date-format="YYYY-MM-DDTHH:mm:ss"
                                         format="YYYY/MM/DD, HH:mm:ss">

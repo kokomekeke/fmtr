@@ -48,6 +48,10 @@ class EquipmentFieldStrengthHP(Equipment):
 
             #print('BEGIN to request trac')
 
+            self.write_instance('CLS')
+
+            self.write_instance('RQS 4')
+
             self.write_instance('AUNITS DBM')
 
             self.write_instance('CLRW TRA') #clear tra before measure
@@ -56,7 +60,8 @@ class EquipmentFieldStrengthHP(Equipment):
 
             #print('TRA in hp:'+str(trac))
 
-            self.write_instance('ST 1 s')
+
+            #self.write_instance('ST 10 s')
             self.write_instance('ST '+str(self.sweep_time)+' s')
 
             start_freq = start_freq / 1000  # start freq in kHz
@@ -89,48 +94,75 @@ class EquipmentFieldStrengthHP(Equipment):
             '''
             #self.write_instance('RL ' + self.reference_level)
 
-            self.write_instance('AT 10')
-            self.write_instance('RL 20')
-            self.write_instance('DET ' + det)
+            self.write_instance('AT 10DB')
+            self.write_instance('RL 0DB')
+            time.sleep(2)
+
+            #self.write_instance('DET ' + det) TODO
 
             if mode == "MH":
                 self.write_instance('MXMH TRA')
             else:
                 self.write_instance('CLRW TRA')
 
+            self.write_instance('INZ 50')
+
 
             self.write_instance('MEASOFF')
-            self.write_instance('CONTS')
-            self.write_instance('MKPK HI')
+            #self.write_instance('CONTS')
+            self.write_instance('SNGLS')
+            time.sleep(1)
+            self.write_instance('TS')
+            bef_srq=time.time()
+            time.sleep(2 * self.sweep_time)
+            #self.instance.wait_for_srq()
+            aft_srq=time.time()
+            print('waiting time for srq:'+str(aft_srq-bef_srq))
+            #self.write_instance('MKPK HI')
             # input impedance config to 50 OHm
-            self.write_instance('INZ 50')
 
             self.sweep_time = self.query_instance("ST?")
 
 
             print('st from cnfg:' + str(self.sweep_time))
-            time.sleep(2*float(self.sweep_time)) #before first cycle required to waiting for one clear trace
+            #time.sleep(2*float(self.sweep_time)) #before first cycle required to waiting for one clear trace
 
             self.write_instance('MKPK HI')
+            time.sleep(1)
 
             mk_lev = measurement = float(self.query_instance('MKA?'))
             self.write_instance('MKOFF ALL')
 
-            self.write_instance('RL ' + str(int(mk_lev) + 30))  # set the required self.reference level
+            if -10<=float(mk_lev)<10:
+                self.write_instance('RL 20DB')
+            if -30<float(mk_lev)<-10:
+                self.write_instance('RL 0DB')
+            if -50 <= float(mk_lev) < -30:
+                self.write_instance('RL -20DB')
+            if -70 <= float(mk_lev) < -50:
+                self.write_instance('RL -40DB')
+            if float(mk_lev)<-70:
+                self.write_instance('RL -60DB')
+
+            time.sleep(2)
+
+                #self.write_instance('RL ' + str(int(mk_lev) + 30))  # set the required self.reference level
             self.instance.timeout = 20000
             self.reference = float(self.query_instance("RL?"))
             print('self.reference level.....:' + str(self.reference))
 
             # auto attenuation setting
             if float(mk_lev) >= 0:
-                self.write_instance('AT 20')
+                self.write_instance('AT 20DB')
                 self.attenuator = 20
             elif float(mk_lev) >= -10:
-                self.write_instance('AT 10')
+                self.write_instance('AT 10DB')
                 self.attenuator = 10
             else:
-                self.write_instance('AT 0')
+                self.write_instance('AT 0DB')
                 self.attenuator = 0
+
+            time.sleep(2)
         
         except (OpenError, CommunicationError):
             #current_app.set_instrument_state(slug="field_strength_hp", state=-1)
@@ -169,12 +201,23 @@ class EquipmentFieldStrengthHP(Equipment):
 
             cyc_begin_time=time.time()
             try:
+                self.write_instance('MEASOFF')
+                # self.write_instance('CONTS')
+                self.write_instance('SNGLS')
+                self.write_instance('TS')
+                #self.write_instance('TS')
+                bef_srq = time.time()
+                time.sleep(1.5*period)
+                #self.instance.wait_for_srq()
+                aft_srq = time.time()
+                print('waiting time for srq in meas:' + str(aft_srq - bef_srq))
                 
 
-                time.sleep(float(self.sweep_time))
+                #time.sleep(float(self.sweep_time))
 
                 print('BEGIN to request TRA?:')
                 trac=str(self.query_instance('TRA?'))
+                print('tra from hp:'+str(trac))
 
 
                 trac_elem = trac.split(',')
@@ -199,6 +242,18 @@ class EquipmentFieldStrengthHP(Equipment):
 
                 measurement=max(result)
 
+                if -10 <= float(measurement) < 10:
+                    self.write_instance('RL 20DB')
+                if -30 <= float(measurement) < -10:
+                    self.write_instance('RL 0DB')
+                if -50 <= float(measurement) < -30:
+                    self.write_instance('RL -20DB')
+                if -70 <= float(measurement) < -50:
+                    self.write_instance('RL -40DB')
+                if float(measurement) < -70:
+                    self.write_instance('RL -60DB')
+
+                time.sleep(1)
                 #single_time_domain_result = trac
 
                 '''

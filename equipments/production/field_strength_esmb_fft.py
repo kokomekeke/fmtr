@@ -141,10 +141,20 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             # time.sleep(0.5)
 
             self.delay_non_blocking(15+5.0, 'CONFIG')
-            self.write_instance('DEL2')  # cr+lf+eoi (1-LF) delimiter can be use
+            self.write_instance('DEL 0')  # cr+lf+eoi (1-LF) delimiter can be use
+            #self.write_instance('DEL 2') #only eoi used
+            time.sleep(2)
+            self.instance.write('MSK 251')
+            time.sleep(2)
+            self.instance.write('CES')
+            time.sleep(2)
+            self.instance.write('CSB')
+            time.sleep(2)
+            self.instance.write('SRQ 1')
             time.sleep(1)
             print('REQ data num in cnfg')
             #self.no_val = str(self.instance.query('REQDT'))
+            #self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
 
             print('CURR DT num:'+str(self.no_val))
 
@@ -176,6 +186,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.stop_freq_m = int(1000 * self.stop_freq)
             self.write_instance('STPFMHZ' + str(int(self.stop_freq_m)))
             time.sleep(5)
+
+
 
             # delay 1.5sec
             if self.ch_selector == 'A':

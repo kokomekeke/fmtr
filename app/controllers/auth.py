@@ -30,27 +30,27 @@ def login():
             next_redirect = request.args.get('next')
 
             try:
+
                 user_candidate = db_session.query(User).filter_by(username=form.username.data).one_or_none()
-                if user_candidate and user_candidate.authenticated:
+
+                if user_candidate and user_candidate.validate_password(password=form.password.data):
+                    user = user_candidate  # Login attempt is succesful
+                    user.authenticated = True
+                    db_session.merge(user)
+                    db_session.commit()
+                    login_user(user)
+                    # Tell Flask-Principal the identity changed
+                    identity_changed.send(current_app._get_current_object(), identity=Identity(user.id))
+
+                    db_session.add(EventLog(
+                        timestamp=datetime.now(),
+                        message="Felhasználó %s belépett" % user.username,
+                        type_id=8
+                    ))
+                    db_session.commit()
+                else:
                     return render_template("home/login.html", form=form)
-                user = db_session.query(User).filter_by(username=form.username.data, password=form.password.data).one()
 
-                user.authenticated = True
-                db_session.merge(user)
-                # db_session.add(user)
-                db_session.commit()
-
-                login_user(user)
-
-                db_session.add(EventLog(
-                    timestamp=datetime.now(),
-                    message="Felhasználó %s belépett" % user.username,
-                    type_id=8
-                ))
-                db_session.commit()
-
-                # Tell Flask-Principal the identity changed
-                identity_changed.send(current_app._get_current_object(), identity=Identity(user.id))
             except Exception as e:
                 current_app.logger.error("Login process failed: " + str(e))
 
@@ -60,6 +60,8 @@ def login():
             current_app.logger.info("login is not valid")
             return render_template("home/login.html", form=form)
     else:
+        if current_user.is_authenticated:
+            return redirect("/")
         current_app.logger.info("get login")
         return render_template("home/login.html", form=form)
 

@@ -27,6 +27,7 @@ from apscheduler.executors.pool import ThreadPoolExecutor
 from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
 from apscheduler.schedulers.background import BackgroundScheduler
 from flask import current_app
+from flask import session
 from flask import redirect
 from flask import url_for
 from flask import request
@@ -158,10 +159,13 @@ class Kernel(Command, LoggableMixin):
 
             force_logout_disabled = [
                 "STAGING",
-                "DEVELOPMENT"
+                "DEVELOPMENT",
+                "DEPLOYMENT"
             ]
 
             if current_app.config['NAME'] not in force_logout_disabled:
+                session.clear()
+
                 from app.models import EventLog
                 for row in db_session.query(User):
                     if row.authenticated:
