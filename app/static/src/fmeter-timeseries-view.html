@@ -79,17 +79,17 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
         <div class="layout horizontal">
             <div class="flex">
+                <div class="slim-card">
+                    <canvas id="canvas" hidden="[[loading]]"></canvas>
+                </div>
+            </div>
+
+            <div>
                 <div class="layout-load" hidden="[[!loading]]">
                     <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
                     <label hidden="[[!loading]]">Mérések betöltése ...</label>
                 </div>
-
-                <div>
-                    <canvas id="canvas" hidden="[[loading]]"></canvas>
-                </div>
-            </div>
-            <div>
-                <div>
+                <div class="card">
                     <fmeter-datetime-picker-element
                             label="Ettől"
                             date="{{timeseriesParams.begin}}">
@@ -105,6 +105,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     <paper-button on-tap="onSave">Mentés</paper-button>
                 </div>
             </div>
+
         </div>
 
 
