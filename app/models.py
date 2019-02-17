@@ -560,8 +560,12 @@ class MeasureResult(db.Model, ModelJsonable):
 
     def additional_calculation_data(self, slug):
         for fragment in self.additional_calculation:
-            if fragment["slug"] == slug:
-                return fragment["value"]
+            try:
+                if fragment["slug"] == slug:
+                    return fragment["value"]
+            except:
+                continue
+                
         return None
 
     @property

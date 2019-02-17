@@ -94,13 +94,14 @@ def timeseries(measure_id):
     ).first()
     measurement_unit = first_measure_result.additional_calculation_data(
             measurement_slug_timeseries_data[measure_entity.equipment.slug]
-        ).split(" ")[-1]
+        )
+    measureent_unit = measurement_unit.split(" ")[-1] if measurement_unit else ""
     return render_template(
         'measurements/timeseries.html',
         measure=measure_entity,
         additionalCalculationLabels=json.dumps(LabelMap.get_labels("additional_calculations")),
         measureDataToDraw=measurement_slug_timeseries_data[measure_entity.equipment.slug],
-        measureUnitName=measurement_unit or ""
+        measureUnitName=measurement_unit
     )
 
 
