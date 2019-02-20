@@ -67,19 +67,32 @@ class EquipmentFieldStrengthHP(Equipment):
             start_freq = start_freq / 1000  # start freq in kHz
             if start_freq < 1000:
                 self.write_instance('FA ' + str(start_freq) + ' KHZ')
+                time.sleep(1)
+                self.write_instance('FA ' + str(start_freq) + ' KHZ')
             else:
                 self.write_instance('FA ' + str(start_freq / 1000) + ' MHZ')
+                time.sleep(1)
+                self.write_instance('FA ' + str(start_freq / 1000) + ' MHZ')
+            time.sleep(1)
 
             stop_freq = stop_freq / 1000  # stop freq in kHz
             if stop_freq < 1000:
                 self.write_instance('FB ' + str(stop_freq) + ' KHZ')
+                time.sleep(1)
+                self.write_instance('FB ' + str(stop_freq) + ' KHZ')
             else:
                 self.write_instance('FB ' + str(stop_freq / 1000) + ' MHZ')
+                time.sleep(1)
+                self.write_instance('FB ' + str(stop_freq / 1000) + ' MHZ')
+
+            time.sleep(1)
 
             if resolution < 1000:
                 self.write_instance('RB ' + str(resolution) + ' HZ')
             else:
                 self.write_instance('RB ' + str(resolution / 1000) + ' KHZ')
+
+            time.sleep(1)
 
             #TODO we should set the ST or not?
             #self.write_instance('ST ' + str(self.sweep_time))
@@ -105,10 +118,15 @@ class EquipmentFieldStrengthHP(Equipment):
             else:
                 self.write_instance('CLRW TRA')
 
+            time.sleep(1)
+
             self.write_instance('INZ 50')
 
+            time.sleep(1)
 
             self.write_instance('MEASOFF')
+
+            time.sleep(0.5)
             #self.write_instance('CONTS')
             self.write_instance('SNGLS')
             time.sleep(1)
@@ -203,7 +221,9 @@ class EquipmentFieldStrengthHP(Equipment):
             try:
                 self.write_instance('MEASOFF')
                 # self.write_instance('CONTS')
+                time.sleep(0.5)
                 self.write_instance('SNGLS')
+                time.sleep(0.5)
                 self.write_instance('TS')
                 #self.write_instance('TS')
                 bef_srq = time.time()

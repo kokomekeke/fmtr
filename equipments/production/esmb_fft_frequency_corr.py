@@ -190,19 +190,19 @@ class EquipmentFftFrequencyCorr(Equipment):
                 self.instance.write('CHANNEL1')  # refer to A
             else:
                 self.instance.write('CHANNEL0')  # refer to B
-            time.sleep(0.5)
+            time.sleep(1)
 
             # ide kell meg input valasztas +/- GND as AC coupling
             # ide kell meg AC coupling beallitas
             self.instance.write('PINPUT1')  # pos inp input
-            time.sleep(0.5)
+            time.sleep(1)
             self.instance.write('MINPUT0')  # neg imp gnd
-            time.sleep(0.5)
+            time.sleep(1)
             self.instance.write('COUPLE1')  # AC coupling
-            time.sleep(0.5)
+            time.sleep(1)
 
             self.write_instance('SENS' + str(self.ch_selector) + '0')  # manual sens
-            time.sleep(0.5)
+            time.sleep(1)
 
             # TODO calculation sensitivity level
 
@@ -253,9 +253,9 @@ class EquipmentFftFrequencyCorr(Equipment):
             # time.sleep(2.5)
 
             self.instance.write('YSCUPDB' + str(sens_level))
-            time.sleep(0.5)
+            time.sleep(1)
             self.instance.write('YSCLOWDB' + str(sens_level - 100))
-            time.sleep(0.5)
+            time.sleep(1)
 
             # end of frequency req and set
 
@@ -323,7 +323,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
 
             self.delay_non_blocking(15 + 10, "PREPARE")
-            self.write_instance('DEL2')  # cr+lf+eoi (1-LF) delimiter can be use
+            self.write_instance('DEL 0')  # cr+lf+eoi (1-LF) delimiter can be use
             time.sleep(2)
             # 15 sec delay
             if parameters['avg_mode_f'] == 'SUM':
@@ -345,6 +345,8 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.write_instance('AVGOVLMX') #ez itt micsoda?
             time.sleep(2.5)
             self.write_instance('START')  # itt inditjuk az atlagolast
+            time.sleep(2.5)
+            self.instance.write('START')  # itt inditjuk az atlagolast
             time.sleep(2.5)
 
             start = datetime.datetime.now().timestamp()
