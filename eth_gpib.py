@@ -35,8 +35,11 @@ event_serial = Event()
 event_serial.set()
 event_usb_gpib=Event()
 event_usb_gpib.set()
-
-
+event_serial = Event()
+event_serial_1 = Event()
+event_serial_1.set()
+event_serial_2 = Event()
+event_serial_2.set()
 
 #event_gpib_pci = Event()
 #event_gpib_pci.set()
@@ -400,16 +403,17 @@ class ResourceManager(Thread):
                 #TODO carry out for serial instruments
                 addr_to_check = peel_proc.serial_addr_peel()
 
-                event_serial = Event()
-                event_serial.clear()
+                #event_serial = Event()
+                #event_serial.clear()
                 if addr_to_check=='/dev/ttyS0':
-
-
+                    event_serial_1.wait()
+                    event_serial_1.clear()
 
                     try:
 
                         print('query on addr:' + str(addr_to_check))
-                        rot_instance = ResourceManager.open_resource('ASRL'+str(addr_to_check)+'::INSTR', read_termination='\r\n',
+                        rm=visa.ResourceManager(ResourceManager.backend_for_phy)
+                        rot_instance = rm.open_resource('ASRL'+str(addr_to_check)+'::INSTR', read_termination='\r\n',
                                                                             write_termination='\r\n')
 
                         rot_instance.baud_rate = 9600
@@ -422,11 +426,17 @@ class ResourceManager(Thread):
 
                         print('act pos:'+str(act_pos))
                         status=1
+
                     except Exception as ex:
                         status=-1
                         print('act pos not succ:' + str(ex))
+
+                    event_serial_1.set()
+
                 elif addr_to_check=='/dev/ttyS7':
                     #TODO for duodem
+                    event_serial_2.wait()
+                    event_serial_2.clear()
 
                     try:
                         card = serial.Serial(str(addr_to_check))
@@ -442,10 +452,13 @@ class ResourceManager(Thread):
                             status = -1
                     except:
                         status = -1
+                    event_serial_2.set()
 
 
                 else:
                     try:
+                        event_serial.wait()
+                        event_serial.clear()
 
                         #TODO request serial status
                         check_ser=serial.Serial(addr_to_check)
@@ -467,7 +480,7 @@ class ResourceManager(Thread):
                     except:
                         status=-1
 
-                event_serial.set()
+                    event_serial.set()
 
 
         return status
