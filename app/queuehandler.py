@@ -21,7 +21,6 @@ class QueueHandler(LoggableMixin):
     measure = None
     running_job = None
     que_id = None
-    que_error_flag = False
 
     def __init__(self, socketio, que_id) -> None:
         self.queue = deque()
@@ -106,9 +105,6 @@ class QueueHandler(LoggableMixin):
     def run_job(self, job):
         self.logger.info("running the job from the queu" + str(job))
 
-        # TODO request eq_name from schedule db, by schedule_id
-        self.que_error_flag = False
-
         with app.flask_app.app_context():
 
             schedule = db_session.query(Schedule).filter_by(id=int(job['schedule_id'])).one_or_none()
@@ -118,25 +114,25 @@ class QueueHandler(LoggableMixin):
                 self.logger.error("Could'nt retrieve schedule or equipment from DB")
                 self.running_job = None
                 self.emit_queue_change(socketio=kernel.socketio)
-                self.que_error_flag = True
 
                 self.log_event(message="Could'nt retrieve schedule or equipment from DB (NoneType)",
                                equipment_id=None,
                                measure_id=None)
 
-            eq_name = str(equipment.slug)
+            else:
+                eq_name = str(equipment.slug)
 
-            self.measure = kernel.service(eq_name)
-            self.running_job = job
+                self.measure = kernel.service(eq_name)
+                self.running_job = job
 
-            """
-            Update UI, play measure_start Audio alert
-            """
-            self.emit_queue_change(socketio=kernel.socketio)
-            play_alert("measure-sound.wav")
+                """
+                Update UI, play measure_start Audio alert
+                """
+                self.emit_queue_change(socketio=kernel.socketio)
+                play_alert("measure-sound.wav")
 
-            if not self.que_error_flag:
                 try:
+
                     self.measure.set_measure(schedule.measure)
                     self.measure.config_equipment(config=job['measure_data'])
                     self.measure.do_measure(queue_handler=self)
