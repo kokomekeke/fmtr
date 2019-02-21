@@ -65,6 +65,11 @@
     <link rel="import" href="{{ url_for('static', filename='src/fmeter-status-nav-bar.html') }}">
 
     {% block head_scripts %}{% endblock %}
+
+    <script>
+        window.storage = {% if storage %}true{% else %}false{% endif %};
+    </script>
+
 </head>
 <body>
 
