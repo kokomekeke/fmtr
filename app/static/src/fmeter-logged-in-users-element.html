@@ -9,13 +9,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 -->
 
 <link rel="import" href="../bower_components/polymer/polymer-element.html">
-<link rel="import" href="../bower_components/paper-dialog/paper-dialog.html">
 <link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
-
+<link rel="import" href="fmeter-shared-styles.html">
 
 <dom-module id="fmeter-logged-in-users-element">
     <template>
-		<style>
+		<style include="fmeter-shared-styles">
 			.header_display {
 				min-height: 50px;
 				line-height: 50px;
@@ -28,24 +27,55 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             #dialog {
                 border-radius: 9px;
             }
+
+            /* The container <div> - needed to position the dropdown content */
+            .dropdown {
+              position: relative;
+              display: inline-block;
+            }
+
+            /* Dropdown Content (Hidden by Default) */
+            .dropdown-content {
+              display: none;
+              position: absolute;
+              min-width: 150px;
+              z-index: 1;
+              margin-left: -40px;
+              margin-top: 5px;
+              line-height: 1.2rem;
+            }
+
+            .dropdown:hover .dropdown-content {display: block;}
+
+            .dropdown-title {
+                padding: 2px;
+                font-size: 14px;
+            }
 		</style>
 		
 		<div class="header_display">
-			<paper-icon-button class="hoverable"
-							   color="sgx-blue"
-							   icon="fmeter-icons:people"
-							   on-tap="toggleDialog"
-							   title="Bejelentkezett felhasználók">
-			</paper-icon-button>
-			<span>{{loggedInUsers.length}}</span>
+            <div class="dropdown">
+                <paper-icon-button class="hoverable"
+                                   color="sgx-blue"
+                                   icon="fmeter-icons:people"
+                                   title="Bejelentkezett felhasználók">
+                </paper-icon-button>
+			    <span>{{loggedInUsers.length}}</span>
+                <div class="dropdown-content">
+                    <div class="slim-card">
+                        <div class="card-header dropdown-title">Bejelentkezett felhasználók</div>
+                        <div class="pd-10">
+                            <template role="listbox"
+                                      id="equipment-info-list"
+                                      is="dom-repeat"
+                                      items="[[loggedInUsers]]" as="user">
+                                <div>[[user]]</div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
 		</div>
-		
-        <paper-dialog id="dialog">
-			<h2 class="title">Bejelentkezett felhasználók</h2>
-			<template role="listbox" id="equipment-info-list" is="dom-repeat" items="[[loggedInUsers]]" as="user">
-				<p>[[user]]</p>
-			</template>
-        </paper-dialog>
 
     </template>
 
@@ -69,10 +99,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 window.addEventListener('logged_in_users_updated', (event) => {
 					this.set("loggedInUsers", event.detail.users);
                 });
-            }
-			
-            toggleDialog() {
-                this.$.dialog.toggle();
             }
         }
 
