@@ -4,6 +4,7 @@
 {% block head_scripts %}
 <link rel="import" href="{{ url_for('static', filename='src/fmeter-marker-view.html') }}">
 <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/' + equipment.slug + '.js') }}"></script>
+<link rel="import" href="{{ url_for('static', filename='src/fmeter-queue-widget.html') }}">
 {% endblock %}
 
 {% block title %} {% if measure.id %} {{ measure.name  }} {% else %} {{ equipment.name }} {% endif %} {% endblock %}
@@ -58,7 +59,12 @@
                     <!--</div>-->
                     <!--</div>-->
                 </div>
-                <div id="{{ service.name }}_queue" class="col-sm-6"></div>
+
+                <div class="col-sm-6">
+                    <fmeter-queue-widget
+                        queue-id="{{ que_id }}">
+                    </fmeter-queue-widget>
+                </div>
             </div>
         </div>
         <div class="col-sm-3">
@@ -99,12 +105,6 @@
                 }
                 input.value = x1 + x2;
             }
-        let queue = new QueueWidget('{{ que_id }}',
-                                    '{{ equipment.slug }}',
-                                    '#{{ service.name }}_queue',
-                                     socket);
-        console.debug('{{ equipment.slug }}', 'create socket client to' , '#{{ service.name }}_queue')
-        queue.init();
 
         let chart = new {{ handler_name }}('{{ equipment.slug }}', '{{ equipment.slug }}_chart', '#form', '#results', socket);
         console.debug('{{ equipment.slug }}', 'create socket client to' , '#{{ equipment.slug }}_chart')

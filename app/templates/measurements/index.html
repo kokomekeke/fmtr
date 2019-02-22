@@ -5,6 +5,7 @@
 {% block head_scripts %}
 <link rel="import" href="{{ url_for('static', filename='src/fmeter-measure-index-view.html') }}">
 <link rel="import" href="{{ url_for('static', filename='src/fmeter-marker-view.html') }}">
+<link rel="import" href="{{ url_for('static', filename='src/fmeter-queue-widget.html') }}">
 <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/' + equipment.slug + '.js') }}"></script>
 <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/measurement_list.js') }}"></script>
 {% endblock %}
@@ -61,7 +62,9 @@
                     <canvas id="{{ equipment.slug }}_chart" width=500" height="300"></canvas>
                 </div>
             </div>
-            <div id="live-queue"></div>
+            <fmeter-queue-widget
+                queue-id="{{ que_id }}">
+            </fmeter-queue-widget>
         </div>
         <div slot="well">
         </div>
@@ -73,12 +76,6 @@
 {% block scripts %}
 <script type="text/javascript">
         console.debug('loaded from index template script', new Date());
-
-        let queue = new QueueWidget('{{ que_id }}',
-                                    '{{ equipment.slug }}',
-                                    '#live-queue',
-                                    socket);
-        queue.init();
 
         let chart = new {{ handler_name }}('{{ equipment.slug }}', '{{ equipment.slug }}_chart', null, null, socket);
         console.debug('{{ equipment.slug }}', 'create socket client to', '#{{ equipment.slug }}_chart');
