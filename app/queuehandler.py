@@ -16,88 +16,83 @@ kernel = app.kernel()
 
 
 class QueueHandler(LoggableMixin):
-    queue = None
-    measure_name = None
-    measure = None
-    running_job = None
-    que_id = None
-
     def __init__(self, socketio, que_id) -> None:
-        self.queue = deque()
-
-        # TODO the measure_name choosen automatically, somehow we should obtain it
-
-        self.measure_name = str(None)
-        self.que_id = str(None)
-
+        self.que_id = que_id
         super().__init__()
 
-        # self.measure = kernel.service(self.measure_name)
-        self.emit_queue_change(socketio=socketio)
-        self.logger.info("Initialize queue %s" % str(que_id))
+        self.socket = socketio
+        self.queue = deque()
+
+        """ These are set according to the current active job """
+        self.running_job = None
+        self.measure = None
+
+        self.emit_state_to_ui()
+        self.logger.info("QueueHandler instance initialized")
 
     @property
     def distinguised_name(self):
         """
         # FIXME spelling: distinguised --> distinguished
-        Textual id of the queue.
-        :return:
+        :return: Textual id of the queue.
         """
-        return self.measure_name
+        return "queue_%s" % str(self.que_id)
 
     def start_worker(self):
-        self.logger.info("Starting worker for queue %s" % self.measure_name)
         self.create_worker_thread()
-        pass
 
     def create_worker_thread(self):
-        self.logger.info("Creating worker thread for queue %s" % self.measure_name)
-        thread = threading.Thread(name='thread_worker_' + self.measure_name, target=self.work)
+        self.logger.info("Creating worker thread")
+        thread = threading.Thread(name='thread_worker_%d' % self.que_id, target=self.work)
         thread.daemon = True
         thread.start()
 
     def work(self):
-        self.logger.info("Start worker[%s] for queue %s" % (threading.current_thread().name, self.measure_name))
-        # current_app.logger.info("Execute worker for queue %s" % self.measure_name)
         while True:
             if len(self.queue):
-                self.logger.info('[ Queue for %s ]\nLength: %d\n%s' % (str(self.measure_name),
-                                                                       len(self.queue),
-                                                                       self.queue))
-                """
-                Removing upcoming JOB from Queue and loading into QueueHandler
-                """
+                self.logger.info('Number of jobs waiting: %d' % len(self.queue))
+
+                """ Removing upcoming job from Queue and loading into QueueHandler """
                 job = self.queue.pop()
-                self.emit_queue_change(socketio=kernel.socketio)
+                self.emit_state_to_ui()
                 self.run_job(job)
 
-            # TODO: Ez kell még, vagy csak debug miatt van bent?
-            # Tipp N°1: Ez azert van hogy neha azert elengedjuk a thread-et.
             time.sleep(0.001)
 
     def add_job(self, schedule_id=None, measure_name=None, measure_data=None, run_type=None, eq_name=None):
-
-        self.measure_name = eq_name
-
-        equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).first()
-
-        self.que_id = str(equipment.que_id)
-
-        self.logger.info("adding a job[%s][%s] to the queue[%s]" % (schedule_id, measure_name, self.measure_name))
+        """
+        Adding a job to the queue of this QueueHandler instance
+        :param schedule_id:
+        :param measure_name: name of the measure of the job added
+        :param measure_data:
+        :param run_type:
+        :param eq_name:
+        :return:
+        """
         with app.flask_app.app_context():
-            schedule_db = db_session.query(Schedule).get(int(schedule_id))
+            """
+            Loading the records related to the job
+            """
+            equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).one_or_none()
+            schedule = db_session.query(Schedule).get(int(schedule_id))
 
-            self.queue.appendleft({
-                'measure_name': measure_name,
-                'schedule_id': schedule_id,
-                'schedule': schedule_db,
-                'measure_data': measure_data,
-                'run_type': run_type,
-                'equipment_name': equipment.name
-            })
-            # TODO before should be have some process_quque_x
-            self.emit_queue_change(socketio=kernel.socketio)
+            self.logger.info("Adding a job[%s][%s] to the queue" % (schedule_id,
+                                                                    measure_name))
 
+            self.queue.appendleft(dict(
+                measure_name=measure_name,
+                schedule_id=schedule_id,
+                schedule=schedule,
+                measure_data=measure_data,
+                run_type=run_type,
+                equipment_name=equipment.name
+            ))
+
+            self.emit_state_to_ui()
+
+            """
+            Checking if the length of the Queue is over the limit set in the config
+            """
             if len(self.queue) > app.kernel().app.config['MEASURE_QUEUE_OVERFLOW']:
                 event = self.log_event('Mérés torlódás a "%s" mérésben' % eq_name)
                 self.logger.warn(event)
@@ -113,7 +108,7 @@ class QueueHandler(LoggableMixin):
             if not schedule or not equipment:
                 self.logger.error("Could'nt retrieve schedule or equipment from DB")
                 self.running_job = None
-                self.emit_queue_change(socketio=kernel.socketio)
+                self.emit_state_to_ui()
 
                 self.log_event(message="Could'nt retrieve schedule or equipment from DB (NoneType)",
                                equipment_id=None,
@@ -122,15 +117,15 @@ class QueueHandler(LoggableMixin):
             else:
                 eq_name = str(equipment.slug)
 
+                """ Setting the active job and measure in this QueueHandler instance """
                 self.measure = kernel.service(eq_name)
                 self.running_job = job
 
-                """
-                Update UI, play measure_start Audio alert
-                """
-                self.emit_queue_change(socketio=kernel.socketio)
+                """ Update UI, play measure_start Audio alert """
+                self.emit_state_to_ui()
                 play_alert("measure-sound.wav")
 
+                """ Measure Sandbox """
                 try:
 
                     self.measure.set_measure(schedule.measure)
@@ -168,7 +163,7 @@ class QueueHandler(LoggableMixin):
 
                 finally:
                     self.running_job = None
-                    self.emit_queue_change(socketio=kernel.socketio)
+                    self.emit_state_to_ui()
 
     def remove_job(self, schedule_id: int):
         """
@@ -177,37 +172,55 @@ class QueueHandler(LoggableMixin):
         :param measure_name: Name of measurement
         :return:
         """
-        # TODO request eq_name from schedule db
-
-        # self.measure = kernel.service(eq_name)
         with app.flask_app.app_context():
             if self.running_job['schedule_id'] == schedule_id:
+                """
+                Running job removal
+                """
                 self.measure.close()
                 self.running_job = None
-                self.logger.warning("Running job %s[%s] killed" % (self.measure_name, schedule_id))
+                self.logger.warning("Running Job[%s] killed" % schedule_id)
+
             else:
+                """
+                Pending job removal
+                """
                 for job in list(self.queue):
                     if job['schedule_id'] == schedule_id:
                         self.queue.remove(job)
-                        self.logger.info('Job[%s] removed %s' % (schedule_id, self.measure_name))
-            self.emit_queue_change(socketio=kernel.socketio)
+                        self.logger.info('Job[%s] removed' % schedule_id)
 
-    def emit_queue_change(self, socketio):
+            self.emit_state_to_ui()
+
+    def emit_state_to_ui(self):
         """
         Updating the UI with the current state of the Queue.
         :param socketio: socketio server instance from kernel
         :return:
         """
-        self.logger.debug('Queue[%s] emit changes: running %s, count of waiting jobs %s' % (self.measure_name,
-                                                                                            self.running_job,
-                                                                                            len(self.queue)))
+
+        """
+        Building useful log text
+        """
+        if self.running_job:
+            running_job_info_text = "\tEquipment name: %s\n\tMeasure name: %s\n\tRun type: %s" % (
+                self.running_job['equipment_name'],
+                self.running_job['measure_name'],
+                self.running_job['run_type']
+            )
+        else:
+            running_job_info_text = "\tNo running job currently"
+        self.logger.debug('\nQueue[%s] UI emit:\nRunning job:\n%s\n%d pending job' % (self.que_id,
+                                                                                      running_job_info_text,
+                                                                                      len(self.queue)))
         queue_to_emit = list(self.queue)
         queue_to_emit.reverse()
 
-        # TODO: Do we really need this here? (it is possible)
         time.sleep(0.2)
-
-        socketio.emit('process_queue_' + str(self.que_id), dict(
-            running_job=self.running_job,
-            queue=queue_to_emit,
-        ))
+        try:
+            self.socket.emit('process_queue_' + str(self.que_id), dict(
+                running_job=self.running_job,
+                queue=queue_to_emit,
+            ))
+        except BaseException as ex:
+            self.logger.error("Unable to update UI with Queue changes (%s)" % str(ex))

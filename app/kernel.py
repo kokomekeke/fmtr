@@ -691,9 +691,7 @@ class Server(Kernel, Command):
             que_id_start = 1
             self.max_que_id = 6
 
-            """
-            Creating instances of QueueHandler, one per queue.
-            """
+            """ Creating instances of QueueHandler, one per queue. """
             for que_id in range(que_id_start, int(self.max_que_id)+1, 1):
                 queue_handler = QueueHandler(
                     socketio=self.socketio,
