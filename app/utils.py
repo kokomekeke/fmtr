@@ -8,6 +8,7 @@ import jsonpickle
 import unicodedata
 from flask import request
 from flask import url_for
+from flask import redirect
 from flask import app as flask_app
 from flask import current_app
 from flask_login import current_user
@@ -272,3 +273,21 @@ def __str2time(string, time_format='%Y-%m-%d_%H:%M:%S'):
 def public_route(decorated_function):
     decorated_function.is_public = True
     return decorated_function
+
+
+def route_not_available_on_storage(decorated_function):
+    """
+    Guard decorator for routes which are not meant to be used on the storage server.
+    :param decorated_function:
+    :return: if on Storage server then redirect certain routes otherwise just passing fwd the decorated_function.
+    """
+    if kernel.current_workstation.slug == "hun_tarnok_data":
+        return redirect("/")
+    else:
+        return decorated_function
+
+
+@kernel.app.context_processor
+def storage():
+    return dict(storage=kernel.app.config['DISABLE_UI_EDIT'])
+
