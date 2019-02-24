@@ -57,7 +57,7 @@ class IsWorkingDataAccessObject:
             Loading instruments from DB
             """
             instruments_query = db_session.query(Instrument).filter_by(
-                workstation_id=1 #TODO
+                workstation_id=workstation_id
             ).order_by(asc(Instrument.name)).all()
 
             for instrument in instruments_query:
