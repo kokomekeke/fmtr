@@ -264,7 +264,7 @@ class DbSeeder(Kernel):
         # Instruments - KHRH:
         inst_fft_i = Instrument(
             workstation=ws_tarnok,
-            name="ADVANTEST R9211C FFT",
+            name="ADVANTEST R9211C FFT INSIDE",
             slug="r9211c_fft_inside",
             visa_addr="GPIB0::8::INSTR"
         )
@@ -273,7 +273,7 @@ class DbSeeder(Kernel):
 
         inst_fft_o = Instrument(
             workstation=ws_tarnok,
-            name="ADVANTEST R9211C FFT",
+            name="ADVANTEST R9211C FFT OUTSIDE",
             slug="r9211c_fft_outside",
             visa_addr="GPIB11::8::INSTR"
         )
@@ -321,7 +321,7 @@ class DbSeeder(Kernel):
             workstation=ws_tarnok,
             name="Meinberg GPSNMEA",
             slug="gps",
-            visa_addr="TCPIP0::10.0.2.18::1234::SOCKET"
+            visa_addr="TCPIP0::10.0.2.18::1001::SOCKET"
         )
         db.session.add(inst_gps)
         db.session.commit()
@@ -329,7 +329,7 @@ class DbSeeder(Kernel):
 
         #INSTRUMENTS for URH
         inst_esmb_urh = Instrument(
-            workstation=ws_tarnok,
+            workstation=ws_tarnok_urh,
             name="ESMB URH",
             slug="esmb_urh_int",
             visa_addr="TCPIP0::10.0.1.6::5555::SOCKET"
@@ -338,7 +338,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         inst_rotator_inst = Instrument(
-            workstation=ws_tarnok,
+            workstation=ws_tarnok_urh,
             name="YAESU ROTATOR",
             slug="rotator_inst",
             visa_addr="ASRL/dev/ttyS0::INSTR"
@@ -347,7 +347,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         inst_pilsch_inst = Instrument(
-            workstation=ws_tarnok,
+            workstation=ws_tarnok_urh,
             name="PILSCH SELECTOR",
             slug="pilsch_inst",
             visa_addr="TCPIP0::10.0.1.8::5555::SOCKET"
@@ -356,28 +356,28 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         inst_miki_inst = Instrument(
-            workstation=ws_tarnok,
+            workstation=ws_tarnok_urh,
             name="MIKI SELECTOR",
             slug="miki_inst",
-            visa_addr="GPIB0::15::INSTR"
+            visa_addr="GPIB20::15::INSTR"
         )
         db.session.add(inst_miki_inst)
         db.session.commit()
 
         inst_urh_hp_inst = Instrument(
-            workstation=ws_tarnok,
+            workstation=ws_tarnok_urh,
             name="HP URH",
             slug="hp_urh_inst",
-            visa_addr="GPIB0::20::INSTR"
+            visa_addr="GPIB20::20::INSTR"
         )
         db.session.add(inst_urh_hp_inst)
         db.session.commit()
 
         inst_duodem_inst = Instrument(
-            workstation=ws_tarnok,
+            workstation=ws_tarnok_urh,
             name="DUODEM",
             slug="duodem_inst",
-            visa_addr="ASRL/dev/ttyS0::INSTR"
+            visa_addr="ASRL/dev/ttyS7::INSTR"
         )
         db.session.add(inst_duodem_inst)
         db.session.commit()
@@ -614,7 +614,7 @@ class DbSeeder(Kernel):
         eq_duodem.slug = 'duodem'
         #eq_duodem.que_id=19
         eq_duodem.name = 'DUODEM FM moduláció analizis'
-        eq_duodem.visa_addr = 'ASRL/dev/ttyS1::INSTR'
+        eq_duodem.visa_addr = 'ASRL/dev/ttyS7::INSTR'
         eq_duodem.port = None
         eq_duodem.antennas.append(ant_rohde_at_tarnok_urh)
         eq_duodem.antennas.append(ant_noant_at_tarnok_urh)
