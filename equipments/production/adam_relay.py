@@ -3,6 +3,7 @@ from pymodbus3.pdu import ModbusResponse
 
 from equipments.equipment_base import *
 import time
+from app.common import AddressPeel as peel
 
 current_kernel = app.kernel()
 
@@ -38,10 +39,14 @@ class EquipmentAdamRELAY(Equipment):
             "ant_addr_f"
         ], parameters)
         '''
+        #TODO use peel methods
 
-        ip_addr = str(parameters['ip_addr_adam_f'])
+        visa_addr = str(parameters['ip_addr_adam_f'])
 
-        port = str(parameters['port_adam_f'])
+        #port = str(parameters['port_adam_f'])
+        peel_proc = peel(visa_addr)
+        ip_addr = peel_proc.addr_peel()
+        port=peel_proc.get_ip_port()
 
         ant_addr = float(parameters['ant_addr_f'])
         print('port:' + str(port))
@@ -69,8 +74,12 @@ class EquipmentAdamRELAY(Equipment):
             "period"
         ], parameters)
 
-        ip_addr = str(parameters['ip_addr_adam_f'])
-        port = str(parameters['port_adam_f'])
+        visa_addr = str(parameters['ip_addr_adam_f'])
+
+        # port = str(parameters['port_adam_f'])
+        peel_proc = peel(visa_addr)
+        ip_addr = peel_proc.addr_peel()
+        port = peel_proc.get_ip_port()
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 

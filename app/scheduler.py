@@ -305,6 +305,7 @@ class Scheduler:
                 eq_name,
                 que_id
             ))
+        
         queue_handler = app.kernel().service('queue_handler_' + str(que_id))  # type: QueueHandler
 
         queue_handler.add_job(
@@ -315,12 +316,18 @@ class Scheduler:
             eq_name=eq_name
         )
 
-    def dequeue_job(self, schedule_id):
+    @staticmethod
+    def dequeue_job(schedule_id):
         app.kernel().app.logger.warning('DEQUE job with sch id:'+str(schedule_id))
         schedule_db = db_session.query(Schedule).get(int(schedule_id))  # type: Schedule
-        # TODO: Valami módon elérni, hogy késleltetve legyen megismételve az adatbázis query, hogy ne legyen NoneType vagy a felhasználónak valami barátit visszajelezni
-        if (schedule_db is None): # Amikor gyorsan nyomjuk a gombot és nincs benne még a db-ben akkor NoneType error elkerülésére
+
+        # TODO: Valami módon elérni, hogy késleltetve legyen megismételve az adatbázis query,
+        #  hogy ne legyen NoneType vagy a felhasználónak valami barátit visszajelezni
+
+        # Amikor gyorsan nyomjuk a gombot és nincs benne még a db-ben akkor NoneType error elkerülésére
+        if schedule_db is None:
             return
+
         measure_name = schedule_db.measure.name
         eq_name = schedule_db.equipment.slug
         equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).first()

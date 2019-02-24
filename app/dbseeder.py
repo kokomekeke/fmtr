@@ -264,7 +264,7 @@ class DbSeeder(Kernel):
         # Instruments - KHRH:
         inst_fft_i = Instrument(
             workstation=ws_tarnok,
-            name="ADVANTEST R9211C FFT",
+            name="ADVANTEST R9211C FFT INSIDE",
             slug="r9211c_fft_inside",
             visa_addr="GPIB0::8::INSTR"
         )
@@ -273,7 +273,7 @@ class DbSeeder(Kernel):
 
         inst_fft_o = Instrument(
             workstation=ws_tarnok,
-            name="ADVANTEST R9211C FFT",
+            name="ADVANTEST R9211C FFT OUTSIDE",
             slug="r9211c_fft_outside",
             visa_addr="GPIB11::8::INSTR"
         )
@@ -321,10 +321,68 @@ class DbSeeder(Kernel):
             workstation=ws_tarnok,
             name="Meinberg GPSNMEA",
             slug="gps",
-            visa_addr="TCPIP0::10.0.2.18::1234::SOCKET"
+            visa_addr="TCPIP0::10.0.2.18::1001::SOCKET"
         )
         db.session.add(inst_gps)
         db.session.commit()
+
+
+        #INSTRUMENTS for URH
+        inst_esmb_urh = Instrument(
+            workstation=ws_tarnok_urh,
+            name="ESMB URH",
+            slug="esmb_urh_int",
+            visa_addr="TCPIP0::10.0.1.6::5555::SOCKET"
+        )
+        db.session.add(inst_esmb_urh)
+        db.session.commit()
+
+        inst_rotator_inst = Instrument(
+            workstation=ws_tarnok_urh,
+            name="YAESU ROTATOR",
+            slug="rotator_inst",
+            visa_addr="ASRL/dev/ttyS0::INSTR"
+        )
+        db.session.add(inst_rotator_inst)
+        db.session.commit()
+
+        inst_pilsch_inst = Instrument(
+            workstation=ws_tarnok_urh,
+            name="PILSCH SELECTOR",
+            slug="pilsch_inst",
+            visa_addr="TCPIP0::10.0.1.8::5555::SOCKET"
+        )
+        db.session.add(inst_pilsch_inst)
+        db.session.commit()
+
+        inst_miki_inst = Instrument(
+            workstation=ws_tarnok_urh,
+            name="MIKI SELECTOR",
+            slug="miki_inst",
+            visa_addr="GPIB20::15::INSTR"
+        )
+        db.session.add(inst_miki_inst)
+        db.session.commit()
+
+        inst_urh_hp_inst = Instrument(
+            workstation=ws_tarnok_urh,
+            name="HP URH",
+            slug="hp_urh_inst",
+            visa_addr="GPIB20::20::INSTR"
+        )
+        db.session.add(inst_urh_hp_inst)
+        db.session.commit()
+
+        inst_duodem_inst = Instrument(
+            workstation=ws_tarnok_urh,
+            name="DUODEM",
+            slug="duodem_inst",
+            visa_addr="ASRL/dev/ttyS7::INSTR"
+        )
+        db.session.add(inst_duodem_inst)
+        db.session.commit()
+
+
 
         # equipments KHRH
 
@@ -494,12 +552,9 @@ class DbSeeder(Kernel):
         eq_esmb_urh.slug = 'esmb_urh'
         eq_esmb_urh.que_id=11
         eq_esmb_urh.name = 'ESMB szint és frekvencia mérés'
-        if self.is_prod:
-            eq_esmb_urh.visa_addr = 'TCPIP0::10.0.1.6::5555::SOCKET'
-            eq_esmb_urh.port = None
-        else:
-            eq_esmb_urh.visa_addr = 'TCPIP0::10.10.10.7::12345::SOCKET'
-            eq_esmb_urh.port = None
+
+        eq_esmb_urh.visa_addr = 'TCPIP0::10.0.1.6::5555::SOCKET'
+        eq_esmb_urh.port = None
 
         eq_esmb_urh.antennas.append(ant_rohde_at_tarnok_urh)
         eq_esmb_urh.antennas.append(ant_noant_at_tarnok_urh)
@@ -523,7 +578,7 @@ class DbSeeder(Kernel):
         eq_urh_hp.slug = 'urh_band_measure_hp_tandberg'
         eq_urh_hp.que_id=12
         eq_urh_hp.name = 'SAT csatorna vizsgálat'
-        eq_urh_hp.visa_addr = '20'
+        eq_urh_hp.visa_addr = 'GPIB20::20::INSTR'
         eq_urh_hp.port = None
         eq_urh_hp.antennas.append(ant_rohde_at_tarnok_urh)
         eq_urh_hp.antennas.append(ant_noant_at_tarnok_urh)
@@ -535,7 +590,7 @@ class DbSeeder(Kernel):
         eq_urh_dem.slug = 'urh_demodulation'
         eq_urh_dem.que_id=11
         eq_urh_dem.name = 'FM moduláció analizis'
-        eq_urh_dem.visa_addr = '20'
+        eq_urh_dem.visa_addr = 'GPIB20::20::INSTR'
         eq_urh_dem.port = None
         eq_urh_dem.antennas.append(ant_rohde_at_tarnok_urh)
         eq_urh_dem.antennas.append(ant_noant_at_tarnok_urh)
@@ -547,7 +602,7 @@ class DbSeeder(Kernel):
         eq_sat_tand.slug = 'sat_tandberg'
         #eq_sat_tand.que_id=18
         eq_sat_tand.name = 'TT1290 SAT csatorna vizsgálat'
-        eq_sat_tand.visa_addr = 'TCPIP0::172.17.11.85::12345::SOCKET'
+        eq_sat_tand.visa_addr = 'TCPIP0::10.0.1.10::161::SOCKET'
         eq_sat_tand.port = None
         eq_sat_tand.antennas.append(ant_rohde_at_tarnok_urh)
         eq_sat_tand.antennas.append(ant_noant_at_tarnok_urh)
@@ -559,8 +614,8 @@ class DbSeeder(Kernel):
         eq_duodem.slug = 'duodem'
         #eq_duodem.que_id=19
         eq_duodem.name = 'DUODEM FM moduláció analizis'
-        eq_duodem.visa_addr = None
-        eq_duodem.port = 'ASRL2::INSTR'
+        eq_duodem.visa_addr = 'ASRL/dev/ttyS7::INSTR'
+        eq_duodem.port = None
         eq_duodem.antennas.append(ant_rohde_at_tarnok_urh)
         eq_duodem.antennas.append(ant_noant_at_tarnok_urh)
         db.session.add(eq_duodem)

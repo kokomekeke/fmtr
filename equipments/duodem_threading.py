@@ -6,6 +6,7 @@ from app.measurements.base import app
 
 from equipments import duodem_phy, duodem_functions
 #from equipments import duodem
+from app.exceptions import CommunicationError, OpenError
 
 
 class Fetch(threading.Thread):
@@ -26,8 +27,12 @@ class Fetch(threading.Thread):
         #print('command:'+str(self.command))
         #the 0. is only for start the continous read
         if (self.seq==0):
+
             read=my_duodem.read_byte(port_read)
             print('readed in threading:'+str(read))
+
+            #TODO ('kill all threads  in duodem')
+            #raise OpenError
         else:
             #duodem_functions.temperature_request(1)
             #if not zero go on

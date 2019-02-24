@@ -29,6 +29,7 @@ class EquipmentAntennaROTATOR(Equipment):
         #port='ASRL4'
         visa_resource_address = self.resolve_serial_address_platform_independent(address_part=port)
         print('act visa addr:'+str(visa_resource_address))
+        #visa_resource_address='ASRL/dev/ttyS0::INSTR'
         self.instance = self.resource_manager.open_resource(visa_resource_address, read_termination='\r\n',
                                                             write_termination='\r\n')
 
@@ -128,7 +129,7 @@ class EquipmentAntennaROTATOR(Equipment):
 
             act_pos = self.query_instance('C')
 
-            print('actual position:' + str(act_pos))
+            #print('actual position:' + str(act_pos))
 
             measurement = act_pos.split("=")[1]
 
@@ -136,7 +137,7 @@ class EquipmentAntennaROTATOR(Equipment):
 
             yield dict(time=start_time, result=measurement)
 
-            print('ant rot single result:' + str(measurement))
+            #print('ant rot single result:' + str(measurement))
 
             end_time = time.time()
             sl = period - (end_time - start_time)

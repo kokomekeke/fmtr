@@ -5,6 +5,7 @@ import time
 from equipments.equipment_base import kernel
 from equipments.test_triggering import EventSystem
 from app.measurements.base import app
+from app.exceptions import CommunicationError
 
 
 current_kernel = app.kernel()
@@ -220,6 +221,7 @@ class duodem(EventSystem):
         self.port = port
         self.ser = serial.Serial(self.port)
 
+
         self.ser.parity = serial.PARITY_NONE
         self.ser.bytesize = serial.EIGHTBITS
         self.ser.stopbits = serial.STOPBITS_TWO
@@ -228,9 +230,10 @@ class duodem(EventSystem):
         # new_serial.dtr=serial.dtr
         self.ser.baudrate = 9600
         # self.ser.xonxoff=True
-        self.ser.timeout = 200
+
         self.ser.close()
         self.ser.open()
+        self.ser.timeout = 20
         message=''
         s=b'\xff'
 
@@ -280,6 +283,7 @@ class duodem(EventSystem):
     def read_byte(self, port):
         self.port = port
         self.ser = serial.Serial(self.port)
+        print('curr duodem port:' + str(self.port))
 
         self.ser.parity = serial.PARITY_NONE
         self.ser.bytesize = serial.EIGHTBITS
@@ -289,7 +293,7 @@ class duodem(EventSystem):
         # new_serial.dtr=serial.dtr
         self.ser.baudrate = 9600
         # self.ser.xonxoff=True
-        self.ser.timeout = 200
+        self.ser.timeout = 20
         #every frame available after then end char self.m variable will be refreshed
         #print('try to read+port:'+str(self.ser))
         i = 0
@@ -331,14 +335,17 @@ class duodem(EventSystem):
 
 
                     try:
+
                         self.s = self.ser.read()  # read 1 byte
+                        #except serial.SerialTimeoutException:
 
                         message = self.s
                         trace = trace + self.s
                         message_type = True
                         validation=self.s[0]
-                    except:
+                    except :
                         message_type=False
+
                         break
                     self.pole=bool(1-self.pole)
                     i = i + cnt
@@ -360,6 +367,10 @@ class duodem(EventSystem):
 
         self.ser.close()
 
+        try:
+            print('curr mess:'+str(message))
+        except UnboundLocalError:
+            message='Error during comm'
 
 
         return (message)
@@ -377,7 +388,7 @@ class duodem(EventSystem):
         # new_serial.dtr=serial.dtr
         self.ser.baudrate = 9600
         # self.ser.xonxoff=True
-        self.ser.timeout = 200
+        self.ser.timeout = 20
 
         final_message = data
         self.ser.write(final_message)

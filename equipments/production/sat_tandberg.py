@@ -5,6 +5,8 @@ from pysnmp.hlapi import *
 from equipments.equipment_base import *
 from pprint import pprint
 import json
+from app.common import AddressPeel as peel
+from app.exceptions import CommunicationError
 
 
 SNMP_PORT = 161
@@ -17,8 +19,8 @@ class EquipmentSATTandberg(Equipment):
 
     def config(self, parameters):
         print('config init pars:'+str(parameters))
-        ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+        visa_addr = str(parameters['ip_addr_f'])
+        #port = str(parameters['port_f'])
         symbol_rate =int(parameters['symbol_rate_f'])
         fec_rate = int(parameters['fec_rate_f'])
         freq_set = int(parameters['freq_set_f'])
@@ -31,8 +33,12 @@ class EquipmentSATTandberg(Equipment):
         inp_roll_off = int(parameters['inp_roll_off_f'])
         inp_mod_type = int(parameters['inp_mod_type_f'])
         input_no=int(parameters['input_no_f'])
-        ip_addr='10.0.1.10'
-        port=161
+
+        peel_proc = peel(visa_addr)
+        ip_addr = peel_proc.addr_peel()
+        port = peel_proc.get_ip_port()
+        #ip_addr='10.0.1.10'
+        #port=161
 
         self.check_parameters(["ip_addr_f", "port_f", "symbol_rate_f", "fec_rate_f", "freq_set_f", "lnb_freq_f",
                                "freq_search_range_f", "pol_select_f", "lnb_switch_f", "lnb_22khz_f",
@@ -70,8 +76,11 @@ class EquipmentSATTandberg(Equipment):
     def measure(self, parameters):
         self.check_parameters(["ip_addr_f", "port_f", "interval", "period"], parameters)
 
-        ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+        visa_addr = str(parameters['ip_addr_f'])
+        peel_proc = peel(visa_addr)
+        ip_addr = peel_proc.addr_peel()
+        port = peel_proc.get_ip_port()
+
         interval = int(parameters["interval"])
         period = int(parameters["period"])
         port=161
@@ -118,8 +127,11 @@ class EquipmentSATTandberg(Equipment):
 
                     value = str(meas_result[3])
                     value_sp = value.split('payload')
-                    value_data = (value_sp[2]).split('>')
-                    value_data = value_data[0]
+                    try:
+                        value_data = (value_sp[2]).split('>')
+                        value_data = value_data[0]
+                    except IndexError:
+                        raise CommunicationError
                     #print(value_data)
                     forwarded_data = value_data.replace(']', ' ')
                     forwarded_data = forwarded_data.replace('[', ' ')
