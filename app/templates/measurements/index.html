@@ -5,6 +5,7 @@
 {% block head_scripts %}
 <link rel="import" href="{{ url_for('static', filename='src/fmeter-measure-index-view.html') }}">
 <link rel="import" href="{{ url_for('static', filename='src/fmeter-marker-view.html') }}">
+<link rel="import" href="{{ url_for('static', filename='src/fmeter-queue-widget.html') }}">
 <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/' + equipment.slug + '.js') }}"></script>
 <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/measurement_list.js') }}"></script>
 {% endblock %}
@@ -56,21 +57,24 @@
             equipment-detail-endpoint="{{ url_for('measurements.measurements.api_equipment_detail', equipment_slug=equipment.slug) }}"
             batch-export-endpoint="{{ url_for('measurements.measurements.export_batch', equipment_slug=equipment.slug) }}"
             total-count="{{ total_count }}">
+
+        <div slot="content">
             {% if not storage %}
-                <div slot="content">
-
-                    <div class="slim-card">
-                        <div class="card-header">Aktuális mérés</div>
-                        <div>
-                            <canvas id="{{ equipment.slug }}_chart" width=500" height="300"></canvas>
-                        </div>
+                <div class="slim-card">
+                    <div class="card-header">Aktuális mérés</div>
+                    <div>
+                        <canvas id="{{ equipment.slug }}_chart" width=500" height="300"></canvas>
                     </div>
-                    <div id="live-queue"></div>
-
                 </div>
-                <div slot="well">
-                </div>
+                <fmeter-queue-widget
+                        queue-id="{{ que_id }}">
+                </fmeter-queue-widget>
             {% endif %}
+        </div>
+
+    <div slot="well">
+    </div>
+
     </fmeter-measure-index-view>
 </div>
 {% endblock %}
@@ -79,12 +83,6 @@
 {% block scripts %}
 <script type="text/javascript">
         console.debug('loaded from index template script', new Date());
-
-        let queue = new QueueWidget('{{ que_id }}',
-                                    '{{ equipment.slug }}',
-                                    '#live-queue',
-                                    socket);
-        queue.init();
 
         let chart = new {{ handler_name }}('{{ equipment.slug }}', '{{ equipment.slug }}_chart', null, null, socket);
         console.debug('{{ equipment.slug }}', 'create socket client to', '#{{ equipment.slug }}_chart');
