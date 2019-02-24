@@ -66,6 +66,19 @@ socket = app.kernel().socketio
 
 current_kernel = app.kernel()
 
+measurement_slug_timeseries_data = dict(
+    fft_frequency_corr="freq_error",
+    frequency_ek_fft="seek_level",
+    field_strength_ek="median",
+    esmb_fft_frequency_corr="freq_error",
+    field_strength_esmb_fft="seek_level",
+    field_strength_esmb="median",
+    gps_request="locked",
+    occupancy_hp="sweep_time",
+    field_strength_hp="median",
+    narda="sweep_time"
+)
+
 
 @current_kernel.app.after_request
 def after_all_requests(response):
@@ -76,15 +89,26 @@ def after_all_requests(response):
 @blueprint.route("/timeseries/<int:measure_id>/", methods=['GET'])
 def timeseries(measure_id):
     measure_entity = db_session.query(Measure).get(measure_id)
+    first_measure_result = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(
+        MeasureRun.measure_id == measure_id
+    ).first()
+    measurement_unit = first_measure_result.additional_calculation_data(
+            measurement_slug_timeseries_data[measure_entity.equipment.slug]
+        )
+    measureent_unit = measurement_unit.split(" ")[-1] if measurement_unit else ""
     return render_template(
         'measurements/timeseries.html',
-        measure=measure_entity
+        measure=measure_entity,
+        additionalCalculationLabels=json.dumps(LabelMap.get_labels("additional_calculations")),
+        measureDataToDraw=measurement_slug_timeseries_data[measure_entity.equipment.slug],
+        measureUnitName=measurement_unit
     )
 
 
 @blueprint.route("/api/additional_calculations/", methods=['GET'])
 def api_additional_calculations():
-    return jsonify(LabelMap.get_label_value_map('additional_calculations'))
+    return jsonify(LabelMap.get_label_value_map('additional_calculations'))  # FIXME: Ez így nem jó, most ki van
+                                                                             # kommentelve ahol "használjuk", de ez így nem fut
 
 
 @blueprint.route("/api/timeseries/<int:measure_id>/", methods=['POST'])
@@ -97,8 +121,8 @@ def api_timeseries(measure_id):
 
     q = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(*[
         MeasureRun.measure_id == measure_entity.id,
-        MeasureRun.start_at > begin,
-        MeasureRun.start_at < end,
+        MeasureRun.start_at >= begin,
+        MeasureRun.start_at <= end
     ]).order_by(asc(MeasureResult.created_at))
 
     app.kernel().app.logger.info(
@@ -110,7 +134,10 @@ def api_timeseries(measure_id):
 
     )
 
-    value = lambda d: float(d.split(' ')[0])
+    def value(d):
+        if measure_entity.equipment.slug == "gps_request":
+            return 1 if d == "IGEN" else 0
+        return float(d.split(' ')[0])
 
     datasets = [dict(
             label=LabelMap.get_label('additional_calculations', d),

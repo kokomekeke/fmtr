@@ -558,6 +558,16 @@ class MeasureResult(db.Model, ModelJsonable):
             ))
         self.serialized_additional_calculation = jsonpickle.encode(data)
 
+    def additional_calculation_data(self, slug):
+        for fragment in self.additional_calculation:
+            try:
+                if fragment["slug"] == slug:
+                    return fragment["value"]
+            except:
+                continue
+                
+        return None
+
     @property
     def timestamp(self):
         return self.created_at.isoformat()
@@ -1002,7 +1012,16 @@ class User(db.Model, UserMixin, ModelJsonable):
     def logged_in_users() -> list:
         users = db_session.query(User).filter_by(authenticated=True).all()
         return [user.username for user in users]
-        
+
+    def validate_password(self, password: str):
+        """
+        Plain text jelszavak ellenorzese
+        #FIXME Don't use PLAIN TEXT PW
+        :param password:
+        :return:
+        """
+        return self.password == password
+
 
 # Define the Role data-model
 class Role(db.Model, ModelJsonable):

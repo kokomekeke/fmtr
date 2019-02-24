@@ -13,6 +13,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/paper-dialog/paper-dialog.html">
 <link rel="import" href="../bower_components/paper-input/paper-input.html">
 <link rel="import" href="../bower_components/iron-icon/iron-icon.html">
+<link rel="import" href="../bower_components/iron-list/iron-list.html">
+<link rel="import" href="../bower_components/paper-item/paper-item.html">
+<link rel="import" href="../bower_components/paper-item/paper-item-body.html">
 <link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
 <link rel="import" href="fmeter-icons.html">
 
@@ -52,6 +55,41 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             .float-right {
                 float: right;
             }
+
+            #markerDeleteModal {
+                width: 850px;
+            }
+
+            .small-input {
+                --paper-input-container-input: {
+                    font-size: 14px;
+                }
+            }
+
+            .table-marker {
+                border: 0;
+                border-collapse: collapse;
+            }
+
+            .table-marker > thead > tr > th,
+            .table-marker > tbody > tr > th,
+            .table-marker > tfoot > tr > th,
+            .table-marker > thead > tr > td,
+            .table-marker > tbody > tr > td,
+            .table-marker > tfoot > tr > td {
+                border: 1px solid #ddd;
+            }
+
+            .table-marker > thead > tr > th,
+            .table-marker > thead > tr > td {
+                color: #050457;
+                border-bottom: 2px solid #050457;
+            }
+
+            .center-in-cell {
+                text-align: center;
+                vertical-align: middle;
+            }
         </style>
 
         <iron-ajax
@@ -83,15 +121,53 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         </paper-dialog>
 
         <paper-dialog id="markerDeleteModal">
-            <div>
-                <template is="dom-repeat" items="[[points]]">
-                    <div>[[item.text]]</div>
-                </template>
-                <paper-button class="bg-red" on-tap="onDeleteAll">
-                    <iron-icon icon="fmeter-icons:delete"></iron-icon>
-                    Markerek törlése ( {{points.length}} db )
+                <h2>Markerek szerkesztése</h2>
+                <table class="table-marker w100">
+                    <thead>
+                        <tr>
+                            <th>index</th>
+                            <th>Hely</th>
+                            <th>Érték</th>
+                            <th>Megjegyzés</th>
+                            <th>
+                                <paper-icon-button class="red-color float-right"
+                                                   on-tap="onDeleteAll"
+                                                   icon="fmeter-icons:delete">
+                                </paper-icon-button>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template is="dom-repeat" items="[[points]]">
+
+                            <tr>
+                                <td class="center-in-cell" style="width: 50px;">[[index]]</td>
+                                <td class="center-in-cell" style="width: 220px;">[[item.title]]</td>
+                                <td class="center-in-cell" style="width: 220px;">[[item.label]]</td>
+                                <td class="pd-5">
+                                    <paper-input  no-label-float class="small-input" value="{{item.text}}">
+                                    </paper-input>
+                                </td>
+                                <td style="width: 10px;">
+                                    <div class="float-right">
+
+                                        <paper-icon-button slot="suffix"
+                                                           on-tap="onDelete"
+                                                           class="hoverable"
+                                                           icon="fmeter-icons:delete">
+                                        </paper-icon-button>
+                                    </div>
+                                </td>
+                            </tr>
+
+                        </template>
+                    </tbody>
+                </table>
+
+                <paper-button on-tap="_saveMarkers" class="bg-green hoverable float-right">
+                    <iron-icon icon="fmeter-icons:save"></iron-icon>
+                    Mentés
                 </paper-button>
-            </div>
         </paper-dialog>
 
         <div>
@@ -192,9 +268,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             static get observers() {
                 return [
-                    // 'observeInstance(options.scales.xAxes.0.scaleLabel.labelString, instance.options.scales.yAxes.0.scaleLabel.labelString)',
+                    /*'observeInstance(options.scales.xAxes.0.scaleLabel.labelString, instance.options.scales.yAxes.0.scaleLabel.labelString)',*/
                     'observeSelected(data)',
-                    // 'observePoints(points)',
+                    'observePoints(points)',
                 ];
             }
 
@@ -217,50 +293,52 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 this.points[index] = Object.assign({}, this.selectedMarker);
 
 
-                //TODO retrieve all data for markers cp all points to this.points variable
+                //TODO retrieve all data for markers cp all points to this.points letiable
                 console.log('ADD MARKER on index;'+(index));
                 console.log('CANVAS ID;'+(this.canvasId));
                 //console.log('ALL POINTs;'+(JSON.stringify(this.chartData.datasets[0])));
                 //the title and the label value should be modified in points
-                var interp_stat=0;
+                let interp_stat = 0;
 
 
                 if (this.slug==("field_strength_esmb_fft") || this.slug==("frequency_ek_fft") || this.slug==("fft_frequency_corr") || this.slug==("esmb_fft_frequency_corr")){
                     console.log('INTERPOLATION begin;');
                     //TODO obtain somehow the neighbur points_all
-                    var y1= (Number(this.chartData.datasets[0].data[index-2]['y']));
-                    var y2= (Number(this.chartData.datasets[0].data[index-1]['y']));
-                    var y4= (Number(this.chartData.datasets[0].data[index+1]['y']));
-                    var y5=(Number(this.chartData.datasets[0].data[index+2]['y']));
-                    var y3= (Number(this.chartData.datasets[0].data[index]['y']));
+                    let y1= (Number(this.chartData.datasets[0].data[index-2]['y']));
+                    let y2= (Number(this.chartData.datasets[0].data[index-1]['y']));
+                    let y4= (Number(this.chartData.datasets[0].data[index+1]['y']));
+                    let y5=(Number(this.chartData.datasets[0].data[index+2]['y']));
+                    let y3= (Number(this.chartData.datasets[0].data[index]['y']));
 
-                    var x1= (Number(this.chartData.datasets[0].data[index-2]['x']));
-                    var x2= (Number(this.chartData.datasets[0].data[index-1]['x']));
-                    var x4= (Number(this.chartData.datasets[0].data[index+1]['x']));
-                    var x5 = (Number(this.chartData.datasets[0].data[index+2]['x']));
-                    var x3 = (Number(this.chartData.datasets[0].data[index]['x']));
-                    var rel_freq_error;
-                    var h = x5 - x4;
-                    var freq_step=h;
-                    var left_left_freq=x1;
-                    var max_freq=x3;
+                    let x1= (Number(this.chartData.datasets[0].data[index-2]['x']));
+                    let x2= (Number(this.chartData.datasets[0].data[index-1]['x']));
+                    let x4= (Number(this.chartData.datasets[0].data[index+1]['x']));
+                    let x5 = (Number(this.chartData.datasets[0].data[index+2]['x']));
+                    let x3 = (Number(this.chartData.datasets[0].data[index]['x']));
+                    let rel_freq_error;
+                    let h = x5 - x4;
+                    let freq_step=h;
+                    let left_left_freq=x1;
+                    let max_freq=x3;
 
                     //y1=-57.484;
-                    var C0 = Number(y1);
-                    var C1 = Number(-((25 * y1) - 48 * y2 + 36 * y3 - 16 * y4 + 3 * y5) / (12 * h));
-                    var C2 =Number((35 * y1 - 104 * y2 + 114 * y3 - 56 * y4 + 11 * y5) / (24 * h * h));
-                    var C3 = Number(-(5 * y1 - 18 * y2 + 24 * y3 - 14 * y4 + 3 * y5) / (12 * h * h * h));
-                    var C4 = Number((y1 - 4 * y2 + 6 * y3 - 4 * y4 + y5) / (24 * h * h * h * h));
+                    let C0 = Number(y1);
+                    let C1 = Number(-((25 * y1) - 48 * y2 + 36 * y3 - 16 * y4 + 3 * y5) / (12 * h));
+                    let C2 =Number((35 * y1 - 104 * y2 + 114 * y3 - 56 * y4 + 11 * y5) / (24 * h * h));
+                    let C3 = Number(-(5 * y1 - 18 * y2 + 24 * y3 - 14 * y4 + 3 * y5) / (12 * h * h * h));
+                    let C4 = Number((y1 - 4 * y2 + 6 * y3 - 4 * y4 + y5) / (24 * h * h * h * h));
 
                     console.log('COEFF for polynimal;C0:'+(C0)+';C1:'+(C1)+';C2:'+(C2)+';C3:'+(C3)+';C4:'+(C4));
-                    var end_index = 1000;
-                    var iter_step = (x5 - x4) / ((end_index) - 1);
-                    var iter_level;
-                    var seek_level=C0 + C1 * (x - x1) + (C2 * (x - x1) ** 2) + (C3 * (x - x1) ** 3) + (C4 * (x - x1) ** 4);
-                    var x;
-                    var seek_freq=left_left_freq;
-                    var iter_i;
-                    var interp_left;
+                    let end_index = 1000;
+                    let iter_step = (x5 - x4) / ((end_index) - 1);
+                    let iter_level;
+
+                    let seek_freq=left_left_freq;
+                    let x =  seek_freq;
+                    let seek_level = C0 + C1 * (x - x1) + (C2 * (x - x1) ** 2) + (C3 * (x - x1) ** 3) + (C4 * (x - x1) ** 4);
+
+                    let iter_i;
+                    let interp_left;
                     if (y2 >= y4) {
 
                         interp_left = x2;
@@ -294,9 +372,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     console.log('FREQ diff rel;'+(rel_freq_error));
 
                     //for i in range(0,len(delta_freq_corr_lookup), 1):
-                    var level_index;
-                    var level_corr;
-                    var frequency_lookup_fft = {
+                    let level_index;
+                    let level_corr;
+                    let frequency_lookup_fft = {
                                 0: 0.50,
                                 1: 0.48,
                                 2: 0.47,
@@ -330,7 +408,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                 30: 0.0
                             };
 
-                    var level_lookup_fft = {
+                    let level_lookup_fft = {
                                 0: 1.42,
                                 1: 1.33,
                                 2: 1.23,
@@ -367,9 +445,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                     //for (interp_index = index-3; interp_index < index+3; interp_index++) {}
                     //console.log('INTERP element num;'+Number(Object.keys(level_lookup_fft).length));
-                    var level_corr=0;
-                    var freq_i;
-                    var freqs; //freqs in input
+                    level_corr = 0;
+                    let freq_i;
+                    let freqs; //freqs in input
 
                     if (rel_freq_error >=0){
                                 //for freqs in range(0, len(delta_freq_corr_lookup)-1,1):
@@ -393,8 +471,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
                     console.log('VALUE;'+(level_corr));
-                    this.points[index].title = seek_freq.toFixed(3);
-                    this.points[index].label = Number(this.chartData.datasets[0].data[index]['y'])+level_corr;
+                    this.points[index].title = `Frekvencia: ${seek_freq.toFixed(3)} Hz`;
+
+                    let is_esmb = this.slug==("field_strength_esmb_fft") || this.slug==("esmb_fft_frequency_corr");
+
+                    let label =  is_esmb ? 'Térerősség':'Jelszint';
+                    let unit = is_esmb ? 'dBuV/m':'dBuV';
+                    let value = (Number(this.chartData.datasets[0].data[index]['y'])+level_corr).toFixed(3);
+
+                    this.points[index].label = `${label}: ${value} ${unit}`;
                 }
 
 
@@ -445,10 +530,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
             pointerIsInBox(box) {
-                var boxX = this.convertPercentToX(box.x);
-                var boxY = this.convertPercentToY(box.y);
-                var pointerX = this.convertPercentToX(this.pointer.x);
-                var pointerY = this.convertPercentToY(this.pointer.y);
+                let boxX = this.convertPercentToX(box.x);
+                let boxY = this.convertPercentToY(box.y);
+                let pointerX = this.convertPercentToX(this.pointer.x);
+                let pointerY = this.convertPercentToY(this.pointer.y);
 
                 return ((pointerX > boxX) && (pointerX < (boxX + box.width)) && (pointerY > boxY) && (pointerY < (boxY + box.height)));
             }
@@ -459,6 +544,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             onDeleteAll() {
                 this.set('points', []);
+                this._saveMarkers();
+            }
+
+            onDelete(event) {
+                this.splice('points', this.points.indexOf(event.model), 1);
                 this._saveMarkers();
             }
 
@@ -494,7 +584,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             onMouseUpHandler(event) {
 
                 if (this.dragAndDrop.lastSelectedBoxIndex != null) {
-                    var point = this.points[this.dragAndDrop.lastSelectedBoxIndex];
+                    let point = this.points[this.dragAndDrop.lastSelectedBoxIndex];
 
                     // finalize "drag and drop"
                     point.box.x = this.convertXToPercent(this.convertPercentToX(point.box.x) + point.box.offsetX);
@@ -521,7 +611,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 };
 
                 if (this.dragAndDrop.active === true) {
-                    var point = this.points[this.dragAndDrop.lastSelectedBoxIndex];
+                    let point = this.points[this.dragAndDrop.lastSelectedBoxIndex];
 
                     // perform "drag and drop"
                     point.box.offsetX = this.convertPercentToX(this.pointer.x) - this.dragAndDrop.startPosition.x;
@@ -534,7 +624,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         this.chartData.datasets[0].data.forEach(function (element, index) {
                             this.points.forEach(function (point, pointIndex) {
                                 // if (this.points[index] != null) {
-                                    //     var point = this.points[index];
+                                    //     let point = this.points[index];
 
                                     // update point selection
                                     point.selected = (this.data.index === point.index);
@@ -619,7 +709,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
                 // create marker toolbar
-                //var toolbar = "<div class=\"panel-heading text-right\";>" +
+                //let toolbar = "<div class=\"panel-heading text-right\";>" +
                 //    "<div id=\"marker\" style=\"display: inline; margin: 0px 10px 0px 0px;\">Marker szöveg<input id=\"text\" type=\"text\" style=\"width: 140px; margin-left: 10px;\" value></div>" +
                 //    "<a href=\"#\" class=\"btn btn-primary btn-xs chart-exporter\" target=\"_blank\">Letöltés képként</a>" +
                 //    "</div>";
@@ -627,7 +717,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                 // add "download as picture" button handler
                 //$(".chart-exporter").click(function (event) {
-                //    var image = this.instance.toBase64Image('image/jpeg', 1.0);
+                //    let image = this.instance.toBase64Image('image/jpeg', 1.0);
                 //    $(this).attr({
                 //        download: (this.activeResult != null) ? this.activeResult.title : 'download'
                 //    });
@@ -662,19 +752,19 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                 // add tooltips after title handler
                 this.setupAfterTitle(function (tooltipItems, data) {
-                    var text = (self.points[tooltipItems[0].index] && self.points[tooltipItems[0].index].text) || '';
+                    let text = (self.points[tooltipItems[0].index] && self.points[tooltipItems[0].index].text) || '';
 
 
-                    var title = self.chartTooltips.callbacks.title(tooltipItems, data);
-                    var label = self.chartTooltips.callbacks.label(tooltipItems[0], data);
+                    let title = self.chartTooltips.callbacks.title(tooltipItems, data);
+                    let label = self.chartTooltips.callbacks.label(tooltipItems[0], data);
                     //TODO make a function from box
                     //TODO the validation box should be extended with validation buttons
                     //TODO OR use css validation box append to js ctx
 
-                    var ctx = self.context;
+                    let ctx = self.context;
 
-                    var width = 0;
-                    var value = 0;
+                    let width = 0;
+                    let value = 0;
 
                     ctx.save();
 
@@ -701,7 +791,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     ctx.restore();
 
                     // measure height of marker box
-                    var height = 2 * (14 + 6) + 8;
+                    let height = 2 * (14 + 6) + 8;
                     if (text.length !== 0) {
                         height = height + (14 + 2 + 14);
                     }
@@ -740,177 +830,39 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                     this.points.forEach((point, index) => {
                         let element = this.chartt.getDatasetMeta(0).data[point.index];
-                        var ctx = self.context;
-                        var position = element.tooltipPosition();
+                        let ctx = self.context;
 
+                        let marker = element.tooltipPosition()
 
-                        var x = 0;
-                        var y = 0;
-                        var lineX = 0;
-                        var lineY = 0;
-                        var marker_x = self.convertPercentToX(position.xLabel);
-
-                        var marker_y = element.tooltipPosition().y;
-
-                        ctx.save();
-
-
-                        // draw marker box
-                        //TODO the box display should be another function due to simultaneous displaying
-                        x = self.convertPercentToX(point.box.x) + point.box.offsetX;
-                        y = self.convertPercentToY(point.box.y) + point.box.offsetY;
-
-                        //console.log('MARKER X and Y pos:'+JSON.stringify(x)+','+JSON.stringify(y));
-                        //console.log('MARKER CURRENT POS:'+JSON.stringify(position));
-                        if ((point.selected === true) || (point.box.selected === true)) {
-
-                            ctx.globalAlpha = 0.7;
-                        } else {
-
-                            ctx.globalAlpha = 0.5;
-                        }
+                        /* Drawing the red circle */
                         ctx.beginPath();
-                        ctx.lineWidth = 1;
-                        ctx.fillStyle = "#000000";
-                        ctx.strokeStyle = "#000000";
-                        ctx.moveTo(position.x, marker_y);
-
-                        //console.log('POSITION of LINE:'+JSON.stringify(position.x)+','+JSON.stringify(marker_y)+','+JSON.stringify(position.y));
-
-                        var halfWidth = point.box.width / 2;
-                        var halfHeight = point.box.height / 2;
-
-                        lineX = x + halfWidth;
-                        if ((lineX - position.x) > halfWidth) {
-                            lineX = x;
-                        }
-                        if ((position.x - lineX) > halfWidth) {
-                            lineX = x + point.box.width;
-                        }
-                        lineY = y + halfHeight;
-                        if ((lineY - position.y) > halfHeight) {
-                            lineY = y;
-                        }
-                        if ((position.y - lineY) > halfHeight) {
-                            lineY = y + point.box.height;
-                        }
-
-                        ctx.lineTo(lineX, lineY);
-                        ctx.stroke();
-                        ctx.rect(x, y, point.box.width, point.box.height);
+                        ctx.arc(marker.x,
+                                marker.y,
+                                2.5,
+                                0,
+                                2 * Math.PI,
+                                false);
+                        ctx.fillStyle = 'red';
                         ctx.fill();
 
-                        // draw marker text
-                        ctx.globalAlpha = 1.0;
+                        /* Draw box */
+                        ctx.fillStyle = 'black';
+                        ctx.fillRect(marker.x - 10, marker.y - 30, 20, 10);
 
-                        x = self.convertPercentToX(point.box.x) + point.box.offsetX + 4;
-                        y = self.convertPercentToY(point.box.y) + point.box.offsetY + 3;
-                        ctx.fillStyle = "#ffffff";
-                        if (point.text != null) {
-                            if (point.text.length !== 0) {
-                                ctx.font = "14px Arial";
-                                ctx.fillText(point.text, x, y);
-                                y = y + 16;
-                            }
-                        }
-                        ctx.font = "12px Arial";
-                        ctx.fillText(self.assembleLabelForX(point), x, y);
-                        y = y + 14;
+                        ctx.beginPath();
+                        ctx.moveTo(marker.x - 10, marker.y - 20);
+                        ctx.lineTo(marker.x + 10, marker.y - 20);
+                        ctx.lineTo(marker.x - 0, marker.y - 0);
+                        ctx.fill();
 
-                        ctx.fillText(self.assembleLabelForY(point), x, y);
-                        y = y + 14;
+                        /* Draw the number */
+                        ctx.fillStyle = 'white';
+                        ctx.font = "14px Tahoma";
+                        ctx.fillText(index, marker.x - 2.5, marker.y - 25);
 
                         ctx.restore();
                     }, this);
 
-                    // this.offsetParent.chart.getDatasetMeta(0).data.forEach(function (element, index) {
-                    //
-                    //     if (self.points[index] != null) {
-                    //         var ctx = self.offsetParent.ctx;
-                    //         var position = element.tooltipPosition();
-                    //
-                    //
-                    //         var point = self.points[index];
-                    //
-                    //         var x = 0;
-                    //         var y = 0;
-                    //         var lineX = 0;
-                    //         var lineY = 0;
-                    //         var marker_x = self.convertPercentToX(position.xLabel);
-                    //
-                    //         var marker_y = element.tooltipPosition().y;
-                    //
-                    //         ctx.save();
-                    //
-                    //
-                    //         // draw marker box
-                    //         //TODO the box display should be another function due to simultaneous displaying
-                    //         x = self.convertPercentToX(point.box.x) + point.box.offsetX;
-                    //         y = self.convertPercentToY(point.box.y) + point.box.offsetY;
-                    //
-                    //         //console.log('MARKER X and Y pos:'+JSON.stringify(x)+','+JSON.stringify(y));
-                    //         //console.log('MARKER CURRENT POS:'+JSON.stringify(position));
-                    //         if ((point.selected === true) || (point.box.selected === true)) {
-                    //
-                    //             ctx.globalAlpha = 0.7;
-                    //         } else {
-                    //
-                    //             ctx.globalAlpha = 0.5;
-                    //         }
-                    //         ctx.beginPath();
-                    //         ctx.lineWidth = 1;
-                    //         ctx.fillStyle = "#000000";
-                    //         ctx.strokeStyle = "#000000";
-                    //         ctx.moveTo(position.x, marker_y);
-                    //
-                    //         //console.log('POSITION of LINE:'+JSON.stringify(position.x)+','+JSON.stringify(marker_y)+','+JSON.stringify(position.y));
-                    //
-                    //         var halfWidth = point.box.width / 2;
-                    //         var halfHeight = point.box.height / 2;
-                    //
-                    //         lineX = x + halfWidth;
-                    //         if ((lineX - position.x) > halfWidth) {
-                    //             lineX = x;
-                    //         }
-                    //         if ((position.x - lineX) > halfWidth) {
-                    //             lineX = x + point.box.width;
-                    //         }
-                    //         lineY = y + halfHeight;
-                    //         if ((lineY - position.y) > halfHeight) {
-                    //             lineY = y;
-                    //         }
-                    //         if ((position.y - lineY) > halfHeight) {
-                    //             lineY = y + point.box.height;
-                    //         }
-                    //
-                    //         ctx.lineTo(lineX, lineY);
-                    //         ctx.stroke();
-                    //         ctx.rect(x, y, point.box.width, point.box.height);
-                    //         ctx.fill();
-                    //
-                    //         // draw marker text
-                    //         ctx.globalAlpha = 1.0;
-                    //
-                    //         x = self.convertPercentToX(point.box.x) + point.box.offsetX + 4;
-                    //         y = self.convertPercentToY(point.box.y) + point.box.offsetY + 3;
-                    //         ctx.fillStyle = "#ffffff";
-                    //         if (point.text != null) {
-                    //             if (point.text.length !== 0) {
-                    //                 ctx.font = "14px Arial";
-                    //                 ctx.fillText(point.text, x, y);
-                    //                 y = y + 16;
-                    //             }
-                    //         }
-                    //         ctx.font = "12px Arial";
-                    //         ctx.fillText(self.assembleLabelForX(point), x, y);
-                    //         y = y + 14;
-                    //
-                    //         ctx.fillText(self.assembleLabelForY(point), x, y);
-                    //         y = y + 14;
-                    //
-                    //         ctx.restore();
-                    //     }
-                    // }, this);
                 }
 
             }

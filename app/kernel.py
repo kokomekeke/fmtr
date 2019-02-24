@@ -27,6 +27,7 @@ from apscheduler.executors.pool import ThreadPoolExecutor
 from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
 from apscheduler.schedulers.background import BackgroundScheduler
 from flask import current_app
+from flask import session
 from flask import redirect
 from flask import url_for
 from flask import request
@@ -158,10 +159,13 @@ class Kernel(Command, LoggableMixin):
 
             force_logout_disabled = [
                 "STAGING",
-                "DEVELOPMENT"
+                "DEVELOPMENT",
+                "DEPLOYMENT"
             ]
 
             if current_app.config['NAME'] not in force_logout_disabled:
+                session.clear()
+
                 from app.models import EventLog
                 for row in db_session.query(User):
                     if row.authenticated:
@@ -682,29 +686,13 @@ class Server(Kernel, Command):
 
     def init_queues(self):
         try:
-
             from app.queuehandler import QueueHandler
 
-            '''
-            self.max_que_id=self.app.config['MEASUREMENTS']
-            print('current config:'+str(self.app.config))
-            equipments = db_session.query(Equipment).filter_by(
-                workstation_id=self.current_workstation.id
-            ).order_by((Equipment.name)).all()
-            
-            self.max_que_id = #str(SLUG_TO_QUEID_RESOLVER.get('narda'))
-            '''
+            que_id_start = 1
+            self.max_que_id = 6
 
-
-            que_id_start=1
-            self.max_que_id=15
-
-            for que_id in range(que_id_start, int(self.max_que_id)+1, 1): #here we set the number of the queues
-
-            #for measurement in self.app.config['MEASUREMENTS']:
-
-                #TODO the que handler indentified by the IDs!!!
-                #TODO we check the begin of the que
+            """ Creating instances of QueueHandler, one per queue. """
+            for que_id in range(que_id_start, int(self.max_que_id)+1, 1):
                 queue_handler = QueueHandler(
                     socketio=self.socketio,
                     que_id=que_id
@@ -712,7 +700,6 @@ class Server(Kernel, Command):
                 queue_handler.start_worker()
 
                 self.register_service('queue_handler_' + str(que_id), queue_handler)
-                print('put into que handler:'+'id:'+str(que_id))
 
         except BaseException as ex:
             traceback.print_exc()

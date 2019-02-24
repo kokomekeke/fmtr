@@ -1174,7 +1174,6 @@ class ExportImageFileWriter(LoggableMixin):
             equipment=equipment,
             timestamp=timestamp,
         ))
-
         #';'+str(measure_service.presentation
 
         self.plt.ylabel(measure_service.vertical_title)
@@ -1190,12 +1189,13 @@ class ExportImageFileWriter(LoggableMixin):
         x_markers = [measure_service.get_representable_value(p['title'], measure_result.created_at) for p in markers]
         y_markers = [measure_service.get_representable_value(p['label'], measure_result.created_at) for p in markers]
         self.ax.plot(x_markers, y_markers, 'ro', ms=5, lw=1, alpha=0.7, mfc='red')
+
         for index, m in enumerate(markers):
             self.ax.annotate(
-                "%s \n %s \n %s" % (m['text'], m['title'], m['label']),
+                "%d" % index,
                 xy=(x_markers[index], y_markers[index]),
                 textcoords='offset points',
-                xytext=(10, 10),
+                xytext=(-3, 17),
                 horizontalalignment='left',
                 verticalalignment='top',
                 arrowprops=dict(
@@ -1210,6 +1210,24 @@ class ExportImageFileWriter(LoggableMixin):
                     alpha=0.5
                 ),
             )
+
+        """
+         Description box for the markered values
+        """
+        self.plt.text(
+            0.99, 0.99,
+            "\n".join(["{index}. {text}\n {title}\n {label}\n".format(index=index,
+                                                                      text=m['text'],
+                                                                      title=m['title'],
+                                                                      label=m['label']) for index, m in enumerate(markers)]),
+            ha='right', va='top',
+            transform=self.ax.transAxes,
+            bbox=dict(
+                boxstyle="square",
+                facecolor='white',
+                alpha=1
+            ),
+        )
 
         return self
 

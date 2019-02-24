@@ -9,8 +9,6 @@ import app
 from app.models import Schedule, db_session, Measure, Equipment
 from flask_login import current_user
 
-# TODO: ez az if-es belégetésnél pár fokkal jobb, de ezt is buntetni kellene
-
 
 class Scheduler:
     measure = None
@@ -46,7 +44,9 @@ class Scheduler:
         self.schedule_data = schedule_data
 
     def schedule(self):
-        """Schedule a new measurement job."""
+        """
+        Schedule a new measurement job.
+        """
         schedule_db = Schedule()
         self.__configure_sched_model_common(schedule_db)
         schedule_db.measure_id = self.measure.id

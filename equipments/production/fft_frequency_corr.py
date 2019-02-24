@@ -134,6 +134,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             # delay 5.5 sec
 
             #self.write_instance('DEL0')  # cr+lf+eoi (1-LF) delimiter can be use
+            self.write_instance('DEL 2')  # only eoi used
             # TODO temporary
             #self.instance.write('DUALT')
             time.sleep(2)

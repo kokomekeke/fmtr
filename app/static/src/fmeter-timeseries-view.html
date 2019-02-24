@@ -64,6 +64,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 auto="[[timeseriesParams]]">
         </iron-ajax>
 
+        <!-- Kell ez ide? nem használjuk sehol -->
+        <!--
         <iron-ajax
                 id="inputAjax"
                 method="GET"
@@ -73,20 +75,21 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 last-response="{{inputs}}"
                 auto>
         </iron-ajax>
+        -->
 
         <div class="layout horizontal">
             <div class="flex">
+                <div class="slim-card">
+                    <canvas id="canvas" hidden="[[loading]]"></canvas>
+                </div>
+            </div>
+
+            <div>
                 <div class="layout-load" hidden="[[!loading]]">
                     <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
                     <label hidden="[[!loading]]">Mérések betöltése ...</label>
                 </div>
-
-                <div>
-                    <canvas id="canvas" hidden="[[loading]]"></canvas>
-                </div>
-            </div>
-            <div>
-                <div>
+                <div class="card">
                     <fmeter-datetime-picker-element
                             label="Ettől"
                             date="{{timeseriesParams.begin}}">
@@ -102,6 +105,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     <paper-button on-tap="onSave">Mentés</paper-button>
                 </div>
             </div>
+
         </div>
 
 
@@ -128,6 +132,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         type: String,
                         notify: true
                     },
+
                     measureName: {
                         type: String,
                         notify: true
@@ -143,6 +148,21 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                             };
                         }
                     },
+
+                    additionalCalculationLabels: {
+                        type: Object,
+                        notify: true
+                    },
+
+                    measureDataToDraw: {
+                        type: String,
+                        notify: true
+                    },
+
+                    measureUnitName: {
+                        type: String,
+                        notify: true
+                    }
                 };
             }
 
@@ -163,13 +183,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                 this.set('timeseriesParams.begin', moment().format('YYYY-MM-DD 00:00:00'));
                 this.set('timeseriesParams.end', moment().add(1, "days").format('YYYY-MM-DD 00:00:00'));
-                this.set('timeseriesParams.keys', ['median']);
-
+                this.set('timeseriesParams.keys', [this.get("measureDataToDraw")]);
                 let scales = {
                     yAxes: [{
                         scaleLabel: {
                             display: true,
-                            labelString: 'E [dBuV/m]',
+                            labelString: this.get("additionalCalculationLabels." + this.get("measureDataToDraw")) + " (" + this.get("measureUnitName") + ")",
                         },
                     }],
                     xAxes: [{
