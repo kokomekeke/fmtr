@@ -499,11 +499,11 @@ class ResourceManager(Thread):
         #read_str=None
         eth_gpib1_cntr = 0
         eth_gpib2_cntr = 0
-<<<<<<< HEAD
+
         eth_gpib_usb_cntr=0
-=======
+
         eth_gpib1_cntr_srq=0
->>>>>>> develop
+
 
 
         def __init__(self, addr, read_termination, write_termination):
@@ -1818,7 +1818,7 @@ class ResourceManager(Thread):
                     # lock1.release()
                     event1.set()
 
-<<<<<<< HEAD
+
         def wait_for_srq(self):
             #TODO this function observe the SRQ of the didecated instrument, and waiting till an event
             #TODO similar to "query"
@@ -2061,10 +2061,8 @@ class ResourceManager(Thread):
 
             #return self.srq_stat
 
-=======
-            # return self.srq_stat
 
->>>>>>> develop
+
             '''
             if (self.gpib_d == ('GPIB2')):
                 #print('2 board srq')
@@ -2099,11 +2097,3 @@ class ResourceManager(Thread):
                 print('there is no available srq')
                 print('available only on ni backend')
             '''
-<<<<<<< HEAD
-
-
-#only for direct testing
-#test_rm=ResourceManager('@py')
-#test_rm.test_instrument('GPIB11::8::INSTR')
-=======
->>>>>>> develop
