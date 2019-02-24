@@ -297,7 +297,6 @@ class Scheduler:
         with app.kernel().app.app_context():
             equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).first()
             que_id = str(equipment.que_id)
-            #que_id='11' #TODO not
 
         app.kernel().app.logger.info(
             "Scheduler queueing job for schedule[%s], measure '%s' on equipment '%s' with que id '%s'" % (
@@ -306,7 +305,7 @@ class Scheduler:
                 eq_name,
                 que_id
             ))
-        print('curr queue id:'+str(que_id)+'eq name :'+str(eq_name))
+        
         queue_handler = app.kernel().service('queue_handler_' + str(que_id))  # type: QueueHandler
 
         queue_handler.add_job(
@@ -317,12 +316,18 @@ class Scheduler:
             eq_name=eq_name
         )
 
-    def dequeue_job(self, schedule_id):
+    @staticmethod
+    def dequeue_job(schedule_id):
         app.kernel().app.logger.warning('DEQUE job with sch id:'+str(schedule_id))
         schedule_db = db_session.query(Schedule).get(int(schedule_id))  # type: Schedule
-        # TODO: Valami módon elérni, hogy késleltetve legyen megismételve az adatbázis query, hogy ne legyen NoneType vagy a felhasználónak valami barátit visszajelezni
-        if (schedule_db is None): # Amikor gyorsan nyomjuk a gombot és nincs benne még a db-ben akkor NoneType error elkerülésére
+
+        # TODO: Valami módon elérni, hogy késleltetve legyen megismételve az adatbázis query,
+        #  hogy ne legyen NoneType vagy a felhasználónak valami barátit visszajelezni
+
+        # Amikor gyorsan nyomjuk a gombot és nincs benne még a db-ben akkor NoneType error elkerülésére
+        if schedule_db is None:
             return
+
         measure_name = schedule_db.measure.name
         eq_name = schedule_db.equipment.slug
         equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).first()
