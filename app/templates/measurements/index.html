@@ -57,26 +57,24 @@
             equipment-detail-endpoint="{{ url_for('measurements.measurements.api_equipment_detail', equipment_slug=equipment.slug) }}"
             batch-export-endpoint="{{ url_for('measurements.measurements.export_batch', equipment_slug=equipment.slug) }}"
             total-count="{{ total_count }}">
+
+        <div slot="content">
             {% if not storage %}
-                <div slot="content">
-
-                    <div class="slim-card">
-                        <div class="card-header">Aktuális mérés</div>
-                        <div>
-                            <canvas id="{{ equipment.slug }}_chart" width=500" height="300"></canvas>
-                        </div>
+                <div class="slim-card">
+                    <div class="card-header">Aktuális mérés</div>
+                    <div>
+                        <canvas id="{{ equipment.slug }}_chart" width=500" height="300"></canvas>
                     </div>
-                    <div id="live-queue"></div>
-
                 </div>
-            </div>
-            <fmeter-queue-widget
-                queue-id="{{ que_id }}">
-            </fmeter-queue-widget>
-        </div>
-        <div slot="well">
-        </div>
+                <fmeter-queue-widget
+                        queue-id="{{ que_id }}">
+                </fmeter-queue-widget>
             {% endif %}
+        </div>
+
+    <div slot="well">
+    </div>
+
     </fmeter-measure-index-view>
 </div>
 {% endblock %}
