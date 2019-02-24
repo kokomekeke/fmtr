@@ -59,6 +59,8 @@ class EquipmentURHBandMeasureHP(Equipment):
             self.write_instance(':CAL:FREQ:REF INT')
             print('set to internal')
         '''
+
+        self.write_instance(':UNIT:POW DBM')
         self.write_instance('SENS:SWE:POIN ' + str(self.points_num))
 
 
