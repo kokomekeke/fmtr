@@ -64,6 +64,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             paper-progress {
                 width: 100%;
             }
+
+            .content {
+                margin: 16px;
+                min-width: 50%;
+            }
+            .sidebar {
+                width: 100%;
+            }
         </style>
 
         <app-localstorage-document key="[[equipment.slug]]-checkbox_states" data="{{selectedMeasures}}">
@@ -92,11 +100,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 body="[[exportModel]]">
         </iron-ajax>
 
-        <div class="flex" style="margin: 16px;">
+        <div class="flex content" hidden="[[storage]]">
             <slot name="content"></slot>
         </div>
 
-        <div hidden="[[!measures.length]]" class="layout vertical">
+        <div hidden="[[!measures.length]]" class="layout vertical sidebar">
             <div class="layout vertical">
                 <div class="layout vertical card">
                     <div class="header-control">
@@ -127,7 +135,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                         </div>
                     </div>
-                    <div hidden$="[[!exporting]]">
+                    <div hidden="[[!exporting]]">
                         <label>[[exportStateText]]</label>
                         <paper-progress
                                 value$="[[finishedExportCount]]"
@@ -216,6 +224,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             static get properties() {
                 return {
+                    storage: {
+                        type: Boolean,
+                        value: () => window.storage
+                    },
                     measurementIndexEndpoint: {
                         type: String,
                         notify: true

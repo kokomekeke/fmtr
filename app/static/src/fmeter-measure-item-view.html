@@ -113,7 +113,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 </div>
             </paper-item-body>
 
-            <a href="[[measurementEditorEndpoint]][[measure.id]]" target="_blank" disabled="[[disabled]]">
+            <a href="[[measurementEditorEndpoint]][[measure.id]]" target="_blank" disabled="[[disabled]]" hidden="[[storage]]">
                 <paper-icon-button class="hoverable"
                                    icon="fmeter-icons:settings"
                                    disabled="[[disabled]]"
@@ -133,6 +133,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             <paper-icon-button class="hoverable"
                                icon="fmeter-icons:play-arrow"
                                on-tap="onRun"
+                               hidden="[[storage]]"
                                disabled="[[disabled]]"
                                title="Indítás most">
             </paper-icon-button>
@@ -197,7 +198,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                 <th>Ütemezés típusa</th>
                                 <!--<th>Futás típusa</th>-->
                                 <!--<th>Aktuális státusz</th>-->
-                                <th class="text-right" colspan="3">Műveletek</th>
+                                <th hidden="{{storage}}" class="text-right" colspan="3">Műveletek</th>
                             </tr>
 
                             <!--<iron-list items="[[schedules]]" as="schedule">-->
@@ -231,7 +232,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                     </td>
                                     <!--<td></td>-->
                                     <!--<td></td>-->
-                                    <td class="layout center">
+                                    <td hidden="[[storage]]" class="layout center">
                                         <span class="label label-info">[[schedule.id]]</span>
                                     </td>
 									<!-- #1075 #FIXME: Mivel nem működik ki lett véve
@@ -239,7 +240,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 										<paper-icon-button icon="fmeter-icons:settings"></paper-icon-button>
 									</td>
 									-->
-                                    <td class="layout center">
+                                    <td hidden="[[storage]]" class="layout center">
                                         <paper-icon-button icon="fmeter-icons:delete"
                                                            class="btn-danger"
                                                            on-tap="onOpenScheduleDelete"
@@ -301,6 +302,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 			
             static get properties() {
                 return {
+                    storage: {
+                        type: Boolean,
+                        value: () => window.storage
+                    },
                     measureConfigurationEndpoint: {
                         type: String,
                         notify: true

@@ -1,4 +1,5 @@
 from app.measurements.base import *
+from app.models import Equipment as Equipment_db
 
 
 @kernel.service_decorator('antenna_rotator')
@@ -52,7 +53,7 @@ class MeasureServiceAntennaROTATOR(MeasureService):
         print("configin eq in ant rot" + str(config))
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
-        self.equipment_params['port_rotator_f'] = self.equipment_db.port
+        self.equipment_params['port_rotator_f'] =db_session.query(Equipment_db).get(self.equipment_db.id).peeled_addr
 
         super().config_equipment(self.equipment_params)
 
@@ -102,7 +103,7 @@ class MeasureServiceAntennaROTATOR(MeasureService):
         return dict(
             **kwargs,
             data=self.session.data['chart'],
-            labels=self.get_labels_for_chart()
+            #labels=self.get_labels_for_chart()
         )
 
     def map_live_data(self, **kwargs):

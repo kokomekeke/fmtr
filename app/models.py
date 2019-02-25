@@ -558,6 +558,16 @@ class MeasureResult(db.Model, ModelJsonable):
             ))
         self.serialized_additional_calculation = jsonpickle.encode(data)
 
+    def additional_calculation_data(self, slug):
+        for fragment in self.additional_calculation:
+            try:
+                if fragment["slug"] == slug:
+                    return fragment["value"]
+            except:
+                continue
+                
+        return None
+
     @property
     def timestamp(self):
         return self.created_at.isoformat()

@@ -216,6 +216,8 @@ class ResourceManager(Thread):
 
         return status
 
+
+
     @staticmethod
     def test(addr_to_check):
         # for IP devices
@@ -456,7 +458,9 @@ class ResourceManager(Thread):
 
                     # print('curr pin1 stat:' + str(cts_pin))
 
-                    card.close()
+                        rot_instance.baud_rate = 9600
+                        rot_instance.data_bits = 8
+                        rot_instance.timeout = 2000
 
                     if bool(cts_pin) == True:
                         status = 1
@@ -465,7 +469,7 @@ class ResourceManager(Thread):
                 except:
                     status = -1
 
-                event_serial.set()
+                    event_serial_1.set()
 
         return status
 
@@ -1068,6 +1072,7 @@ class ResourceManager(Thread):
             return 1
 
         def query(self, string_qr):
+
 
             if self.board_type == 'gpib':
                 if int(self.board_no) == 10:
@@ -2051,7 +2056,250 @@ class ResourceManager(Thread):
                     # lock1.release()
                     event1.set()
 
-            # return self.srq_stat
+
+        def wait_for_srq(self):
+            #TODO this function observe the SRQ of the didecated instrument, and waiting till an event
+            #TODO similar to "query"
+            if self.board_type == 'gpib':
+                if int(self.board_no) == 10:
+
+                    time.sleep(0.1)
+                    # for HP!!!!!!!!!!!!!!!!!!!!!!!!!
+                    #lock2.acquire()
+                    event2.wait()
+                    event2.clear()
+                    time.sleep(0.1)
+
+                    #print('ACQUIRE gpib 2 in QUERY:' + str(lock2))
+                    try:
+                        self.card = self.rm.open_resource(
+                            'TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET',
+                            write_termination='\n',
+                            read_termination='\n')
+
+                        self.card.timeout = self.timeout
+                        self.srq_tmo=1000 #in sec
+                        self.srq_stat=False
+
+
+                        #TODO cyclic here
+
+                        self.req_resolution=0.1
+                        srq_i=0
+                        while(srq_i<self.srq_tmo):
+
+                            self.card.write('++srq')
+
+                            self.srq_read = str(self.card.read())
+
+                            if self.srq_read==1:
+                                #1--> srq asserted "low level"
+                                #0--> srq not asserted "high level"
+                                self.srq_stat=True
+                                break
+
+
+                            time.sleep(self.req_resolution)
+                            srq_i+=self.req_resolution
+
+
+                        #print('res from read:'+str(self.read_str))
+
+
+                        time.sleep(0.5)
+                    except Exception as ex_qr:
+                        app.kernel().app.logger.warning('OCC error ETH GPIB HP true query:' + str(ex_qr))
+                        #lock2.release()
+
+
+                        #print('finish 2 board query:'+str(self.read_str))
+                        try:
+                            self.card.close()
+                        except:
+                            app.kernel().app.logger.warning('ETH GPIB HP Not available xisted card:')
+                        #lock2.release()
+                        event2.set()
+                        #print('RELEASE gpib 2 in QUERY:' + str(lock2))
+
+                if int(self.board_no) == 20:
+                    print('3 board srq request')
+                    # for HP urh!!!!!!!!!!!!!!!!!!!!!!!!!
+
+                    event_usb_gpib.wait()
+                    event_usb_gpib.clear()
+                    try:
+                        # put here the resource opening
+                        self.card = self.rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r\n',
+                                                          read_termination='\n')
+                        self.card.timeout = self.timeout
+                        self.srq_tmo = 100  # in sec
+                        self.srq_stat = False
+
+                        #self.card.write(self.addressing)
+                        time.sleep(0.5)
+                        app.kernel().app.logger.warning("eth gpib write for hp addr:" + str(self.addressing))
+
+
+
+                        #self.card.write('++auto 0')
+                        #self.card.write(string_qr)
+                        #self.card.write('++auto 1')
+                        print('curr addr:' + str(self.addressing))
+
+
+                        time.sleep(0.2)
+
+                        #print('currently addressed spoll:' + str(self.card.query('++spoll')))
+
+                        time.sleep(0.2)
+                        self.srq_read=0
+
+
+                        self.req_resolution = 0.1
+                        srq_i = 0
+                        while (srq_i < self.srq_tmo):
+                            '''
+                            self.card.write('++addr 20')
+
+                            #time.sleep(2)
+                            self.card.write('++spoll 20')
+                            #time.sleep(2)
+                            '''
+                            self.srq_read = str(self.card.query('++srq'))
+                            print('read out srq state:'+str(self.srq_read))
+                            '''
+                            self.card.write('++auto 0')
+                            self.card.write('*ESR?')
+                            self.card.write('++auto 1')
+                            self.card.write('++read 10')
+                            self.esr_read = str(self.card.read())
+                            print('event state:' + str(self.esr_read))
+                            '''
+                            #time.sleep(0.5)
+
+                            '''
+                            self.stb_read = str(self.card.query('++status'))
+                            print('curr stb:'+str(self.stb_read))
+                            #time.sleep(2)
+                            '''
+
+
+                            if int(self.srq_read) == 1:
+                                # 1--> srq asserted "low level"
+                                # 0--> srq not asserted "high level"
+                                self.srq_stat = True
+                                break
+
+                            time.sleep(self.req_resolution)
+                            srq_i += self.req_resolution
+
+
+                    except Exception as ex_qr:
+
+                        app.kernel().app.logger.warning('OCC err gpib usb query:' + str(ex_qr))
+                        event_usb_gpib.set()
+                        raise CommunicationError
+
+
+                    event_usb_gpib.set()
+
+                if int(self.board_no) == 11:
+                    #print('1 board query:' + str(string_qr))
+                    # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!
+                    #lock1.acquire()
+                    event1.wait()
+                    event1.clear()
+                    try:
+                        # self.card.write('++mode 1')
+
+                        self.card = self.rm.open_resource(
+                            'TCPIP::' + ResourceManager.second_card_addr + '::' + ResourceManager.second_card_port + '::SOCKET',
+                            write_termination='\n',
+                            read_termination='\n')
+
+                        print('number 2 card tmo:' + str(self.timeout))
+
+                        self.card.timeout=self.timeout
+
+                        self.card.timeout = self.timeout
+                        self.srq_tmo = 100  # in sec
+                        self.srq_stat = False
+
+                        # self.card.write(self.addressing)
+                        time.sleep(0.5)
+                        app.kernel().app.logger.warning("eth gpib write for hp addr:" + str(self.addressing))
+
+                        # self.card.write('++auto 0')
+                        # self.card.write(string_qr)
+                        # self.card.write('++auto 1')
+                        print('curr addr:' + str(self.addressing))
+
+                        time.sleep(0.2)
+
+                        # print('currently addressed spoll:' + str(self.card.query('++spoll')))
+
+                        time.sleep(0.2)
+                        self.srq_read = 0
+
+                        self.req_resolution = 0.1
+                        srq_i = 0
+                        while (srq_i < self.srq_tmo):
+                            '''
+                            self.card.write('++addr 20')
+
+                            #time.sleep(2)
+                            self.card.write('++spoll 20')
+                            #time.sleep(2)
+                            '''
+                            self.srq_read = str(self.card.query('++srq'))
+                            print('read out srq state:' + str(self.srq_read))
+                            '''
+                            self.card.write('++auto 0')
+                            self.card.write('*ESR?')
+                            self.card.write('++auto 1')
+                            self.card.write('++read 10')
+                            self.esr_read = str(self.card.read())
+                            print('event state:' + str(self.esr_read))
+                            '''
+                            # time.sleep(0.5)
+
+                            '''
+                            self.stb_read = str(self.card.query('++status'))
+                            print('curr stb:'+str(self.stb_read))
+                            #time.sleep(2)
+                            '''
+
+                            if int(self.srq_read) == 1:
+                                # 1--> srq asserted "low level"
+                                # 0--> srq not asserted "high level"
+                                self.srq_stat = True
+                                break
+
+                            time.sleep(self.req_resolution)
+                            srq_i += self.req_resolution
+
+                    except Exception as ex_qr:
+                        app.kernel().app.logger.warning('OCC error ETH GPIB FFT query:' + str(ex_qr))
+                        #lock1.release()
+
+
+                        try:
+                                self.card.close()
+                        except:
+                                app.kernel().app.logger.warning('ETH GPIB FFT Not available xisted card:')
+                                event1.set()
+                                raise CommunicationError
+
+                    try:
+                        self.card.close()
+                    except:
+                        app.kernel().app.logger.warning('ETH GPIB FFT Not available xisted card:')
+                    #lock1.release()
+                    event1.set()
+
+            #return self.srq_stat
+
+
 
             '''
             if (self.gpib_d == ('GPIB2')):

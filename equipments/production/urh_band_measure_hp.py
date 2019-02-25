@@ -12,7 +12,7 @@ class EquipmentURHBandMeasureHP(Equipment):
     obw_data = dict()
     def config(self, parameters):
 
-        #print('hp actual parameters:' + str(parameters))
+        print('hp actual parameters:' + str(parameters))
 
         self.check_parameters(["start_f", "stop_f", "gpib_addr_f", "det_f", "rbw_f", "rbw_vbw_f", "ref_level_f",
                                "tracemode_f", "inp_att_f", "sweep_time", "no_val_f"], parameters)
@@ -20,6 +20,8 @@ class EquipmentURHBandMeasureHP(Equipment):
         start_freq = float(parameters['start_f'])
         stop_freq = float(parameters['stop_f'])
         gpib_addr = str(parameters['gpib_addr_f'])
+
+        print('curr gpib addr:'+str(gpib_addr))
         mode = (parameters['tracemode_f'])
         inp_att = str(parameters['inp_att_f'])
         rot_req = (parameters['rot_req_f'])
@@ -37,19 +39,30 @@ class EquipmentURHBandMeasureHP(Equipment):
             rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
             rotator_module.config(parameters)
 
-        miki_module = miki_selector.EquipmentMikiSELECTOR()
+        miki_module = miki_selector.EquipmentMikiSELECTOR() #TODO need addr
         miki_module.config(parameters)
 
-        adam_module=adam_relay.EquipmentAdamRELAY()
+        adam_module=adam_relay.EquipmentAdamRELAY() #TODO need addr
         adam_module.config(parameters)
 
-        self.instance = self.resource_manager.open_resource('GPIB3::' + gpib_addr + '::INSTR', write_termination='\n',
+        self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
                                                             read_termination='\n')
         self.instance.timeout = 2000000
 
         #print('query instance')
 
-        #print('hp urh id' + str(self.query_instance('*IDN?')))
+        '''
+        ref_osc=(self.query_instance(':CAL:FREQ:REF?'))
+
+        print('curr reference osc:'+str(ref_osc))
+        if ref_osc=='EXT':
+            self.write_instance(':CAL:FREQ:REF INT')
+            print('set to internal')
+        '''
+
+        self.write_instance(':UNIT:POW DBM')
+        self.write_instance('SENS:SWE:POIN ' + str(self.points_num))
+
 
         self.write_instance('SENS:SWE:POIN '+str(self.points_num))
 
@@ -83,6 +96,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         # TODO attenuator set to automatically so we need ommit this parameter
 
         if inp_att != "-1":
+            #print('att set auto in hp urh')
             self.write_instance(':POW:ATT:AUTO ON')
         else:
             self.write_instance(':POW:ATT:AUTO OFF')
@@ -104,10 +118,32 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.write_instance('MODE ' + str(mode))
 
         #self.average_number=50
-        self.average=':SENS:AVER:COUN '+str(self.average_number)
-        self.write_instance(str(self.average)) #TODO set avg
+        #TODO allow to use srq
+
+        self.write_instance(':INIT:CONT OFF')  # TODO we need restart the scanning
+        #self.write_instance('*RST')
+        #time.sleep(20)
+        self.write_instance('*ESE 1')
+        self.write_instance('*SRE 32')
+
+        #self.average=':SENS:AVER:COUN '+str(self.average_number)
+        #self.write_instance(str(self.average)) #TODO set avg
         self.write_instance(':SENS:AVER:STAT OFF')
-        self.write_instance(':INIT:CONT ON')  # TODO we need restart the scanning
+
+        #self.write_instance('*SRE')
+
+        self.write_instance('SWE:TIME:AUTO ON')
+
+        #self.write_instance(':STAT:PRES')
+
+        time.sleep(0.1)
+        self.write_instance(':INIT:IMM')
+        time.sleep(0.1)
+        #self.write_instance('*OPC')
+
+        #reset opc reg
+        #self.write_instance('*OPC 0')
+        #print('opc read by cmd:' + str(self.query_instance('*OPC?')))
 
 
         #buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
@@ -115,6 +151,26 @@ class EquipmentURHBandMeasureHP(Equipment):
         #print('eredmeny' + str(buff))
         #print('data eredmeny:' + str(len(buff)))
         #print('points in urh hp:'+str(self.query_instance('SENS:SWE:POIN?')))
+        print('req swe time')
+        swe_time=self.query_instance(':SWEep:TIME?')
+        print('begin to wait on event with swe:'+str(swe_time))
+        #self.write_instance('STAT:PRES')
+
+
+        #print('stb read by cmd:'+str(self.query_instance('*STB?')))
+        #print('sre read by cmd:' + str(self.query_instance('*SRE?')))
+        #print('sre read by cmd:' + str(self.query_instance('*ESE?')))
+        #print('esr read by cmd:' + str(self.query_instance('*ESR?')))
+        #print('opc read by cmd:' + str(self.query_instance('*OPC?')))
+        bef_srq=time.time()
+        #TODO self.instance.wait_for_srq()
+        time.sleep(float(swe_time))
+        #WAIT till the end of sweep
+        aft_srq=time.time()
+
+
+        print('SRQ finished in;'+str(aft_srq-bef_srq))
+
 
         self.write_instance('INITiate:REST')
 
@@ -142,7 +198,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         period = int(parameters["period"])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB3::' + gpib_addr + '::INSTR',
+            self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                 write_termination='\n', read_termination='\n')
 
         #print('agilent almost ready')
@@ -152,21 +208,21 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         for x in range(0, int(interval / period)):
             start_time = time.time()
-            self.write_instance(':SENS:AVER:STAT OFF')
-            self.write_instance(str(self.average))  # TODO set avg
-            self.write_instance(':SENS:AVER:STAT ON')
+            #self.write_instance(':SENS:AVER:STAT OFF')
+            #self.write_instance(str(self.average))  # TODO set avg
+            #self.write_instance(':SENS:AVER:STAT ON')
 
             st_num = float(self.instance.query(':SWE:TIME?'))
             if st_num=='':
                 self.measure(parameters, adam_measure)
-            avg_delay=(float(self.average_number)*float(st_num))+1
-            time.sleep(avg_delay)
+            #avg_delay=(float(self.average_number)*float(st_num))+1
+            #time.sleep(avg_delay)
 
-            print('hp occ current sleep:'+str(avg_delay))
+            #print('hp occ current sleep:'+str(avg_delay))
 
             sweep_time = float(('%f' % st_num))
             print('st' + str(sweep_time))
-            sweep_time = str(sweep_time)
+
 
             #print('res bw' + str(self.query_instance('BAND:RES?')))
 
