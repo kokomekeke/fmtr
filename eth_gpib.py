@@ -11,29 +11,27 @@ import app
 import socket
 from visa import constants as constants_visa
 from app.common import AddressPeel as peel
-#from threading import Thread
-#from threading import Lock
-#import multiprocessing
-
+# from threading import Thread
+# from threading import Lock
+# import multiprocessing
 
 
 from app.exceptions import CommunicationError, OpenError
 
-
 lock1 = threading.Lock()
 lock2 = threading.Lock()
 lock3 = threading.Lock()
-lock4=threading.Lock()
+lock4 = threading.Lock()
 lock_tcp = threading.Lock()
-event2 = Event() #for hp instrument gpib-eth adapter
+event2 = Event()  # for hp instrument gpib-eth adapter
 event2.set()
-event1 = Event() #for fft instrument gpib-eth adapter
+event1 = Event()  # for fft instrument gpib-eth adapter
 event1.set()
 event3 = Event()
 event3.set()
 event_serial = Event()
 event_serial.set()
-event_usb_gpib=Event()
+event_usb_gpib = Event()
 event_usb_gpib.set()
 event_serial = Event()
 event_serial_1 = Event()
@@ -41,87 +39,82 @@ event_serial_1.set()
 event_serial_2 = Event()
 event_serial_2.set()
 
-#event_gpib_pci = Event()
-#event_gpib_pci.set()
+# event_gpib_pci = Event()
+# event_gpib_pci.set()
 
-read_termination=None
-write_termination=None
+read_termination = None
+write_termination = None
 
-#current_kernel = app_kernel()
+
+# current_kernel = app_kernel()
 
 
 def gpib_status_request(rm, addr_to_check):
+    print('curr addr to check:' + str(addr_to_check))
+    # aval_resources = (rm.list_resources())
+    # print('aval resources:'+str(aval_resources))
+    # sample resources
+    # aval_resources=('GPIB0::8::INSTR', 'ASRL/dev/ttyS8::INSTR', 'ASRL/dev/ttyS7::INSTR', 'ASRL/dev/ttyS6::INSTR', 'ASRL/dev/ttyS5::INSTR', 'ASRL/dev/ttyS4::INSTR', 'ASRL/dev/ttyS1::INSTR', 'ASRL/dev/ttyS0::INSTR')
+    # TODO raise a tmo exception
+    # TODO start the counter in other thread
+    event3.wait()
+    event3.clear()
 
-        print('curr addr to check:' + str(addr_to_check))
-        #aval_resources = (rm.list_resources())
-        # print('aval resources:'+str(aval_resources))
-        # sample resources
-        # aval_resources=('GPIB0::8::INSTR', 'ASRL/dev/ttyS8::INSTR', 'ASRL/dev/ttyS7::INSTR', 'ASRL/dev/ttyS6::INSTR', 'ASRL/dev/ttyS5::INSTR', 'ASRL/dev/ttyS4::INSTR', 'ASRL/dev/ttyS1::INSTR', 'ASRL/dev/ttyS0::INSTR')
-        # TODO raise a tmo exception
-        # TODO start the counter in other thread
-        event3.wait()
-        event3.clear()
+    # print('curr addr to check:'+str(addr_to_check))
+    gpib_instr = rm.open_resource(addr_to_check)
+    # print('curr resources:'+str(rm.list_resources()))
 
-
-        #print('curr addr to check:'+str(addr_to_check))
-        gpib_instr = rm.open_resource(addr_to_check)
-        #print('curr resources:'+str(rm.list_resources()))
-
-
-        try:
-            instr_state_resp =1# gpib_instr.query('REQDTN')
-            status = 1
-            print('curr point num:'+str(instr_state_resp))
-        except:
-            status = -1
-            print('curr status:' + str(status))
-        event3.set()
-
-        gpib_instr.close()
-
-
-
-        '''
-        status=gpib_instr.get_visa_attribute(constants_visa.VI_ATTR_GPIB_REN_STATE)
-        print('curr stat:'+str(status))
-        print('curr stat:'+str(gpib_instr.resource_info))
-        
-
+    try:
+        instr_state_resp = 1  # gpib_instr.query('REQDTN')
+        status = 1
+        print('curr point num:' + str(instr_state_resp))
+    except:
         status = -1
-        for i in range(0, len(aval_resources), 1):
-            resp_resource = aval_resources[i]
-            if addr_to_check == str(resp_resource):
-                status = 1
+        print('curr status:' + str(status))
+    event3.set()
 
-        print('exit gpib status:' + str(status))
-        '''
-        
+    gpib_instr.close()
 
-        return status
+    '''
+    status=gpib_instr.get_visa_attribute(constants_visa.VI_ATTR_GPIB_REN_STATE)
+    print('curr stat:'+str(status))
+    print('curr stat:'+str(gpib_instr.resource_info))
 
-#TODO get the status with ICMP, for all host
+
+    status = -1
+    for i in range(0, len(aval_resources), 1):
+        resp_resource = aval_resources[i]
+        if addr_to_check == str(resp_resource):
+            status = 1
+
+    print('exit gpib status:' + str(status))
+    '''
+
+    return status
+
+
+# TODO get the status with ICMP, for all host
 def test_resource_manager(current_ip_addr):
-    #print('CURR inst addr to test:' + str(current_ip_addr))
-    #print('CURR resource manager:'+str(app_kernel.config['RESOURCE_MANAGER']))
+    # print('CURR inst addr to test:' + str(current_ip_addr))
+    # print('CURR resource manager:'+str(app_kernel.config['RESOURCE_MANAGER']))
     if app.kernel().app.config['RESOURCE_MANAGER'] == 'eth_gpib':
-    #if resource_manager == 'eth_gpib':
+        # if resource_manager == 'eth_gpib':
         return ResourceManager.test_instrument(current_ip_addr)
     else:
-        return 2 # == 'VISA'
-
+        return 2  # == 'VISA'
 
 
 class ResourceManager(Thread):
-    backend_for_phy = backend=''
-    first_card_addr=''
-    first_card_port=''
-    second_card_addr=''
-    second_card_port=''
-    #print('lock2 stat res:' + str(lock2))
+    backend_for_phy = backend = ''
+    first_card_addr = ''
+    first_card_port = ''
+    second_card_addr = ''
+    second_card_port = ''
 
+    # print('lock2 stat res:' + str(lock2))
 
     def __init__(self, backend):
-        self.backend=ResourceManager.backend_for_phy=backend
+        self.backend = ResourceManager.backend_for_phy = backend
         Thread.__init__(self)
         rm = visa.ResourceManager(self.backend)
 
@@ -132,10 +125,10 @@ class ResourceManager(Thread):
         return list_res
 
     def gpib_virtual_pipe(self, first_card_addr, first_card_port, second_card_addr, second_card_port):
-        ResourceManager.first_card_addr=first_card_addr
-        ResourceManager.first_card_port=first_card_port
-        ResourceManager.second_card_addr=second_card_addr
-        ResourceManager.second_card_port=second_card_port
+        ResourceManager.first_card_addr = first_card_addr
+        ResourceManager.first_card_port = first_card_port
+        ResourceManager.second_card_addr = second_card_addr
+        ResourceManager.second_card_port = second_card_port
 
     @staticmethod
     def prologix_inst_stat_first(gpib_addr, resource_ip_addr, resource_port):
@@ -170,21 +163,20 @@ class ResourceManager(Thread):
 
             # print('result rd string:' + str(read_in_str))
             status_byte = int(read_in_str)
-            print('status bytes first:' + str(status_byte)+'GPIB addr:'+str(gpib_addr))
+            print('status bytes first:' + str(status_byte) + 'GPIB addr:' + str(gpib_addr))
 
             status = 1
             gpib_eth_card.close()
 
         except Exception as ex_qr:
-            print('CURR exc occured in first:'+str(ex_qr))
-            #gpib_eth_card.close()
+            print('CURR exc occured in first:' + str(ex_qr))
+            # gpib_eth_card.close()
             status = -1
 
         return status
 
     @staticmethod
     def prologix_inst_stat_second(gpib_addr, resource_ip_addr, resource_port):
-
 
         try:
 
@@ -214,7 +206,7 @@ class ResourceManager(Thread):
 
             print('result rd string:' + str(read_in_str))
             status_byte = int(read_in_str)
-            print('status bytes in second:' + str(status_byte)+'GPIB addr:'+str(gpib_addr))
+            print('status bytes in second:' + str(status_byte) + 'GPIB addr:' + str(gpib_addr))
             status = 1
             gpib_eth_card.close()
 
@@ -228,86 +220,82 @@ class ResourceManager(Thread):
 
     @staticmethod
     def test(addr_to_check):
-        #for IP devices
+        # for IP devices
 
         try:
 
-            status =int(not subprocess.check_call(['ping', '-c 1', '-W 1', str(addr_to_check)], stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
+            status = int(
+                not subprocess.check_call(['ping', '-c 1', '-W 1', str(addr_to_check)], stdout=subprocess.DEVNULL,
+                                          stderr=subprocess.DEVNULL))
         except:
             app.kernel().app.logger.warning("TCPIP error occured on address:" + str(addr_to_check))
             status = -1
 
         return status
 
-
-
-
     @staticmethod
     def test_instrument(addr_to_check):
-        #ONLY for VISA compatible instrumet testing
-        #print('test ip inst with addr:' + str(addr_to_check))
-
+        # ONLY for VISA compatible instrumet testing
+        # print('test ip inst with addr:' + str(addr_to_check))
 
         peel_proc = peel(addr_to_check)
         board_type = peel_proc.get_board_type()
         if board_type == 'tcpip':
             addr_to_check = peel_proc.addr_peel()
-            status=ResourceManager.test(addr_to_check)
+            status = ResourceManager.test(addr_to_check)
 
         if board_type == 'gpib':
 
             rm = visa.ResourceManager(ResourceManager.backend_for_phy)
 
             board_no = peel_proc.get_board_no()
-            #print('GPIB status request')
+            # print('GPIB status request')
             # todo later select automatically
 
-
             if int(board_no) == 10:
-                #TODO open the eth gpib adapter during lock the port
+                # TODO open the eth gpib adapter during lock the port
                 time.sleep(0.2)
                 gpib_addr_to_check = peel_proc.addr_peel()
 
-                #TODO wait for the other thread end
-                time_bef=time.time()
+                # TODO wait for the other thread end
+                time_bef = time.time()
                 event2.wait()
                 event2.clear()
                 time.sleep(0.2)
 
-                time_aft=time.time()
-                #print('STATE WAITING:'+str(time_aft-time_bef))
+                time_aft = time.time()
+                # print('STATE WAITING:'+str(time_aft-time_bef))
 
-                #print('BOARD req addr:' + str(ResourceManager.first_card_addr))
-                #lock2.acquire()
+                # print('BOARD req addr:' + str(ResourceManager.first_card_addr))
+                # lock2.acquire()
 
                 print('ACQUIRE gpib 2 in STATUS:' + str(lock2))
 
                 try:
 
-                    #card_resource = rm.open_resource(
+                    # card_resource = rm.open_resource(
                     #    'TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET',
                     #    write_termination='\n', read_termination='\n')
-                
-                    #card_resource.timeout = 30000
+
+                    # card_resource.timeout = 30000
                     # print('END stat req GPIB')
-                    #ResourceManager.prologix_inst_stat_first(gpib_addr_to_check, card_resource)
+                    # ResourceManager.prologix_inst_stat_first(gpib_addr_to_check, card_resource)
 
                     status = ResourceManager.prologix_inst_stat_first(gpib_addr_to_check,
                                                                       ResourceManager.first_card_addr,
                                                                       ResourceManager.first_card_port)
 
                 except Exception as ex:
-                    print('EXCEption in gpib eth state req:'+str(ex))
-                    status=-1
-                    #card_resource.close()
+                    print('EXCEption in gpib eth state req:' + str(ex))
+                    status = -1
+                    # card_resource.close()
                     event2.set()
-                    #lock2.release()
+                    # lock2.release()
 
-                #card_resource.close()
-                #lock2.release()
+                # card_resource.close()
+                # lock2.release()
                 print('RELEASE gpib 2 in STATUS:' + str(lock2))
                 event2.set()
-
 
             if int(board_no) == 11:
                 # TODO open the eth gpib adapter during lock the port
@@ -317,36 +305,36 @@ class ResourceManager(Thread):
                 event1.clear()
                 try:
 
-                    #card_resource = rm.open_resource(
+                    # card_resource = rm.open_resource(
                     #    'TCPIP::' + str(ResourceManager.second_card_addr) + '::' + str(
                     #        ResourceManager.second_card_port) + '::SOCKET',
                     #    write_termination='\n',
                     #    read_termination='\n')
 
-                    #card_resource.timeout = 3000
-                    #status = ResourceManager.prologix_inst_stat_second(gpib_addr_to_check, card_resource)
+                    # card_resource.timeout = 3000
+                    # status = ResourceManager.prologix_inst_stat_second(gpib_addr_to_check, card_resource)
 
                     status = ResourceManager.prologix_inst_stat_second(gpib_addr_to_check,
                                                                        ResourceManager.second_card_addr,
                                                                        ResourceManager.second_card_port)
 
                 except Exception as ex:
-                    print('EXCEption in gpib eth state req:'+str(ex))
-                    status=-1
+                    print('EXCEption in gpib eth state req:' + str(ex))
+                    status = -1
                     event1.set()
-                    #lock1.release()
+                    # lock1.release()
 
                 event1.set()
-                #lock1.release()
-
+                # lock1.release()
 
             if int(board_no) == 20:
-                #TODO open the USB
+                # TODO open the USB
                 gpib_addr_to_check = peel_proc.addr_peel()
                 event_usb_gpib.wait()
                 event_usb_gpib.clear()
                 try:
-                    card_resource =  rm.open_resource('ASRL/dev/ttyUSB0::INSTR',write_termination='\r\n', read_termination='\n')
+                    card_resource = rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r\n',
+                                                     read_termination='\n')
 
                     card_resource.timeout = 30000
 
@@ -355,189 +343,184 @@ class ResourceManager(Thread):
                     card_resource.write('++poll ' + str(gpib_addr_to_check))
 
                     card_resource.write('++status ' + str(gpib_addr_to_check))
-                    status=1
+                    status = 1
 
                 except Exception as ex:
-                    #print('NO available resource:'+str(ex))
+                    # print('NO available resource:'+str(ex))
 
-                    status=-1
-
-
+                    status = -1
 
                 event_usb_gpib.set()
 
             if (int(board_no) <= 9 and int(board_no) >= 0):
+                # gpib_addr = peel_proc.addr_peel()
+                # print('gpib add for check:'+str(addr_to_check))
 
-                #gpib_addr = peel_proc.addr_peel()
-                #print('gpib add for check:'+str(addr_to_check))
+                # try:
+                # status=ResourceManager.gpib_status_request(rm, addr_to_check)
 
+                # print('status:'+str(status))
 
-                #try:
-                    #status=ResourceManager.gpib_status_request(rm, addr_to_check)
+                status = 1
+                '''
+                p=multiprocessing.Process(target=gpib_status_request(rm, addr_to_check))
+                p.start()
+                #strt_time=time.time()
+                p.join(10)
+                #stp_time=time.time()
 
-                    #print('status:'+str(status))
+                #print('wait till:'+str(stp_time-strt_time))
+                #print('curr status from thread:'+str(p))
+                '''
 
-                    status = 1
-                    '''
-                    p=multiprocessing.Process(target=gpib_status_request(rm, addr_to_check))
-                    p.start()
-                    #strt_time=time.time()
-                    p.join(10)
-                    #stp_time=time.time()
-
-                    #print('wait till:'+str(stp_time-strt_time))
-                    #print('curr status from thread:'+str(p))
-                    '''
-
-                    """
-                    TODO: timeout-al?
-                    status = None
-                    with eventlet.Timeout(2, False):
-                        print("within with")
-                        status = gpib_status_request(rm, addr_to_check)
-
-                    status = -1 if status is None else status
-                    """
+                """
+                TODO: timeout-al?
+                status = None
+                with eventlet.Timeout(2, False):
+                    print("within with")
                     status = gpib_status_request(rm, addr_to_check)
 
+                status = -1 if status is None else status
+                """
+                status = gpib_status_request(rm, addr_to_check)
+
         if board_type == 'serial':
-                #TODO carry out for serial instruments
-                addr_to_check = peel_proc.serial_addr_peel()
+            # TODO carry out for serial instruments
+            addr_to_check = peel_proc.serial_addr_peel()
 
-                #event_serial = Event()
-                #event_serial.clear()
-                if addr_to_check=='/dev/ttyS0':
-                    event_serial_1.wait()
-                    event_serial_1.clear()
+            # event_serial = Event()
+            # event_serial.clear()
+            if addr_to_check == '/dev/ttyS0':
+                event_serial_1.wait()
+                event_serial_1.clear()
 
-                    try:
+                try:
 
-                        print('query on addr:' + str(addr_to_check))
-                        rm=visa.ResourceManager(ResourceManager.backend_for_phy)
-                        rot_instance = rm.open_resource('ASRL'+str(addr_to_check)+'::INSTR', read_termination='\r\n',
-                                                                            write_termination='\r\n')
+                    print('query on addr:' + str(addr_to_check))
+                    rm = visa.ResourceManager(ResourceManager.backend_for_phy)
+                    rot_instance = rm.open_resource('ASRL' + str(addr_to_check) + '::INSTR', read_termination='\r\n',
+                                                    write_termination='\r\n')
+
+                    rot_instance.baud_rate = 9600
+                    rot_instance.data_bits = 8
+                    rot_instance.timeout = 2000
+
+                    rot_instance.parity = constants_visa.Parity.none
+
+                    act_pos = rot_instance.query('C')
+
+                    print('act pos:' + str(act_pos))
+
+                    status = 1
+
+                except Exception as ex:
+                    status = -1
+
+                    print('act pos not succ:' + str(ex))
+
+                event_serial_1.set()
+
+            elif addr_to_check == '/dev/ttyS7':
+                # TODO for duodem
+                event_serial_2.wait()
+                event_serial_2.clear()
+
+                try:
+                    card = serial.Serial(str(addr_to_check))
+                    # card.bytesize = serial.SEVENBITS
+                    # card.parity = serial.PARITY_ODD
+                    cts_pin = card.getDSR()  # OK if instr present it is true
+
+                    print('curr pin1 stat:' + str(cts_pin))
+
+                    if bool(cts_pin) == True:
+                        status = 1
+                    else:
+                        status = -1
+                except:
+                    status = -1
+                event_serial_2.set()
+
+
+            else:
+                try:
+                    event_serial.wait()
+                    event_serial.clear()
+
+                    # TODO request serial status
+                    check_ser = serial.Serial(addr_to_check)
+                    # print('check_ser:'+str(check_ser.getCTS()))
+                    # probably address is enough to obtaiin the proper state
+                    card = serial.Serial(str(addr_to_check), rtscts=1)
+                    # card.bytesize = serial.SEVENBITS
+                    # card.parity = serial.PARITY_ODD
+                    cts_pin = card.getCTS()  # OK if instr present it is true
+
+                    # print('curr pin1 stat:' + str(cts_pin))
 
                         rot_instance.baud_rate = 9600
                         rot_instance.data_bits = 8
                         rot_instance.timeout = 2000
 
-                        rot_instance.parity = constants_visa.Parity.none
-
-                        act_pos = rot_instance.query('C')
-
-                        print('act pos:'+str(act_pos))
-                        status=1
-
-                    except Exception as ex:
-                        status=-1
-                        print('act pos not succ:' + str(ex))
+                    if bool(cts_pin) == True:
+                        status = 1
+                    else:
+                        status = -1
+                except:
+                    status = -1
 
                     event_serial_1.set()
 
-                elif addr_to_check=='/dev/ttyS7':
-                    #TODO for duodem
-                    event_serial_2.wait()
-                    event_serial_2.clear()
-
-                    try:
-                        card = serial.Serial(str(addr_to_check))
-                        # card.bytesize = serial.SEVENBITS
-                        # card.parity = serial.PARITY_ODD
-                        cts_pin = card.getDSR()  # OK if instr present it is true
-
-                        print('curr pin1 stat:' + str(cts_pin))
-
-                        if bool(cts_pin) == True:
-                            status = 1
-                        else:
-                            status = -1
-                    except:
-                        status = -1
-                    event_serial_2.set()
-
-
-                else:
-                    try:
-                        event_serial.wait()
-                        event_serial.clear()
-
-                        #TODO request serial status
-                        check_ser=serial.Serial(addr_to_check)
-                        #print('check_ser:'+str(check_ser.getCTS()))
-                        #probably address is enough to obtaiin the proper state
-                        card = serial.Serial(str(addr_to_check), rtscts=1)
-                        #card.bytesize = serial.SEVENBITS
-                        #card.parity = serial.PARITY_ODD
-                        cts_pin=card.getCTS() #OK if instr present it is true
-
-                        #print('curr pin1 stat:' + str(cts_pin))
-
-                        card.close()
-
-                        if bool(cts_pin)==True:
-                            status=1
-                        else:
-                            status=-1
-                    except:
-                        status=-1
-
-                    event_serial.set()
-
-
         return status
-
-
 
     class open_resource():
 
         data_bits = 8
         baud_rate = 9600
         parity = constants_visa.Parity.odd
-        read_termination=None
-        write_termination=None
-        timeout=100000
-        #read_str=None
+        read_termination = None
+        write_termination = None
+        timeout = 100000
+        # read_str=None
         eth_gpib1_cntr = 0
         eth_gpib2_cntr = 0
 
-        eth_gpib_usb_cntr=0
+        eth_gpib_usb_cntr = 0
 
-        eth_gpib1_cntr_srq=0
-
-
+        eth_gpib1_cntr_srq = 0
+        pci_gpib_cntr = 0
+        serial_cntr = 0
 
         def __init__(self, addr, read_termination, write_termination):
 
-            #print('curr eth gpib addr:'+str(addr))
+            # print('curr eth gpib addr:'+str(addr))
 
             self.rm = visa.ResourceManager(ResourceManager.backend_for_phy)
-            #todo request board type and divide into specified class
+            # todo request board type and divide into specified class
             peel_proc = peel(addr)
             self.board_type = peel_proc.get_board_type()
-            self.read_termination=read_termination
-            self.write_termination=write_termination
-            self.addr=addr
-            self.tcp_lock=threading.Lock()
+            self.read_termination = read_termination
+            self.write_termination = write_termination
+            self.addr = addr
+            self.tcp_lock = threading.Lock()
             self.write_lock = threading.Lock()
 
+            if self.board_type == 'gpib':
 
-            if self.board_type=='gpib':
-
-
-                #this function treat all gpib inteface types
+                # this function treat all gpib inteface types
                 self.board_no = peel_proc.get_board_no()
-                #self.ip_addr=peel_proc.addr_peel()
-                #self.ip_port=peel_proc.get_ip_port()
-                #print('CURR board no:' + str(self.board_no))
-                #todo later select automatically
-                if int(self.board_no)==10:
-                    #print('curr eth gpib addr:' + str(addr))
+                # self.ip_addr=peel_proc.addr_peel()
+                # self.ip_port=peel_proc.get_ip_port()
+                # print('CURR board no:' + str(self.board_no))
+                # todo later select automatically
+                if int(self.board_no) == 10:
+                    # print('curr eth gpib addr:' + str(addr))
                     # for HP!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                    #print('2 board init')
+                    # print('2 board init')
                     event2.wait()
                     event2.clear()
-                    #lock2.acquire()
-                    #print('ACQUIRE gpib 2 in OPEN RES:' + str(lock2))
+                    # lock2.acquire()
+                    # print('ACQUIRE gpib 2 in OPEN RES:' + str(lock2))
 
                     try:
 
@@ -549,7 +532,7 @@ class ResourceManager(Thread):
                             write_termination='\n',
                             read_termination='\n')
 
-                        #self.card.timeout = 30000
+                        # self.card.timeout = 30000
 
                         addr_peeled = peel_proc.addr_peel()
 
@@ -570,8 +553,8 @@ class ResourceManager(Thread):
 
                     except Exception as ex:
                         print('last status:' + str(self.rm.visalib.last_status))
-                        app.kernel().app.logger.warning('ETH GPIB HP open resource exception occured:'+str(ex))
-                        #lock2.release()
+                        app.kernel().app.logger.warning('ETH GPIB HP open resource exception occured:' + str(ex))
+                        # lock2.release()
                         try:
                             self.card.close()
                         except:
@@ -580,31 +563,34 @@ class ResourceManager(Thread):
                         raise OpenError
 
                     self.card.close()
-                    #lock2.release()
+                    # lock2.release()
 
-                    #print('RELEASE gpib 2 in OPEN RES:' + str(lock2))
+                    # print('RELEASE gpib 2 in OPEN RES:' + str(lock2))
                     event2.set()
 
-                if int(self.board_no)==11:
+                if int(self.board_no) == 11:
                     # for FFT!!!!!!!
-                    #print('1 board init')
-                    self.ip_addr=ResourceManager.second_card_addr
-                    self.ip_port=ResourceManager.second_card_port
+                    # print('1 board init')
+                    self.ip_addr = ResourceManager.second_card_addr
+                    self.ip_port = ResourceManager.second_card_port
 
-                    #lock1.acquire()
+                    # lock1.acquire()
                     event1.wait()
                     event1.clear()
-                    #print('open res gpib 11 card for fft')
+                    # print('open res gpib 11 card for fft')
 
                     try:
 
-                        self.card = self.rm.open_resource('TCPIP::' + str(ResourceManager.second_card_addr) + '::' + str(ResourceManager.second_card_port) + '::SOCKET', write_termination='\n',read_termination='\n')
+                        self.card = self.rm.open_resource(
+                            'TCPIP::' + str(ResourceManager.second_card_addr) + '::' + str(
+                                ResourceManager.second_card_port) + '::SOCKET', write_termination='\n',
+                            read_termination='\n')
 
                         self.card.timeout = 300000
 
                         addr_peeled = peel_proc.addr_peel()
 
-                        #self.open_resource_tcp()
+                        # self.open_resource_tcp()
 
                         self.card.write('++mode 1')
                         self.card.write('++eot_enable 1')
@@ -621,14 +607,14 @@ class ResourceManager(Thread):
                         # TODO not need addr when you open the resource
                         self.addressing = '++addr ' + str(addr_peeled)
 
-                        #print('open res gpib 11 addr:'+str(self.addressing))
+                        # print('open res gpib 11 addr:'+str(self.addressing))
                         self.card.write(self.addressing)
 
                         time.sleep(0.5)
                     except Exception as ex:
                         print('last status:' + str(self.rm.visalib.last_status))
-                        app.kernel().app.logger.warning('ETH GPIB FFT open resource exception occured:'+str(ex))
-                        #lock1.release()
+                        app.kernel().app.logger.warning('ETH GPIB FFT open resource exception occured:' + str(ex))
+                        # lock1.release()
 
                         try:
                             self.card.close()
@@ -640,23 +626,24 @@ class ResourceManager(Thread):
 
                     self.card.close()
                     event1.set()
-                    #lock1.release()
+                    # lock1.release()
 
-                if int(self.board_no)==20:
+                if int(self.board_no) == 20:
                     # for URH ws, prologix usb-gpib
-                    #print('1 board init')
+                    # print('1 board init')
                     addr_peeled = peel_proc.addr_peel()
 
-                    #print('GPIB3 open resource:'+str(addr))
+                    # print('GPIB3 open resource:'+str(addr))
                     event_usb_gpib.wait()
                     event_usb_gpib.clear()
                     try:
-                        self.card = self.rm.open_resource('ASRL/dev/ttyUSB0::INSTR',write_termination='\r\n', read_termination='\n')
+                        self.card = self.rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r\n',
+                                                          read_termination='\n')
                         self.card.timeout = self.timeout
 
-                        #print('rst request')
-                        #eos_char=str(self.card.query('++eos'))
-                        #print('eos char:'+str(eos_char))
+                        # print('rst request')
+                        # eos_char=str(self.card.query('++eos'))
+                        # print('eos char:'+str(eos_char))
 
                         '''
                         if eos_char=='':
@@ -665,7 +652,7 @@ class ResourceManager(Thread):
                             print('eos char after rst:' + str(eos_char))
                         '''
 
-                        #self.card.write('++eos 3')
+                        # self.card.write('++eos 3')
                         self.card.write('++eos 2')  # LF
                         self.card.write('++eoi 1')
                         self.card.write('++read_tmo_ms 3000')
@@ -674,39 +661,34 @@ class ResourceManager(Thread):
                         self.card.write('++eot_enable 0')
                         self.card.write('++mode 1')
 
-
-
-                        #self.card.write('++eot_enable 1')
+                        # self.card.write('++eot_enable 1')
 
                         # TODO not need addr when you open the resource
                         self.addressing = '++addr ' + str(addr_peeled)
                         self.card.write(self.addressing)
                     except Exception as ex:
                         print('last status:' + str(self.rm.visalib.last_status))
-                        app.kernel().app.logger.warning('USB GPIB open resource exception occured:'+str(ex))
+                        app.kernel().app.logger.warning('USB GPIB open resource exception occured:' + str(ex))
 
                         event_usb_gpib.set()
                         raise OpenError
 
-
-                    #time.sleep(1)
+                    # time.sleep(1)
                     event_usb_gpib.set()
 
-
-
-                if (int(self.board_no)<=9 and int(self.board_no)>=0):
+                if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
                     print('for pci-gpib cards')
                     event3.wait()
                     event3.clear()
                     try:
-                        #pyvisa allow to open instr when the inst is not present
+                        # pyvisa allow to open instr when the inst is not present
                         self.card = self.rm.open_resource(str(self.addr))
-                        self.card.timeout=self.timeout #set tmo in ms
+                        self.card.timeout = self.timeout  # set tmo in ms
 
                     except Exception as ex:
-                        #this only handle when there is no connected inst to gpib-pci card
+                        # this only handle when there is no connected inst to gpib-pci card
                         print('last status:' + str(self.rm.visalib.last_status))
-                        app.kernel().app.logger.warning('PCI GPIB open resource exception occured:'+str(ex))
+                        app.kernel().app.logger.warning('PCI GPIB open resource exception occured:' + str(ex))
                         try:
                             self.card.close()
                         except:
@@ -720,26 +702,15 @@ class ResourceManager(Thread):
                         app.kernel().app.logger.warning('ETH GPIB HP Not available xisted card:')
                     event3.set()
 
-
-
             if self.board_type == 'serial':
-                #serial handling
-                #TODO emulate with pyserial
-                '''
-                self.addr=peel_proc.serial_addr_peel()
-                print('ser addr:'+str(self.addr))
+                # serial handling
 
-                self.card=serial.Serial(str(self.addr), baudrate=self.baud_rate, rtscts=1 )
-                self.card.bytesize=serial.SEVENBITS
-                self.card.parity=serial.PARITY_ODD
-        
-                self.card.close()
-                '''
                 event_serial = Event()
                 event_serial.clear()
                 try:
-                    #if can not open it
-                    self.card = self.rm.open_resource(str(self.addr), read_termination=self.read_termination, write_termination=self.write_termination)
+                    # if can not open it
+                    self.card = self.rm.open_resource(str(self.addr), read_termination=self.read_termination,
+                                                      write_termination=self.write_termination)
                     self.card.baud_rate = self.baud_rate
                     self.card.data_bits = self.data_bits
                     # print('act data bits:' + str(self.data_bits))
@@ -748,8 +719,11 @@ class ResourceManager(Thread):
                     self.card.set_visa_attribute(constants_visa.VI_ATTR_ASRL_FLOW_CNTRL,
                                                  constants_visa.VI_ASRL_FLOW_NONE)
 
+                    self.card.close()
+
+
                 except Exception as ex:
-                    print('last status:'+str(self.rm.visalib.last_status))
+                    print('last status:' + str(self.rm.visalib.last_status))
                     app.kernel().app.logger.warning('SERIAL open resource exception occured:' + str(ex))
 
                     try:
@@ -758,11 +732,6 @@ class ResourceManager(Thread):
                         app.kernel().app.logger.warning('SERIAL Not available existed card:' + str(ex))
                     event_serial.set()
                     raise OpenError
-
-                try:
-                    self.card.close()
-                except:
-                    app.kernel().app.logger.warning('SERIAL Not available xisted card:')
 
                 event_serial.set()
 
@@ -782,14 +751,13 @@ class ResourceManager(Thread):
 
                 try:
                     self.card = self.rm.open_resource(str(self.addr), read_termination=self.read_termination,
-                                                 write_termination=self.write_termination)
+                                                      write_termination=self.write_termination)
                     self.card.timeout = self.timeout
                 except Exception as ex:
-                    #print('last status:'+str(self.rm.visalib.last_status))
+                    # print('last status:'+str(self.rm.visalib.last_status))
                     app.kernel().app.logger.warning('TCP/IP open resource exception occured:' + str(ex))
-                    #self.card=ex
+                    # self.card=ex
                     raise OpenError
-
 
         def write(self, string_wr):
             peel_proc = peel(self.addr)
@@ -797,18 +765,16 @@ class ResourceManager(Thread):
             if self.board_type == 'gpib':
                 if int(self.board_no) == 10:
                     # for hp!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                    #print('write to hp with:'+str(self.timeout))
-                    #time.sleep(0.1)
-                    event2.wait()
+                    # print('write to hp with:'+str(self.timeout))
+                    # time.sleep(0.1)
+                    event2.wait(100)
                     event2.clear()
                     time.sleep(0.1)
-                    #lock2.acquire()
+                    # lock2.acquire()
                     print('ACQUIRE gpib 2 in WRITE:' + str(lock2))
 
-
-
                     try:
-                        #TODO after several run "could not connect"
+                        # TODO after several run "could not connect"
                         self.card = self.rm.open_resource(
                             'TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET',
                             write_termination='\n',
@@ -836,21 +802,21 @@ class ResourceManager(Thread):
 
                         time.sleep(0.5)
 
-
                         # self.card.write('++auto 0')
 
-                        wr_status=self.card.write(string_wr)
+                        wr_status = self.card.write(string_wr)
 
-                        print('curr wr status:'+str(wr_status))
+                        print('curr wr status hp:' + str(wr_status[1]))
 
-                        if (wr_status == constants_visa.StatusCode.success and self.eth_gpib1_cntr<2):
+                        if (wr_status[1] != constants_visa.StatusCode.success and self.eth_gpib1_cntr < 3):
                             print('get into circulating')
                             time.sleep(15)
 
-                            self.eth_gpib1_cntr+=1
-
+                            self.eth_gpib1_cntr += 1
+                            # todo release lock and close socket before calling
+                            self.card.close()
+                            event2.set()
                             self.write(string_wr)
-
 
                         '''
                         while i_stb < 5:
@@ -863,26 +829,36 @@ class ResourceManager(Thread):
                             i_stb += 1
                         '''
                     except Exception as ex_wr:
-                        app.kernel().app.logger.warning('NO OPEN ETH GPIB HP resource:'+str(ex_wr))
-                        #lock2.release()
-                        try:
+                        app.kernel().app.logger.warning('NO OPEN ETH GPIB HP resource:' + str(ex_wr))
+                        # lock2.release()
+                        if (self.eth_gpib1_cntr < 3):
+                            print('get into circulating')
+                            time.sleep(15)
+
+                            self.eth_gpib1_cntr += 1
+                            # todo release lock and close socket before calling
                             self.card.close()
-                        except:
-                            app.kernel().app.logger.warning('ETH gpib hp Not available xisted card:')
-                        event2.set()
-                        raise CommunicationError
+                            event2.set()
+                            self.write(string_wr)
+                        else:
+                            try:
+                                self.card.close()
+                            except:
+                                app.kernel().app.logger.warning('ETH gpib hp Not available xisted card:')
+                            event2.set()
+                            raise CommunicationError
 
                     try:
                         self.card.close()
                     except:
                         app.kernel().app.logger.warning('ETH gpib hp Not available xisted card:')
-                    #lock2.release()
+                    # lock2.release()
                     event2.set()
                     print('RELEASE gpib 2 in WRITE:' + str(lock2))
 
                 if int(self.board_no) == 11:
                     # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                    #lock1.acquire()
+                    # lock1.acquire()
 
                     event1.wait()
                     event1.clear()
@@ -914,9 +890,19 @@ class ResourceManager(Thread):
 
                         # self.card.write('++auto 0')
 
-                        wr_status=self.card.write(string_wr)
+                        wr_status = self.card.write(string_wr)
 
-                        #TODO stb mask
+                        if (wr_status[1] != constants_visa.StatusCode.success and self.eth_gpib2_cntr < 3):
+                            print('get into circulating')
+                            time.sleep(15)
+
+                            self.eth_gpib2_cntr += 1
+                            # todo release lock and close socket before calling
+                            self.card.close()
+                            event1.set()
+                            self.write(string_wr)
+
+                        # TODO stb mask
                         '''
                         i_stb=0
                         while i_stb<50:
@@ -930,21 +916,32 @@ class ResourceManager(Thread):
                         # self.card.write('++auto 1')
                         '''
                     except Exception as ex_wr:
-                        app.kernel().app.logger.warning('NO OPEN ETH GPIB FFT resource:'+str(ex_wr))
-                        #lock1.release()
-                        try:
+                        # TODO circulating should be outside
+                        if (self.eth_gpib2_cntr < 3):
+                            print('get into circulating')
+                            time.sleep(15)
+
+                            self.eth_gpib2_cntr += 1
+                            # todo release lock and close socket before calling
                             self.card.close()
-                        except:
-                            app.kernel().app.logger.warning('ETH gpib fft Not available xisted card:')
-                        event1.set()
-                        raise CommunicationError
+                            event1.set()
+                            self.write(string_wr)
+                        else:
+                            app.kernel().app.logger.warning('NO OPEN ETH GPIB FFT resource:' + str(ex_wr))
+                            # lock1.release()
+                            try:
+                                self.card.close()
+                            except:
+                                app.kernel().app.logger.warning('ETH gpib fft Not available xisted card:')
+                            event1.set()
+                            raise CommunicationError
 
                     try:
                         self.card.close()
                     except:
                         app.kernel().app.logger.warning('ETH gpib fft Not available xisted card:')
                     event1.set()
-                    #lock1.release()
+                    # lock1.release()
 
                 if int(self.board_no) == 20:
                     # for URH ws, usb-gpib
@@ -954,12 +951,12 @@ class ResourceManager(Thread):
                     try:
                         self.card.write(self.addressing)
                         time.sleep(0.5)
-                        #self.card.write(self.addressing)
+                        # self.card.write(self.addressing)
                         app.kernel().app.logger.warning("usb gpib for urh:" + str(self.addressing))
 
-                        wr_status =self.card.write(string_wr)
+                        wr_status = self.card.write(string_wr)
                     except Exception as ex_wr:
-                        app.kernel().app.logger.warning('NO OPEN USB GPIB resource:'+str(ex_wr))
+                        app.kernel().app.logger.warning('NO OPEN USB GPIB resource:' + str(ex_wr))
                         event_usb_gpib.set()
                         raise CommunicationError
 
@@ -968,33 +965,44 @@ class ResourceManager(Thread):
 
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
                     wr_status = -1
-                    #self.write_lock.acquire()
+                    # self.write_lock.acquire()
                     try:
+                        # print('write to pci instr')
                         event3.wait()
                         event3.clear()
                         self.card = self.rm.open_resource(str(self.addr))
                         self.card.timeout = self.timeout  # set tmo in ms
-                        gpib_status =self.card.write(str(string_wr))
-                        if gpib_status == constants_visa.StatusCode.success:
-                            wr_status=1
-                            self.write_lock.release()
+                        gpib_status = self.card.write(str(string_wr))
+                        # print('curr gpib stat:'+str(gpib_status[1]))
+                        if gpib_status[1] == constants_visa.StatusCode.success:
+                            wr_status = 1
+                            # self.write_lock.release()
+                            # print('pci wrte succeded')
+                            event3.set()
                         else:
-                            #it happens when at least 1 gpib inst is connected to the gpib-pci card
-                            self.write_lock.release()
-                            wr_status = 1 #TODO
-                            #raise CommunicationError
+                            if self.pci_gpib_cntr > int(1):
+                                event3.set()
+                                raise CommunicationError
+                            else:
+                                # print('pci write again')
+                                time.sleep(15)
+                                event3.set()
+                                self.query(str(string_wr))
+                                self.pci_gpib_cntr += 1
+                            # raise CommunicationError
+
 
 
 
                     except Exception as ex_wr:
-                        #this case when nothin connect to gpib-pci board
-                        #self.write_lock.release()
+                        # this case when nothin connect to gpib-pci board
+                        # self.write_lock.release()
                         try:
                             self.card.close()
                         except:
                             app.kernel().app.logger.warning('GPIB PCI Not available xisted card:')
                         event3.set()
-                        app.kernel().app.logger.warning('GPIB PCI wr error:'+str(ex_wr)+';'+str(string_wr))
+                        app.kernel().app.logger.warning('GPIB PCI wr error:' + str(ex_wr) + ';' + str(string_wr))
                         raise CommunicationError
 
                     try:
@@ -1005,7 +1013,7 @@ class ResourceManager(Thread):
 
             if self.board_type == 'serial':
                 # TODO redirect to pyserial
-                #note: if no flow control all instructions will be accepted and return with succes
+                # note: if no flow control all instructions will be accepted and return with succes
                 event_serial = Event()
                 event_serial.clear()
                 try:
@@ -1020,65 +1028,47 @@ class ResourceManager(Thread):
                     self.card.data_bits = self.data_bits
                     self.card.set_visa_attribute(constants_visa.VI_ATTR_ASRL_FLOW_CNTRL,
                                                  constants_visa.VI_ASRL_FLOW_NONE)
-                    stat =self.card.write(str(string_wr))
+                    stat = self.card.write(str(string_wr))
 
+                    self.card.close()
 
                     if stat[1] == constants_visa.StatusCode.success:
-                        wr_status=1
+                        wr_status = 1
                     else:
                         raise CommunicationError
 
 
                 except Exception as ex_wr:
                     event_serial.set()
-                    app.kernel().app.logger.warning('SERIAL wr error:'+str(ex_wr))
+                    app.kernel().app.logger.warning('SERIAL wr error:' + str(ex_wr))
                     try:
                         self.card.close()
                     except:
                         app.kernel().app.logger.warning('SERIAL Not available xisted card:')
-                    raise  CommunicationError
+                    raise CommunicationError
 
-                try:
-                    self.card.close()
-                except:
-                    app.kernel().app.logger.warning('SERIAL Not available xisted card:')
                 event_serial.set()
-                '''
-                # serial handling
-                # TODO emulate with pyserial
-
-                self.addr = peel_proc.serial_addr_peel()
-                print('ser addr:' + str(self.addr))
-
-                self.card = serial.Serial(str(self.addr), baudrate=self.baud_rate, rtscts=1)
-                self.card.bytesize = serial.SEVENBITS
-                self.card.parity = serial.PARITY_ODD
-                self.card.write(string_wr.encode())
-                self.card.write(self.write_termination.encode())
-                self.card.close()
-                '''
 
             if self.board_type == 'tcpip':
                 try:
-                    #todo excite maybe it contain some problem
+                    # todo excite maybe it contain some problem
                     self.event_tcp.wait()
                     self.event_tcp.clear()
 
                     self.card.write(str(string_wr))
 
-                    wr_status=1
+                    wr_status = 1
 
                 except Exception as ex_wr:
                     wr_status = -1
                     self.event_tcp.set()
-                    app.kernel().app.logger.warning('TCP/IP resource wr error:'+str(ex_wr))
-
+                    app.kernel().app.logger.warning('TCP/IP resource wr error:' + str(ex_wr))
 
                     raise CommunicationError
 
                 self.event_tcp.set()
 
-            #return wr_status
+            # return wr_status
             return 1
 
         def query(self, string_qr):
@@ -1089,12 +1079,12 @@ class ResourceManager(Thread):
 
                     time.sleep(0.1)
                     # for HP!!!!!!!!!!!!!!!!!!!!!!!!!
-                    #lock2.acquire()
-                    event2.wait()
+                    # lock2.acquire()
+                    event2.wait(100)
                     event2.clear()
                     time.sleep(0.1)
 
-                    #print('ACQUIRE gpib 2 in QUERY:' + str(lock2))
+                    # print('ACQUIRE gpib 2 in QUERY:' + str(lock2))
                     try:
                         self.card = self.rm.open_resource(
                             'TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET',
@@ -1103,11 +1093,10 @@ class ResourceManager(Thread):
 
                         self.card.timeout = self.timeout
 
+                        # self.card.timeout = 30000
 
-                        #self.card.timeout = 30000
-
-                        #todo turn off spoll
-                        #print('QRY 2 begin')
+                        # todo turn off spoll
+                        # print('QRY 2 begin')
                         self.card.write('++eos 2')
                         self.card.write('++eoi 1')
                         self.card.write('++read_tmo_ms 3000')
@@ -1125,25 +1114,24 @@ class ResourceManager(Thread):
                         # self.card.write('++read eoi')
                         self.card.write(self.addressing)
                         time.sleep(0.5)
-                        #print('QRY 2 middle')
+                        # print('QRY 2 middle')
 
                         self.card.write('++auto 0')
-                        self.card.write(string_qr)
-                        #self.card.write('++read 10') #use lf
+                        state = self.card.write(string_qr)
+                        print('curr state in hp qr:' + str(state))
+                        # self.card.write('++read 10') #use lf
                         self.card.write('++read eoi')
 
                         self.read_str = str(self.card.read())
 
-
-                        print('res from read in hp:'+str(self.read_str))
-
+                        print('res from read in hp:' + str(self.read_str))
 
                         time.sleep(0.5)
                     except Exception as ex_qr:
                         app.kernel().app.logger.warning('OCC error ETH GPIB HP true query:' + str(ex_qr))
-                        #lock2.release()
+                        # lock2.release()
 
-                        if self.eth_gpib1_cntr>int(1):
+                        if self.eth_gpib1_cntr > int(1):
                             try:
                                 self.card.close()
                             except:
@@ -1152,29 +1140,30 @@ class ResourceManager(Thread):
                             raise CommunicationError
                         else:
                             time.sleep(15)
-                            self.eth_gpib1_cntr=+1
+                            self.eth_gpib1_cntr = +1
+                            event2.set()
                             self.query(string_qr)
 
-                    #print('finish 2 board query:'+str(self.read_str))
+                    # print('finish 2 board query:'+str(self.read_str))
                     try:
                         self.card.close()
                     except:
                         app.kernel().app.logger.warning('ETH GPIB HP Not available xisted card:')
-                    #lock2.release()
+                    # lock2.release()
                     event2.set()
-                    #print('RELEASE gpib 2 in QUERY:' + str(lock2))
+                    # print('RELEASE gpib 2 in QUERY:' + str(lock2))
 
                 if int(self.board_no) == 20:
                     print('qry function in usb:' + str(string_qr))
                     # for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
-                    print('curr lock in usb gpib:'+str(lock3))
+                    print('curr lock in usb gpib:' + str(lock3))
 
                     event_usb_gpib.wait()
                     event_usb_gpib.clear()
                     try:
 
-                        self.card= self.rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r\n',
-                                                         read_termination='\n')
+                        self.card = self.rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r\n',
+                                                          read_termination='\n')
 
                         self.card.timeout = self.timeout
                         self.card.write(self.addressing)
@@ -1187,36 +1176,36 @@ class ResourceManager(Thread):
                         self.card.write(string_qr)
                         time.sleep(1)
                         self.card.write('++read eoi')
-                        #self.card.write('++auto 1')
-                        #time.sleep(1)
-                        #self.card.write('++read eoi')
-                        #print('try to read')
-                        self.read_str=self.card.read()
-                        #print('resp from inst:'+str(self.read_str))
+                        # self.card.write('++auto 1')
+                        # time.sleep(1)
+                        # self.card.write('++read eoi')
+                        # print('try to read')
+                        self.read_str = self.card.read()
+                        # print('resp from inst:'+str(self.read_str))
 
 
                     except Exception as ex_qr:
 
-                        if self.eth_gpib_usb_cntr>int(1):
+                        if self.eth_gpib_usb_cntr > int(1):
                             try:
                                 self.card.close()
                             except:
                                 app.kernel().app.logger.warning('ETH GPIB USB Not available xisted card:')
-                            event2.set()
+                            event_usb_gpib.set()
                             raise CommunicationError
                         else:
                             time.sleep(15)
-                            self.eth_gpib1_cntr=+1
+                            self.eth_gpib_usb_cntr = +1
+                            event_usb_gpib.set()
                             self.query(string_qr)
-
 
                     event_usb_gpib.set()
 
                 if int(self.board_no) == 11:
-                    #print('1 board query:' + str(string_qr))
+                    # print('1 board query:' + str(string_qr))
                     # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!
-                    #lock1.acquire()
-                    event1.wait()
+                    # lock1.acquire()
+                    event1.wait(100)
                     event1.clear()
                     try:
                         # self.card.write('++mode 1')
@@ -1241,7 +1230,7 @@ class ResourceManager(Thread):
 
                         print('number 2 card tmo:' + str(self.timeout))
 
-                        self.card.timeout=self.timeout
+                        self.card.timeout = self.timeout
 
                         self.card.write('++mode 1')
                         self.card.write('++eot_enable 1')
@@ -1270,9 +1259,9 @@ class ResourceManager(Thread):
                         time.sleep(0.5)
                     except Exception as ex_qr:
                         app.kernel().app.logger.warning('OCC error ETH GPIB FFT query:' + str(ex_qr))
-                        #lock1.release()
+                        # lock1.release()
 
-                        if self.eth_gpib2_cntr>1:
+                        if self.eth_gpib2_cntr > 1:
                             try:
                                 self.card.close()
                             except:
@@ -1281,17 +1270,19 @@ class ResourceManager(Thread):
                             raise CommunicationError
                         else:
                             time.sleep(15)
-                            self.eth_gpib2_cntr=+1
+                            event1.set()
+                            self.eth_gpib2_cntr = +1
                             self.query(string_qr)
                     try:
                         self.card.close()
                     except:
                         app.kernel().app.logger.warning('ETH GPIB FFT Not available xisted card:')
-                    #lock1.release()
+                    # lock1.release()
                     event1.set()
+
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
-                    #print('readout from pci instr;'+str(self.card))
-                    event3.wait()
+                    # print('readout from pci instr;'+str(self.card))
+                    event3.wait(100)
                     event3.clear()
 
                     try:
@@ -1300,15 +1291,24 @@ class ResourceManager(Thread):
 
                         gpib_wr_status = self.card.write(str(string_qr))
                         self.read_str = str(self.card.read())
-                        if gpib_wr_status != constants_visa.StatusCode.success and self.read_str=='':
+                        # if self.eth_gpib1_cntr > int(1):
+                        if gpib_wr_status[1] != constants_visa.StatusCode.success and self.read_str == '':
                             # it happens when at least 1 gpib inst is connected to the gpib-pci card
-                            try:
-                                self.card.close()
-                            except:
-                                app.kernel().app.logger.warning('PCI GPIB Not available xisted card:')
-                            event3.set()
+                            if self.pci_gpib_cntr > int(1):
+                                try:
+                                    # TODO request again
+                                    self.card.close()
+                                except:
+                                    app.kernel().app.logger.warning('PCI GPIB Not available xisted card:')
+                                event3.set()
 
-                            raise CommunicationError
+                                raise CommunicationError
+                            else:
+                                time.sleep(15)
+                                event3.set()
+                                self.query(str(string_qr))
+                                self.pci_gpib_cntr += 1
+
 
                     except Exception as ex_qr:
                         app.kernel().app.logger.warning('OCC error GPIB PCI query:' + str(ex_qr))
@@ -1325,13 +1325,14 @@ class ResourceManager(Thread):
                     except:
                         app.kernel().app.logger.warning('PCI GPIB Not available xisted card:')
                     event3.set()
-                    print('READ res in pci:'+str(self.read_str))
+                    print('READ res in pci:' + str(self.read_str))
 
             if self.board_type == 'serial':
-                #print('trying to read from simply socket:')
+                # print('trying to read from simply socket:')
 
                 # TODO redirected to pyserial
-                event_serial = Event()
+                event_serial.wait(100)
+
                 event_serial.clear()
                 try:
                     self.card = self.rm.open_resource(str(self.addr), read_termination=self.read_termination,
@@ -1345,22 +1346,37 @@ class ResourceManager(Thread):
                     self.card.set_visa_attribute(constants_visa.VI_ATTR_ASRL_FLOW_CNTRL,
                                                  constants_visa.VI_ASRL_FLOW_NONE)
 
-
                     ser_wr_status = self.card.write(str(string_qr))
-                    #time.sleep(0.3)
+                    # time.sleep(0.3)
                     self.read_str = str(self.card.read())
-                    print('resp from read in serial:'+str(self.read_str))
-                    if ser_wr_status[1] != constants_visa.StatusCode.success or self.read_str == '' or self.read_str == '\r':
-                            # it happens when at least 1 gpib inst is connected to the gpib-pci card
-                            print('resp from read, exc when resp null')
+                    print('resp from read in serial:' + str(self.read_str))
+                    if ser_wr_status[
+                        1] != constants_visa.StatusCode.success or self.read_str == '' or self.read_str == '\r':
+                        # it happens when at least 1 gpib inst is connected to the gpib-pci card
+                        print('resp from read, exc when resp null')
+                        # todo call 3 times the serial interface
+                        if self.serial_cntr > int(4):
                             try:
                                 self.card.close()
                             except:
                                 app.kernel().app.logger.warning('SERIAL Not available xisted card:')
+                            event_serial.set()
                             raise CommunicationError
+                        else:
+                            # recurse to query again
+                            time.sleep(5)
+
+                            try:
+                                self.card.close()
+                            except:
+                                app.kernel().app.logger.warning('SERIAL Not available xisted card:')
+                            event_serial.set()
+                            self.serial_cntr += 1
+                            self.query(str(string_qr))
+
 
                 except Exception as ex_qr:
-                    app.kernel().app.logger.warning('OCC error SERIAL query:'+str(ex_qr))
+                    app.kernel().app.logger.warning('OCC error SERIAL query:' + str(ex_qr))
                     event_serial.set()
                     try:
                         self.card.close()
@@ -1390,7 +1406,6 @@ class ResourceManager(Thread):
                 self.card.close()
                 '''
 
-
             if self.board_type == 'tcpip':
                 try:
                     self.event_tcp.wait()
@@ -1398,14 +1413,13 @@ class ResourceManager(Thread):
 
                     self.read_str = str(self.card.query(str(string_qr)))
                 except Exception as ex_wr:
-                    app.kernel().app.logger.warning('TCP/IP resource qr error:'+str(ex_wr))
+                    app.kernel().app.logger.warning('TCP/IP resource qr error:' + str(ex_wr))
                     self.event_tcp.set()
                     raise CommunicationError
 
                 self.event_tcp.set()
 
             return self.read_str
-
 
         def read(self):
 
@@ -1463,7 +1477,7 @@ class ResourceManager(Thread):
 
         def open_resource_tcp(self):
 
-            #self.tcp_lock.acquire() #lock to current instance
+            # self.tcp_lock.acquire() #lock to current instance
 
             card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             card.settimeout(self.timeout)
@@ -1472,20 +1486,19 @@ class ResourceManager(Thread):
 
             card.close()
 
-            #self.tcp_lock.release()
+            # self.tcp_lock.release()
 
             return 0
 
         def write_tcp(self, string_wr):
 
-            #self.tcp_lock.acquire()  # lock to current instance
+            # self.tcp_lock.acquire()  # lock to current instance
 
             try:
                 self.card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
                 self.card.connect((self.ip_addr, int(self.ip_port)))
                 self.card.settimeout(self.timeout)
-
 
                 self.card.sendall(bytes(string_wr.encode()))
 
@@ -1499,27 +1512,26 @@ class ResourceManager(Thread):
 
             self.card.close()
 
-            #time.sleep(0.01)
+            # time.sleep(0.01)
 
-            #self.tcp_lock.release()
+            # self.tcp_lock.release()
 
             return 0
 
         def query_tcp(self, string_qr):
-            #self.tcp_lock.acquire()
+            # self.tcp_lock.acquire()
 
             try:
 
-
                 self.card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
-                #print('Curr card:'+str(self.card))
-                #time.sleep(0.01)
+                # print('Curr card:'+str(self.card))
+                # time.sleep(0.01)
 
-                time.sleep(0.1) #artifical delay
-                #TODO fix connection refuse, probably if we open from more than 1 place
+                time.sleep(0.1)  # artifical delay
+                # TODO fix connection refuse, probably if we open from more than 1 place
                 self.card.connect((self.ip_addr, int(self.ip_port)))
-                #print('curr tmo:'+str(self.timeout))
+                # print('curr tmo:'+str(self.timeout))
                 self.card.settimeout(self.timeout)
                 '''
                 try:
@@ -1529,9 +1541,9 @@ class ResourceManager(Thread):
                 '''
                 self.card.send(string_qr.encode())
 
-                #print('message:'+str(string_qr))
+                # print('message:'+str(string_qr))
                 self.card.send(self.write_termination.encode())
-                #time.sleep(0.01)
+                # time.sleep(0.01)
                 list_result = []
                 i_tmo = 0
                 read_in_str = ''
@@ -1549,30 +1561,30 @@ class ResourceManager(Thread):
 
                     list_result.append(stringdata)
 
-                    #if list_result contain tarmination break
+                    # if list_result contain tarmination break
                     if self.read_termination.encode() in data:
                         read_in_str = str(''.join(list_result)).strip(self.read_termination)
                         # print('final evaluation:' + str(read_in_str))
-                        #print('SWE FINISH/////////////:' + str(i_tmo))
+                        # print('SWE FINISH/////////////:' + str(i_tmo))
                         break
 
                     i_tmo += 1
 
-                #self.card.close()
+                # self.card.close()
 
 
             except Exception as ex_qr:
                 app.kernel().app.logger.warning('OCC error TCP/IP query:' + str(ex_qr))
                 self.card.close()
-                #self.tcp_lock.release()
+                # self.tcp_lock.release()
                 raise
-            #print('/////////////:' + str(read_in_str.strip(str(self.read_termination))))
+            # print('/////////////:' + str(read_in_str.strip(str(self.read_termination))))
             self.read_str = read_in_str.strip(';\r')  # (''.join(list_result))
 
             self.card.close()
-            #self.tcp_lock.release()
+            # self.tcp_lock.release()
 
-            return  self.read_str
+            return self.read_str
 
         def wait_for_srq(self):
             # TODO this function observe the SRQ of the didecated instrument, and waiting till an event
@@ -1608,7 +1620,7 @@ class ResourceManager(Thread):
 
                             self.srq_read = str(self.card.read())
 
-                            #print('curr srq in hp:'+str(self.srq_read))
+                            # print('curr srq in hp:'+str(self.srq_read))
 
                             if int(self.srq_read) == 1:
                                 # 1--> srq asserted "low level"
@@ -1621,11 +1633,10 @@ class ResourceManager(Thread):
 
                         # print('res from read:'+str(self.read_str))
 
-
-                        #time.sleep(0.5)
+                        # time.sleep(0.5)
                     except Exception as ex_qr:
                         app.kernel().app.logger.warning('OCC error ETH GPIB HP true query:' + str(ex_qr))
-                        #lock2.release()
+                        # lock2.release()
                         '''
 
                         if self.eth_gpib1_cntr_srq>int(10):
@@ -1640,15 +1651,15 @@ class ResourceManager(Thread):
                             self.eth_gpib1_cntr_srq=+1
                             self.wait_for_srq()
                         '''
-                        time.sleep(self.srq_tmo/2)
+                        time.sleep(self.srq_tmo / 2)
                         try:
                             self.card.close()
                         except:
                             app.kernel().app.logger.warning('ETH GPIB HP Not available xisted card:')
                         event2.set()
-                        #raise CommunicationError
+                        # raise CommunicationError
                     event2.set()
-                        # print('RELEASE gpib 2 in QUERY:' + str(lock2))
+                    # print('RELEASE gpib 2 in QUERY:' + str(lock2))
 
                 if int(self.board_no) == 20:
                     print('3 board srq request')
@@ -1803,6 +1814,233 @@ class ResourceManager(Thread):
                         app.kernel().app.logger.warning('OCC error ETH GPIB FFT query:' + str(ex_qr))
                         # lock1.release()
 
+                        try:
+                            self.card.close()
+                        except:
+                            app.kernel().app.logger.warning('ETH GPIB FFT Not available xisted card:')
+                            event1.set()
+                            raise CommunicationError
+
+                    try:
+                        self.card.close()
+                    except:
+                        app.kernel().app.logger.warning('ETH GPIB FFT Not available xisted card:')
+                    # lock1.release()
+                    event1.set()
+
+        def wait_for_srq(self):
+            # TODO this function observe the SRQ of the didecated instrument, and waiting till an event
+            # TODO similar to "query"
+            if self.board_type == 'gpib':
+                if int(self.board_no) == 10:
+
+                    time.sleep(0.1)
+                    # for HP!!!!!!!!!!!!!!!!!!!!!!!!!
+                    # lock2.acquire()
+                    event2.wait()
+                    event2.clear()
+                    time.sleep(0.1)
+
+                    # print('ACQUIRE gpib 2 in QUERY:' + str(lock2))
+                    try:
+                        self.card = self.rm.open_resource(
+                            'TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET',
+                            write_termination='\n',
+                            read_termination='\n')
+
+                        self.card.timeout = self.timeout
+                        self.srq_tmo = 1000  # in sec
+                        self.srq_stat = False
+
+                        # TODO cyclic here
+
+                        self.req_resolution = 0.1
+                        srq_i = 0
+                        while (srq_i < self.srq_tmo):
+
+                            self.card.write('++srq')
+
+                            self.srq_read = str(self.card.read())
+
+                            if self.srq_read == 1:
+                                # 1--> srq asserted "low level"
+                                # 0--> srq not asserted "high level"
+                                self.srq_stat = True
+                                break
+
+                            time.sleep(self.req_resolution)
+                            srq_i += self.req_resolution
+
+                        # print('res from read:'+str(self.read_str))
+
+                        time.sleep(0.5)
+                    except Exception as ex_qr:
+                        app.kernel().app.logger.warning('OCC error ETH GPIB HP true query:' + str(ex_qr))
+                        # lock2.release()
+
+                        # print('finish 2 board query:'+str(self.read_str))
+                        try:
+                            self.card.close()
+                        except:
+                            app.kernel().app.logger.warning('ETH GPIB HP Not available xisted card:')
+                        # lock2.release()
+                        event2.set()
+                        # print('RELEASE gpib 2 in QUERY:' + str(lock2))
+
+                if int(self.board_no) == 20:
+                    print('3 board srq request')
+                    # for HP urh!!!!!!!!!!!!!!!!!!!!!!!!!
+
+                    event_usb_gpib.wait()
+                    event_usb_gpib.clear()
+                    try:
+                        # put here the resource opening
+                        self.card = self.rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r\n',
+                                                          read_termination='\n')
+                        self.card.timeout = self.timeout
+                        self.srq_tmo = 100  # in sec
+                        self.srq_stat = False
+
+                        # self.card.write(self.addressing)
+                        time.sleep(0.5)
+                        app.kernel().app.logger.warning("eth gpib write for hp addr:" + str(self.addressing))
+
+                        # self.card.write('++auto 0')
+                        # self.card.write(string_qr)
+                        # self.card.write('++auto 1')
+                        print('curr addr:' + str(self.addressing))
+
+                        time.sleep(0.2)
+
+                        # print('currently addressed spoll:' + str(self.card.query('++spoll')))
+
+                        time.sleep(0.2)
+                        self.srq_read = 0
+
+                        self.req_resolution = 0.1
+                        srq_i = 0
+                        while (srq_i < self.srq_tmo):
+                            '''
+                            self.card.write('++addr 20')
+
+                            #time.sleep(2)
+                            self.card.write('++spoll 20')
+                            #time.sleep(2)
+                            '''
+                            self.srq_read = str(self.card.query('++srq'))
+                            print('read out srq state:' + str(self.srq_read))
+                            '''
+                            self.card.write('++auto 0')
+                            self.card.write('*ESR?')
+                            self.card.write('++auto 1')
+                            self.card.write('++read 10')
+                            self.esr_read = str(self.card.read())
+                            print('event state:' + str(self.esr_read))
+                            '''
+                            # time.sleep(0.5)
+
+                            '''
+                            self.stb_read = str(self.card.query('++status'))
+                            print('curr stb:'+str(self.stb_read))
+                            #time.sleep(2)
+                            '''
+
+                            if int(self.srq_read) == 1:
+                                # 1--> srq asserted "low level"
+                                # 0--> srq not asserted "high level"
+                                self.srq_stat = True
+                                break
+
+                            time.sleep(self.req_resolution)
+                            srq_i += self.req_resolution
+
+
+                    except Exception as ex_qr:
+
+                        app.kernel().app.logger.warning('OCC err gpib usb query:' + str(ex_qr))
+                        event_usb_gpib.set()
+                        raise CommunicationError
+
+                    event_usb_gpib.set()
+
+                if int(self.board_no) == 11:
+                    # print('1 board query:' + str(string_qr))
+                    # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!
+                    # lock1.acquire()
+                    event1.wait()
+                    event1.clear()
+                    try:
+                        # self.card.write('++mode 1')
+
+                        self.card = self.rm.open_resource(
+                            'TCPIP::' + ResourceManager.second_card_addr + '::' + ResourceManager.second_card_port + '::SOCKET',
+                            write_termination='\n',
+                            read_termination='\n')
+
+                        print('number 2 card tmo:' + str(self.timeout))
+
+                        self.card.timeout = self.timeout
+
+                        self.card.timeout = self.timeout
+                        self.srq_tmo = 100  # in sec
+                        self.srq_stat = False
+
+                        # self.card.write(self.addressing)
+                        time.sleep(0.5)
+                        app.kernel().app.logger.warning("eth gpib write for hp addr:" + str(self.addressing))
+
+                        # self.card.write('++auto 0')
+                        # self.card.write(string_qr)
+                        # self.card.write('++auto 1')
+                        print('curr addr:' + str(self.addressing))
+
+                        time.sleep(0.2)
+
+                        # print('currently addressed spoll:' + str(self.card.query('++spoll')))
+
+                        time.sleep(0.2)
+                        self.srq_read = 0
+
+                        self.req_resolution = 0.1
+                        srq_i = 0
+                        while (srq_i < self.srq_tmo):
+                            '''
+                            self.card.write('++addr 20')
+
+                            #time.sleep(2)
+                            self.card.write('++spoll 20')
+                            #time.sleep(2)
+                            '''
+                            self.srq_read = str(self.card.query('++srq'))
+                            print('read out srq state:' + str(self.srq_read))
+                            '''
+                            self.card.write('++auto 0')
+                            self.card.write('*ESR?')
+                            self.card.write('++auto 1')
+                            self.card.write('++read 10')
+                            self.esr_read = str(self.card.read())
+                            print('event state:' + str(self.esr_read))
+                            '''
+                            # time.sleep(0.5)
+
+                            '''
+                            self.stb_read = str(self.card.query('++status'))
+                            print('curr stb:'+str(self.stb_read))
+                            #time.sleep(2)
+                            '''
+
+                            if int(self.srq_read) == 1:
+                                # 1--> srq asserted "low level"
+                                # 0--> srq not asserted "high level"
+                                self.srq_stat = True
+                                break
+
+                            time.sleep(self.req_resolution)
+                            srq_i += self.req_resolution
+
+                    except Exception as ex_qr:
+                        app.kernel().app.logger.warning('OCC error ETH GPIB FFT query:' + str(ex_qr))
+                        # lock1.release()
 
                         try:
                             self.card.close()
@@ -2097,3 +2335,15 @@ class ResourceManager(Thread):
                 print('there is no available srq')
                 print('available only on ni backend')
             '''
+
+        def stat_check(self, visa_status):
+            # this function required, it checks the tcp socket
+            print('state check')
+            # if occur some error it call the original function again
+            # cycling number is 3
+            if visa_status == constants_visa.StatusCode.success:
+                status = 1
+            else:
+                # todo call the funct again
+                status = -1
+            return status

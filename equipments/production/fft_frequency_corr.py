@@ -120,7 +120,7 @@ class EquipmentFftFrequencyCorr(Equipment):
                                                                 write_termination='\n',
                                                                 read_termination='\n')
 
-            self.instance.timeout=10000
+            self.instance.timeout=20000
 
             self.ek_module = field_strength_ek.EquipmentFieldStrengthEK()
             self.ek_module.config(parameters)  # todo parameters should be modify
@@ -144,7 +144,7 @@ class EquipmentFftFrequencyCorr(Equipment):
                 self.instance.write('CHANNEL0')  # refer to B
             time.sleep(2)
             self.write_instance('SENS' + str(self.ch_selector) + '0') # manual sens
-            time.sleep(1)
+            time.sleep(2)
             self.instance.write('PINPUT1')  # pos inp input
             self.instance.write('MINPUT0')  # neg imp gnd
             self.instance.write('COUPLE1')  # AC coupling
@@ -152,7 +152,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
             # 5sec avg disply bekapcsolas
             self.instance.write('CH'+str(self.ch_selector)+'PWSPA')
-            time.sleep(5.0)
+            time.sleep(2.0)
             # self.write_instance('DEL0') #cr+lf+eoi (1-LF) delimiter can be use
 
             self.instance.write('SENS'+str(self.ch_selector)+'0')  # manual sens
@@ -196,13 +196,13 @@ class EquipmentFftFrequencyCorr(Equipment):
             #self.instance.write('STOP')
             time.sleep(2)
             self.instance.write('MSPECTRM')
-            time.sleep(0.5)
+            time.sleep(1)
             self.instance.write('POWERSCP')
-            time.sleep(0.5)
+            time.sleep(1)
             self.instance.write('LINFRES')
-            time.sleep(0.5)
+            time.sleep(1)
             self.instance.write('SINGLET')  # single display mode
-            time.sleep(0.5)
+            time.sleep(1)
             #self.instance.write('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
             #time.sleep(0.5)
             self.instance.write('CH'+str(self.ch_selector)+'SPCTI')
@@ -255,7 +255,9 @@ class EquipmentFftFrequencyCorr(Equipment):
 
 
 
-            self.instance.timeout=10000
+            self.instance.timeout=20000
+
+            self.write_instance('DEL 2')  # only eoi used
 
             self.delay_non_blocking(10 + 15, "PREPARE")
             # 15 sec delay

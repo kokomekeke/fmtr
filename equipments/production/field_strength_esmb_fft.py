@@ -194,19 +194,19 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 self.instance.write('CHANNEL1')  # refer to A
             else:
                 self.instance.write('CHANNEL0')  # refer to B
-            time.sleep(0.5)
+            time.sleep(1)
 
             # ide kell meg input valasztas +/- GND as AC coupling
             # ide kell meg AC coupling beallitas
             self.instance.write('PINPUT1')  # pos inp input
-            time.sleep(0.5)
+            time.sleep(1)
             self.instance.write('MINPUT0')  # neg imp gnd
-            time.sleep(0.5)
+            time.sleep(1)
             self.instance.write('COUPLE1')  # AC coupling
-            time.sleep(0.5)
+            time.sleep(1)
             #self.write_instance('SENS10')
             self.write_instance('SENS' + str(self.ch_selector) + '0') # manual sens
-            time.sleep(0.5)
+            time.sleep(1)
 
             # TODO calculation sensitivity level
 
@@ -334,7 +334,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
 
 
-            self.write_instance('DEL2') #cr+lf+eoi (1-LF) delimiter can be use
+            self.write_instance('DEL 0') #cr+lf+eoi (1-LF) delimiter can be use
+            time.sleep(2)
             self.delay_non_blocking(15 + 10, "PREPARE")
             # 15 sec delay
             if parameters['avg_mode_f'] == 'SUM':
@@ -354,6 +355,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.instance.write('AVGREJEC0')
             time.sleep(2.5)
             self.instance.write('AVGOVLMX')
+            time.sleep(2.5)
+            self.instance.write('START')  # itt inditjuk az atlagolast
             time.sleep(2.5)
             self.instance.write('START')  # itt inditjuk az atlagolast
             time.sleep(2.5)
