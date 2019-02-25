@@ -458,9 +458,9 @@ class ResourceManager(Thread):
 
                     # print('curr pin1 stat:' + str(cts_pin))
 
-                        rot_instance.baud_rate = 9600
-                        rot_instance.data_bits = 8
-                        rot_instance.timeout = 2000
+                    rot_instance.baud_rate = 9600
+                    rot_instance.data_bits = 8
+                    rot_instance.timeout = 2000
 
                     if bool(cts_pin) == True:
                         status = 1
