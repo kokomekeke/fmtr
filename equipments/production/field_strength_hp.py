@@ -152,16 +152,24 @@ class EquipmentFieldStrengthHP(Equipment):
             self.write_instance('MKOFF ALL')
 
             if -10<=float(mk_lev)<10:
-                self.write_instance('RL 20DB')
+                self.rl_val=20
+                #self.write_instance('RL 20DB')
             if -30<float(mk_lev)<-10:
-                self.write_instance('RL 0DB')
+                self.rl_val = 0
+                #self.write_instance('RL 0DB')
             if -50 <= float(mk_lev) < -30:
-                self.write_instance('RL -20DB')
+                self.rl_val = -20
+                #self.write_instance('RL -20DB')
             if -70 <= float(mk_lev) < -50:
-                self.write_instance('RL -40DB')
+                self.rl_val = -40
+                #self.write_instance('RL -40DB')
             if float(mk_lev)<-70:
-                self.write_instance('RL -60DB')
+                self.rl_val = -60
+                #self.write_instance('RL -60DB')
 
+            self.write_instance('RL '+str(self.rl_val)+'DB')
+            time.sleep(2)
+            self.write_instance('RL ' + str(self.rl_val) + 'DB')
             time.sleep(2)
 
                 #self.write_instance('RL ' + str(int(mk_lev) + 30))  # set the required self.reference level
@@ -263,17 +271,25 @@ class EquipmentFieldStrengthHP(Equipment):
                 measurement=max(result)
 
                 if -10 <= float(measurement) < 10:
-                    self.write_instance('RL 20DB')
-                if -30 <= float(measurement) < -10:
-                    self.write_instance('RL 0DB')
+                    self.rl_val = 20
+                    # self.write_instance('RL 20DB')
+                if -30 < float(measurement) < -10:
+                    self.rl_val = 0
+                    # self.write_instance('RL 0DB')
                 if -50 <= float(measurement) < -30:
-                    self.write_instance('RL -20DB')
+                    self.rl_val = -20
+                    # self.write_instance('RL -20DB')
                 if -70 <= float(measurement) < -50:
-                    self.write_instance('RL -40DB')
+                    self.rl_val = -40
+                    # self.write_instance('RL -40DB')
                 if float(measurement) < -70:
-                    self.write_instance('RL -60DB')
+                    self.rl_val = -60
+                    # self.write_instance('RL -60DB')
 
-                time.sleep(1)
+                self.write_instance('RL ' + str(self.rl_val) + 'DB')
+                time.sleep(2)
+                self.write_instance('RL ' + str(self.rl_val) + 'DB')
+                time.sleep(2)
                 #single_time_domain_result = trac
 
                 '''

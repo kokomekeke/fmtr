@@ -385,93 +385,92 @@ class ResourceManager(Thread):
                 status = gpib_status_request(rm, addr_to_check)
 
         if board_type == 'serial':
-            # TODO carry out for serial instruments
-            addr_to_check = peel_proc.serial_addr_peel()
+                #TODO carry out for serial instruments
+                addr_to_check = peel_proc.serial_addr_peel()
 
-            # event_serial = Event()
-            # event_serial.clear()
-            if addr_to_check == '/dev/ttyS0':
-                event_serial_1.wait()
-                event_serial_1.clear()
+                #event_serial = Event()
+                #event_serial.clear()
+                if addr_to_check=='/dev/ttyS0':
+                    event_serial_1.wait()
+                    event_serial_1.clear()
 
-                try:
+                    try:
 
-                    print('query on addr:' + str(addr_to_check))
-                    rm = visa.ResourceManager(ResourceManager.backend_for_phy)
-                    rot_instance = rm.open_resource('ASRL' + str(addr_to_check) + '::INSTR', read_termination='\r\n',
-                                                    write_termination='\r\n')
+                        print('query on addr:' + str(addr_to_check))
+                        rm=visa.ResourceManager(ResourceManager.backend_for_phy)
+                        rot_instance = rm.open_resource('ASRL'+str(addr_to_check)+'::INSTR', read_termination='\r\n',
+                                                                            write_termination='\r\n')
 
-                    rot_instance.baud_rate = 9600
-                    rot_instance.data_bits = 8
-                    rot_instance.timeout = 2000
+                        rot_instance.baud_rate = 9600
+                        rot_instance.data_bits = 8
+                        rot_instance.timeout = 2000
 
-                    rot_instance.parity = constants_visa.Parity.none
+                        rot_instance.parity = constants_visa.Parity.none
 
-                    act_pos = rot_instance.query('C')
+                        act_pos = rot_instance.query('C')
 
-                    print('act pos:' + str(act_pos))
+                        print('act pos:'+str(act_pos))
 
-                    status = 1
+                        status=1
 
-                except Exception as ex:
-                    status = -1
+                    except Exception as ex:
+                        status=-1
 
-                    print('act pos not succ:' + str(ex))
+                        print('act pos not succ:' + str(ex))
 
-                event_serial_1.set()
-
-            elif addr_to_check == '/dev/ttyS7':
-                # TODO for duodem
-                event_serial_2.wait()
-                event_serial_2.clear()
-
-                try:
-                    card = serial.Serial(str(addr_to_check))
-                    # card.bytesize = serial.SEVENBITS
-                    # card.parity = serial.PARITY_ODD
-                    cts_pin = card.getDSR()  # OK if instr present it is true
-
-                    print('curr pin1 stat:' + str(cts_pin))
-
-                    if bool(cts_pin) == True:
-                        status = 1
-                    else:
-                        status = -1
-                except:
-                    status = -1
-                event_serial_2.set()
-
-
-            else:
-                try:
-                    event_serial.wait()
-                    event_serial.clear()
-
-                    # TODO request serial status
-                    check_ser = serial.Serial(addr_to_check)
-                    # print('check_ser:'+str(check_ser.getCTS()))
-                    # probably address is enough to obtaiin the proper state
-                    card = serial.Serial(str(addr_to_check), rtscts=1)
-                    # card.bytesize = serial.SEVENBITS
-                    # card.parity = serial.PARITY_ODD
-                    cts_pin = card.getCTS()  # OK if instr present it is true
-
-                    # print('curr pin1 stat:' + str(cts_pin))
-
-                    rot_instance.baud_rate = 9600
-                    rot_instance.data_bits = 8
-                    rot_instance.timeout = 2000
-
-                    if bool(cts_pin) == True:
-                        status = 1
-                    else:
-                        status = -1
-                except:
-                    status = -1
 
                     event_serial_1.set()
 
+                elif addr_to_check=='/dev/ttyS7':
+                    #TODO for duodem
+                    event_serial_2.wait()
+                    event_serial_2.clear()
+
+                    try:
+                        card = serial.Serial(str(addr_to_check))
+                        # card.bytesize = serial.SEVENBITS
+                        # card.parity = serial.PARITY_ODD
+                        cts_pin = card.getDSR()  # OK if instr present it is true
+
+                        print('curr pin1 stat:' + str(cts_pin))
+
+                        if bool(cts_pin) == True:
+                            status = 1
+                        else:
+                            status = -1
+                    except:
+                        status = -1
+                    event_serial_2.set()
+
+
+                else:
+                    try:
+                        event_serial.wait()
+                        event_serial.clear()
+
+                        #TODO request serial status
+                        check_ser=serial.Serial(addr_to_check)
+                        #print('check_ser:'+str(check_ser.getCTS()))
+                        #probably address is enough to obtaiin the proper state
+                        card = serial.Serial(str(addr_to_check), rtscts=1)
+                        #card.bytesize = serial.SEVENBITS
+                        #card.parity = serial.PARITY_ODD
+                        cts_pin=card.getCTS() #OK if instr present it is true
+
+                        #print('curr pin1 stat:' + str(cts_pin))
+
+                        if bool(cts_pin)==True:
+                            status=1
+                        else:
+                            status=-1
+                    except:
+                        status=-1
+
+                    event_serial.set()
+
+
         return status
+
 
     class open_resource():
 
@@ -1186,7 +1185,9 @@ class ResourceManager(Thread):
 
                     except Exception as ex_qr:
 
-                        if self.eth_gpib_usb_cntr > int(1):
+
+                        if self.eth_gpib_usb_cntr>int(1):
+
                             try:
                                 self.card.close()
                             except:
@@ -1195,7 +1196,9 @@ class ResourceManager(Thread):
                             raise CommunicationError
                         else:
                             time.sleep(15)
+
                             self.eth_gpib_usb_cntr = +1
+
                             event_usb_gpib.set()
                             self.query(string_qr)
 
