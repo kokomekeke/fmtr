@@ -112,7 +112,10 @@ class QueueHandler(LoggableMixin):
                 self.running_job = None
                 self.emit_state_to_ui()
 
-                self.log_event(message="Could'nt retrieve schedule or equipment from DB (NoneType)",
+                schedule_id = job.get('schedule_id', default="Schedule ID is None")
+                message = "Could'nt retrieve schedule or equipment from DB (NoneType) %s" % str(schedule_id)
+
+                self.log_event(message=message,
                                equipment_id=None,
                                measure_id=None)
 
