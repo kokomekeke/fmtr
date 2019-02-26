@@ -459,8 +459,6 @@ class ResourceManager(Thread):
 
                         #print('curr pin1 stat:' + str(cts_pin))
 
-                        card.close()
-
                         if bool(cts_pin)==True:
                             status=1
                         else:

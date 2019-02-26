@@ -1,6 +1,7 @@
 import threading
 import time
 import traceback
+from sqlalchemy.orm import joinedload
 from collections import deque
 from app.models import db_session
 from app.models import Schedule, Equipment, Measure
@@ -102,7 +103,8 @@ class QueueHandler(LoggableMixin):
 
         with app.flask_app.app_context():
 
-            schedule = db_session.query(Schedule).filter_by(id=int(job['schedule_id'])).one_or_none()
+            schedule = db_session.query(Schedule).filter_by(id=int(job['schedule_id']))\
+                                                 .options(joinedload(Schedule.equipment)).one_or_none()
             equipment = getattr(schedule, 'equipment', None)
 
             if not schedule or not equipment:
@@ -110,7 +112,10 @@ class QueueHandler(LoggableMixin):
                 self.running_job = None
                 self.emit_state_to_ui()
 
-                self.log_event(message="Could'nt retrieve schedule or equipment from DB (NoneType)",
+                schedule_id = job.get('schedule_id', default="Schedule ID is None")
+                message = "Could'nt retrieve schedule or equipment from DB (NoneType) %s" % str(schedule_id)
+
+                self.log_event(message=message,
                                equipment_id=None,
                                measure_id=None)
 
