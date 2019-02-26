@@ -1187,7 +1187,9 @@ class ResourceManager(Thread):
 
                     except Exception as ex_qr:
 
-                        if self.eth_gpib_usb_cntr > int(1):
+
+                        if self.eth_gpib_usb_cntr>int(1):
+
                             try:
                                 self.card.close()
                             except:
@@ -1196,7 +1198,9 @@ class ResourceManager(Thread):
                             raise CommunicationError
                         else:
                             time.sleep(15)
+
                             self.eth_gpib_usb_cntr = +1
+
                             event_usb_gpib.set()
                             self.query(string_qr)
 
