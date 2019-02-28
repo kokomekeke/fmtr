@@ -305,8 +305,7 @@ class Scheduler:
                 eq_name,
                 que_id
             ))
-
-        print('curr que id:'+str(que_id))
+        
         queue_handler = app.kernel().service('queue_handler_' + str(que_id))  # type: QueueHandler
 
         queue_handler.add_job(
