@@ -147,7 +147,7 @@ class EquipmentFrequencyEKFFT(Equipment):
             else:
                 self.instance.write('CHANNEL0')  # refer to B
             time.sleep(1)
-            self.write_instance('SENS' + str(self.ch_selector) + '0') # manual sens
+            self.write_instance('SENS' + str(self.ch_selector) + '-10') # manual sens
             time.sleep(1)
             self.instance.write('PINPUT1')  # pos inp input
             self.instance.write('MINPUT0')  # neg imp gnd
@@ -160,7 +160,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
             # self.write_instance('DEL0') #cr+lf+eoi (1-LF) delimiter can be use
 
-            self.instance.write('SENS'+str(self.ch_selector)+'0')  # manual sens
+            self.instance.write('SENS'+str(self.ch_selector)+'-10')  # manual sens
             # self.instance.write('SENS'+str(self.ch_selector)+'1')  # auto sensitivity
             time.sleep(2)
 
@@ -178,7 +178,8 @@ class EquipmentFrequencyEKFFT(Equipment):
                 sens_level = -60 # limit the lower sens level to -60
             print('curr sens level: ' + str(sens_level))
 
-            self.instance.write('SENS'+str(self.ch_selector)+'DV'+str(sens_level))
+            self.instance.write('SENS' + str(self.ch_selector) + 'DV-10')
+            #self.instance.write('SENS'+str(self.ch_selector)+'DV'+str(sens_level))
             time.sleep(0.5)
 
 
@@ -195,9 +196,9 @@ class EquipmentFrequencyEKFFT(Equipment):
             time.sleep(0.5)
             """
 
-            self.instance.write('YSCUPDB' + str(sens_level))
+            self.instance.write('YSCUPDB' + str(-10))
             time.sleep(1)
-            self.instance.write('YSCLOWDB' + str(sens_level - 100))
+            self.instance.write('YSCLOWDB' + str(-110))
             time.sleep(1)
 
             # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
