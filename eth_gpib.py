@@ -537,17 +537,17 @@ class ResourceManager(Thread):
 
                         addr_peeled = peel_proc.addr_peel()
 
-                        self.card.write('++eos 3')
-                        self.card.write('++eoi 1')
-                        self.card.write('++read_tmo_ms 3000')
+                        self.write_with_check('++eos 3')
+                        self.write_with_check('++eoi 1')
+                        self.write_with_check('++read_tmo_ms 3000')
                         # self.card.write('++addr 18')
-                        self.card.write('++eot_enable 0')
-                        self.card.write('++mode 1')
-                        self.card.write('++read eoi')
+                        self.write_with_check('++eot_enable 0')
+                        self.write_with_check('++mode 1')
+                        self.write_with_check('++read eoi')
 
                         # TODO not need addr when you open the resource
                         self.addressing = '++addr ' + str(addr_peeled)
-                        self.card.write(self.addressing)
+                        self.write_with_check(self.addressing)
 
                         # buff = self.card.query('++read eoi')
 
@@ -593,14 +593,14 @@ class ResourceManager(Thread):
 
                         # self.open_resource_tcp()
 
-                        self.card.write('++mode 1')
-                        self.card.write('++eot_enable 1')
-                        self.card.write('++eot_char 10')
+                        self.write_with_check('++mode 1')
+                        self.write_with_check('++eot_enable 1')
+                        self.write_with_check('++eot_char 10')
 
-                        self.card.write('++eos 3')
-                        self.card.write('++eoi 1')
+                        self.write_with_check('++eos 3')
+                        self.write_with_check('++eoi 1')
 
-                        self.card.write('++read_tmo_ms 3000')
+                        self.write_with_check('++read_tmo_ms 3000')
 
                         # self.card.write('++addr 8')
                         # self.card.write('++read 10')
@@ -609,7 +609,7 @@ class ResourceManager(Thread):
                         self.addressing = '++addr ' + str(addr_peeled)
 
                         # print('open res gpib 11 addr:'+str(self.addressing))
-                        self.card.write(self.addressing)
+                        self.write_with_check(self.addressing)
 
                         time.sleep(0.5)
                     except Exception as ex:
@@ -654,19 +654,19 @@ class ResourceManager(Thread):
                         '''
 
                         # self.card.write('++eos 3')
-                        self.card.write('++eos 2')  # LF
-                        self.card.write('++eoi 1')
-                        self.card.write('++read_tmo_ms 3000')
+                        self.write_with_check('++eos 2')  # LF
+                        self.write_with_check('++eoi 1')
+                        self.write_with_check('++read_tmo_ms 3000')
                         # self.card.write('++addr 18')
-                        self.card.write('++eot_char 10')
-                        self.card.write('++eot_enable 0')
-                        self.card.write('++mode 1')
+                        self.write_with_check('++eot_char 10')
+                        self.write_with_check('++eot_enable 0')
+                        self.write_with_check('++mode 1')
 
                         # self.card.write('++eot_enable 1')
 
                         # TODO not need addr when you open the resource
                         self.addressing = '++addr ' + str(addr_peeled)
-                        self.card.write(self.addressing)
+                        self.write_with_check(self.addressing)
                     except Exception as ex:
                         print('last status:' + str(self.rm.visalib.last_status))
                         app.kernel().app.logger.warning('USB GPIB open resource exception occured:' + str(ex))
@@ -783,30 +783,31 @@ class ResourceManager(Thread):
 
                         self.card.timeout = self.timeout
 
-                        self.card.write('++eos 2')
-                        self.card.write('++eoi 1')
-                        self.card.write('++read_tmo_ms 3000')
+                        self.write_with_check('++eos 2')
+                        self.write_with_check('++eoi 1')
+                        self.write_with_check('++read_tmo_ms 3000')
 
-                        self.card.write('++eot_enable 0')
+                        self.write_with_check('++eot_enable 0')
                         '''
                         self.card.write('++eos 3')
                         self.card.write('++eoi 1')
                         self.card.write('++read_tmo_ms 3000')
                         # card.write('++addr 18')
                         '''
-                        self.card.write('++eot_enable 0')
-                        self.card.write('++mode 1')
+                        self.write_with_check('++eot_enable 0')
+                        self.write_with_check('++mode 1')
                         # card.write('++read eoi')
 
-                        self.card.write(self.addressing)
-                        self.card.write('++auto 0')
+                        self.write_with_check(self.addressing)
+                        self.write_with_check('++auto 0')
 
                         time.sleep(0.5)
 
                         # self.card.write('++auto 0')
 
-                        wr_status = self.card.write(string_wr)
+                        wr_status = self.write_with_check(string_wr)
 
+                        '''
                         print('curr wr status hp:' + str(wr_status[1]))
 
                         if (wr_status[1] != constants_visa.StatusCode.success and self.eth_gpib1_cntr < 3):
@@ -818,8 +819,7 @@ class ResourceManager(Thread):
                             self.card.close()
                             event2.set()
                             self.write(string_wr)
-
-                        '''
+                       
                         while i_stb < 5:
                             self.card.write(self.addressing)
                             self.card.write('++spoll ' + str(18))
@@ -832,22 +832,13 @@ class ResourceManager(Thread):
                     except Exception as ex_wr:
                         app.kernel().app.logger.warning('NO OPEN ETH GPIB HP resource:' + str(ex_wr))
                         # lock2.release()
-                        if (self.eth_gpib1_cntr < 3):
-                            print('get into circulating')
-                            time.sleep(15)
 
-                            self.eth_gpib1_cntr += 1
-                            # todo release lock and close socket before calling
-                            self.card.close()
-                            event2.set()
-                            self.write(string_wr)
-                        else:
-                            try:
+                        try:
                                 self.card.close()
-                            except:
+                        except:
                                 app.kernel().app.logger.warning('ETH gpib hp Not available xisted card:')
-                            event2.set()
-                            raise CommunicationError
+                        event2.set()
+                        raise CommunicationError
 
                     try:
                         self.card.close()
@@ -872,14 +863,14 @@ class ResourceManager(Thread):
                         self.card.timeout = self.timeout
                         print('number 2 card tmo wrt:' + str(self.timeout))
 
-                        self.card.write('++mode 1')
-                        self.card.write('++eot_enable 1')
-                        self.card.write('++eot_char 10')
+                        self.write_with_check('++mode 1')
+                        self.write_with_check('++eot_enable 1')
+                        self.write_with_check('++eot_char 10')
 
-                        self.card.write('++eos 3')
-                        self.card.write('++eoi 1')
+                        self.write_with_check('++eos 3')
+                        self.write_with_check('++eoi 1')
 
-                        self.card.write('++read_tmo_ms 3000')
+                        self.write_with_check('++read_tmo_ms 3000')
 
                         # self.card.write('++addr 8')
                         # self.card.write('++read 10')
@@ -887,12 +878,12 @@ class ResourceManager(Thread):
                         # TODO not need addr when you open the resource
 
                         # print('open res gpib 11 addr:'+str(self.addressing))
-                        self.card.write(self.addressing)
+                        self.write_with_check(self.addressing)
 
                         # self.card.write('++auto 0')
 
-                        wr_status = self.card.write(string_wr)
-
+                        wr_status = self.write_with_check(string_wr)
+                        '''
                         if (wr_status[1] != constants_visa.StatusCode.success and self.eth_gpib2_cntr < 3):
                             print('get into circulating')
                             time.sleep(15)
@@ -904,7 +895,7 @@ class ResourceManager(Thread):
                             self.write(string_wr)
 
                         # TODO stb mask
-                        '''
+                        
                         i_stb=0
                         while i_stb<50:
                             self.card.write(self.addressing)
@@ -918,24 +909,15 @@ class ResourceManager(Thread):
                         '''
                     except Exception as ex_wr:
                         # TODO circulating should be outside
-                        if (self.eth_gpib2_cntr < 3):
-                            print('get into circulating')
-                            time.sleep(15)
 
-                            self.eth_gpib2_cntr += 1
-                            # todo release lock and close socket before calling
-                            self.card.close()
-                            event1.set()
-                            self.write(string_wr)
-                        else:
-                            app.kernel().app.logger.warning('NO OPEN ETH GPIB FFT resource:' + str(ex_wr))
+                        app.kernel().app.logger.warning('NO OPEN ETH GPIB FFT resource:' + str(ex_wr))
                             # lock1.release()
-                            try:
+                        try:
                                 self.card.close()
-                            except:
+                        except:
                                 app.kernel().app.logger.warning('ETH gpib fft Not available xisted card:')
-                            event1.set()
-                            raise CommunicationError
+                        event1.set()
+                        raise CommunicationError
 
                     try:
                         self.card.close()
@@ -950,12 +932,12 @@ class ResourceManager(Thread):
                     event_usb_gpib.clear()
 
                     try:
-                        self.card.write(self.addressing)
+                        self.write_with_check(self.addressing)
                         time.sleep(0.5)
                         # self.card.write(self.addressing)
                         app.kernel().app.logger.warning("usb gpib for urh:" + str(self.addressing))
 
-                        wr_status = self.card.write(string_wr)
+                        wr_status = self.write_with_check(string_wr)
                     except Exception as ex_wr:
                         app.kernel().app.logger.warning('NO OPEN USB GPIB resource:' + str(ex_wr))
                         event_usb_gpib.set()
@@ -1099,11 +1081,11 @@ class ResourceManager(Thread):
 
                         # todo turn off spoll
                         # print('QRY 2 begin')
-                        self.card.write('++eos 2')
-                        self.card.write('++eoi 1')
-                        self.card.write('++read_tmo_ms 3000')
+                        self.write_with_check('++eos 2')
+                        self.write_with_check('++eoi 1')
+                        self.write_with_check('++read_tmo_ms 3000')
 
-                        self.card.write('++eot_enable 0')
+                        self.write_with_check('++eot_enable 0')
                         '''
                         #self.card.write('++spoll 18')
                         self.card.write('++eos 3')
@@ -1112,17 +1094,17 @@ class ResourceManager(Thread):
                         # self.card.write('++addr 18')
                         self.card.write('++eot_enable 0')
                         '''
-                        self.card.write('++mode 1')
+                        self.write_with_check('++mode 1')
                         # self.card.write('++read eoi')
-                        self.card.write(self.addressing)
+                        self.write_with_check(self.addressing)
                         time.sleep(0.5)
                         # print('QRY 2 middle')
 
-                        self.card.write('++auto 0')
-                        state = self.card.write(string_qr)
-                        print('curr state in hp qr:' + str(state))
+                        self.write_with_check('++auto 0')
+                        state = self.write_with_check(string_qr)
+
                         # self.card.write('++read 10') #use lf
-                        self.card.write('++read eoi')
+                        self.write_with_check('++read eoi')
 
                         self.read_str = str(self.card.read())
 
@@ -1168,16 +1150,16 @@ class ResourceManager(Thread):
                                                           read_termination='\n')
 
                         self.card.timeout = self.timeout
-                        self.card.write(self.addressing)
+                        self.write_with_check(self.addressing)
                         time.sleep(0.5)
                         app.kernel().app.logger.warning("eth gpib write for hp addr:" + str(self.addressing))
 
-                        self.card.write('++eos 2')
-                        self.card.write('++read_tmo_ms 3000')
-                        self.card.write('++auto 0')
-                        self.card.write(string_qr)
+                        self.write_with_check('++eos 2')
+                        self.write_with_check('++read_tmo_ms 3000')
+                        self.write_with_check('++auto 0')
+                        self.write_with_check(string_qr)
                         time.sleep(1)
-                        self.card.write('++read eoi')
+                        self.write_with_check('++read eoi')
                         # self.card.write('++auto 1')
                         # time.sleep(1)
                         # self.card.write('++read eoi')
@@ -1238,14 +1220,14 @@ class ResourceManager(Thread):
 
                         self.card.timeout = self.timeout
 
-                        self.card.write('++mode 1')
-                        self.card.write('++eot_enable 1')
-                        self.card.write('++eot_char 10')
+                        self.write_with_check('++mode 1')
+                        self.write_with_check('++eot_enable 1')
+                        self.write_with_check('++eot_char 10')
 
-                        self.card.write('++eos 3')
-                        self.card.write('++eoi 1')
+                        self.write_with_check('++eos 3')
+                        self.write_with_check('++eoi 1')
 
-                        self.card.write('++read_tmo_ms 3000')
+                        self.write_with_check('++read_tmo_ms 3000')
 
                         # self.card.write('++addr 8')
                         # self.card.write('++read 10')
@@ -1253,13 +1235,13 @@ class ResourceManager(Thread):
                         # TODO not need addr when you open the resource
 
                         # print('open res gpib 11 addr:'+str(self.addressing))
-                        self.card.write(self.addressing)
+                        self.write_with_check(self.addressing)
                         time.sleep(1)
 
-                        self.card.write('++auto 0')
-                        self.card.write(string_qr)
+                        self.write_with_check('++auto 0')
+                        self.write_with_check(string_qr)
                         time.sleep(1)
-                        self.card.write('++read eoi')
+                        self.write_with_check('++read eoi')
                         self.read_str = self.card.read()
 
                         time.sleep(0.5)
@@ -2343,14 +2325,28 @@ class ResourceManager(Thread):
                 print('available only on ni backend')
             '''
 
-        def stat_check(self, visa_status):
+        def write_with_check(self, message):
             # this function required, it checks the tcp socket
             print('state check')
             # if occur some error it call the original function again
             # cycling number is 3
-            if visa_status == constants_visa.StatusCode.success:
-                status = 1
-            else:
-                # todo call the funct again
-                status = -1
+
+
+            self.i_check=0
+            while self.i_check<5:
+
+                self.visa_status=self.card.write(str(message))
+
+                if self.visa_status[1] == constants_visa.StatusCode.success:
+                    status = 1
+                    break
+                elif self.visa_status[1] == constants_visa.StatusCode.error and self.i_check==5:
+                    # todo call the funct again
+                    status=-1
+                    raise CommunicationError
+                else:
+                    status = -1
+                time.sleep(10)
+                self.i_check+=1
+
             return status
