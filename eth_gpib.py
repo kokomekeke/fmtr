@@ -33,7 +33,7 @@ event_serial = Event()
 event_serial.set()
 event_usb_gpib = Event()
 event_usb_gpib.set()
-event_serial = Event()
+#event_serial = Event()
 event_serial_1 = Event()
 event_serial_1.set()
 event_serial_2 = Event()
@@ -444,6 +444,7 @@ class ResourceManager(Thread):
 
 
                 else:
+                    print('ek request:'+str(addr_to_check))
                     try:
                         event_serial.wait()
                         event_serial.clear()
@@ -457,7 +458,7 @@ class ResourceManager(Thread):
                         #card.parity = serial.PARITY_ODD
                         cts_pin=card.getCTS() #OK if instr present it is true
 
-                        #print('curr pin1 stat:' + str(cts_pin))
+                        print('curr pin1 stat:' + str(cts_pin))
 
                         if bool(cts_pin)==True:
                             status=1
@@ -465,6 +466,7 @@ class ResourceManager(Thread):
                             status=-1
                     except:
                         status=-1
+                        event_serial.set()
 
                     event_serial.set()
 
@@ -1013,7 +1015,7 @@ class ResourceManager(Thread):
             if self.board_type == 'serial':
                 # TODO redirect to pyserial
                 # note: if no flow control all instructions will be accepted and return with succes
-                event_serial = Event()
+                event_serial.wait()
                 event_serial.clear()
                 try:
 
@@ -1044,6 +1046,7 @@ class ResourceManager(Thread):
                         self.card.close()
                     except:
                         app.kernel().app.logger.warning('SERIAL Not available xisted card:')
+                        event_serial.set()
                     raise CommunicationError
 
                 event_serial.set()
@@ -1391,6 +1394,7 @@ class ResourceManager(Thread):
                     self.card.close()
                 except:
                     app.kernel().app.logger.warning('SERIAL Not available xisted card:')
+                    event_serial.set()
                 event_serial.set()
 
                 '''
