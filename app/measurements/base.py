@@ -1028,7 +1028,7 @@ class MeasureService(LoggableMixin):
         if isinstance(value, str):
             try:
                 tokens = value.split(' ')
-                if self.is_float(string_to_test=tokens[0]):
+                if self._is_float(string_to_test=tokens[0]):
                     return float(tokens[0])
                 else:
                     return float(tokens[1])
