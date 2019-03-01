@@ -2327,20 +2327,26 @@ class ResourceManager(Thread):
 
         def write_with_check(self, message):
             # this function required, it checks the tcp socket
-            print('state check')
+            #print('state check')
             # if occur some error it call the original function again
             # cycling number is 3
 
 
             self.i_check=0
+            self.com_fault=False
             while self.i_check<5:
 
-                self.visa_status=self.card.write(str(message))
+                try:
+                    self.visa_status=self.card.write(str(message))
+                except:
+                    self.visa_status=None
+                    self.com_fault=True
+
 
                 if self.visa_status[1] == constants_visa.StatusCode.success:
                     status = 1
                     break
-                elif self.visa_status[1] == constants_visa.StatusCode.error and self.i_check==5:
+                elif self.i_check==5 and (self.visa_status[1] == constants_visa.StatusCode.error or self.com_fault==True):
                     # todo call the funct again
                     status=-1
                     raise CommunicationError
