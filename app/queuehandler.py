@@ -75,28 +75,31 @@ class QueueHandler(LoggableMixin):
             Loading the records related to the job
             """
             equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).one_or_none()
-            schedule = db_session.query(Schedule).get(int(schedule_id))
+            schedule = db_session.query(Schedule).filter_by(id=schedule_id).one_or_none()
 
-            self.logger.info("Adding a job[%s][%s] to the queue" % (schedule_id,
-                                                                    measure_name))
+            if not schedule:
+                self.logger.error("Adding job failed, schedule record does not exists with id: %d" % schedule_id)
+            else:
+                self.logger.info("Adding a job[%s][%s] to the queue" % (schedule_id,
+                                                                        measure_name))
 
-            self.queue.appendleft(dict(
-                measure_name=measure_name,
-                schedule_id=schedule_id,
-                schedule=schedule,
-                measure_data=measure_data,
-                run_type=run_type,
-                equipment_name=equipment.name
-            ))
+                self.queue.appendleft(dict(
+                    measure_name=measure_name,
+                    schedule_id=schedule_id,
+                    schedule=schedule,
+                    measure_data=measure_data,
+                    run_type=run_type,
+                    equipment_name=equipment.name
+                ))
 
-            self.emit_state_to_ui()
+                self.emit_state_to_ui()
 
-            """
-            Checking if the length of the Queue is over the limit set in the config
-            """
-            if len(self.queue) > app.kernel().app.config['MEASURE_QUEUE_OVERFLOW']:
-                event = self.log_event('Mérés torlódás a "%s" mérésben' % eq_name)
-                self.logger.warn(event)
+                """
+                Checking if the length of the Queue is over the limit set in the config
+                """
+                if len(self.queue) > app.kernel().app.config['MEASURE_QUEUE_OVERFLOW']:
+                    event = self.log_event('Mérés torlódás a "%s" mérésben' % eq_name)
+                    self.logger.warn(event)
 
     def run_job(self, job):
         self.logger.info("running the job from the queu" + str(job))
