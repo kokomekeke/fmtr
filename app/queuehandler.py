@@ -79,6 +79,7 @@ class QueueHandler(LoggableMixin):
 
             if not schedule:
                 self.logger.error("Adding job failed, schedule record does not exists with id: %d" % schedule_id)
+                self.emit_state_to_ui()
             else:
                 self.logger.info("Adding a job[%s][%s] to the queue" % (schedule_id,
                                                                         measure_name))
