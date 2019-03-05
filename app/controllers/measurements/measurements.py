@@ -925,14 +925,21 @@ def main_modify_measurement(equipment_slug, measure_id):
         **forms)
 
 
-@blueprint.route("/job/kill/<int:job_id>", methods=['POST', 'GET'])
-def kill_measurement_job(job_id):
+@blueprint.route("/job/kill/<int:que_id>/<int:schedule_id>", methods=['POST', 'GET'])
+def kill_measurement_job(que_id, schedule_id):
+    """
+    This endpoint is used by the "Leállítás" button on the QueueWidget.
+    :param que_id:
+    :param schedule_id:
+    :return: JSON response alert box.
+    """
     try:
-        # job_id = request.form['schedule_id']
-        Scheduler().dequeue_job(job_id)
+        queue_handler = app.kernel().service('queue_handler_' + str(que_id))  # type: QueueHandler
+        queue_handler.remove_job(schedule_id=schedule_id)
+
         return jsonify({
             'msg_class': "alert-success",
-            'message': 'Mérési feladat %s kilőve' % job_id
+            'message': 'Mérési feladat %s kilőve' % schedule_id
         })
     except BaseException as e:
         return jsonify({

@@ -217,9 +217,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
             handleJobKill(event) {
+                const queueId = this.get('queueId');
+
                 $.ajax({
                     type: "POST",
-                    url: "/job/kill/" + event.target.id
+                    url: `/job/kill/${queueId}/${event.target.id}`
                 }).done(function (data) {
                     alert(`Job kilövés: ${data.message}`);
                 });
