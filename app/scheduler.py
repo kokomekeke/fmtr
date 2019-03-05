@@ -318,6 +318,13 @@ class Scheduler:
 
     @staticmethod
     def dequeue_job(schedule_id):
+        """
+        Removeing job from Queue
+        # TODO: Ezt egy legacy metódus szerintem ki lehet majd venni.
+        :param schedule_id:
+        :return:
+        """
+
         app.kernel().app.logger.warning('DEQUE job with sch id:'+str(schedule_id))
         schedule_db = db_session.query(Schedule).get(int(schedule_id))  # type: Schedule
 
@@ -328,16 +335,10 @@ class Scheduler:
         if schedule_db is None:
             return
 
-        measure_name = schedule_db.measure.name
         eq_name = schedule_db.equipment.slug
         equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).first()
 
         que_id = str(equipment.que_id)
-
-        print('deque job with;'+str(que_id))
-
-        app.kernel().app.logger.info(
-            'Dequeue job[%s][%s] from %s with que_id %s' % (measure_name, schedule_id, eq_name, que_id))
 
         queue_handler = app.kernel().service('queue_handler_' + str(que_id))  # type: QueueHandler
         queue_handler.remove_job(schedule_id=schedule_db.id)
