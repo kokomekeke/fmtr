@@ -174,20 +174,25 @@ class QueueHandler(LoggableMixin):
                     self.running_job = None
                     self.emit_state_to_ui()
 
-    def remove_job(self, schedule_id: int):
+    def remove_job(self, schedule_id=None):
         """
         Remove and stop job of the queue
         :param schedule_id: Id of Schedule
-        :param measure_name: Name of measurement
         :return:
         """
         with app.flask_app.app_context():
+            if schedule_id is None:
+                self.logger.error("Schedule id is not provided, job removal failed...")
+                return
+
             if self.running_job['schedule_id'] == schedule_id:
                 """
                 Running job removal
                 """
                 self.measure.close()
                 self.running_job = None
+
+                self.emit_state_to_ui()
                 self.logger.warning("Running Job[%s] killed" % schedule_id)
 
             else:
@@ -197,9 +202,9 @@ class QueueHandler(LoggableMixin):
                 for job in list(self.queue):
                     if job['schedule_id'] == schedule_id:
                         self.queue.remove(job)
-                        self.logger.info('Job[%s] removed' % schedule_id)
 
-            self.emit_state_to_ui()
+                        self.emit_state_to_ui()
+                        self.logger.warning('Job[%s] removed' % schedule_id)
 
     def emit_state_to_ui(self):
         """
