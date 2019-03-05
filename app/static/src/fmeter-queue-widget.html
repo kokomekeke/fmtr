@@ -11,6 +11,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/polymer/polymer-element.html">
 <link rel="import" href="../bower_components/iron-icon/iron-icon.html">
 <link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
+<link rel="import" href="../bower_components/paper-dialog/paper-dialog.html">
 <link rel="import" href="fmeter-icons.html">
 
 <link rel="import" href="fmeter-shared-styles.html">
@@ -165,6 +166,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     </tbody>
                 </table>
             </div>
+            <paper-dialog id="modal" modal>
+              <h3>[[dialogMessage]]</h3>
+              <div class="buttons">
+                <paper-button class="bg-red" raised dialog-confirm autofocus>bezárás</paper-button>
+              </div>
+            </paper-dialog>
         </div>
 
     </template>
@@ -186,6 +193,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     },
                     pendingJobs: {
                         type: Array
+                    },
+                    dialogMessage: {
+                        type: String
                     }
                 };
             }
@@ -218,12 +228,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             handleJobKill(event) {
                 const queueId = this.get('queueId');
+                const _this = this;
 
                 $.ajax({
                     type: "POST",
                     url: `/job/kill/${queueId}/${event.target.id}`
                 }).done(function (data) {
-                    alert(`Job kilövés: ${data.message}`);
+                    _this.set('dialogMessage', data.message);
+                    _this.$.modal.open();
                 });
             }
         }
