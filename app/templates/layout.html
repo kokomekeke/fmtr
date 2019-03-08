@@ -61,7 +61,7 @@
 
 
     <link rel="import" href="{{ url_for('static', filename='src/fmeter-logged-in-users-element.html') }}">
-    <link rel="import" href="{{ url_for('static', filename='src/fmeter-system-clock-element.html') }}">
+    <script type="module" src="{{ url_for('static', filename='dist/index.js') }}"></script>
     <link rel="import" href="{{ url_for('static', filename='src/fmeter-status-nav-bar.html') }}">
 
     {% block head_scripts %}{% endblock %}
@@ -136,9 +136,9 @@
                 <div class="col-xs-2">
                     <fmeter-system-clock-element
                         version="{{ fmeter_info.version }}"
-                        last-update="{{ fmeter_info.last_update }}"
-                        system-clock-date="{{ system_clock.date }}"
-                        system-clock-time="{{ system_clock.time }}">
+                        updatedOn="{{ fmeter_info.last_update }}"
+                        date="{{ system_clock.date }}"
+                        time="{{ system_clock.time }}">
                     </fmeter-system-clock-element>
                 </div>
 
