@@ -1,5 +1,7 @@
 const socket = io.connect('http://' + document.domain + ':' + location.port);
 
+window.socketIO = socket;
+
 socket.on('is_working', function (data) {
     /* Handled by fmeter-home-view */
     dispatchEvent(
