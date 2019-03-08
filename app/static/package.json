@@ -5,7 +5,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "rollup:linux": "rm -rf dist && mkdir dist && rollup -c",
-    "rollup:win32": "rmdir dist && mkdir dist && rollup -c"
+    "rollup:win32": "rmdir /S /Q dist && mkdir dist && rollup -c"
   },
   "author": "Sagax",
   "license": "ISC",
