@@ -110,6 +110,7 @@ class ResourceManager(Thread):
     first_card_port = ''
     second_card_addr = ''
     second_card_port = ''
+    usb_card_port=''
 
     # print('lock2 stat res:' + str(lock2))
 
@@ -124,11 +125,12 @@ class ResourceManager(Thread):
         list_res = rm.list_resources()
         return list_res
 
-    def gpib_virtual_pipe(self, first_card_addr, first_card_port, second_card_addr, second_card_port):
+    def gpib_virtual_pipe(self, first_card_addr, first_card_port, second_card_addr, second_card_port, usb_card_port):
         ResourceManager.first_card_addr = first_card_addr
         ResourceManager.first_card_port = first_card_port
         ResourceManager.second_card_addr = second_card_addr
         ResourceManager.second_card_port = second_card_port
+        ResourceManager.usb_card_port = usb_card_port
 
     @staticmethod
     def prologix_inst_stat_first(gpib_addr, resource_ip_addr, resource_port):
@@ -333,16 +335,10 @@ class ResourceManager(Thread):
                 event_usb_gpib.wait()
                 event_usb_gpib.clear()
                 try:
-                    card_resource = rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r\n',
+                    card_resource = rm.open_resource(ResourceManager.usb_card_port, write_termination='\r',
                                                      read_termination='\n')
 
-                    card_resource.timeout = 30000
 
-                    card_resource.write('++addr ' + str(gpib_addr_to_check))
-
-                    card_resource.write('++poll ' + str(gpib_addr_to_check))
-
-                    card_resource.write('++status ' + str(gpib_addr_to_check))
                     status = 1
 
                 except Exception as ex:
@@ -638,34 +634,30 @@ class ResourceManager(Thread):
                     event_usb_gpib.wait()
                     event_usb_gpib.clear()
                     try:
-                        self.card = self.rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r\n',
+                        self.card = self.rm.open_resource(ResourceManager.usb_card_port, write_termination='\r',
                                                           read_termination='\n')
                         self.card.timeout = self.timeout
 
-                        # print('rst request')
-                        # eos_char=str(self.card.query('++eos'))
-                        # print('eos char:'+str(eos_char))
+                        addr_peeled = peel_proc.addr_peel()
 
-                        '''
-                        if eos_char=='':
-                            #self.card.write('++rst')
-                            time.sleep(15)
-                            print('eos char after rst:' + str(eos_char))
-                        '''
+                        # self.open_resource_tcp()
 
-                        # self.card.write('++eos 3')
-                        self.write_with_check('++eos 2')  # LF
-                        self.write_with_check('++eoi 1')
-                        self.write_with_check('++read_tmo_ms 3000')
-                        # self.card.write('++addr 18')
-                        self.write_with_check('++eot_char 10')
-                        self.write_with_check('++eot_enable 0')
                         self.write_with_check('++mode 1')
+                        self.write_with_check('++eot_enable 1')
+                        self.write_with_check('++eot_char 10')
 
-                        # self.card.write('++eot_enable 1')
+                        self.write_with_check('++eos 3')
+                        self.write_with_check('++eoi 1')
+
+                        self.write_with_check('++read_tmo_ms 3000')
+
+                        # self.card.write('++addr 8')
+                        # self.card.write('++read 10')
 
                         # TODO not need addr when you open the resource
                         self.addressing = '++addr ' + str(addr_peeled)
+
+                        # print('open res gpib 11 addr:'+str(self.addressing))
                         self.write_with_check(self.addressing)
                     except Exception as ex:
                         print('last status:' + str(self.rm.visalib.last_status))
@@ -932,12 +924,56 @@ class ResourceManager(Thread):
                     event_usb_gpib.clear()
 
                     try:
+
+                        self.card.timeout = self.timeout
+                        print('number 2 card tmo wrt:' + str(self.timeout))
+
+                        self.write_with_check('++mode 1')
+                        self.write_with_check('++eot_enable 1')
+                        self.write_with_check('++eot_char 10')
+
+                        self.write_with_check('++eos 3')
+                        self.write_with_check('++eoi 1')
+
+                        self.write_with_check('++read_tmo_ms 3000')
+
+                        # self.card.write('++addr 8')
+                        # self.card.write('++read 10')
+
+                        # TODO not need addr when you open the resource
+
+                        # print('open res gpib 11 addr:'+str(self.addressing))
                         self.write_with_check(self.addressing)
-                        time.sleep(0.5)
-                        # self.card.write(self.addressing)
-                        app.kernel().app.logger.warning("usb gpib for urh:" + str(self.addressing))
+
+                        # self.card.write('++auto 0')
 
                         wr_status = self.write_with_check(string_wr)
+                        '''
+                        if (wr_status[1] != constants_visa.StatusCode.success and self.eth_gpib2_cntr < 3):
+                            print('get into circulating')
+                            time.sleep(15)
+
+                            self.eth_gpib2_cntr += 1
+                            # todo release lock and close socket before calling
+                            self.card.close()
+                            event1.set()
+                            self.write(string_wr)
+
+                        # TODO stb mask
+
+                        i_stb=0
+                        while i_stb<50:
+                            self.card.write(self.addressing)
+                            self.card.write('++spoll ' + str(8))
+                            self.stb = self.card.query('++status')
+
+                            print('FFT STB:'+str(self.stb))
+                            time.sleep(1)
+                            i_stb+=1
+                        # self.card.write('++auto 1')
+                        '''
+
+
                     except Exception as ex_wr:
                         app.kernel().app.logger.warning('NO OPEN USB GPIB resource:' + str(ex_wr))
                         event_usb_gpib.set()
@@ -1146,28 +1182,36 @@ class ResourceManager(Thread):
                     event_usb_gpib.clear()
                     try:
 
-                        self.card = self.rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r\n',
+                        self.card = self.rm.open_resource(ResourceManager.usb_card_port, write_termination='\r',
                                                           read_termination='\n')
 
                         self.card.timeout = self.timeout
-                        self.write_with_check(self.addressing)
-                        time.sleep(0.5)
-                        app.kernel().app.logger.warning("eth gpib write for hp addr:" + str(self.addressing))
 
-                        self.write_with_check('++eos 2')
+                        self.write_with_check('++mode 1')
+                        self.write_with_check('++eot_enable 1')
+                        self.write_with_check('++eot_char 10')
+
+                        self.write_with_check('++eos 3')
+                        self.write_with_check('++eoi 1')
+
                         self.write_with_check('++read_tmo_ms 3000')
+
+                        # self.card.write('++addr 8')
+                        # self.card.write('++read 10')
+
+                        # TODO not need addr when you open the resource
+
+                        # print('open res gpib 11 addr:'+str(self.addressing))
+                        self.write_with_check(self.addressing)
+                        time.sleep(1)
+
                         self.write_with_check('++auto 0')
                         self.write_with_check(string_qr)
                         time.sleep(1)
                         self.write_with_check('++read eoi')
-                        # self.card.write('++auto 1')
-                        # time.sleep(1)
-                        # self.card.write('++read eoi')
-                        # print('try to read')
                         self.read_str = self.card.read()
-                        # print('resp from inst:'+str(self.read_str))
 
-
+                        time.sleep(0.5)
                     except Exception as ex_qr:
 
 
@@ -1657,7 +1701,7 @@ class ResourceManager(Thread):
                     lock3.acquire()
                     try:
                         # put here the resource opening
-                        self.card = self.rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r\n',
+                        self.card = self.rm.open_resource(str(ResourceManager.usb_card_port)+'::INSTR', write_termination='\r',
                                                           read_termination='\n')
                         self.card.timeout = self.timeout
                         self.srq_tmo = 100  # in sec
@@ -1884,7 +1928,7 @@ class ResourceManager(Thread):
                     event_usb_gpib.clear()
                     try:
                         # put here the resource opening
-                        self.card = self.rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r\n',
+                        self.card = self.rm.open_resource(ResourceManager.usb_card_port, write_termination='\r',
                                                           read_termination='\n')
                         self.card.timeout = self.timeout
                         self.srq_tmo = 100  # in sec
@@ -2118,7 +2162,7 @@ class ResourceManager(Thread):
                     event_usb_gpib.clear()
                     try:
                         # put here the resource opening
-                        self.card = self.rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r\n',
+                        self.card = self.rm.open_resource(ResourceManager.usb_card_port, write_termination='\r',
                                                           read_termination='\n')
                         self.card.timeout = self.timeout
                         self.srq_tmo = 100  # in sec

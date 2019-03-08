@@ -427,7 +427,8 @@ class Kernel(Command, LoggableMixin):
                     first_card_addr=self.app.config['ETH_GPIB2_HOST'],
                     first_card_port=self.app.config['ETH_GPIB2_PORT'],
                     second_card_addr=self.app.config['ETH_GPIB1_HOST'],
-                    second_card_port=self.app.config['ETH_GPIB1_PORT']
+                    second_card_port=self.app.config['ETH_GPIB1_PORT'],
+                    usb_card_port=self.app.config['USB_GPIB_PORT']
                 )
                 logging.warning('ETH-GPIB2: %s:%s' % (self.app.config['ETH_GPIB2_HOST'], self.app.config['ETH_GPIB2_PORT']))
                 logging.warning('ETH-GPIB1: %s:%s' % (self.app.config['ETH_GPIB1_HOST'], self.app.config['ETH_GPIB1_PORT']))
