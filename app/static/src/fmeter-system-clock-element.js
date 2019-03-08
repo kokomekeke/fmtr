@@ -91,7 +91,7 @@ class FmeterSystemClockElement extends LitElement {
           ${this.modalVisible ? html`
           <div id="open-modal" class="modal-window">
               <div>
-                <h1><span class="title">FMeter</span><small>automatikus mérésvezélő szoftver</small></h1>
+                <h1><span class="title">FMeter</span><small>automatikus mérésvezérlő szoftver</small></h1>
 
                 <div>
                     <p><strong>Verzió: </strong>${this.version}</p>
