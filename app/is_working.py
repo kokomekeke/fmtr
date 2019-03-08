@@ -170,7 +170,6 @@ class IsWorking:
             app.kernel().app.logger.error('Failed to update equipment states. %s' % str(ex))
 
     def update_instruments(self):
-        print('get into update:'+str(self.dao.instruments))
         for instrument in self.dao.instruments:
             self.pool.spawn(self.update_instrument,
                             instrument['slug'],
@@ -274,7 +273,6 @@ class IsWorking:
                  1 minden ok
                  2 VISA mode
         """
-        print('set curr inst:'+str(slug)+'state:'+str(state))
         for instrument in self.dao.instruments:
             if instrument['slug'] == slug:
                 instrument['state'] = state
