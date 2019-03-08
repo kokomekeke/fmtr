@@ -133,91 +133,91 @@ class EquipmentFrequencyEKFFT(Equipment):
             #self.ek_instance = self.resource_manager.open_resource(ek_visa_resource_address, read_termination='\r', write_termination='\r\n')
 
 
+
+            self.ek_module = field_strength_ek.EquipmentFieldStrengthEK()
+            self.ek_module.config(parameters)  # todo parameters should be modify
+            measurement = self.ek_module.compensation_level  # level from ek instrument
+
+
             # self.write_instance('SRQ1')
             # time.sleep(0.5)
             self.delay_non_blocking(20.0, 'CONFIG')
             # delay 5.5 sec
 
 
-            #self.instance.write('DUALT')
-            self.write_instance('DEL 2')  # only eoi used
+
+            self.delay_non_blocking(15 + 5.0, 'CONFIG')
+            self.write_instance('DEL 0')  # cr+lf+eoi (1-LF) delimiter can be use
+            # self.write_instance('DEL 2') #only eoi used
+            time.sleep(2)
+            self.instance.write('MSK 251')
+            time.sleep(2)
+            self.instance.write('CES')
+            time.sleep(2)
+            self.instance.write('CSB')
+            time.sleep(2)
+            self.instance.write('SRQ 1')
             time.sleep(1)
-            if self.ch_selector=='A':
-                self.instance.write('CHANNEL1') #refer to A
+            print('REQ data num in cnfg')
+            # self.no_val = str(self.instance.query('REQDT'))
+            # self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
+
+            print('CURR DT num:' + str(self.no_val))
+
+            time.sleep(1)
+
+            # delay 2.5sec
+            self.instance.write('STOP/C')  # ha esetleg menne valami a futo meres leallitasa
+            time.sleep(2)
+            self.instance.write('MSPECTRM')
+            time.sleep(2)
+            self.instance.write('POWERSCP')
+            time.sleep(2)
+            self.instance.write('LINFRES')
+            time.sleep(2)
+            self.instance.write('SINGLET')  # single display mode
+            time.sleep(2)
+
+            # delay 12.5sec
+            self.instance.write('FRANGKHZ100')  # set up the upper frequency range to 100KHz
+            time.sleep(2.5)
+            # self.instance.write('STRFHZ0')
+            # time.sleep(5)
+            # self.instance.write('STPFHZ80000')
+            # time.sleep(5)
+            print('curr start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
+            self.start_freq_m = int(1000 * self.start_freq)
+            self.write_instance('STRFMHZ' + str(int(self.start_freq_m)))
+            time.sleep(5)
+            self.stop_freq_m = int(1000 * self.stop_freq)
+            self.write_instance('STPFMHZ' + str(int(self.stop_freq_m)))
+            time.sleep(5)
+
+            # delay 1.5sec
+            if self.ch_selector == 'A':
+                self.instance.write('CHANNEL1')  # refer to A
             else:
                 self.instance.write('CHANNEL0')  # refer to B
             time.sleep(1)
-            self.write_instance('SENS' + str(self.ch_selector) + '-10') # manual sens
-            time.sleep(1)
+
+            # ide kell meg input valasztas +/- GND as AC coupling
+            # ide kell meg AC coupling beallitas
             self.instance.write('PINPUT1')  # pos inp input
+            time.sleep(1)
             self.instance.write('MINPUT0')  # neg imp gnd
+            time.sleep(1)
             self.instance.write('COUPLE1')  # AC coupling
-
-
-            # 5sec avg disply bekapcsolas
-            self.instance.write('CH'+str(self.ch_selector)+'PWSPA')
-            time.sleep(5.0)
-
-            # self.write_instance('DEL0') #cr+lf+eoi (1-LF) delimiter can be use
-
-            self.instance.write('SENS'+str(self.ch_selector)+'-10')  # manual sens
-            # self.instance.write('SENS'+str(self.ch_selector)+'1')  # auto sensitivity
-            time.sleep(2)
-
-            # TODO sensitivity setting avoding overload, run 1 time ek-fs measure or cnfg
-
-            self.ek_module = field_strength_ek.EquipmentFieldStrengthEK()
-            self.ek_module.config(parameters) #todo parameters should be modify
-            measurement=self.ek_module.compensation_level#level from ek instrument
-
-
-            print('mert jelszint  : ' + str(measurement))
-            sens_level=measurement-120+6 # dbuV to dBV conversion and add 6dB margin
-            sens_level=10 #mivel az EK kimenet 0dBm re all be az agc vel ide kell allitani
-            if sens_level <= -60:
-                sens_level = -60 # limit the lower sens level to -60
-            print('curr sens level: ' + str(sens_level))
-
+            time.sleep(1)
             self.instance.write('SENS' + str(self.ch_selector) + 'DV-10')
             #self.instance.write('SENS'+str(self.ch_selector)+'DV'+str(sens_level))
             time.sleep(0.5)
 
 
-            """
-            if float(measurement) >= 60:
-                self.instance.write('SENS'+str(self.ch_selector)+'DV-40')  # manual sens level
-                print ('sens level -40')
-            elif float(measurement) >= 40:
-                self.instance.write('SENS'+str(self.ch_selector)+'DV-60')  # manual sens level
-                print ('sens level -60')
-            else:
-                self.instance.write('SENS'+str(self.ch_selector)+'DV-80')  # manual sens level
-                print ('sens level -80')
-            time.sleep(0.5)
-            """
 
             self.instance.write('YSCUPDB' + str(-10))
             time.sleep(1)
             self.instance.write('YSCLOWDB' + str(-110))
             time.sleep(1)
-
-            # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
-            # time.sleep(0.5)
-            self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
-            #self.instance.write('STOP')
-            time.sleep(2)
-            self.instance.write('MSPECTRM')
-            time.sleep(1)
-            self.instance.write('POWERSCP')
-            time.sleep(1)
-            self.instance.write('LINFRES')
-            time.sleep(1)
-            self.instance.write('SINGLET')  # single display mode
-            time.sleep(1)
-            #self.instance.write('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
-            #time.sleep(0.5)
-            self.instance.write('CH'+str(self.ch_selector)+'SPCTI')
-            time.sleep(2)
 
             self.instance.write(str(window))
             # self.instance.write('LAGWHANN')
@@ -226,19 +226,6 @@ class EquipmentFrequencyEKFFT(Equipment):
 
             #self.instance.write('FRANGKHZ20')  # set up the upper frequency range to 80KHz
             #time.sleep(2.5)
-
-            print('act start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
-            self.instance.write('STRFHZ0')
-            time.sleep(5)
-            self.instance.write('STPFHZ20000')
-            time.sleep(5)
-
-            self.start_freq_m = int(1000 * self.start_freq)
-            self.write_instance('STRFMHZ' + str(int(self.start_freq_m)))
-            time.sleep(5)
-            self.stop_freq_m = int(1000 * self.stop_freq)
-            self.write_instance('STPFMHZ' + str(int(self.stop_freq_m)))
-            time.sleep(5)
 
         except (OpenError, CommunicationError):
             #current_app.set_instrument_state(slug="frequency_ek_fft", state=-1)
@@ -264,8 +251,9 @@ class EquipmentFrequencyEKFFT(Equipment):
                                                                 write_termination='\n',
                                                                 read_termination='\n')
 
+            self.write_instance('DEL 0')  #eoi can be use
 
-            self.write_instance('DEL 2')  # cr+lf+eoi (1-LF) delimiter can be use
+            #self.write_instance('DEL 2')  # cr+lf+eoi (1-LF) delimiter can be use
 
             self.delay_non_blocking(10 + 15, "PREPARE")
             # 15 sec delay

@@ -45,6 +45,8 @@ class Config(object):
     ETH_GPIB2_PORT = '1234'
     ETH_GPIB1_PORT = '1234'
     ETH_GPIB1_RESOURCES=[ 6, 8] #from the point of status request, put here the eq id
+    USB_GPIB_PORT='ASRL/dev/ttyUSB1'
+
 
     RESOURCE_MANAGER = 'eth_gpib'
 

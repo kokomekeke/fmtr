@@ -126,108 +126,67 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.ek_module.config(parameters)  # todo parameters should be modify
             measurement = self.ek_module.compensation_level  # level from ek instrument
 
-            # self.instance.timeout = 5000 #tmo in ms
-
-            # self.write_instance('SRQ1')
-            # time.sleep(0.5)
-            self.delay_non_blocking(20.0, 'CONFIG')
-            # delay 5.5 sec
-
-            #self.write_instance('DEL0')  # cr+lf+eoi (1-LF) delimiter can be use
-            self.write_instance('DEL 2')  # only eoi used
-            # TODO temporary
-            #self.instance.write('DUALT')
+            self.write_instance('DEL 0')  # cr+lf+eoi (1-LF) delimiter can be use
+            # self.write_instance('DEL 2') #only eoi used
             time.sleep(2)
-            if self.ch_selector=='A':
-                self.instance.write('CHANNEL1') #refer to A
-            else:
-                self.instance.write('CHANNEL0')  # refer to B
+            self.instance.write('MSK 251')
             time.sleep(2)
-            self.write_instance('SENS' + str(self.ch_selector) + '-10') # manual sens
+            self.instance.write('CES')
             time.sleep(2)
-            self.instance.write('PINPUT1')  # pos inp input
-            self.instance.write('MINPUT0')  # neg imp gnd
-            self.instance.write('COUPLE1')  # AC coupling
-
-
-            # 5sec avg disply bekapcsolas
-            self.instance.write('CH'+str(self.ch_selector)+'PWSPA')
-            time.sleep(2.0)
-            # self.write_instance('DEL0') #cr+lf+eoi (1-LF) delimiter can be use
-
-            self.instance.write('SENS'+str(self.ch_selector)+'-10')  # manual sens
-            # self.instance.write('SENS'+str(self.ch_selector)+'1')  # auto sensitivity
+            self.instance.write('CSB')
             time.sleep(2)
-
-            # TODO sensitivity setting avoding overload
-
-            print('mert jelszint  : ' + str(measurement))
-            sens_level=measurement-120+6 # dbuV to dBV conversion and add 6dB margin
-            sens_level = 10  # mivel az EK kimenet 0dBm re all be az agc vel ide kell allitani
-            if sens_level <= -60:
-                sens_level = -60 # limit the lower sens level to -60
-            print('curr sens level: ' + str(sens_level))
-
-            self.instance.write('SENS'+str(self.ch_selector)+'DV'+str('-10'))
-            time.sleep(0.5)
-
-
-            """
-            if float(measurement) >= 60:
-                self.instance.write('SENS'+str(self.ch_selector)+'DV-40')  # manual sens level
-                print ('sens level -40')
-            elif float(measurement) >= 40:
-                self.instance.write('SENS'+str(self.ch_selector)+'DV-60')  # manual sens level
-                print ('sens level -60')
-            else:
-                self.instance.write('SENS'+str(self.ch_selector)+'DV-80')  # manual sens level
-                print ('sens level -80')
-            time.sleep(0.5)
-            """
-
-            self.instance.write('YSCUPDB' + str(-10))
-            time.sleep(2)
-            self.instance.write('YSCLOWDB' + str(-110))
-            time.sleep(2)
-
-            # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
-            # time.sleep(0.5)
-            self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
-            #self.instance.write('STOP')
+            self.instance.write('SRQ 1')
+            # delay 2.5sec
+            self.instance.write('STOP/C')  # ha esetleg menne valami a futo meres leallitasa
             time.sleep(2)
             self.instance.write('MSPECTRM')
-            time.sleep(1)
+            time.sleep(2)
             self.instance.write('POWERSCP')
-            time.sleep(1)
+            time.sleep(2)
             self.instance.write('LINFRES')
-            time.sleep(1)
+            time.sleep(2)
             self.instance.write('SINGLET')  # single display mode
-            time.sleep(1)
-            #self.instance.write('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
-            #time.sleep(0.5)
-            self.instance.write('CH'+str(self.ch_selector)+'SPCTI')
             time.sleep(2)
 
-            self.instance.write(str(window))
-            # self.instance.write('LAGWHANN')
-            # self.instance.write('LAGWRECT')
-            time.sleep(2)
-
-            #self.instance.write('FRANGKHZ20')  # set up the upper frequency range to 80KHz
-            #time.sleep(2.5)
-
-            print('act start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
-            self.instance.write('STRFHZ0')
-            time.sleep(5)
-            self.instance.write('STPFHZ20000')
-            time.sleep(5)
-
+            # delay 12.5sec
+            self.instance.write('FRANGKHZ100')  # set up the upper frequency range to 100KHz
+            time.sleep(2.5)
+            # self.instance.write('STRFHZ0')
+            # time.sleep(5)
+            # self.instance.write('STPFHZ80000')
+            # time.sleep(5)
+            print('curr start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
             self.start_freq_m = int(1000 * self.start_freq)
             self.write_instance('STRFMHZ' + str(int(self.start_freq_m)))
             time.sleep(5)
             self.stop_freq_m = int(1000 * self.stop_freq)
             self.write_instance('STPFMHZ' + str(int(self.stop_freq_m)))
             time.sleep(5)
+
+            # delay 1.5sec
+            if self.ch_selector == 'A':
+                self.instance.write('CHANNEL1')  # refer to A
+            else:
+                self.instance.write('CHANNEL0')  # refer to B
+            time.sleep(1)
+
+            # ide kell meg input valasztas +/- GND as AC coupling
+            # ide kell meg AC coupling beallitas
+            self.instance.write('PINPUT1')  # pos inp input
+            time.sleep(1)
+            self.instance.write('MINPUT0')  # neg imp gnd
+            time.sleep(1)
+            self.instance.write('COUPLE1')  # AC coupling
+            time.sleep(1)
+
+            self.write_instance('SENS' + str(self.ch_selector) + '0')  # manual sens
+            time.sleep(1)
+
+            self.instance.write('YSCUPDB' + str(-10))
+            time.sleep(2)
+            self.instance.write('YSCLOWDB' + str(-110))
+            time.sleep(2)
+
 
         except CommunicationError:
             #current_app.set_instrument_state(slug="fft_frequency_corr", state=-1)
@@ -257,29 +216,31 @@ class EquipmentFftFrequencyCorr(Equipment):
 
             self.instance.timeout=20000
 
-            self.write_instance('DEL 2')  # only eoi used
-
-            self.delay_non_blocking(10 + 15, "PREPARE")
+            self.delay_non_blocking(15 + 10, "PREPARE")
+            self.write_instance('DEL 0')  # cr+lf+eoi (1-LF) delimiter can be use
+            time.sleep(2)
             # 15 sec delay
             if parameters['avg_mode_f'] == 'SUM':
-                self.instance.write('AVGSUM')
+                self.write_instance('AVGSUM')
                 time.sleep(2.5)
-                self.instance.write('AVGNO' + avg_no)
+                self.write_instance('AVGNO' + avg_no)
                 time.sleep(2.5)
                 time.sleep(2.5)
             else:
-                self.instance.write('AVGEXP')
+                self.write_instance('AVGEXP')
                 time.sleep(2.5)
-                self.instance.write('AVGNO' + avg_no)
+                self.write_instance('AVGNO' + avg_no)
                 time.sleep(2.5)
-                self.instance.write('AVGLIMIT' + avg_no)
+                self.write_instance('AVGLIMIT' + avg_no)
                 time.sleep(2.5)
 
-            self.instance.write('AVGREJEC0')
+            self.write_instance('AVGREJEC0')  # ez itt micsoda?
             time.sleep(2.5)
-            self.instance.write('AVGOVLMX')
+            self.write_instance('AVGOVLMX')  # ez itt micsoda?
             time.sleep(2.5)
-            self.instance.write('START')
+            self.write_instance('START')  # itt inditjuk az atlagolast
+            time.sleep(2.5)
+            self.instance.write('START')  # itt inditjuk az atlagolast
             time.sleep(2.5)
 
             try:
