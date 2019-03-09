@@ -1,4 +1,6 @@
 import { LitElement, html, css } from 'lit-element';
+import '@polymer/paper-dialog/paper-dialog.js'
+import '@polymer/paper-button/paper-button.js'
 
 class FmeterSystemClockElement extends LitElement {
   static get properties() {
@@ -41,42 +43,25 @@ class FmeterSystemClockElement extends LitElement {
             }
             
             .title {
-                color: #050457;
                 font-family: 'font-dotmatrix';
                 font-size: 45px;
             }
-       
             
-            /*modal*/
-            .modal-window {
-              position: fixed;
-              background-color: rgba(0, 0, 0, 0.7);
-              top: 0;
-              right: 0;
-              bottom: 0;
-              left: 0;
-              z-index: 999;
-              /*transition: all 0.3s;*/
+            .pd-10 {
+                padding: 10px;
             }
-
-            .modal-window > div {
-              width: 650px;
-              position: absolute;
-              top: 50%;
-              left: 50%;
-              -webkit-transform: translate(-50%, -50%);
-                      transform: translate(-50%, -50%);
-              padding: 2em;
-              background: #ffffff;
-              color: #333333;
+            
+            #modal {
+                border-radius: 7px;
             }
-
-            .modal-close {
-              color: #aaa;
-              cursor: pointer;
+            
+            .sgx-blue {
+                color: #050457;
             }
-            .modal-close:hover {
-              color: #000;
+            
+            .small-text {
+                text-transform: uppercase;
+                font-weight: 300;
             }
     `;
   }
@@ -87,30 +72,26 @@ class FmeterSystemClockElement extends LitElement {
               <div class="date">${this.date}</div>
               <div>${this.time}</div>
           </div>
-
-          ${this.modalVisible ? html`
-          <div id="open-modal" class="modal-window">
+          
+            <paper-dialog id="modal" modal class="pd-10">
+              <h1>
+                <span class="title sgx-blue">FMeter</span>
+                <small class="small-text">automatikus mérésvezérlő szoftver</small>
+              </h1>
               <div>
-                <h1><span class="title">FMeter</span><small>automatikus mérésvezérlő szoftver</small></h1>
-
-                <div>
-                    <p><strong>Verzió: </strong>${this.version}</p>
-                    <p><strong>Utolsó frissítés: </strong>${this.updatedOn}</p>
-                    
-                </div>
-                
-                <div @click="${this.toggleModal}">
-                  <h3 class="modal-close">BEZÁRÁS</h3>
-                <div>
+                <p><strong>Verzió: </strong>${this.version}</p>
+                <p><strong>Utolsó frissítés: </strong>${this.updatedOn}</p>
               </div>
-          </div>`
-          :html``}
-        
+                
+              <div class="buttons">
+                <paper-button class="sgx-blue" dialog-confirm autofocus>bezárás</paper-button>
+              </div>
+            </paper-dialog>
     `;
   }
 
   toggleModal() {
-    this.modalVisible = !this.modalVisible;
+    this.shadowRoot.getElementById('modal').open();
   }
 }
 

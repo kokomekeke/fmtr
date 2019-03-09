@@ -1,0 +1,241 @@
+/**
+ @license
+ Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
+ This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
+ The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
+ The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
+ Code distributed by Google as part of the polymer project is also
+ subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
+ **/
+
+import {PolymerElement, html} from '@polymer/polymer';
+import '@polymer/paper-item/paper-item.js';
+import '@polymer/paper-item/paper-icon-item.js'
+import '@polymer/paper-icon-button/paper-icon-button.js'
+import '@polymer/paper-dialog/paper-dialog.js'
+import '@polymer/paper-item/paper-item-body.js';
+import '@polymer/iron-icon/iron-icon.js';
+
+import './fmeter-icons.js';
+import {sharedStyles} from "./fmeter-shared-styles";
+
+
+class FmeterQueueWidget extends PolymerElement {
+    static get properties() {
+        return {
+            queueId: {
+                type: Number
+            },
+            runningJob: {
+                type: Object,
+                value: null
+            },
+            pendingJobs: {
+                type: Array
+            },
+            dialogMessage: {
+                type: String
+            }
+        };
+    }
+
+    connectedCallback() {
+        this.initSocketConnection();
+    }
+
+    static get template() {
+        return html`
+         ${sharedStyles}
+         <style>
+            .spinner {
+                -webkit-animation-name: spin;
+                -webkit-animation-duration: 4000ms;
+                -webkit-animation-iteration-count: infinite;
+                -webkit-animation-timing-function: linear;
+                -moz-animation-name: spin;
+                -moz-animation-duration: 4000ms;
+                -moz-animation-iteration-count: infinite;
+                -moz-animation-timing-function: linear;
+                -ms-animation-name: spin;
+                -ms-animation-duration: 4000ms;
+                -ms-animation-iteration-count: infinite;
+                -ms-animation-timing-function: linear;
+
+                animation-name: spin;
+                animation-duration: 4000ms;
+                animation-iteration-count: infinite;
+                animation-timing-function: linear;
+            }
+
+            @-moz-keyframes spin {
+                from {
+                    -moz-transform: rotate(0deg);
+                }
+                to {
+                    -moz-transform: rotate(360deg);
+                }
+            }
+
+            @-webkit-keyframes spin {
+                from {
+                    -webkit-transform: rotate(0deg);
+                }
+                to {
+                    -webkit-transform: rotate(360deg);
+                }
+            }
+
+            @keyframes spin {
+                from {
+                    transform: rotate(0deg);
+                }
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+            .pending-color {
+                color: #00b0ff;
+            }
+
+            .running-color {
+                color: #5cb85c;
+            }
+
+            .flat-table {
+                width: 100%;
+                margin-bottom: 0px;
+                border-collapse:collapse;
+                border: none;
+                        border-radius: 3px;
+                       -webkit-border-radius: 3px;
+                       -moz-border-radius: 3px;
+            }
+            .flat-table td {
+                box-shadow: inset 0 -1px rgba(0,0,0,0.25),
+                            inset 0 1px rgba(0,0,0,0.25);
+            }
+            .flat-table th {
+                border-top: 0;
+                font-weight: normal;
+                -webkit-font-smoothing: antialiased;
+                color: #050505;
+                text-shadow: 0 0 1px rgba(0,0,0,0.1);
+                font-size: 12px;
+            }
+            .flat-table td {
+                color: #000000;
+                padding: 0.7em 1em 0.7em 1.15em;
+                font-size: 11px;
+            }
+            .flat-table tr {
+                -webkit-transition: background 0.3s, box-shadow 0.3s;
+                -moz-transition: background 0.3s, box-shadow 0.3s;
+                transition: background 0.3s, box-shadow 0.3s;
+            }
+
+            .stp-btn {
+                padding: 2px;
+                font-size: 12px;
+            }
+        </style>
+         <div>
+            <div class="queue-widget slim-card">
+                <div class="card-header">Mérési sor <small>[[queueId]]</small></div>
+                <table class="flat-table flat-table-1">
+                    <thead>
+                    <th>Eszköz</th>
+                    <th>Mérés</th>
+                    <th>Típus</th>
+                    <th>Státusz</th>
+                    <th>Indító</th>
+                    <th style="width: 75px;"><!--Leallitas--></th>
+                    </thead>
+                    <tbody>
+
+                          <tr hidden="{{!runningJob}}">
+                            <td>[[runningJob.equipment_name]]</td>
+                            <td>[[runningJob.measure_name]]</td>
+                            <td>
+                                <iron-icon icon="fmeter-icons:[[_computeRunType(runningJob)]]"></iron-icon>
+                            </td>
+                            <td>
+                                <iron-icon class="spinner running-color" icon="fmeter-icons:settings"></iron-icon>
+                            </td>
+                            <td>[[runningJob.schedule.creator.username]]</td>
+                            <td>
+                                <paper-button on-tap="handleJobKill" id="[[runningJob.schedule_id]]" class="stp-btn">
+                                    Leállít
+                                </paper-button>
+                            </td>
+                        </tr>
+
+                     <template is="dom-repeat" items="[[pendingJobs]]" as="job">
+                          <tr>
+                            <td>[[job.equipment_name]]</td>
+                            <td>[[job.measure_name]]</td>
+                            <td>
+                                <iron-icon icon="fmeter-icons:[[_computeRunType(job)]]"></iron-icon>
+                            </td>
+                            <td>
+                                <span class="pending-color">
+                                    <iron-icon icon="fmeter-icons:hourglass-empty"></iron-icon>
+                                </span>
+                            </td>
+                            <td>[[job.schedule.creator.username]]</td>
+                            <td>
+                                <paper-button on-tap="handleJobKill" id="[[job.schedule_id]]" class="stp-btn">
+                                    Leállít
+                                </paper-button>
+                            </td>
+                        </tr>
+                    </template>
+                    </tbody>
+                </table>
+            </div>
+            <paper-dialog id="modal" modal>
+              <h3>[[dialogMessage]]</h3>
+              <div class="buttons">
+                <paper-button class="bg-red" raised dialog-confirm autofocus>bezárás</paper-button>
+              </div>
+            </paper-dialog>
+        </div>
+    `;
+    }
+
+    initSocketConnection() {
+        const queueId = this.get('queueId');
+
+        window.socketIO.on(`process_queue_${queueId}`, (data) => {
+
+            if (data.running_job !== undefined) {
+                this.set('runningJob', data.running_job);
+            }
+
+            if (data.queue !== undefined) {
+                this.set('pendingJobs', data.queue);
+            }
+
+        });
+    }
+
+    _computeRunType(job) {
+        if (!job) return "";
+        return job.run_type == 'immediate' ? 'touch-app' : 'watch-later'
+    }
+
+    handleJobKill(event) {
+        const queueId = this.get('queueId');
+        const _this = this;
+
+        $.ajax({
+            type: "POST",
+            url: `/job/kill/${queueId}/${event.target.id}`
+        }).done(function (data) {
+            _this.set('dialogMessage', data.message);
+            _this.$.modal.open();
+        });
+    }
+
+}
+
+customElements.define('fmeter-queue-widget', FmeterQueueWidget);

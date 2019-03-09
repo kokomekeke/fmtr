@@ -1,0 +1,123 @@
+import { PolymerElement, html } from '@polymer/polymer';
+import '@polymer/paper-item/paper-item.js';
+import '@polymer/paper-item/paper-icon-item.js'
+import '@polymer/paper-item/paper-item-body.js';
+import '@polymer/iron-icon/iron-icon.js';
+
+import './fmeter-icons.js';
+import './fmeter-queue-widget.js';
+import { sharedStyles } from "./fmeter-shared-styles";
+
+
+class FmeterHomeView extends PolymerElement {
+
+  static get template() {
+    return html`
+         ${sharedStyles}
+         <style>
+            :host {
+                display: block;
+                @apply --layout-horizontal;
+            }
+
+            .state-box {
+                @apply --layout-horizontal;
+                margin-top: 16px;
+                margin-bottom: 16px;
+                width: 100%
+            }
+
+            .error {
+                 --iron-icon-fill-color: red;
+            }
+
+            .code {
+                 --iron-icon-fill-color: blue;
+            }
+
+            .check-circle {
+                 --iron-icon-fill-color: green;
+            }
+            
+            .flex-stretch {
+                @apply --layout-flex;
+            }
+            
+            .flex-3 {
+              @apply --layout-flex-3;
+            }
+            
+            .flex-5 {
+              @apply --layout-flex-5;
+            }
+        </style>
+        <div class="state-box">
+            <div class="flex-3 slim-card">
+                <h3 class="card-header">Eszözök</h3>
+                <template role="listbox" id="equipment-info-list" is="dom-repeat" items="[[devices]]" as="device">
+                      <paper-icon-item disabled>
+                        <iron-icon class$="[[_computeStatusIcon(device.state)]]"
+                                   icon="fmeter-icons:[[_computeStatusIcon(device.state)]]" slot="item-icon"></iron-icon>
+                        <paper-item-body two-line>
+                          <div>[[device.name]]</div>
+                          <div secondary><strong>[[device.type]]: </strong>[[device.address]]</div>
+                        </paper-item-body>
+                      </paper-icon-item>
+                </template>
+            </div>
+            <div class="flex-3 slim-card">
+                <h3 class="card-header">Műszerek</h3>
+                <template role="listbox" id="instrument-list" is="dom-repeat" items="[[instruments]]" as="instrument">
+                    <paper-icon-item disabled>
+                      <iron-icon class$="[[_computeStatusIcon(instrument.state)]]"
+                                 icon="fmeter-icons:[[_computeStatusIcon(instrument.state)]]" slot="item-icon"></iron-icon>
+                      <paper-item-body two-line>
+                        <div>[[instrument.name]]</div>
+                        <div secondary><!--<strong>[[instrument.type]]: </strong>-->[[instrument.visa_addr]]</div>
+                      </paper-item-body>
+                    </paper-icon-item>
+                </template>
+            </div>
+            <div class="flex-5">
+                <fmeter-queue-widget
+                    queue-id="1">
+                </fmeter-queue-widget>
+                <fmeter-queue-widget
+                    queue-id="2">
+                </fmeter-queue-widget>
+            </div>
+        </div>
+    `;
+  }
+
+  static get properties() {
+    return {
+        devices: {
+            type: Array
+        },
+        instruments: {
+            type: Array
+        }
+    }
+  }
+
+  constructor() {
+    super();
+    window.addEventListener('is_working', (event) => {
+        this.set('devices', event.detail.devices);
+        this.set('instruments', event.detail.instruments);
+    });
+  }
+
+  _computeStatusIcon(state) {
+      switch(state) {
+          case -1: return 'error';  // Error
+          case 2: return 'code';  // VISA mode
+          case 1: return 'check-circle';  // Everything is fine
+          case 0: return 'help';   // If the state is unknown
+      }
+  }
+
+}
+
+customElements.define('fmeter-home-view', FmeterHomeView);
