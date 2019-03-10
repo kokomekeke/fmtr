@@ -23,7 +23,7 @@ import '@polymer/iron-input/iron-input.js'
         https://www.webcomponents.org/element/@fooloomanzoo/datetime-picker
 */
 
-class FmeterDatetimePickerElement extends PolymerElement {
+class FmeterDatetimePicker extends PolymerElement {
 
   static get template() {
     return html`
@@ -524,4 +524,4 @@ class FmeterDatetimePickerElement extends PolymerElement {
 
 }
 
-customElements.define('fmeter-datetime-picker-element', FmeterDatetimePickerElement);
+customElements.define('fmeter-datetime-picker', FmeterDatetimePicker);

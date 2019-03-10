@@ -2,7 +2,7 @@ import { LitElement, html, css } from 'lit-element';
 import '@polymer/paper-dialog/paper-dialog.js'
 import '@polymer/paper-button/paper-button.js'
 
-class FmeterSystemClockElement extends LitElement {
+class FmeterSystemClock extends LitElement {
   static get properties() {
     return {
       date: { type: String },
@@ -95,4 +95,4 @@ class FmeterSystemClockElement extends LitElement {
   }
 }
 
-customElements.define('fmeter-system-clock-element', FmeterSystemClockElement);
+customElements.define('fmeter-system-clock', FmeterSystemClock);

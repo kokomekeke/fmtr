@@ -21,10 +21,10 @@ import '@polymer/app-storage/app-localstorage/app-localstorage-document.js';
 
 import './fmeter-pagination.js';
 import './fmeter-marker-view.js'
-import './fmeter-datetime-picker-element.js';
+import './components/fmeter-datetime-picker.js';
 
-import './fmeter-icons.js';
-import { sharedStyles } from "./fmeter-shared-styles";
+import './common/icons.js';
+import { sharedStyles } from "./common/shared-styles";
 
 
 

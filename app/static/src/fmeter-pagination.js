@@ -12,8 +12,8 @@ import {PolymerElement, html} from '@polymer/polymer';
 import '@polymer/paper-button/paper-button.js';
 import '@polymer/paper-icon-button/paper-icon-button.js';
 
-import './fmeter-icons.js';
-import {sharedStyles} from "./fmeter-shared-styles";
+import './common/icons.js';
+import { sharedStyles } from "./common/shared-styles";
 
 
 class FmeterPagination extends PolymerElement {

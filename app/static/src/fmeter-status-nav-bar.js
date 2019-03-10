@@ -14,8 +14,8 @@ import '@polymer/paper-icon-button/paper-icon-button.js';
 import '@polymer/iron-ajax/iron-ajax.js'
 import '@polymer/iron-icon/iron-icon.js'
 
-import './fmeter-icons.js';
-import { sharedStyles } from "./fmeter-shared-styles";
+import './common/icons.js';
+import { sharedStyles } from "./common/shared-styles";
 
 
 class FmeterStatusNavBar extends PolymerElement {

@@ -61,8 +61,8 @@
     <script type="text/javascript" src="{{ url_for('static', filename='js/sgx_cwaterfall_reader.js') }}"></script>
     #}
 
-    <script type="module" src="{{ url_for('static', filename='dist/fmeter-logged-in-users-element.js') }}"></script>
-    <script type="module" src="{{ url_for('static', filename='dist/fmeter-system-clock-element.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='dist/fmeter-logged-in-users.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='dist/fmeter-system-clock.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='dist/fmeter-status-nav-bar.js') }}"></script>
 
     {% block head_scripts %}{% endblock %}
@@ -131,16 +131,18 @@
 
 				<div class="col-xs-1">
 					{% if current_user.is_authenticated %}
-						<fmeter-logged-in-users-element loggedInUsers="{{ is_working.logged_in_users }}"></fmeter-logged-in-users-element>
+						<fmeter-logged-in-users
+                            loggedInUsers="{{ is_working.logged_in_users }}">
+                        </fmeter-logged-in-users>
 					{% endif %}
 				</div>
                 <div class="col-xs-2">
-                    <fmeter-system-clock-element
+                    <fmeter-system-clock
                         version="{{ fmeter_info.version }}"
                         updatedOn="{{ fmeter_info.last_update }}"
                         date="{{ system_clock.date }}"
                         time="{{ system_clock.time }}">
-                    </fmeter-system-clock-element>
+                    </fmeter-system-clock>
                 </div>
 
             </div>

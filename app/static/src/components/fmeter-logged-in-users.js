@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit-element';
 
-class FmeterLoggedInUsersElement extends LitElement {
+class FmeterLoggedInUsers extends LitElement {
   static get properties() {
     return {
       loggedInUsers: { type: Array }
@@ -110,4 +110,4 @@ class FmeterLoggedInUsersElement extends LitElement {
   }
 }
 
-customElements.define('fmeter-logged-in-users-element', FmeterLoggedInUsersElement);
+customElements.define('fmeter-logged-in-users', FmeterLoggedInUsers);

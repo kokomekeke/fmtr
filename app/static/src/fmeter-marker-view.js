@@ -23,11 +23,11 @@ import '@polymer/paper-item/paper-icon-item.js'
 import '@polymer/paper-item/paper-item-body.js';
 import '@polymer/iron-icon/iron-icon.js';
 
-import './fmeter-icons.js';
 import './fmeter-queue-widget.js';
-import {sharedStyles} from "./fmeter-shared-styles";
 
-import { downloadCanvas } from "./utils";
+import './common/icons.js';
+import { sharedStyles } from "./common/shared-styles";
+import { downloadCanvas } from "./common/utils";
 
 class FmeterMarkerView extends PolymerElement {
 
