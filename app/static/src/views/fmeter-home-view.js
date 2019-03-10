@@ -4,7 +4,7 @@ import '@polymer/paper-item/paper-icon-item.js'
 import '@polymer/paper-item/paper-item-body.js';
 import '@polymer/iron-icon/iron-icon.js';
 
-import '../fmeter-queue-widget.js';
+import '../components/fmeter-queue-widget.js';
 
 import '../common/icons.js';
 import { sharedStyles } from "../common/shared-styles";
@@ -86,12 +86,6 @@ class FmeterHomeView extends PolymerElement {
                 <fmeter-queue-widget
                     queue-id="2">
                 </fmeter-queue-widget>
-                
-                <div class="mdc-text-field">
-                  <input type="text" id="my-text-field" class="mdc-text-field__input">
-                  <label class="mdc-floating-label" for="my-text-field">Hint text</label>
-                  <div class="mdc-line-ripple"></div>
-                </div>
                 
             </div>
         </div>

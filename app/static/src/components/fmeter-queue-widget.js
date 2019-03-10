@@ -16,9 +16,9 @@ import '@polymer/paper-dialog/paper-dialog.js'
 import '@polymer/paper-item/paper-item-body.js';
 import '@polymer/iron-icon/iron-icon.js';
 
-import './common/icons.js';
-import { killQueueJob } from './common/api.js'
-import { sharedStyles } from "./common/shared-styles.js";
+import '../common/icons.js';
+import { killQueueJob } from '../common/api.js'
+import { sharedStyles } from "../common/shared-styles.js";
 
 
 class FmeterQueueWidget extends PolymerElement {

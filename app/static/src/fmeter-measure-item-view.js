@@ -8,12 +8,6 @@ Code distributed by Google as part of the polymer project is also
 subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
 */
 
-
-    < link
-rel = "import"
-href = "../bower_components/moment-js/moment-js.html" >
-
-
 import {PolymerElement, html} from '@polymer/polymer';
 import '@polymer/iron-ajax/iron-ajax.js';
 import '@polymer/iron-collapse/iron-collapse.js';
@@ -26,6 +20,7 @@ import '@polymer/paper-dialog/paper-dialog.js';
 import '@polymer/paper-icon-button/paper-icon-button.js';
 import '@polymer/paper-item/paper-icon-item.js';
 import '@polymer/paper-tabs/paper-tabs.js';
+import './components/moment-js.js';
 
 import './fmeter-measure-configuration-view.js';
 /* import './fmeter-measure-results-index-view.js'; */

@@ -19,8 +19,9 @@ import '@polymer/paper-spinner/paper-spinner.js';
 import '@polymer/iron-icon/iron-icon.js';
 import '@polymer/app-storage/app-localstorage/app-localstorage-document.js';
 
+import './fmeter-measure-item-view.js';
 import './fmeter-pagination.js';
-import './fmeter-marker-view.js'
+import './fmeter-marker-view.js';
 import './components/fmeter-datetime-picker.js';
 
 import './common/icons.js';
@@ -125,15 +126,15 @@ class FmeterMeasureIndexView extends PolymerElement {
                     <div class="header-control">
                         <div class="flex" style="position: relative;">
 
-                            <fmeter-datetime-picker-element
+                            <fmeter-datetime-picker
                                 label="Ettől"
                                 date="{{beginTimestamp}}">
-                            </fmeter-datetime-picker-element>
+                            </fmeter-datetime-picker>
 
-                            <fmeter-datetime-picker-element
+                            <fmeter-datetime-picker
                                 label="Eddig"
                                 date="{{endTimestamp}}">
-                            </fmeter-datetime-picker-element>
+                            </fmeter-datetime-picker>
 
                         </div>
                         <div>
