@@ -1,4 +1,4 @@
-<!--
+/*
 @license
 Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
 This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
@@ -6,13 +6,13 @@ The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
 The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
 Code distributed by Google as part of the polymer project is also
 subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
--->
+*/
 
-<link rel="import" href="../bower_components/polymer/polymer-element.html">
-<link rel="import" href="../bower_components/paper-input/paper-input-container.html">
-<link rel="import" href="../bower_components/iron-input/iron-input.html">
+import { PolymerElement, html } from '@polymer/polymer';
+import '@polymer/paper-input/paper-input-container.js'
+import '@polymer/iron-input/iron-input.js'
 
-<!--
+/*
     A miért:
         Bootstrap datetime picker bele injectálja magát a paper-input shadow domjába, és ott nincs meg a
         a bootstrap datetimepicker CSS fajl/Bootstrap ikonok tartalma.
@@ -21,14 +21,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
     TODO: Jobb megoldás? esetleg Polymer nativ megoldas hasznalata?
         Ez a megoldás eléggé hasonlít arra amit most hasznalunk, csak Polymerben megvalósítva:
         https://www.webcomponents.org/element/@fooloomanzoo/datetime-picker
--->
+*/
 
-<dom-module id="fmeter-datetime-picker-element">
+class FmeterDatetimePickerElement extends PolymerElement {
 
-    <script type="text/javascript" src="../node_modules/jquery/dist/jquery.min.js"></script>
-    <script type="text/javascript" src="../js/bootstrap-datetimepicker.min.js"></script>
-
-    <template>
+  static get template() {
+    return html`
+        <script type="text/javascript" src="../node_modules/jquery/dist/jquery.min.js"></script>
+        <script type="text/javascript" src="../js/bootstrap-datetimepicker.min.js"></script>
         <style>
             .dropdown-menu {
               position: absolute;
@@ -96,16 +96,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
             .glyphicon-chevron-left:before {
-              content: "\e079";
+              content: "\\e079";
             }
             .glyphicon-chevron-right:before {
-              content: "\e080";
+              content: "\\e080";
             }
             .glyphicon-chevron-up:before {
-              content: "\e113";
+              content: "\\e113";
             }
             .glyphicon-chevron-down:before {
-              content: "\e114";
+              content: "\\e114";
             }
 
             /*!
@@ -472,64 +472,56 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
               border: 0;
             }
         </style>
-
+        
         <paper-input-container>
             <label slot="label">{{label}}</label>
             <iron-input bind-value="{{date}}" slot="input">
                 <input  id="dt" value="{{value::input}}">
             </iron-input>
         </paper-input-container>
+    `;
+  }
 
-    </template>
-
-    <script>
-        class FmeterDatetimePickerElement extends Polymer.Element {
-            static get is() {
-                return 'fmeter-datetime-picker-element';
+     static get properties() {
+        return {
+            label: {
+                type: String,
+                notify: true
+            },
+            date: {
+                type: String,
+                notify: true,
+                reflectToAttribute: true
             }
+        };
+    }
 
-            static get properties() {
-                return {
-                    label: {
-                        type: String,
-                        notify: true
-                    },
-                    date: {
-                        type: String,
-                        notify: true,
-                        reflectToAttribute: true
-                    }
-                };
+    connectedCallback() {
+        super.connectedCallback();
+
+        $(this.$.dt).datetimepicker({
+            format: 'YYYY-MM-DD HH:mm:ss',
+            sideBySide: true,
+            locale: 'hu'
+            /* Így lehetne ikonokat felülírni és akkor nem kellene behúznia glyphicon fontot.
+                Ezt nem sikerült össze hozni mert svg css contentkent nem mukodott.
+                FIXME: Saját ikonok használata, Glyphicon import helyett.
+            icons: {
+                time: 'glyphicon glyphicon-time',
+                date: 'glyphicon glyphicon-calendar',
+                up: 'glyphicon glyphicon-chevron-up',
+                down: 'glyphicon glyphicon-chevron-down',
+                previous: 'glyphicon glyphicon-backward',
+                next: 'glyphicon glyphicon-chevron-right',
+                today: 'glyphicon glyphicon-screenshot',
+                clear: 'glyphicon glyphicon-trash',
+                close: 'glyphicon glyphicon-remove'
             }
+            */
+        });
 
-            connectedCallback() {
-                super.connectedCallback();
+    }
 
-                $(this.$.dt).datetimepicker({
-                    format: 'YYYY-MM-DD HH:mm:ss',
-                    sideBySide: true,
-                    locale: 'hu'
-                    /* Így lehetne ikonokat felülírni és akkor nem kellene behúznia glyphicon fontot.
-                        Ezt nem sikerült össze hozni mert svg css contentkent nem mukodott.
-                        FIXME: Saját ikonok használata, Glyphicon import helyett.
-                    icons: {
-                        time: 'glyphicon glyphicon-time',
-                        date: 'glyphicon glyphicon-calendar',
-                        up: 'glyphicon glyphicon-chevron-up',
-                        down: 'glyphicon glyphicon-chevron-down',
-                        previous: 'glyphicon glyphicon-backward',
-                        next: 'glyphicon glyphicon-chevron-right',
-                        today: 'glyphicon glyphicon-screenshot',
-                        clear: 'glyphicon glyphicon-trash',
-                        close: 'glyphicon glyphicon-remove'
-                    }
-                    */
-                });
+}
 
-            }
-
-        }
-
-        window.customElements.define(FmeterDatetimePickerElement.is, FmeterDatetimePickerElement);
-    </script>
-</dom-module>
+customElements.define('fmeter-datetime-picker-element', FmeterDatetimePickerElement);

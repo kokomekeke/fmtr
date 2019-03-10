@@ -16,6 +16,7 @@ class FmeterHomeView extends PolymerElement {
          ${sharedStyles}
          <style>
             :host {
+                @import "@material/textfield/mdc-text-field";
                 display: block;
                 @apply --layout-horizontal;
             }
@@ -85,6 +86,13 @@ class FmeterHomeView extends PolymerElement {
                 <fmeter-queue-widget
                     queue-id="2">
                 </fmeter-queue-widget>
+                
+                <div class="mdc-text-field">
+                  <input type="text" id="my-text-field" class="mdc-text-field__input">
+                  <label class="mdc-floating-label" for="my-text-field">Hint text</label>
+                  <div class="mdc-line-ripple"></div>
+                </div>
+                
             </div>
         </div>
     `;
@@ -109,7 +117,7 @@ class FmeterHomeView extends PolymerElement {
     });
   }
 
-  _computeStatusIcon(state) {
+    _computeStatusIcon(state) {
       switch(state) {
           case -1: return 'error';  // Error
           case 2: return 'code';  // VISA mode

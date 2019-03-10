@@ -8,7 +8,7 @@
  subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
  **/
 
-import {PolymerElement, html} from '@polymer/polymer';
+import { PolymerElement, html } from '@polymer/polymer';
 import '@polymer/paper-item/paper-item.js';
 import '@polymer/paper-item/paper-icon-item.js'
 import '@polymer/paper-icon-button/paper-icon-button.js'
@@ -17,6 +17,7 @@ import '@polymer/paper-item/paper-item-body.js';
 import '@polymer/iron-icon/iron-icon.js';
 
 import './fmeter-icons.js';
+import { killQueueJob } from './api.js'
 import {sharedStyles} from "./fmeter-shared-styles";
 
 
@@ -225,15 +226,20 @@ class FmeterQueueWidget extends PolymerElement {
 
     handleJobKill(event) {
         const queueId = this.get('queueId');
-        const _this = this;
+        const scheduleId = event.target.id;
 
-        $.ajax({
-            type: "POST",
-            url: `/job/kill/${queueId}/${event.target.id}`
-        }).done(function (data) {
-            _this.set('dialogMessage', data.message);
-            _this.$.modal.open();
+
+        killQueueJob(queueId, scheduleId).then((response) => {
+
+            this.set('dialogMessage', response.data.message);
+            this.$.modal.open();
+
+        }).catch((error) => {
+
+            console.log(error);
+
         });
+
     }
 
 }

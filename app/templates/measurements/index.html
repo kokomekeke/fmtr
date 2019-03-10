@@ -3,9 +3,11 @@
 
 
 {% block head_scripts %}
-<link rel="import" href="{{ url_for('static', filename='src/fmeter-measure-index-view.html') }}">
-<link rel="import" href="{{ url_for('static', filename='src/fmeter-marker-view.html') }}">
-<link rel="import" href="{{ url_for('static', filename='src/fmeter-queue-widget.html') }}">
+
+<script type="module" src="{{ url_for('static', filename='dist/fmeter-measure-index-view.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='dist/fmeter-marker-view.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='dist/fmeter-queue-widget.js') }}"></script>
+
 <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/' + equipment.slug + '.js') }}"></script>
 <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/measurement_list.js') }}"></script>
 {% endblock %}
