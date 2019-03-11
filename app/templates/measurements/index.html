@@ -1,6 +1,4 @@
-{% from '_helpers.html' import render_pagination with context %}
 {% extends "layout.html" %}
-
 
 {% block head_scripts %}
 
@@ -18,29 +16,29 @@
 
 {% block body %}
 
-<fmeter-status-nav-bar
-    equipment-states="{{ equipment_states }}">
-</fmeter-status-nav-bar>
+    <fmeter-status-nav-bar
+        equipment-states="{{ equipment_states }}">
+    </fmeter-status-nav-bar>
 
-<div id="alerts">
-    {% include 'partials/flashes.html' %}
-</div>
+    <div id="alerts">
+        {% include 'partials/flashes.html' %}
+    </div>
 
 {% if current_user.has_role(role='administrator') or current_user.has_equipment_permission(equipment_id=equipment.id) %}
-<div>
-    {% if not storage %}
-        <div class="form-inline pull-right">
-            <div class="form-group text-right">
-                <a href="{{ url_for('measurements.measurements.main_create_measurement', equipment_slug=equipment.slug) }}"
-                   class="sgx-btn sgx-btn-blue"
-                   target="_blank">Új mérés</a>
+    <div>
+        {% if not storage %}
+            <div class="form-inline pull-right">
+                <div class="form-group text-right">
+                    <a href="{{ url_for('measurements.measurements.main_create_measurement', equipment_slug=equipment.slug) }}"
+                       class="sgx-btn sgx-btn-blue"
+                       target="_blank">Új mérés</a>
+                </div>
             </div>
-        </div>
-    {% endif %}
-    <h3 class="measure-title">
-        {{ equipment.name }}
-    </h3>
-</div>
+        {% endif %}
+        <h3 class="measure-title">
+            {{ equipment.name }}
+        </h3>
+    </div>
 {% endif %}
 
 <div class="fix_measure_index_view_margin">
@@ -61,17 +59,15 @@
             total-count="{{ total_count }}">
 
         <div slot="content">
-            {% if not storage %}
-                <div class="slim-card">
-                    <div class="card-header">Aktuális mérés</div>
-                    <div>
-                        <canvas id="{{ equipment.slug }}_chart" width=500" height="300"></canvas>
-                    </div>
+            <div class="slim-card">
+                <div class="card-header">Aktuális mérés</div>
+                <div>
+                    <canvas id="{{ equipment.slug }}_chart" width=500" height="300"></canvas>
                 </div>
-                <fmeter-queue-widget
-                        queue-id="{{ que_id }}">
-                </fmeter-queue-widget>
-            {% endif %}
+            </div>
+            <fmeter-queue-widget
+                    queue-id="{{ que_id }}">
+            </fmeter-queue-widget>
         </div>
 
     <div slot="well">

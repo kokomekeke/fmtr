@@ -30,8 +30,7 @@ class FmeterHomeView extends PolymerElement {
 
             .error {
                  --iron-icon-fill-color: red;
-            }
-
+            } 
             .code {
                  --iron-icon-fill-color: blue;
             }

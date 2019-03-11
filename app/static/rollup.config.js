@@ -9,6 +9,7 @@ export default {
 			'src/components/fmeter-datetime-picker.js',
 			'src/fmeter-measure-index-view.js',
 			'src/fmeter-marker-view.js',
+			'src/fmeter-chart-view.js',
 			'src/fmeter-measure-configuration-view.js',
 			'src/fmeter-pagination.js',
 			'src/views/fmeter-home-view.js'],

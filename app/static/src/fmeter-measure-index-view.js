@@ -22,6 +22,7 @@ import '@polymer/app-storage/app-localstorage/app-localstorage-document.js';
 import './fmeter-measure-item-view.js';
 import './fmeter-pagination.js';
 import './fmeter-marker-view.js';
+import './components/fmeter-queue-widget.js';
 import './components/fmeter-datetime-picker.js';
 
 import './common/icons.js';
@@ -162,23 +163,23 @@ class FmeterMeasureIndexView extends PolymerElement {
                     </div>
                 </div>
             </div>
-
+            
             <div class="layout horizontal center" hidden="[[loading]]">
-				<paper-input class="flex" value="{{measureSearchText}}">
+                <paper-input class="flex" value="{{measureSearchText}}">
                     <iron-icon icon="fmeter-icons:search" slot="prefix"></iron-icon>
                 </paper-input>
-				
-				<select class="sgx-select" on-change="perPageChange">
-					<template is="dom-repeat" items="[[measurePerPageOptions]]" as="perPageOption">
-						<option value="{{perPageOption}}">{{perPageOption}}</option>
-					</template>
-				</select>
-			</div>
+                
+                <select class="sgx-select" on-change="perPageChange">
+                    <template is="dom-repeat" items="[[measurePerPageOptions]]" as="perPageOption">
+                        <option value="{{perPageOption}}">{{perPageOption}}</option>
+                    </template>
+                </select>
+            </div>
             <div class="layout horizontal center" hidden="[[loading]]">
                 <div>
                     <paper-checkbox id="selectAllCheckbox" checked="{{selectAllMeasure}}">Összes kijelölése
                     </paper-checkbox>
-					<span class="badge sgx-bg selectedMeasureCountDisplay">{{selectedMeasures.length}} / {{measures.length}} / [[totalCount]]</span>
+                    <span class="badge sgx-bg selectedMeasureCountDisplay">{{selectedMeasures.length}} / {{measures.length}} / [[totalCount]]</span>
                 </div>
                 <div class="flex"></div>
                 <fmeter-pagination
@@ -225,6 +226,7 @@ class FmeterMeasureIndexView extends PolymerElement {
                 <!--</template>-->
                 <!--</iron-list>-->
             </div>
+                
         </div>
     `;
   }
@@ -448,7 +450,7 @@ class FmeterMeasureIndexView extends PolymerElement {
                 this.addEventListener('measure-refresh', this.onMeasureRefresh, {passive: true});
 
                 let self = this;
-                socket.on('export_state', function (data) {
+                window.socketIO.on('export_state', function (data) {
                     console.debug('on export-state', data);
                     if (data.finished) {
                         self.set('finishedExportCount', self.get('finishedExportCount') + 1);
