@@ -932,7 +932,7 @@ class ResourceManager(Thread):
                         self.write_with_check('++eot_enable 1')
                         self.write_with_check('++eot_char 10')
 
-                        self.write_with_check('++eos 3')
+                        self.write_with_check('++eos 2') #original 3
                         self.write_with_check('++eoi 1')
 
                         self.write_with_check('++read_tmo_ms 3000')
