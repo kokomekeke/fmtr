@@ -1,12 +1,6 @@
 import { dedupingMixin } from '@polymer/polymer/lib/utils/mixin.js';
 
-
-// Create my namespace, if it doesn't exist
-if (!window.Fmeter) {
-    window.Fmeter = {};
-}
-
-Fmeter.ChartPropertyMixin = dedupingMixin((superClass) => class extends superClass {
+export const ChartPropertyMixin = dedupingMixin((superClass) => class extends superClass {
     static get properties() {
         return {
             type: {

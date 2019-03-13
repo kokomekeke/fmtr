@@ -179,7 +179,9 @@ class FmeterMeasureIndexView extends PolymerElement {
                 <div>
                     <paper-checkbox id="selectAllCheckbox" checked="{{selectAllMeasure}}">Összes kijelölése
                     </paper-checkbox>
-                    <span class="badge sgx-bg selectedMeasureCountDisplay">{{selectedMeasures.length}} / {{measures.length}} / [[totalCount]]</span>
+                    <span class="badge sgx-bg selectedMeasureCountDisplay">
+                        {{selectedMeasures.length}} / {{measures.length}} / [[totalCount]]
+                    </span>
                 </div>
                 <div class="flex"></div>
                 <fmeter-pagination

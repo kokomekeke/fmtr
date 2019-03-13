@@ -18,21 +18,22 @@ import '@polymer/paper-dialog/paper-dialog.js';
 import '@polymer/paper-input/paper-input.js';
 
 import './common/icons.js';
-import {sharedStyles} from "./common/shared-styles";
+import { sharedStyles } from "./common/shared-styles";
 
 import './fmeter-marker-view.js';
-import './fmeter-chart-context-mixin.js';
-import './fmeter-chart-property-mixin.js';
-import './fmeter-chart-resize-mixin.js';
+
+import { ChartContextMixin } from "./fmeter-chart-context-mixin.js";
+import { ChartPropertyMixin } from "./fmeter-chart-property-mixin.js";
+import { ChartResizeMixin } from "./fmeter-chart-resize-mixin.js";
 
 
-class FmeterChartView extends window.Fmeter.ChartContextMixin(
-    window.Fmeter.ChartPropertyMixin(
-        window.Fmeter.ChartResizeMixin(
+class FmeterChartView extends ChartContextMixin(
+    ChartPropertyMixin(
+        ChartResizeMixin(
             mixinBehaviors([IronResizableBehavior], PolymerElement)
         )
-    )
-) {
+    ))
+{
 
     static get template() {
         return html`
@@ -135,6 +136,7 @@ class FmeterChartView extends window.Fmeter.ChartContextMixin(
         super.connectedCallback();
         visualization.changeOptions(this.options, this);
         // this.$.markers.observePoints(points);
+        alert("hello")
     }
 
     observeMarkers(frame, points) {
