@@ -1,5 +1,6 @@
 import logging
 import os
+import serial.tools.list_ports
 
 
 class Config(object):
@@ -45,7 +46,17 @@ class Config(object):
     ETH_GPIB2_PORT = '1234'
     ETH_GPIB1_PORT = '1234'
     ETH_GPIB1_RESOURCES=[ 6, 8] #from the point of status request, put here the eq id
-    USB_GPIB_PORT='ASRL/dev/ttyUSB0'
+    com_ports=serial.tools.list_ports.comports()
+
+    for port, desc, hwid in sorted(com_ports):
+        #print("curr port{}: {} [{}]".format(port, desc, hwid))
+        USB_GPIB_PORT = 'ASRL/dev/ttyUSB0' #set by default
+        if 'USB' in str(port):
+            USB_GPIB_PORT=('ASRL'+str(port)) #get usb-gpib port from os
+
+
+    #print('curr gpib port:'+str(USB_GPIB_PORT))
+
 
 
     RESOURCE_MANAGER = 'eth_gpib'
