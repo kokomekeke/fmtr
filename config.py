@@ -1,5 +1,6 @@
 import logging
 import os
+import serial.tools.list_ports
 
 
 class Config(object):
@@ -38,14 +39,24 @@ class Config(object):
     VISA_BACKEND = '@py'
     SOCKET_HOST = '0.0.0.0'
     LOGGING_LEVEL = logging.DEBUG
-    STORAGE_HOST='10.0.2.3'
+    STORAGE_HOST='172.17.11.18'
     ETH_GPIB2_HOST = '10.0.1.5' #sarga eth-gpib interfesz, ezen van a HP a fahazban
     ETH_GPIB2_RESOURCES=[2, 3] #from the point of status request, put here the eq id
     ETH_GPIB1_HOST = '10.0.1.8' #sarga eth-gpib interfesz, ezen van az FFT a fahazban
     ETH_GPIB2_PORT = '1234'
     ETH_GPIB1_PORT = '1234'
     ETH_GPIB1_RESOURCES=[ 6, 8] #from the point of status request, put here the eq id
-    USB_GPIB_PORT='ASRL/dev/ttyUSB1'
+    com_ports=serial.tools.list_ports.comports()
+
+    for port, desc, hwid in sorted(com_ports):
+        #print("curr port{}: {} [{}]".format(port, desc, hwid))
+        USB_GPIB_PORT = 'ASRL/dev/ttyUSB0' #set by default
+        if 'USB' in str(port):
+            USB_GPIB_PORT=('ASRL'+str(port)) #get usb-gpib port from os
+
+
+    #print('curr gpib port:'+str(USB_GPIB_PORT))
+
 
 
     RESOURCE_MANAGER = 'eth_gpib'
