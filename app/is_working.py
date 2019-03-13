@@ -93,13 +93,13 @@ class IsWorkingDataAccessObject:
                 self.devices.append(dict(slug="storage",
                                          name="STORAGE szerver",
                                          type="IP",
-                                         address=str(config.Config.STORAGE_HOST),
+                                         address=str(config.Config.STORAGE_HOST[workstation_id]),
                                          state=0))
             else:
                 self.devices.append(dict(slug="storage",
                                          name="STORAGE szerver",
                                          type="IP",
-                                         address=str(config.Config.STORAGE_HOST),
+                                         address=str(config.Config.STORAGE_HOST[workstation_id]),
                                          state=0))
 
     @property
