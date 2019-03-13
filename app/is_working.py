@@ -36,7 +36,8 @@ class IsWorkingDataAccessObject:
             Loading equipments from DB
             """
             equipments_query = db_session.query(Equipment).filter_by(
-                workstation_id=workstation_id
+                workstation_id=workstation_id,
+                visible=True
             ).order_by(asc(Equipment.name)).all()
 
             for equipment in equipments_query:
