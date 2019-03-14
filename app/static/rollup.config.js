@@ -2,7 +2,10 @@ import resolve from 'rollup-plugin-node-resolve';
 
 export default {
 	external: [],
-	input: ['src/components/fmeter-system-clock.js',
+	input: ['src/common/icons.js',
+            'src/common/api.js',
+            'src/common/shared-styles.js',
+    		'src/components/fmeter-system-clock.js',
 			'src/components/fmeter-logged-in-users.js',
 			'src/components/fmeter-queue-widget.js',
 			'src/components/fmeter-status-nav-bar.js',

@@ -27,13 +27,14 @@ import { ChartPropertyMixin } from "./fmeter-chart-property-mixin.js";
 import { ChartResizeMixin } from "./fmeter-chart-resize-mixin.js";
 
 
-class FmeterChartView extends ChartContextMixin(
+class FmeterChartView extends 
+ChartContextMixin(
     ChartPropertyMixin(
         ChartResizeMixin(
             mixinBehaviors([IronResizableBehavior], PolymerElement)
         )
-    ))
-{
+    )
+) {
 
     static get template() {
         return html`
@@ -136,7 +137,6 @@ class FmeterChartView extends ChartContextMixin(
         super.connectedCallback();
         visualization.changeOptions(this.options, this);
         // this.$.markers.observePoints(points);
-        alert("hello")
     }
 
     observeMarkers(frame, points) {

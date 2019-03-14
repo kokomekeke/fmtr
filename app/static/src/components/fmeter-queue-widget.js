@@ -41,6 +41,7 @@ class FmeterQueueWidget extends PolymerElement {
     }
 
     connectedCallback() {
+        super.connectedCallback();
         this.initSocketConnection();
     }
 
@@ -103,6 +104,7 @@ class FmeterQueueWidget extends PolymerElement {
             }
 
             .flat-table {
+                background-color: #f8f8f8;
                 width: 100%;
                 margin-bottom: 0px;
                 border-collapse:collapse;
@@ -112,10 +114,11 @@ class FmeterQueueWidget extends PolymerElement {
                        -moz-border-radius: 3px;
             }
             .flat-table td {
-                box-shadow: inset 0 -1px rgba(0,0,0,0.25),
+                box-shadow: inset 0 -1px rgba(255,255,255,0.25),
                             inset 0 1px rgba(0,0,0,0.25);
             }
             .flat-table th {
+                background-color: #ffffff;
                 border-top: 0;
                 font-weight: normal;
                 -webkit-font-smoothing: antialiased;
@@ -141,7 +144,7 @@ class FmeterQueueWidget extends PolymerElement {
         </style>
          <div>
             <div class="queue-widget slim-card">
-                <div class="card-header">Mérési sor <small>[[queueId]]</small></div>
+                <div class="card-header">Mérési sor <small>( [[queueId]] )</small></div>
                 <table class="flat-table flat-table-1">
                     <thead>
                     <th>Eszköz</th>

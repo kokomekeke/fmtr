@@ -1,6 +1,8 @@
 import { dedupingMixin } from '@polymer/polymer/lib/utils/mixin.js';
 
+
 export const ChartContextMixin = dedupingMixin((superClass) => class extends superClass {
+
     _measure(cb) {
         function measure() {
             if (this.offsetHeight) {
@@ -48,4 +50,5 @@ export const ChartContextMixin = dedupingMixin((superClass) => class extends sup
         this.ctx = this.$.canvas.getContext('2d');
         this._queue();
     }
+
 });

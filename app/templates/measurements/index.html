@@ -15,7 +15,6 @@
 
 
 {% block body %}
-
     <fmeter-status-nav-bar
         equipment-states="{{ equipment_states }}">
     </fmeter-status-nav-bar>
@@ -66,7 +65,7 @@
                 </div>
             </div>
             <fmeter-queue-widget
-                    queue-id="{{ que_id }}">
+                queue-id="{{ que_id }}">
             </fmeter-queue-widget>
         </div>
 
@@ -80,6 +79,7 @@
 
 {% block scripts %}
 <script type="text/javascript">
+
         console.debug('loaded from index template script', new Date());
 
         let chart = new {{ handler_name }}('{{ equipment.slug }}', '{{ equipment.slug }}_chart', null, null, socket);
@@ -98,5 +98,4 @@
 
 {% block modals %}
 {% include 'partials/schedule_modal.html' %}
-{% include 'partials/delete_confirm_modal.html' %}
 {% endblock %}
