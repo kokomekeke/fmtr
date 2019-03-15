@@ -19,7 +19,7 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         start_freq = float(parameters['start_f'])
         stop_freq = float(parameters['stop_f'])
-        gpib_addr = str(parameters['gpib_addr_f'])
+        self.gpib_addr=gpib_addr = str(parameters['gpib_addr_f'])
 
         print('curr gpib addr:'+str(gpib_addr))
         mode = (parameters['tracemode_f'])
@@ -28,7 +28,19 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.average_number = (parameters['avg_number_f'])
         self.k_fact = float(parameters['k_factor'])
         self.points_num=float(parameters['no_val_f'])
+        self.miki_addr = str(parameters['gpib_addr_miki_f'])
+        self.adam_addr = str(parameters['ip_addr_adam_f'])
+        self.yaesu_port=str(parameters['port_rotator_f'])
+        self.yaesu_pos = str(parameters['act_pos_f'])
+        self.ant_sel_first= str(parameters['ant_addr_first_f'])
+        self.inst_sel_first = str(parameters['inst_addr_first_f'])
+        self.rot_check = str(parameters['rot_req_f'])
+        self.rot_pos= str(parameters['set_pos_f'])
+        self.ant_addr=str(parameters['ant_addr_f'])
+        self.ant_sel = str(parameters['antenna'])
+
         #print('setted num of points:'+str(self.points_num))
+
 
         resolution = float(parameters['rbw_f'])
         vbw_rbw = str(parameters['rbw_vbw_f'])
@@ -129,6 +141,8 @@ class EquipmentURHBandMeasureHP(Equipment):
         #self.average=':SENS:AVER:COUN '+str(self.average_number)
         #self.write_instance(str(self.average)) #TODO set avg
         self.write_instance(':SENS:AVER:STAT OFF')
+        self.write_instance(':AVER:CLE')
+        self.write_instance(':AVER:COUN '+str(self.average_number))
 
         #self.write_instance('*SRE')
 
@@ -137,7 +151,8 @@ class EquipmentURHBandMeasureHP(Equipment):
         #self.write_instance(':STAT:PRES')
 
         time.sleep(0.1)
-        self.write_instance(':INIT:IMM')
+        self.write_instance(':INIT:CONT OFF')
+        #self.write_instance(':INIT:IMM')
         time.sleep(0.1)
         #self.write_instance('*OPC')
 
@@ -168,6 +183,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         #WAIT till the end of sweep
         aft_srq=time.time()
 
+        self.write_instance(':SENS:AVER:STAT ON')
 
         print('SRQ finished in;'+str(aft_srq-bef_srq))
 
@@ -210,7 +226,7 @@ class EquipmentURHBandMeasureHP(Equipment):
             start_time = time.time()
             #self.write_instance(':SENS:AVER:STAT OFF')
             #self.write_instance(str(self.average))  # TODO set avg
-            #self.write_instance(':SENS:AVER:STAT ON')
+
 
             st_num = float(self.instance.query(':SWE:TIME?'))
             if st_num=='':
@@ -260,6 +276,18 @@ class EquipmentURHBandMeasureHP(Equipment):
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
+            if x==(interval/period)-1:
+                #when the measure finished set back the default cnfg
+                print('hp meas end')
+                '''
+                self.write_instance(':INIT:CONT OFF')
+                time.sleep(1)
+                self.write_instance(':INIT:CONT ON')  # TODO start the cnt scanning
+                self.write_instance(':FREQ:STAR 87 MHz')
+                self.write_instance(':FREQ:STAR 108 MHz')
+                '''
+                self.config({'start_f': 87000000, 'stop_f': 108000000, 'rbw_f': '1000', 'det_f': 'PEAK', 'no_val_f': 401, 'interval': 20, 'period': 10, 'tracemode_f': 'WRIT', 'rbw_vbw_f': '3', 'ref_level_f': '-40', 'inp_att_f': '0', 'sweep_time': 100, 'gpib_addr_f': str(self.gpib_addr), 'k_factor': 0.0, 'ip_addr_adam_f': str(self.adam_addr), 'port_adam_f': None, 'gpib_addr_miki_f': str(self.miki_addr), 'port_rotator_f': str(self.yaesu_port),  'act_pos_f': str(self.yaesu_pos), 'ant_addr_f': str(self.ant_addr), 'ant_addr_first_f': str(self.ant_sel_first), 'antenna': str(self.ant_sel), 'auto_export': False, 'avg_number_f': 1, 'inst_addr_first_f': str(self.inst_sel_first), 'max_limit_f': 140, 'min_limit_f': 40, 'obw': '99.00', 'rot_req_f': str(self.rot_check), 'set_pos_f':str(self.rot_pos)})
+
 
     def calculate_obw(self):
         obw = [None] * self.no_val
