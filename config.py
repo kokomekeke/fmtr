@@ -1,5 +1,6 @@
 import logging
 import os
+import serial.tools.list_ports
 
 
 class Config(object):
@@ -35,16 +36,24 @@ class Config(object):
         'antenna_rotator',
         # 'urh_demodulation',
     ]
+
+    LOGGING_LEVEL = logging.WARNING
+
     VISA_BACKEND = '@py'
     SOCKET_HOST = '0.0.0.0'
-    LOGGING_LEVEL = logging.DEBUG
-    STORAGE_HOST='10.0.2.3'
-    ETH_GPIB2_HOST = '10.0.1.5' #sarga eth-gpib interfesz, ezen van a HP a fahazban
-    ETH_GPIB2_RESOURCES=[2, 3] #from the point of status request, put here the eq id
-    ETH_GPIB1_HOST = '10.0.1.8' #sarga eth-gpib interfesz, ezen van az FFT a fahazban
+    STORAGE_HOST = ['10.0.2.3', '10.0.2.3', '172.17.11.18']  # first elem not used due our id ordering
+    ETH_GPIB2_HOST = '10.0.1.5'  # sarga eth-gpib interfesz, ezen van a HP a fahazban
+    ETH_GPIB2_RESOURCES=[2, 3]  # from the point of status request, put here the eq id
+    ETH_GPIB1_HOST = '10.0.1.8'  # sarga eth-gpib interfesz, ezen van az FFT a fahazban
     ETH_GPIB2_PORT = '1234'
     ETH_GPIB1_PORT = '1234'
-    ETH_GPIB1_RESOURCES=[ 6, 8] #from the point of status request, put here the eq id
+    ETH_GPIB1_RESOURCES = [6, 8]  # from the point of status request, put here the eq id
+    com_ports = serial.tools.list_ports.comports()
+
+    for port, desc, hwid in sorted(com_ports):
+        USB_GPIB_PORT = 'ASRL/dev/ttyUSB0'  # set by default
+        if 'USB' in str(port):
+            USB_GPIB_PORT = ('ASRL'+str(port))  # get usb-gpib port from os
 
     RESOURCE_MANAGER = 'eth_gpib'
 
@@ -96,8 +105,6 @@ class Config(object):
 
     # Meresi sor torlodast meghatarozo kuszobe
     MEASURE_QUEUE_OVERFLOW = 20
-
-    LOGGING_LEVEL = logging.WARNING
 
     # FIXME: Egyes funkciók duplikálva indulnak el
     USE_RELOADER = False
@@ -160,6 +167,8 @@ class DeploymentConfig(Config):
     EXPORT_FOLDER = '/mnt/Data/fmeter_exports'
     # RAID HDD mnt könyvtár ahova a logok kerülnek.
     LOG_FOLDER = '/mnt/Data/fmeter_logs'
+    LOGGING_LEVEL = logging.WARNING
+
     # Hangjelzések kiadása, ha igaz
     ALERTS = True
 
@@ -175,11 +184,11 @@ class ProductionConfig(Config):
     RESOURCE_MANAGER = 'eth_gpib'
     VISA_BACKEND = '@py'
 
-
     # RAID HDD mnt konyvtár ahová az exportok kerülnek.
     EXPORT_FOLDER = '/mnt/Data/fmeter_exports'
     # RAID HDD mnt könyvtár ahova a logok kerülnek.
     LOG_FOLDER = '/mnt/Data/fmeter_logs'
+    LOGGING_LEVEL = logging.WARNING
 
     # Hangjelzések kiadása, ha igaz
     ALERTS = True

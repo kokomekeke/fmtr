@@ -36,7 +36,8 @@ class IsWorkingDataAccessObject:
             Loading equipments from DB
             """
             equipments_query = db_session.query(Equipment).filter_by(
-                workstation_id=workstation_id
+                workstation_id=workstation_id,
+                visible=True
             ).order_by(asc(Equipment.name)).all()
 
             for equipment in equipments_query:
@@ -93,13 +94,13 @@ class IsWorkingDataAccessObject:
                 self.devices.append(dict(slug="storage",
                                          name="STORAGE szerver",
                                          type="IP",
-                                         address=str(config.Config.STORAGE_HOST),
+                                         address=str(config.Config.STORAGE_HOST[workstation_id]),
                                          state=0))
             else:
                 self.devices.append(dict(slug="storage",
                                          name="STORAGE szerver",
                                          type="IP",
-                                         address=str(config.Config.STORAGE_HOST),
+                                         address=str(config.Config.STORAGE_HOST[workstation_id]),
                                          state=0))
 
     @property

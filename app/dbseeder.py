@@ -534,6 +534,7 @@ class DbSeeder(Kernel):
         eq_miki.name = 'MIKI 3/5 Antenna választó'
         eq_miki.visa_addr = 'GPIB20::15::INSTR'
         eq_miki.port = None
+        eq_miki.visible = False
         db.session.add(eq_miki)
         db.session.commit()
 
@@ -544,6 +545,7 @@ class DbSeeder(Kernel):
         eq_adam_relay.name = 'PLISCH 6/1 Antenna választó'
         eq_adam_relay.visa_addr = 'TCPIP0::10.0.1.8::5555::SOCKET'
         eq_adam_relay.port = None
+        eq_adam_relay.visible = False
         db.session.add(eq_adam_relay)
         db.session.commit()
 
@@ -577,6 +579,7 @@ class DbSeeder(Kernel):
         eq_urh_hp.workstation_id = ws_tarnok_urh.id
         eq_urh_hp.slug = 'urh_band_measure_hp_tandberg'
         eq_urh_hp.que_id=2
+        eq_urh_hp.visible = False
         eq_urh_hp.name = 'SAT csatorna vizsgálat'
         eq_urh_hp.visa_addr = 'GPIB20::20::INSTR'
         eq_urh_hp.port = None

@@ -108,7 +108,8 @@ class EquipmentFieldStrengthHP(Equipment):
             #self.write_instance('RL ' + self.reference_level)
 
             self.write_instance('AT 10DB')
-            self.write_instance('RL 0DB')
+            time.sleep(2)
+            self.write_instance('RL 10DB')
             time.sleep(2)
 
             #self.write_instance('DET ' + det) TODO
@@ -125,7 +126,7 @@ class EquipmentFieldStrengthHP(Equipment):
             time.sleep(1)
 
             self.write_instance('MEASOFF')
-
+            '''
             time.sleep(0.5)
             #self.write_instance('CONTS')
             self.write_instance('SNGLS')
@@ -136,6 +137,7 @@ class EquipmentFieldStrengthHP(Equipment):
             #self.instance.wait_for_srq()
             aft_srq=time.time()
             print('waiting time for srq:'+str(aft_srq-bef_srq))
+            '''
             #self.write_instance('MKPK HI')
             # input impedance config to 50 OHm
 
@@ -144,7 +146,7 @@ class EquipmentFieldStrengthHP(Equipment):
 
             print('st from cnfg:' + str(self.sweep_time))
             #time.sleep(2*float(self.sweep_time)) #before first cycle required to waiting for one clear trace
-
+            '''
             self.write_instance('MKPK HI')
             time.sleep(1)
 
@@ -189,6 +191,9 @@ class EquipmentFieldStrengthHP(Equipment):
                 self.attenuator = 0
 
             time.sleep(2)
+            '''
+            self.write_instance('AT 10DB')
+            time.sleep(2)
         
         except (OpenError, CommunicationError):
             #current_app.set_instrument_state(slug="field_strength_hp", state=-1)
@@ -223,7 +228,8 @@ class EquipmentFieldStrengthHP(Equipment):
 
         start_time = time.time()
         index=1
-        for x in range(0, (int(interval / period))):
+
+        for x in range(-1, (int(interval / period))):
 
             cyc_begin_time=time.time()
             try:
@@ -233,7 +239,8 @@ class EquipmentFieldStrengthHP(Equipment):
                 self.write_instance('SNGLS')
                 time.sleep(0.5)
                 self.write_instance('TS')
-                #self.write_instance('TS')
+                time.sleep(0.5)
+                self.write_instance('TS')
                 bef_srq = time.time()
                 time.sleep(1.5*period)
                 #self.instance.wait_for_srq()
@@ -268,36 +275,51 @@ class EquipmentFieldStrengthHP(Equipment):
 
                 result=trac
 
-                measurement=max(result)
-
+                measurement=max(result.split(','))
+                print('max res:'+str(measurement))
+                '''
                 if -10 <= float(measurement) < 10:
-                    self.rl_val = 20
+                    self.reference=self.rl_val = 20
                     # self.write_instance('RL 20DB')
                 if -30 < float(measurement) < -10:
-                    self.rl_val = 0
+                    self.reference=self.rl_val = 0
                     # self.write_instance('RL 0DB')
                 if -50 <= float(measurement) < -30:
-                    self.rl_val = -20
+                    self.reference=self.rl_val = -20
                     # self.write_instance('RL -20DB')
                 if -70 <= float(measurement) < -50:
-                    self.rl_val = -40
+                    self.reference=self.rl_val = -40
                     # self.write_instance('RL -40DB')
                 if float(measurement) < -70:
-                    self.rl_val = -60
+                    self.reference=self.rl_val = -60
                     # self.write_instance('RL -60DB')
-
-                self.write_instance('RL ' + str(self.rl_val) + 'DB')
+                print('set hp to rl:'+str(self.reference))
+                '''
+                #print('set reference to:' +str(int(float(measurement)+10)))
+                self.write_instance('RL ' + str(int(float(measurement)+10)) + 'DB')
                 time.sleep(2)
-                self.write_instance('RL ' + str(self.rl_val) + 'DB')
+                self.write_instance('RL ' + str(int(float(measurement)+10)) + 'DB')
+                self.reference=str(int(float(measurement)+10))
                 time.sleep(2)
                 #single_time_domain_result = trac
 
-                '''
-                act_time = start_time+(period*x)
-                end_time = start_time+(interval)
-    
-                print('time calc:'+str(act_time)+','+str(end_time))
-                '''
+                if float(measurement) >= 0:
+                    #self.write_instance('AT 20DB')
+                    self.attenuator = 20
+                elif float(measurement) >= -10:
+                    #self.write_instance('AT 10DB')
+                    self.attenuator = 10
+                else:
+                    #self.write_instance('AT 0DB')
+                    self.attenuator = 0
+
+                print('set att:'+str(self.attenuator))
+                self.write_instance('AT ' + str(self.attenuator) + 'DB')
+                time.sleep(2)
+                self.write_instance('AT ' + str(self.attenuator) + 'DB')
+                time.sleep(2)
+
+
 
                 act_time=time.time()
                 end_time=start_time+period*index
@@ -306,18 +328,20 @@ class EquipmentFieldStrengthHP(Equipment):
 
                 end_date = datetime.datetime.fromtimestamp(end_time).strftime('%Y-%m-%d %H:%M:%S')
 
-                print('curr esmb meas data hp' + str(measurement))
+                print('curr hp meas data hp' + str(measurement))
 
-                yield dict(
-                        start_time=start_time,
-                        end_time=end_time,
-                        time=act_time,
-                        result=measurement,
-                        time_domain_result=result.strip("\r\n\t").split(','),
-                        attenuator=self.attenuator,
-                        sweep_time=float(self.sweep_time),
-                        reference=self.reference
-                )
+                if x!=-1:
+
+                    yield dict(
+                            start_time=start_time,
+                            end_time=end_time,
+                            time=act_time,
+                            result=measurement,
+                            time_domain_result=result.strip("\r\n\t").split(','),
+                            attenuator=self.attenuator,
+                            sweep_time=float(self.sweep_time),
+                            reference=self.reference
+                    )
             except (OpenError, CommunicationError):
                 #current_app.set_instrument_state(slug="field_strength_hp", state=-1)
                 self.logger.warning('HP-FS, occured error during the communication, no meas data')

@@ -92,9 +92,11 @@ class Equipment(db.Model, ModelJsonable):
     name = db.Column(db.String(255))
     slug = db.Column(db.String(255))
     permissions = relationship('EquipmentRoles', backref='equiment', primaryjoin=id == EquipmentRoles.equipment_id)
-    is_working = db.Column(Boolean(), default=False)
+    is_working = db.Column(db.Boolean(), default=False)
     visa_addr = db.Column(db.String(52))  # TODO: Migrálni a Instrument táblába
     port = db.Column(db.String(20))
+    visible = db.Column(db.Boolean(), default=True)
+
     antennas = relationship(
         "Antenna",
         secondary=equipment_antennas,

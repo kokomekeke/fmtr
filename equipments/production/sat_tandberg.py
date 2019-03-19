@@ -151,7 +151,7 @@ class EquipmentSATTandberg(Equipment):
                     datas[oid[f]]=float(forwarded_data)
 
 
-                #print('dicted in tandberg:'+str((datas)))
+                print('dicted in tandberg:'+str((datas)))
 
                 current_lock=datas['lock_state']
                 if int(current_lock)==2:
