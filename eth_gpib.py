@@ -391,6 +391,7 @@ class ResourceManager(Thread):
                     event_serial_1.clear()
 
                     try:
+                        '''
 
                         print('query on addr:' + str(addr_to_check))
                         rm=visa.ResourceManager(ResourceManager.backend_for_phy)
@@ -406,7 +407,7 @@ class ResourceManager(Thread):
                         act_pos = rot_instance.query('C')
 
                         print('act pos:'+str(act_pos))
-
+                        '''
                         status=1
 
                     except Exception as ex:
