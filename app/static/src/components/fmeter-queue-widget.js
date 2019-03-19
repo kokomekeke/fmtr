@@ -157,8 +157,8 @@ class FmeterQueueWidget extends PolymerElement {
                     <tbody>
 
                           <tr hidden="{{!runningJob}}">
-                            <td>[[runningJob.equipment_name]]</td>
-                            <td>[[runningJob.measure_name]]</td>
+                            <td><strong>[[runningJob.equipment_name]]</strong></td>
+                            <td><strong>[[runningJob.measure_name]]</strong></td>
                             <td>
                                 <iron-icon icon="fmeter-icons:[[_computeRunType(runningJob)]]"></iron-icon>
                             </td>
