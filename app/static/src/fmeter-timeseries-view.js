@@ -1,4 +1,4 @@
-<!--
+/*
 @license
 Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
 This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
@@ -6,30 +6,43 @@ The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
 The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
 Code distributed by Google as part of the polymer project is also
 subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
--->
+*/
 
-<link rel="import" href="../bower_components/polymer/polymer-element.html">
-<link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
-<link rel="import" href="../bower_components/iron-resizable-behavior/iron-resizable-behavior.html">
-<link rel="import" href="../bower_components/paper-checkbox/paper-checkbox.html">
-<link rel="import" href="../bower_components/paper-button/paper-button.html">
-<link rel="import" href="../bower_components/paper-input/paper-input.html">
-<link rel="import" href="../bower_components/paper-progress/paper-progress.html">
+import { PolymerElement, html } from '@polymer/polymer';
+import '@polymer/iron-ajax/iron-ajax.js';
+import '@polymer/paper-checkbox/paper-checkbox.js';
+import '@polymer/paper-input/paper-input.js';
+import '@polymer/paper-button/paper-button.js';
+import '@polymer/paper-progress/paper-progress.js';
+import '@polymer/paper-spinner/paper-spinner.js';
+import '@polymer/iron-icon/iron-icon.js';
 
-<link rel="import" href="fmeter-shared-styles.html">
-<link rel="import" href="fmeter-marker-view.html">
-<link rel="import" href="fmeter-chart-context-mixin.html">
-<link rel="import" href="fmeter-chart-property-mixin.html">
-<link rel="import" href="fmeter-chart-resize-mixin.html">
-<link rel="import" href="fmeter-datetime-picker-element.html">
+import './fmeter-measure-item-view.js';
+import './fmeter-pagination.js';
+import './fmeter-marker-view.js';
+import './components/fmeter-datetime-picker.js';
 
-<script type="text/javascript" src="../js/charts/download_helper.js"></script>
-<script type="text/javascript" src="../node_modules/chart.js/dist/Chart.bundle.js"></script>
-<script type="text/javascript" src="../node_modules/chartjs-plugin-datalabels/dist/chartjs-plugin-datalabels.js"></script>
+import './common/icons.js';
+import { sharedStyles } from "./common/shared-styles";
+import { ChartContextMixin } from "./fmeter-chart-context-mixin";
+import { ChartPropertyMixin } from "./fmeter-chart-property-mixin";
+import { ChartResizeMixin } from "./fmeter-chart-resize-mixin";
+import { mixinBehaviors } from "@polymer/polymer/lib/legacy/class";
+import { IronResizableBehavior } from "@polymer/iron-resizable-behavior";
+import { downloadCanvas } from "./common/utils";
 
-<dom-module id="fmeter-timeseries-view">
-    <template>
-        <style include="fmeter-shared-styles">
+
+class FmeterTimeseriesView extends ChartContextMixin(
+    ChartPropertyMixin(
+        ChartResizeMixin(
+            mixinBehaviors([IronResizableBehavior], PolymerElement)
+        )
+    )
+) {
+  static get template() {
+      return html`
+         ${sharedStyles}
+         <style>
             :host {
                 display: inline-block;
                 position: relative;
@@ -45,13 +58,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 width: 100%;
                 height: 100%;
             }
-
-
-
-
-        </style>
-
-        <iron-ajax
+         </style>
+         
+         <script type="text/javascript" src="../node_modules/chart.js/dist/Chart.bundle.js"></script>
+         <script type="text/javascript" src="../node_modules/chartjs-plugin-datalabels/dist/chartjs-plugin-datalabels.js"></script>
+         
+         <iron-ajax
                 id="timeseriesAjax"
                 method="POST"
                 handle-as="json"
@@ -89,14 +101,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     <label hidden="[[!loading]]">Mérések betöltése ...</label>
                 </div>
                 <div class="card">
-                    <fmeter-datetime-picker-element
+                    <fmeter-datetime-picker
                             label="Ettől"
                             date="{{timeseriesParams.begin}}">
-                    </fmeter-datetime-picker-element>
-                    <fmeter-datetime-picker-element
+                    </fmeter-datetime-picker>
+                    <fmeter-datetime-picker
                             label="Eddig"
                             date="{{timeseriesParams.end}}">
-                    </fmeter-datetime-picker-element>
+                    </fmeter-datetime-picker>
 
 
 
@@ -106,26 +118,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             </div>
 
         </div>
+    `;
+  }
 
-
-    </template>
-
-    <script>
-
-        class FmeterTimeseriesView extends window.Fmeter.ChartContextMixin(
-            window.Fmeter.ChartPropertyMixin(
-                window.Fmeter.ChartResizeMixin(
-                    Polymer.mixinBehaviors([
-                        window.Polymer.IronResizableBehavior
-                    ], Polymer.Element)
-                )
-            )
-        ) {
-            static get is() {
-                return 'fmeter-timeseries-view';
-            }
-
-            static get properties() {
+  static get properties() {
                 return {
                     measureId: {
                         type: String,
@@ -260,10 +256,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 console.debug("Canvas saved as " + filename);
             }
 
+}
 
-        }
-
-        window.customElements.define(FmeterTimeseriesView.is, FmeterTimeseriesView);
-
-    </script>
-</dom-module>
+customElements.define('fmeter-timeseries-view', FmeterTimeseriesView);

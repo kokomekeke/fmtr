@@ -5,17 +5,20 @@ export default {
 	input: ['src/common/icons.js',
             'src/common/api.js',
             'src/common/shared-styles.js',
+
     		'src/components/fmeter-system-clock.js',
 			'src/components/fmeter-logged-in-users.js',
 			'src/components/fmeter-queue-widget.js',
 			'src/components/fmeter-status-nav-bar.js',
 			'src/components/fmeter-datetime-picker.js',
+
 			'src/fmeter-measure-index-view.js',
 			'src/fmeter-measure-detail-view.js',
 			'src/fmeter-marker-view.js',
 			'src/fmeter-chart-view.js',
 			'src/fmeter-measure-configuration-view.js',
 			'src/fmeter-pagination.js',
+			'src/fmeter-timeseries-view.js',
 			'src/views/fmeter-home-view.js'],
 	output: {
 		dir: 'dist',
