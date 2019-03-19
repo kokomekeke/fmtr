@@ -68,15 +68,16 @@ ChartContextMixin(
         </iron-ajax>
 
         <div class="slim-card">
+            <div class="pd-10">
+                <fmeter-marker-view id="markers"
+                        canvas-id="canvas"
+                        slug="[[slug]]"
+                        measure-result-id="[[frame.id]]"
+                        points="[[points]]">
+                </fmeter-marker-view>
 
-            <fmeter-marker-view id="markers"
-                                canvas-id="canvas"
-                                slug="[[slug]]"
-                                measure-result-id="[[frame.id]]"
-                                points="[[points]]"></fmeter-marker-view>
-
-            <canvas id="canvas"></canvas>
-
+                <canvas id="canvas"></canvas>
+            </div>
         </div>
     `;
     }

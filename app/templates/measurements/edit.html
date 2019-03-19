@@ -2,9 +2,9 @@
 
 
 {% block head_scripts %}
-<link rel="import" href="{{ url_for('static', filename='src/fmeter-marker-view.html') }}">
+<script type="module" src="{{ url_for('static', filename='dist/fmeter-marker-view.js') }}"></script>
 <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/' + equipment.slug + '.js') }}"></script>
-<link rel="import" href="{{ url_for('static', filename='src/fmeter-queue-widget.html') }}">
+<script type="module" src="{{ url_for('static', filename='dist/fmeter-queue-widget.js') }}"></script>
 {% endblock %}
 
 {% block title %} {% if measure.id %} {{ measure.name  }} {% else %} {{ equipment.name }} {% endif %} {% endblock %}
@@ -78,8 +78,11 @@
                 {% include 'partials/measurements/edit/base_properties.html' %}
                 {% endwith %}
 
-                <div class="slim-card pd-10 measurement-filters">
-                    <div id="dashboard" class="row">
+                <div class="slim-card measurement-filters">
+                    <div class="card-header">
+                        Paraméterek
+                    </div>
+                    <div id="dashboard" class="row pd-10">
                         {% include 'measurements/' + equipment.slug + '/dashboard.html' ignore missing %}
                     </div>
                 </div>
