@@ -1293,5 +1293,17 @@ export const sharedStyles = html`
                 border-radius: 9px;
                 padding: 9px;
             }
+            
+            .flex-grow-5 {
+                flex-grow: 5
+            }
+            
+            .flex-grow-6 {
+                flex-grow: 6
+            }
+            
+            .flex-grow-7 {
+                flex-grow: 5
+            }
     </style>
 `;

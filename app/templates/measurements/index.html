@@ -23,22 +23,33 @@
         {% include 'partials/flashes.html' %}
     </div>
 
-{% if current_user.has_role(role='administrator') or current_user.has_equipment_permission(equipment_id=equipment.id) %}
+
     <div>
-        {% if not storage %}
-            <div class="form-inline pull-right">
-                <div class="form-group text-right">
-                    <a href="{{ url_for('measurements.measurements.main_create_measurement', equipment_slug=equipment.slug) }}"
-                       class="sgx-btn sgx-btn-blue"
-                       target="_blank">Új mérés</a>
+
+        {% if current_user.has_role(role='administrator') or current_user.has_equipment_permission(equipment_id=equipment.id) %}
+            {% if not storage %}
+
+                <div class="form-inline pull-right">
+                    <div class="form-group text-right">
+                        
+                        <a href="{{ url_for('measurements.measurements.main_create_measurement', equipment_slug=equipment.slug) }}"
+                           class="sgx-btn sgx-btn-blue"
+                           target="_blank">
+                            Új mérés
+                        </a>
+
+                    </div>
                 </div>
-            </div>
+
+            {% endif %}
         {% endif %}
+
         <h3 class="measure-title">
             {{ equipment.name }}
         </h3>
+
     </div>
-{% endif %}
+
 
 <div class="fix_measure_index_view_margin">
     <fmeter-measure-index-view
@@ -58,19 +69,21 @@
             total-count="{{ total_count }}">
 
         <div slot="content">
+
             <div class="slim-card">
                 <div class="card-header">Aktuális mérés</div>
                 <div>
-                    <canvas id="{{ equipment.slug }}_chart" width=500" height="300"></canvas>
+                    <canvas id="{{ equipment.slug }}_chart"
+                            width="500"
+                            height="300">
+                    </canvas>
                 </div>
             </div>
             <fmeter-queue-widget
                 queue-id="{{ que_id }}">
             </fmeter-queue-widget>
-        </div>
 
-    <div slot="well">
-    </div>
+        </div>
 
     </fmeter-measure-index-view>
 </div>

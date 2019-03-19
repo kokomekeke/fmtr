@@ -34,7 +34,8 @@ export const ChartResizeMixin = dedupingMixin((superClass) => class extends supe
 
     ready() {
         super.ready();
-        this.addEventListener('iron-resize', this._onIronResize)
+        this.addEventListener('iron-resize', this._onIronResize);
+        this._queue();
     }
 
     // If an iron-resizer changes our size and notifies us

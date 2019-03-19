@@ -23,7 +23,7 @@ import '@polymer/paper-tabs/paper-tabs.js';
 import './components/moment-js.js';
 
 import './fmeter-measure-configuration-view.js';
-/* import './fmeter-measure-results-index-view.js'; */
+import './fmeter-measure-result-index-view.js';
 
 import './common/icons.js';
 import './fmeter-pagination.js';

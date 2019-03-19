@@ -11,6 +11,7 @@ export default {
 			'src/components/fmeter-status-nav-bar.js',
 			'src/components/fmeter-datetime-picker.js',
 			'src/fmeter-measure-index-view.js',
+			'src/fmeter-measure-detail-view.js',
 			'src/fmeter-marker-view.js',
 			'src/fmeter-chart-view.js',
 			'src/fmeter-measure-configuration-view.js',

@@ -82,8 +82,9 @@ class FmeterMeasureIndexView extends PolymerElement {
 
             .content {
                 margin: 16px;
-                min-width: 50%;
+                width: 600px;
             }
+           
         </style>
         
         
@@ -114,9 +115,11 @@ class FmeterMeasureIndexView extends PolymerElement {
         </iron-ajax>
         
         <div class="layout horizontal">
-            <div class="flex content" hidden="[[storage]]">
+        
+            <div class="content">
                 <slot name="content"></slot>
             </div>
+            
             <div class="flex">
                 <div hidden="[[!measures.length]]" class="layout vertical">
                     <div class="layout vertical">
