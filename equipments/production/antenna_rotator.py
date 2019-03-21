@@ -50,7 +50,7 @@ class EquipmentAntennaROTATOR(Equipment):
 
         # print(instance.write("M320"))
 
-        self.write_instance('X2')
+        self.write_instance('X4') #set speed to max
 
         self.write_instance('M' + str(pos_format))
 
