@@ -25,6 +25,14 @@ class EquipmentURHBandMeasureHP(Equipment):
         mode = (parameters['tracemode_f'])
         inp_att = str(parameters['inp_att_f'])
         rot_req = (parameters['rot_req_f'])
+
+        try:
+            miki_req = (parameters['miki_req_f'])
+        except Exception as ex:
+            self.logger.info('No arguments:'+str(ex))
+            miki_req=True
+
+
         self.average_number = (parameters['avg_number_f'])
         self.k_fact = float(parameters['k_factor'])
         self.points_num=float(parameters['no_val_f'])
@@ -47,12 +55,15 @@ class EquipmentURHBandMeasureHP(Equipment):
         reference_level = str(parameters['ref_level_f'])
         det = str(parameters['det_f'])
 
+        #TODO mgirate to free use rot_req and and miki_req
         if rot_req==True:
             rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
             rotator_module.config(parameters)
 
-        miki_module = miki_selector.EquipmentMikiSELECTOR() #TODO need addr
-        miki_module.config(parameters)
+        if miki_req==True:
+            print('miki req:'+str(miki_req))
+            miki_module = miki_selector.EquipmentMikiSELECTOR() #TODO need addr
+            miki_module.config(parameters)
 
         adam_module=adam_relay.EquipmentAdamRELAY() #TODO need addr
         adam_module.config(parameters)
