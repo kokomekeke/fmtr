@@ -391,7 +391,7 @@ class ResourceManager(Thread):
                     event_serial_1.clear()
 
                     try:
-
+                        '''
                         print('query on addr:' + str(addr_to_check))
                         rm=visa.ResourceManager(ResourceManager.backend_for_phy)
                         rot_instance = rm.open_resource('ASRL'+str(addr_to_check)+'::INSTR', read_termination='\r\n',
@@ -406,7 +406,7 @@ class ResourceManager(Thread):
                         act_pos = rot_instance.query('C')
 
                         print('act pos:'+str(act_pos))
-
+                        '''
                         status=1
 
                     except Exception as ex:
@@ -1381,7 +1381,7 @@ class ResourceManager(Thread):
                     ser_wr_status = self.card.write(str(string_qr))
                     # time.sleep(0.3)
                     self.read_str = str(self.card.read())
-                    print('resp from read in serial:' + str(self.read_str))
+                    #print('resp from read in serial:' + str(self.read_str))
                     if ser_wr_status[
                         1] != constants_visa.StatusCode.success or self.read_str == '' or self.read_str == '\r':
                         # it happens when at least 1 gpib inst is connected to the gpib-pci card

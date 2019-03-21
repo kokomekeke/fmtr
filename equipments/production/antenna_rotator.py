@@ -77,7 +77,7 @@ class EquipmentAntennaROTATOR(Equipment):
                 actual_rel = int(act_pos.split("=")[1])
                 measurement = str(float(actual_rel) * 1.208)
                 # yield dict(time=start_time, result=measurement)
-                print('act L:' + str(actual_rel))
+                #print('act L:' + str(actual_rel))
             self.write_instance('S')
 
         else:
@@ -88,7 +88,7 @@ class EquipmentAntennaROTATOR(Equipment):
                 measurement = str(float(actual_rel) * 1.208)
 
                 # yield dict(time=start_time, result=measurement)
-                print('act R:' + str(actual_rel))
+                #print('act R:' + str(actual_rel))
             self.write_instance('S')
 
         time.sleep(0.5)
