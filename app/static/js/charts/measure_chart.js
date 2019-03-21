@@ -310,21 +310,15 @@ const occupancy_hp_initiable = {
 
 const urh_band_measure_hp_initiable = {
     initChart(element, options) {
-        console.debug('urh_band_measure_hp_initiable init chart');
+        let ctx = this.getCanvasContext(element);
         current_line_index = 0; //only those measurement required this which has more than 1 data
         max_curve_num = 1; //each measure define the max markerable
-        interpolation_choose = 0;
-        let ctx = this.getCanvasContext(element);
-        options.options.tooltips.callbacks = {
-            label: function (tooltipItem, data) {
-                return tooltipItem.yLabel + ' dBuV/m';
-            }
-        };
+        interpolation_choose = 1;
         options.data.datasets[0].type = 'line';
+        options.data.datasets[0].label = 'dBuV';
         options.data.datasets =
             options.data.datasets.concat(
                 [{
-
                     type: 'line',
                     label: 'OBW',
                     fill: true,
@@ -337,8 +331,29 @@ const urh_band_measure_hp_initiable = {
                     pointBackgroundColor: 'transparent',
                     borderColor: 'rgba(228, 122, 15, 0.9)',
                     data: []
+                }, {
+                    type: 'line',
+                    label: 'Interpolált érték',
+                    fill: false,
+                    lineTension: 0,
+                    pointRadius: 5,
+                    pointBorderWidth: 0,
+                    pointHoverRadius: 5,
+                    borderWidth: 1,
+                    pointBorderColor: 'transparent',
+                    pointBackgroundColor: 'rgba(228, 50, 30, 0.9)',
+                    backgroundColor: 'rgba(228, 50, 30, 0.9)',
+                    data: []
                 }]);
-//        general_chartable.setXAxisAsTime(options.options);
+
+        console.debug('urh_band_measure_hp_initiable init chart');
+        options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' dBuV';
+            }
+        };
+
+        delete options.options.type;
         this.chart = this.createChart(ctx, options);
         return this.chart;
     }
