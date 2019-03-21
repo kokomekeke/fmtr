@@ -1,10 +1,11 @@
 const visualization = {
     changeOptions(options, element) {
-        console.debug('change chart[field_strength_hp] configuration');
+        console.debug('change chart[DUODEM] configuration');
 
         let callbacks = {
+
             title: function (tooltipItems, data) {
-                return `Időbélyeg: ${tooltipItems[0].xLabel}`;
+                return `Frekvencia: ${tooltipItems[0].xLabel.toFixed(3)} Hz`;
             },
             label: function (tooltipItem, data) {
                 let label = data.datasets[tooltipItem.datasetIndex].label;
@@ -15,24 +16,24 @@ const visualization = {
         element.set('options.tooltips.callbacks', callbacks);
 
         let scales = {
-            yAxes: [{
+              yAxes: [{
                 scaleLabel: {
                     display: true,
-                    //labelString: 'Idő',
                     labelString: element.verticalTitle,
                 },
             }],
             xAxes: [{
-                type: "time",
-                ticks: {
-                    autoSkip: true,
-                    maxTicksLimit: 20
+                scaleLabel: {
+                    display: true,
+                    labelString: element.horizontalTitle,
                 },
-                time: {
-                    displayFormats: {
-                        second: "HH:mm:ss"
-                    },
-                    unit: "second"
+                type: 'linear',
+                    ticks: {
+                        autoSkip: true,
+                        maxTicksLimit: 20,
+                        callback: function (value, index, values) {
+                            return formatHertz(value);
+                    }
                 }
             }]
         };
@@ -41,8 +42,9 @@ const visualization = {
     },
 
     changeData(data, frame, element) {
-        console.debug('change chart[field_strength_hp] data');
+        console.debug('change chart[DUODEM] data');
         let datasets = [
+
             {
                 label: 'Térerősség',
                 type: 'line',
@@ -55,6 +57,7 @@ const visualization = {
                 pointBackgroundColor: 'transparent',
                 borderColor: 'rgba(0, 76, 153, 0.9)',
             },
+
             {
                 label: "Felső határ",
                 type: 'line',
@@ -67,6 +70,7 @@ const visualization = {
                 pointBackgroundColor: 'transparent',
                 borderColor: 'red',
             },
+
             {
                 label: "Alsó határ",
                 type: 'line',
@@ -79,11 +83,12 @@ const visualization = {
                 pointBackgroundColor: 'transparent',
                 borderColor: 'yellow',
             }
+
         ];
 
         datasets[0].data = frame.visualization_data[element.dataKey];
-        datasets[1].data = frame.visualization_data.data_limit_max;
-        datasets[2].data = frame.visualization_data.data_limit_min;
+        // datasets[1].data = frame.visualization_data.data_limit_max;
+        // datasets[2].data = frame.visualization_data.data_limit_min;
 
         element.set('data.datasets', datasets);
     }
@@ -104,9 +109,9 @@ class DuodemMeasureHandler extends MeasureHandler {
         console.debug('DuodemMeasureHandler.postProcessData', data);
 
         this.chart_data = data;
-        this.chart.data.datasets[0].data =data.data; //last max index in kHz
-        this.chart.data.datasets[1].data =data.data_fast_avg; //fast_avg in dBr
-        this.chart.data.datasets[2].data =data.data_itu_avg; //avg_index in dBr
+        this.chart.data.datasets[0].data = data.data; //last max index in kHz
+        this.chart.data.datasets[1].data = data.data_fast_avg; //fast_avg in dBr
+        this.chart.data.datasets[2].data = data.data_itu_avg; //avg_index in dBr
 
         console.log('ALERT MAX in chart:'+JSON.stringify(data.data_limit_max));
         this.initAndSetDataset(3, data.data_limit_max, this.unit, 'MAX limit', 'red', "left_axis");

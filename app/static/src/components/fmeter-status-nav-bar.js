@@ -195,6 +195,8 @@ class FmeterStatusNavBar extends PolymerElement {
     }
 
     _computeColor(alert_level, is_running) {
+        if (!alert_level) return 'normal';
+
         if (alert_level.toLowerCase() == 'normal' && is_running) return 'normalRunning';
         return alert_level;
     }
