@@ -146,7 +146,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
 
 
-            self.delay_non_blocking(15 + 5.0, 'CONFIG')
+            self.delay_non_blocking(40, 'CONFIG')
             self.write_instance('DEL 0')  # cr+lf+eoi (1-LF) delimiter can be use
             # self.write_instance('DEL 2') #only eoi used
             time.sleep(2)
