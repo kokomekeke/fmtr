@@ -95,7 +95,7 @@ def timeseries(measure_id):
     measurement_unit = first_measure_result.additional_calculation_data(
             measurement_slug_timeseries_data[measure_entity.equipment.slug]
         )
-    #measurement_unit = measurement_unit.split(" ")[-1] if measurement_unit else ""
+    measureent_unit = measurement_unit.split(" ")[-1] if measurement_unit else ""
     return render_template(
         'measurements/timeseries.html',
         measure=measure_entity,
