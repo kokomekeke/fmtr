@@ -97,7 +97,7 @@ const visualization = {
                 borderColor: 'orange',
             }
         ];
-
+        console.log('DIPLAY data:'+JSON.stringify(frame.visualization_data));
         datasets[0].data = frame.visualization_data[element.dataKey];
         datasets[1].data = frame.visualization_data.chart_limit_max;
         datasets[2].data = frame.visualization_data.chart_limit_min;

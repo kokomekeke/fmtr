@@ -1,6 +1,7 @@
 const visualization = {
     changeOptions(options, element) {
-        console.debug('change chart[field_strength_esmb_fft] configuration');
+        console.debug('change chart[urh_band_measure_hp] configuration');
+
 
         let callbacks = {
             button: function (tooltipItems, data) {
@@ -44,6 +45,7 @@ const visualization = {
 
         element.set('options.scales', scales);
     },
+
 
     changeData(data, frame, element) {
         console.debug('change chart[field_strength_esmb_fft] data');
@@ -100,6 +102,7 @@ const visualization = {
 
         //console.log('CURR BLOCK;'+JSON.stringify(frame.visualization_data['chart_obw']));
         //console.log('CURR BLOCK;'+JSON.stringify(frame.visualization_data[element.dataKey]));
+        console.log('DIPLAY data:'+JSON.stringify(frame.visualization_data));
         datasets[0].data = frame.visualization_data[element.dataKey];
         datasets[1].data = frame.visualization_data.chart_limit_max;
         datasets[2].data = frame.visualization_data.chart_limit_min;
@@ -117,7 +120,7 @@ class UrhBandMeasureHpMeasureHandler extends MeasureHandler {
     }
 
     postProcessData(data) {
-        console.debug('FieldStrengthEsmbFftMeasureHandler.postProcessData', data);
+        console.debug('URHBandMeasureHPMeasureHandler.postProcessData', data);
 
         console.log('current min setting:'+data.min);
 
