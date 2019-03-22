@@ -1695,7 +1695,7 @@ class ResourceManager(Thread):
                     # print('RELEASE gpib 2 in QUERY:' + str(lock2))
 
                 if int(self.board_no) == 20:
-                    print('3 board srq request')
+                    #print('3 board srq request')
                     # for HP urh!!!!!!!!!!!!!!!!!!!!!!!!!
 
                     lock3.acquire()
@@ -1714,7 +1714,7 @@ class ResourceManager(Thread):
                         # self.card.write('++auto 0')
                         # self.card.write(string_qr)
                         # self.card.write('++auto 1')
-                        print('curr addr:' + str(self.addressing))
+                        #print('curr addr:' + str(self.addressing))
 
                         time.sleep(0.2)
 
@@ -1734,7 +1734,7 @@ class ResourceManager(Thread):
                             #time.sleep(2)
                             '''
                             self.srq_read = str(self.card.query('++srq'))
-                            print('read out srq state:' + str(self.srq_read))
+                            #print('read out srq state:' + str(self.srq_read))
                             '''
                             self.card.write('++auto 0')
                             self.card.write('*ESR?')
@@ -1782,7 +1782,7 @@ class ResourceManager(Thread):
                             write_termination='\n',
                             read_termination='\n')
 
-                        print('number 2 card tmo:' + str(self.timeout))
+                        #print('number 2 card tmo:' + str(self.timeout))
 
                         self.card.timeout = self.timeout
 
@@ -1797,7 +1797,7 @@ class ResourceManager(Thread):
                         # self.card.write('++auto 0')
                         # self.card.write(string_qr)
                         # self.card.write('++auto 1')
-                        print('curr addr:' + str(self.addressing))
+                        #print('curr addr:' + str(self.addressing))
 
                         time.sleep(0.2)
 
@@ -1817,7 +1817,7 @@ class ResourceManager(Thread):
                             #time.sleep(2)
                             '''
                             self.srq_read = str(self.card.query('++srq'))
-                            print('read out srq state:' + str(self.srq_read))
+                            #print('read out srq state:' + str(self.srq_read))
                             '''
                             self.card.write('++auto 0')
                             self.card.write('*ESR?')
@@ -1921,7 +1921,7 @@ class ResourceManager(Thread):
                         # print('RELEASE gpib 2 in QUERY:' + str(lock2))
 
                 if int(self.board_no) == 20:
-                    print('3 board srq request')
+                    #print('3 board srq request')
                     # for HP urh!!!!!!!!!!!!!!!!!!!!!!!!!
 
                     event_usb_gpib.wait()
@@ -1941,7 +1941,7 @@ class ResourceManager(Thread):
                         # self.card.write('++auto 0')
                         # self.card.write(string_qr)
                         # self.card.write('++auto 1')
-                        print('curr addr:' + str(self.addressing))
+                        #print('curr addr:' + str(self.addressing))
 
                         time.sleep(0.2)
 
@@ -1961,7 +1961,7 @@ class ResourceManager(Thread):
                             #time.sleep(2)
                             '''
                             self.srq_read = str(self.card.query('++srq'))
-                            print('read out srq state:' + str(self.srq_read))
+                            #print('read out srq state:' + str(self.srq_read))
                             '''
                             self.card.write('++auto 0')
                             self.card.write('*ESR?')
@@ -2010,7 +2010,7 @@ class ResourceManager(Thread):
                             write_termination='\n',
                             read_termination='\n')
 
-                        print('number 2 card tmo:' + str(self.timeout))
+                        #print('number 2 card tmo:' + str(self.timeout))
 
                         self.card.timeout = self.timeout
 
@@ -2025,7 +2025,7 @@ class ResourceManager(Thread):
                         # self.card.write('++auto 0')
                         # self.card.write(string_qr)
                         # self.card.write('++auto 1')
-                        print('curr addr:' + str(self.addressing))
+                        #print('curr addr:' + str(self.addressing))
 
                         time.sleep(0.2)
 
@@ -2045,7 +2045,7 @@ class ResourceManager(Thread):
                             #time.sleep(2)
                             '''
                             self.srq_read = str(self.card.query('++srq'))
-                            print('read out srq state:' + str(self.srq_read))
+                            #print('read out srq state:' + str(self.srq_read))
                             '''
                             self.card.write('++auto 0')
                             self.card.write('*ESR?')
@@ -2155,7 +2155,7 @@ class ResourceManager(Thread):
                         #print('RELEASE gpib 2 in QUERY:' + str(lock2))
 
                 if int(self.board_no) == 20:
-                    print('3 board srq request')
+                    #print('3 board srq request')
                     # for HP urh!!!!!!!!!!!!!!!!!!!!!!!!!
 
                     event_usb_gpib.wait()
@@ -2250,7 +2250,7 @@ class ResourceManager(Thread):
                             write_termination='\n',
                             read_termination='\n')
 
-                        print('number 2 card tmo:' + str(self.timeout))
+                        #print('number 2 card tmo:' + str(self.timeout))
 
                         self.card.timeout=self.timeout
 
@@ -2265,7 +2265,7 @@ class ResourceManager(Thread):
                         # self.card.write('++auto 0')
                         # self.card.write(string_qr)
                         # self.card.write('++auto 1')
-                        print('curr addr:' + str(self.addressing))
+                        #print('curr addr:' + str(self.addressing))
 
                         time.sleep(0.2)
 
@@ -2285,7 +2285,7 @@ class ResourceManager(Thread):
                             #time.sleep(2)
                             '''
                             self.srq_read = str(self.card.query('++srq'))
-                            print('read out srq state:' + str(self.srq_read))
+                            #print('read out srq state:' + str(self.srq_read))
                             '''
                             self.card.write('++auto 0')
                             self.card.write('*ESR?')
