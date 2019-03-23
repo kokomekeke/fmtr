@@ -24,7 +24,6 @@ const visualization = {
                         display: true,
                         labelString: element.horizontalTitle
                     },
-                    // labels: element.data[element.labelsKey],
                     id: "x_top",
                     position: 'top',
                     barPercentage: 1,
@@ -58,13 +57,18 @@ const visualization = {
 
     changeData(data, frame, element) {
         console.debug('change chart[DUODEM] data');
-        let datasets = [
+
+        const frameData = frame.visualization_data;
+        element.options.scales.xAxes[0].labels = frameData[element.labelsKey];
+
+
+        element.set('data.datasets', [
 
             {
                 label: '',
-                // backgroundColor: "#555555",
-                borderWidth: 0,
-                data: frame.visualization_data[element.dataKey]
+                backgroundColor: "#017f1a",
+                borderWidth: 2,
+                data: frameData[element.dataKey]
             },
 
             /*
@@ -94,14 +98,7 @@ const visualization = {
                 borderColor: 'yellow',
             }
             */
-        ];
-
-        /* TODO: Add a */
-        // datasets[1].data = frame.visualization_data.data_limit_max;
-        // datasets[2].data = frame.visualization_data.data_limit_min;
-        element.set('data.datasets', datasets);
-        element.set('data.labels', );
-        element.set('type', 'bar');
+        ]);
     }
 };
 
