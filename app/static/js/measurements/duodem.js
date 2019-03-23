@@ -16,29 +16,44 @@ const visualization = {
         element.set('options.tooltips.callbacks', callbacks);
 
         let scales = {
-              yAxes: [{
-                scaleLabel: {
+            xAxes: [
+                {
+                    //stacked:'false',
+                    labelAutoFit: true,
+                    scaleLabel: {
+                        display: true,
+                        labelString: element.horizontalTitle
+                    },
+                    // labels: element.data[element.labelsKey],
+                    id: "x_top",
+                    position: 'top',
+                    barPercentage: 1,
+                    categoryPercentage: 1,
                     display: true,
-                    labelString: element.verticalTitle,
-                },
-            }],
-            xAxes: [{
-                scaleLabel: {
-                    display: true,
-                    labelString: element.horizontalTitle,
-                },
-                type: 'linear',
+
                     ticks: {
-                        autoSkip: true,
-                        maxTicksLimit: 20,
-                        callback: function (value, index, values) {
-                            return formatHertz(value);
+                        //maxTicksLimit: 10,
+                        //suggestedMax: 100,
+                        beginAtZero: true,
+                        //labelOffset: -45
+
                     }
                 }
+            ],
+            yAxes: [{
+                //stacked:'true',
+                scaleLabel: {
+                    display: true,
+                    labelString: element.verticalTitle
+                },
+                //labels: 'Löket [kHz]',
+                id: "y_left",
+                position: 'left'
             }]
         };
 
         element.set('options.scales', scales);
+        element._setType('bar');
     },
 
     changeData(data, frame, element) {
@@ -46,18 +61,13 @@ const visualization = {
         let datasets = [
 
             {
-                label: 'Térerősség',
-                type: 'line',
-                fill: false,
-                lineTension: 0,
-                pointRadius: 0,
-                pointBorderWidth: 0,
-                borderWidth: 1,
-                pointBorderColor: 'transparent',
-                pointBackgroundColor: 'transparent',
-                borderColor: 'rgba(0, 76, 153, 0.9)',
+                label: '',
+                // backgroundColor: "#555555",
+                borderWidth: 0,
+                data: frame.visualization_data[element.dataKey]
             },
 
+            /*
             {
                 label: "Felső határ",
                 type: 'line',
@@ -83,14 +93,15 @@ const visualization = {
                 pointBackgroundColor: 'transparent',
                 borderColor: 'yellow',
             }
-
+            */
         ];
 
-        datasets[0].data = frame.visualization_data[element.dataKey];
+        /* TODO: Add a */
         // datasets[1].data = frame.visualization_data.data_limit_max;
         // datasets[2].data = frame.visualization_data.data_limit_min;
-
         element.set('data.datasets', datasets);
+        element.set('data.labels', );
+        element.set('type', 'bar');
     }
 };
 
