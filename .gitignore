@@ -9,6 +9,7 @@ app/static/node_modules/
 .eslintrc.js
 process.id
 process.pid
+app/static/package-lock.json
 
 *.py[cod]
 .*.swp
