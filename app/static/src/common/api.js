@@ -1,0 +1,5 @@
+const axios = window.axios;
+
+export function killQueueJob (queueId, scheduleId) {
+    return axios.post(`/job/kill/${queueId}/${scheduleId}`)
+}

@@ -1,3 +1,108 @@
+const visualization = {
+    changeOptions(options, element) {
+        console.debug('change chart[DUODEM] configuration');
+
+        let callbacks = {
+
+            title: function (tooltipItems, data) {
+                return `Frekvencia: ${tooltipItems[0].xLabel.toFixed(3)} Hz`;
+            },
+            label: function (tooltipItem, data) {
+                let label = data.datasets[tooltipItem.datasetIndex].label;
+                return `${label}: ${tooltipItem.yLabel.toFixed(3)} dBuV/m`;
+            }
+
+        };
+        element.set('options.tooltips.callbacks', callbacks);
+
+        let scales = {
+            xAxes: [
+                {
+                    //stacked:'false',
+                    labelAutoFit: true,
+                    scaleLabel: {
+                        display: true,
+                        labelString: element.horizontalTitle
+                    },
+                    id: "x_top",
+                    position: 'top',
+                    barPercentage: 1,
+                    categoryPercentage: 1,
+                    display: true,
+
+                    ticks: {
+                        //maxTicksLimit: 10,
+                        //suggestedMax: 100,
+                        beginAtZero: true,
+                        //labelOffset: -45
+
+                    }
+                }
+            ],
+            yAxes: [{
+                //stacked:'true',
+                scaleLabel: {
+                    display: true,
+                    labelString: element.verticalTitle
+                },
+                //labels: 'Löket [kHz]',
+                id: "y_left",
+                position: 'left'
+            }]
+        };
+
+        element.set('options.scales', scales);
+        element._setType('bar');
+    },
+
+    changeData(data, frame, element) {
+        console.debug('change chart[DUODEM] data');
+
+        const frameData = frame.visualization_data;
+        element.options.scales.xAxes[0].labels = frameData[element.labelsKey];
+
+
+        element.set('data.datasets', [
+
+            {
+                label: '',
+                backgroundColor: "#017f1a",
+                borderWidth: 2,
+                data: frameData[element.dataKey]
+            },
+
+            /*
+            {
+                label: "Felső határ",
+                type: 'line',
+                fill: false,
+                lineTension: 0,
+                pointRadius: 0,
+                pointBorderWidth: 0,
+                borderWidth: 1,
+                pointBorderColor: 'transparent',
+                pointBackgroundColor: 'transparent',
+                borderColor: 'red',
+            },
+
+            {
+                label: "Alsó határ",
+                type: 'line',
+                fill: false,
+                lineTension: 0,
+                pointRadius: 0,
+                pointBorderWidth: 0,
+                borderWidth: 1,
+                pointBorderColor: 'transparent',
+                pointBackgroundColor: 'transparent',
+                borderColor: 'yellow',
+            }
+            */
+        ]);
+    }
+};
+
+
 class DuodemMeasureHandler extends MeasureHandler {
     constructor(name, element, form_element, results_element, socket) {
         super(name, element, form_element, results_element, socket);
@@ -12,9 +117,9 @@ class DuodemMeasureHandler extends MeasureHandler {
         console.debug('DuodemMeasureHandler.postProcessData', data);
 
         this.chart_data = data;
-        this.chart.data.datasets[0].data =data.data; //last max index in kHz
-        this.chart.data.datasets[1].data =data.data_fast_avg; //fast_avg in dBr
-        this.chart.data.datasets[2].data =data.data_itu_avg; //avg_index in dBr
+        this.chart.data.datasets[0].data = data.data; //last max index in kHz
+        this.chart.data.datasets[1].data = data.data_fast_avg; //fast_avg in dBr
+        this.chart.data.datasets[2].data = data.data_itu_avg; //avg_index in dBr
 
         console.log('ALERT MAX in chart:'+JSON.stringify(data.data_limit_max));
         this.initAndSetDataset(3, data.data_limit_max, this.unit, 'MAX limit', 'red', "left_axis");

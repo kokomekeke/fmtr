@@ -1,4 +1,4 @@
-<!--
+/*
 @license
 Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
 This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
@@ -6,16 +6,24 @@ The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
 The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
 Code distributed by Google as part of the polymer project is also
 subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
--->
+*/
 
-<link rel="import" href="../bower_components/polymer/polymer-element.html">
-<link rel="import" href="../bower_components/iron-icon/iron-icon.html">
-<link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
-<link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
-<link rel="import" href="fmeter-icons.html">
-<dom-module id="fmeter-status-nav-bar">
-    <template>
-        <style>
+import { PolymerElement, html } from '@polymer/polymer';
+import '@polymer/paper-icon-button/paper-icon-button.js';
+
+import '@polymer/iron-ajax/iron-ajax.js'
+import '@polymer/iron-icon/iron-icon.js'
+
+import '../common/icons.js';
+import { sharedStyles } from "../common/shared-styles";
+
+
+class FmeterStatusNavBar extends PolymerElement {
+
+    static get template() {
+        return html`
+         ${sharedStyles}
+         <style>
             .spinner {
                 -webkit-animation-name: spin;
                 -webkit-animation-duration: 4000ms;
@@ -128,7 +136,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 --iron-icon-height: 15px;
                 --iron-icon-width: 15px;
             }
-			
+
 			.audio-control {
 				position: absolute;
 				bottom: -2px;
@@ -143,9 +151,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             table {
                 margin-top: -20px;
             }
-
-        </style>
-        <table>			
+         </style>
+         <table>
 			<iron-ajax
 					id="measureAlertAjax"
 					method="GET"
@@ -168,57 +175,54 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         </div>
                     </td>
             </template>
-        </table>
-    </template>
+         </table>
+    `;
+    }
 
-    <script>
-        class FmeterStatusNavBar extends Polymer.Element {
-            static get is() {
-                return 'fmeter-status-nav-bar';
+    static get properties() {
+        return {
+            equipmentStates: {
+                type: Array
             }
+        };
+    }
 
-            static get properties() {
-                return {
-                    equipmentStates: {
-                        type: Array
-                    }
-                };
+    connectedCallback() {
+        super.connectedCallback();
+        window.addEventListener('equipments_updated', (event) => {
+            this.set('equipmentStates', event.detail.equipments);
+        });
+    }
+
+    _computeColor(alert_level, is_running) {
+        if (!alert_level) return 'normal';
+
+        if (alert_level.toLowerCase() == 'normal' && is_running) return 'normalRunning';
+        return alert_level;
+    }
+
+    navigate(event) {
+        window.location.href = `/measurements/${this.get('equipmentStates')[event.model.index].slug}`;
+    }
+
+    getIconFromAlertStatus(status) {
+        if (status) return "fmeter-icons:volume-up";
+        return "fmeter-icons:volume-mute";
+    }
+
+    mute(event) {
+        let current_url = this.$.measureAlertAjax.url;
+        let url = current_url.substring(0, current_url.lastIndexOf("/") + 1)
+        this.$.measureAlertAjax.url = url + this.get('equipmentStates')[event.model.index].slug;
+        let request = this.$.measureAlertAjax.generateRequest();
+        let _this = this;
+        request.completes.then(
+            function (req) {
+            },
+            function (rejected) {
             }
+        );
+    }
+}
 
-            connectedCallback() {
-                super.connectedCallback();
-                window.addEventListener('equipments_updated', (event) => {
-                    this.set('equipmentStates', event.detail.equipments);
-                });
-            }
-
-            _computeColor(alert_level, is_running) {
-                if (alert_level.toLowerCase() == 'normal' && is_running) return 'normalRunning';
-                return alert_level;
-            }
-
-            navigate(event) {
-                window.location.href = `/measurements/${this.get('equipmentStates')[event.model.index].slug}`;
-            }
-
-			getIconFromAlertStatus(status) {
-				if (status) return "fmeter-icons:volume-up";
-				return "fmeter-icons:volume-mute";
-			}
-			
-			mute(event) {
-				let current_url = this.$.measureAlertAjax.url;
-				let url = current_url.substring(0, current_url.lastIndexOf("/")+1)
-				this.$.measureAlertAjax.url = url + this.get('equipmentStates')[event.model.index].slug;
-				let request = this.$.measureAlertAjax.generateRequest();
-                let _this = this;
-                request.completes.then(
-					function (req) {},
-					function (rejected) {}
-                );
-			}
-        }
-
-        window.customElements.define(FmeterStatusNavBar.is, FmeterStatusNavBar);
-    </script>
-</dom-module>
+customElements.define('fmeter-status-nav-bar', FmeterStatusNavBar);

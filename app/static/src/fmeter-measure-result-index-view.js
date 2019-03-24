@@ -1,4 +1,4 @@
-<!--
+/*
 @license
 Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
 This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
@@ -6,25 +6,36 @@ The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
 The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
 Code distributed by Google as part of the polymer project is also
 subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
--->
+*/
 
-<link rel="import" href="../bower_components/polymer/polymer-element.html">
-<link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
-<link rel="import" href="../bower_components/iron-list/iron-list.html">
-<link rel="import" href="../bower_components/paper-button/paper-button.html">
-<link rel="import" href="../bower_components/paper-dialog/paper-dialog.html">
-<link rel="import" href="../bower_components/paper-item/paper-item.html">
-<link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
-<link rel="import" href="../bower_components/paper-spinner/paper-spinner.html">
-<link rel="import" href="../bower_components/moment-js/moment-js.html">
-<link rel="import" href="fmeter-pagination.html">
-<link rel="import" href="fmeter-shared-styles.html">
-<link rel="import" href="fmeter-icons.html">
+import {PolymerElement, html} from '@polymer/polymer';
+import '@polymer/iron-ajax/iron-ajax.js';
+import '@polymer/iron-list/iron-list.js';
+import '@polymer/paper-dialog/paper-dialog.js';
+import '@polymer/paper-button/paper-button.js';
+import '@polymer/paper-item/paper-item.js';
+import '@polymer/paper-spinner/paper-spinner.js';
+import '@polymer/paper-icon-button/paper-icon-button.js';
+import '@polymer/paper-tabs/paper-tabs.js';
+import '@polymer/paper-tabs/paper-tab.js';
+import '@polymer/iron-pages/iron-pages.js';
 
-<dom-module id="fmeter-measure-result-index-view">
-    <template>
-        <style include="fmeter-shared-styles">
-            :host {
+import './components/moment-js.js';
+import './components/fmeter-datetime-picker.js';
+
+import './common/icons.js';
+import './fmeter-pagination.js';
+import {sharedStyles} from "./common/shared-styles";
+
+
+
+class FmeterMeasureResultIndexView extends PolymerElement {
+
+  static get template() {
+    return html`
+         ${sharedStyles}
+         <style>
+          :host {
                 display: block;
             }
 
@@ -50,9 +61,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             .results-list paper-item:hover paper-icon-button {
                 display: block;
             }
-
         </style>
-
         <iron-ajax
                 id="runIndexAjax"
                 url="[[measureRunIndexEndpoint]][[measure.id]]"
@@ -76,12 +85,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         </div>
         <div class="scrollbox sgx-scrollbar results-list slim-card" hidden="[[loading]]">
             <!--<iron-list items="[[runs]]" as="run">-->
-            
+
                 <template id="runRepeater" is="dom-repeat" items="[[runs.items]]" as="run">
                     <paper-item id="container">
                         <a class="results-item flex" href="[[measureRunDetailEndpoint]][[run.id]]" target="_blank" tabindex="-1">
                             <paper-item-body class="flex" title="[[run.id]]">
-                                <moment-js date="[[run.start_at]]" 
+                                <moment-js date="[[run.start_at]]"
                                         date-format="YYYY-MM-DDTHH:mm:ss"
                                         format="YYYY/MM/DD, HH:mm:ss">
                                 </moment-js>
@@ -116,7 +125,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         </iron-ajax>
                     </paper-item>
                 </template>
-            
+
             <div hidden="[[runs.items.length]]">A megadott idősávban jelenleg nincs felvett eredmény.</div>
             <!--</iron-list>-->
         </div>
@@ -125,15 +134,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             <label hidden="[[!loading]]">Futások betöltése ...</label>
         </div>
 
-    </template>
+    `;
+  }
 
-    <script>
-        class FmeterMeasureResultIndexView extends Polymer.Element {
-            static get is() {
-                return 'fmeter-measure-result-index-view';
-            }
-
-            static get properties() {
+  static get properties() {
 
                 return {
                     measureRunIndexEndpoint: {
@@ -246,11 +250,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     }
                 );
             }
-        }
 
-        window.customElements.define(FmeterMeasureResultIndexView.is, FmeterMeasureResultIndexView);
+}
 
-
-
-    </script>
-</dom-module>
+customElements.define('fmeter-measure-result-index-view', FmeterMeasureResultIndexView);
