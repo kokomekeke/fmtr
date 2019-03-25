@@ -25,6 +25,14 @@ class EquipmentURHBandMeasureHP(Equipment):
         mode = (parameters['tracemode_f'])
         inp_att = str(parameters['inp_att_f'])
         rot_req = (parameters['rot_req_f'])
+
+        try:
+            miki_req = (parameters['miki_req_f'])
+        except Exception as ex:
+            self.logger.info('No arguments:'+str(ex))
+            miki_req=True
+
+
         self.average_number = (parameters['avg_number_f'])
         self.k_fact = float(parameters['k_factor'])
         self.points_num=float(parameters['no_val_f'])
@@ -47,12 +55,15 @@ class EquipmentURHBandMeasureHP(Equipment):
         reference_level = str(parameters['ref_level_f'])
         det = str(parameters['det_f'])
 
+        #TODO mgirate to free use rot_req and and miki_req
         if rot_req==True:
             rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
             rotator_module.config(parameters)
 
-        miki_module = miki_selector.EquipmentMikiSELECTOR() #TODO need addr
-        miki_module.config(parameters)
+        if miki_req==True:
+            print('miki req:'+str(miki_req))
+            miki_module = miki_selector.EquipmentMikiSELECTOR() #TODO need addr
+            miki_module.config(parameters)
 
         adam_module=adam_relay.EquipmentAdamRELAY() #TODO need addr
         adam_module.config(parameters)
@@ -151,7 +162,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         #self.write_instance(':STAT:PRES')
 
         time.sleep(0.1)
-        self.write_instance(':INIT:CONT OFF')
+        #self.write_instance(':INIT:CONT OFF')
         #self.write_instance(':INIT:IMM')
         time.sleep(0.1)
         #self.write_instance('*OPC')
@@ -182,11 +193,12 @@ class EquipmentURHBandMeasureHP(Equipment):
         time.sleep(float(swe_time))
         #WAIT till the end of sweep
         aft_srq=time.time()
+        self.write_instance(':INIT:CONT ON')
 
+        #if aver>1 then on!!!
         self.write_instance(':SENS:AVER:STAT ON')
 
-        print('SRQ finished in;'+str(aft_srq-bef_srq))
-
+        #print('SRQ finished in;'+str(aft_srq-bef_srq))
 
         self.write_instance('INITiate:REST')
 
@@ -288,6 +300,8 @@ class EquipmentURHBandMeasureHP(Equipment):
                 '''
                 self.config({'start_f': 87000000, 'stop_f': 108000000, 'rbw_f': '1000', 'det_f': 'PEAK', 'no_val_f': 401, 'interval': 20, 'period': 10, 'tracemode_f': 'WRIT', 'rbw_vbw_f': '3', 'ref_level_f': '-40', 'inp_att_f': '0', 'sweep_time': 100, 'gpib_addr_f': str(self.gpib_addr), 'k_factor': 0.0, 'ip_addr_adam_f': str(self.adam_addr), 'port_adam_f': None, 'gpib_addr_miki_f': str(self.miki_addr), 'port_rotator_f': str(self.yaesu_port),  'act_pos_f': str(self.yaesu_pos), 'ant_addr_f': str(self.ant_addr), 'ant_addr_first_f': str(self.ant_sel_first), 'antenna': str(self.ant_sel), 'auto_export': False, 'avg_number_f': 1, 'inst_addr_first_f': str(self.inst_sel_first), 'max_limit_f': 140, 'min_limit_f': 40, 'obw': '99.00', 'rot_req_f': str(self.rot_check), 'set_pos_f':str(self.rot_pos)})
 
+                #returned_config=self.check_config() #check the demanded config, for each parameter
+                #print('returned config from agilent:'+str(returned_config))
 
     def calculate_obw(self):
         obw = [None] * self.no_val
@@ -352,3 +366,46 @@ class EquipmentURHBandMeasureHP(Equipment):
             except ValueError as e:
                 self.logger.warning('float konvertalasi hiba: %s' % str(e))
         return spectrum_array
+
+    def check_config(self):
+        print('Begin to request the configuration')
+        #here we check the agilent cnfg
+        power_type=0#self.instance.query(':UNIT:POW?')
+        points=0#self.instance.query('SENS:SWE:POIN?')
+
+
+        start_freq=self.instance.query(':FREQ:STAR?')
+
+        stop_freq=self.instance.query(':FREQ:STOP?')
+
+        rbw=self.instance.query('BAND:RES?')
+
+
+        vbw=self.instance.query('BAND:VID?')
+
+
+        att_type=0#self.instance.query(':POW:ATT:AUTO?')
+        att_level=0#self.instance.query(':POW:ATT?')
+
+
+        ref_lev=self.instance.query(':DISPlay:WINDow:TRACe:Y:RLEVel?')
+
+        sel_det=0#self.instance.query(':SENS:DET?')
+
+        count_stat=self.instance.query(':INIT:CONT?')  # TODO we need restart the scanning
+
+        aver_stat=0#self.instance.query(':SENS:AVER:STAT?')
+        aver_cle=0#self.instance.query(':AVER:CLE?')
+        aver_coun=0#self.instance.query(':AVER:COUN?')
+
+        # self.instance.query('*SRE')
+
+        swe_mode=0#self.instance.query('SWE:TIME:AUTO?')
+
+
+        swe_time = self.query_instance(':SWEep:TIME?')
+
+
+        return dict(swe_time=swe_time, swe_mode=swe_mode, aver_coun=aver_coun, aver_cle=aver_cle, aver_stat=aver_stat, count_stat=count_stat,
+                    sel_det=sel_det, ref_lev=ref_lev, att_level=att_level, att_type=att_type, vbw=vbw,
+                    rbw=rbw, stop_freq=stop_freq, start_freq=start_freq, points=points, power_type=power_type)

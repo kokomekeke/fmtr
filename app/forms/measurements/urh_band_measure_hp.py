@@ -255,6 +255,11 @@ class URHBandMeasureHPForm(BaseMeasureForm):
 
         default=False)
 
+    miki_req_f = BooleanField(
+        label=labels.get_label('miki_req_f'),
+
+        default=False)
+
     min_limit_f = IntegerField(
         labels.get_label('min_limit_f'),
         validators=[

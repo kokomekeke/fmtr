@@ -223,16 +223,25 @@ class NardaMeasureResult extends BaseMeasureResult {
 Object.assign(NardaMeasureResult.prototype, general_chartable);
 Object.assign(NardaMeasureResult.prototype, narda_initiable);
 
+
+
 class UrhBandMeasureHpMeasureResult extends BaseMeasureResult {
+
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
     }
 
+
     postProcessData(ts, data) {
-        console.debug('UrhBandMeasureHpMeasureResult.postProcessData', data);
-        this.chart.data.datasets[0].data = data.data;
+        this.chart.options.scales.yAxes[0].ticks.min = data.min;
+        this.chart.options.scales.yAxes[0].ticks.max = data.max;
+        this.chart.data.labels = data.labels;
+
+        this.chart.data.datasets[0].data = data.chart;
+        this.chart.data.datasets[3].data = data.obw_curve;
     }
+
 }
 
 Object.assign(UrhBandMeasureHpMeasureResult.prototype, general_chartable);
