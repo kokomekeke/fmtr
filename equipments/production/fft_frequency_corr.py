@@ -126,6 +126,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.ek_module.config(parameters)  # todo parameters should be modify
             measurement = self.ek_module.compensation_level  # level from ek instrument
 
+            self.delay_non_blocking(40, 'CONFIG')
             self.write_instance('DEL 0')  # cr+lf+eoi (1-LF) delimiter can be use
             # self.write_instance('DEL 2') #only eoi used
             time.sleep(2)

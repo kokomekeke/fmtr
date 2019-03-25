@@ -146,7 +146,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
             #self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
 
-            self.delay_non_blocking(15 + 10.0, 'CONFIG')
+            self.delay_non_blocking(40, 'CONFIG')
 
             self.write_instance('DEL 0')  # cr+lf+eoi (1-LF) delimiter can be use
             # self.write_instance('DEL 2') #only eoi used
