@@ -88,7 +88,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
 
     @property
     def vertical_title(self):
-        return 'Térerősség [dBuV]'
+        return 'Jelszint [dBuV]'
 
     @property
     def presentation(self):
