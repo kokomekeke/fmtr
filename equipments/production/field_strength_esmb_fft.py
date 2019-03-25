@@ -140,7 +140,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             # self.instance.write('SRQ1')
             # time.sleep(0.5)
 
-            self.delay_non_blocking(15+5.0, 'CONFIG')
+            self.delay_non_blocking(40, 'CONFIG')
             self.write_instance('DEL 0')  # cr+lf+eoi (1-LF) delimiter can be use
             #self.write_instance('DEL 2') #only eoi used
             time.sleep(2)
@@ -336,7 +336,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
             self.write_instance('DEL 0') #cr+lf+eoi (1-LF) delimiter can be use
             time.sleep(2)
-            self.delay_non_blocking(15 + 10, "PREPARE")
+            self.delay_non_blocking(30, "PREPARE")
             # 15 sec delay
             if parameters['avg_mode_f'] == 'SUM':
                 self.instance.write('AVGSUM')

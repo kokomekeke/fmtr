@@ -12,6 +12,9 @@ import time
 import mimetypes
 from wsgiref.headers import Headers
 
+# For Windows
+mimetypes.add_type('application/javascript', '.js')
+
 
 # Search File
 def is_accessible(abs_file_path):

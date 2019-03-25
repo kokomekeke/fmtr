@@ -3,7 +3,8 @@
 {% block title %} Index oldal {% endblock %}
 
 {% block head_scripts %}
-    <link rel="import" href="{{ url_for('static', filename='src/fmeter-home-view.html') }}">
+     <script type="module" src="{{ url_for('static', filename='dist/fmeter-home-view.js') }}"></script>
+     <script type="module" src="{{ url_for('static', filename='dist/fmeter-queue-widget.js') }}"></script>
 {% endblock %}
 
 {% block body %}

@@ -63,7 +63,7 @@ class EquipmentAntennaROTATOR(Equipment):
             try:
                 act_pos = self.query_instance('C')
 
-                print('actual position:' + str(act_pos))
+                #print('actual position:' + str(act_pos))
                 actual_rel = int(act_pos.split("=")[1])
                 break
             except IndexError:
@@ -93,7 +93,7 @@ class EquipmentAntennaROTATOR(Equipment):
 
         time.sleep(0.5)
 
-        print('rot conf process finished')
+        print('rot conf process finished with position:'+str(act_pos))
 
     def measure(self, parameters):
 

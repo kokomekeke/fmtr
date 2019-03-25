@@ -1,4 +1,4 @@
-<!--
+/*
 @license
 Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
 This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
@@ -6,27 +6,43 @@ The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
 The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
 Code distributed by Google as part of the polymer project is also
 subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
--->
+*/
 
-<link rel="import" href="../bower_components/polymer/polymer-element.html">
-<link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
-<link rel="import" href="../bower_components/iron-list/iron-list.html">
-<link rel="import" href="../bower_components/paper-checkbox/paper-checkbox.html">
-<link rel="import" href="../bower_components/paper-input/paper-input.html">
-<link rel="import" href="../bower_components/paper-progress/paper-progress.html">
-<link rel="import" href="../bower_components/paper-spinner/paper-spinner.html">
-<link rel="import" href="fmeter-pagination.html">
-<link rel="import" href="../bower_components/iron-icon/iron-icon.html">
-<link rel="import" href="fmeter-icons.html">
-<link rel="import" href="../bower_components/app-storage/app-localstorage/app-localstorage-document.html">
-<link rel="import" href="fmeter-shared-styles.html">
-<link rel="import" href="fmeter-measure-item-view.html">
-<link rel="import" href="fmeter-datetime-picker-element.html">
+import { PolymerElement, html } from '@polymer/polymer';
+import { setPassiveTouchGestures } from '@polymer/polymer/lib/utils/settings.js';
+import '@polymer/iron-ajax/iron-ajax.js';
+import '@polymer/iron-list/iron-list.js';
+import '@polymer/paper-checkbox/paper-checkbox.js';
+import '@polymer/paper-input/paper-input.js';
+import '@polymer/paper-progress/paper-progress.js';
+import '@polymer/paper-spinner/paper-spinner.js';
+import '@polymer/iron-icon/iron-icon.js';
+import '@polymer/app-storage/app-localstorage/app-localstorage-document.js';
 
-<dom-module id="fmeter-measure-index-view">
+import './fmeter-measure-item-view.js';
+import './fmeter-pagination.js';
+import './fmeter-marker-view.js';
+// mport './components/fmeter-queue-widget.js';
+import './components/fmeter-datetime-picker.js';
 
-    <template>
-        <style include="fmeter-shared-styles">
+import './common/icons.js';
+import { sharedStyles } from "./common/shared-styles";
+
+
+
+class FmeterMeasureIndexView extends PolymerElement {
+  constructor(){
+    super();
+
+    /* Gesture events like tap and track generated from touch will not be
+       preventable, allowing for better scrolling performance. */
+    setPassiveTouchGestures(true);
+  }
+
+  static get template() {
+    return html`
+         ${sharedStyles}
+         <style>
             :host {
                 display: block;
                 @apply --layout-horizontal;
@@ -54,7 +70,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             div.header-control {
                 display: block;
                 @apply --layout-horizontal;
-
             }
 
             div.header-control paper-checkbox {
@@ -67,13 +82,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             .content {
                 margin: 16px;
-                min-width: 50%;
+                width: 600px;
             }
-            .sidebar {
-                width: 100%;
-            }
+           
         </style>
-
+        
+        
         <app-localstorage-document key="[[equipment.slug]]-checkbox_states" data="{{selectedMeasures}}">
         </app-localstorage-document>
 
@@ -99,130 +113,127 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 loading="{{exporting}}"
                 body="[[exportModel]]">
         </iron-ajax>
+        
+        <div class="layout horizontal">
+        
+            <div class="content">
+                <slot name="content"></slot>
+            </div>
+            
+            <div class="flex">
+                <div hidden="[[!measures.length]]" class="layout vertical">
+                    <div class="layout vertical">
+                        <div class="layout vertical card">
+                            <div class="header-control">
+                                <div class="flex" style="position: relative;">
 
-        <div class="flex content" hidden="[[storage]]">
-            <slot name="content"></slot>
-        </div>
+                                    <fmeter-datetime-picker
+                                        label="Ettől"
+                                        date="{{beginTimestamp}}">
+                                    </fmeter-datetime-picker>
 
-        <div hidden="[[!measures.length]]" class="layout vertical sidebar">
-            <div class="layout vertical">
-                <div class="layout vertical card">
-                    <div class="header-control">
-                        <div class="flex" style="position: relative;">
+                                    <fmeter-datetime-picker
+                                        label="Eddig"
+                                        date="{{endTimestamp}}">
+                                    </fmeter-datetime-picker>
 
-                            <fmeter-datetime-picker-element
-                                label="Ettől"
-                                date="{{beginTimestamp}}">
-                            </fmeter-datetime-picker-element>
+                                </div>
+                                <div>
+                                    <div class="layout horizontal">
+                                        <paper-button on-tap="onFilter">Szűrés</paper-button>
+                                        <paper-button on-tap="onExport">Exportálás</paper-button>
+                                    </div>
+                                    <div class="layout vertical">
+                                        <paper-checkbox checked="{{generateImages}}">képek generálása</paper-checkbox>
+                                        <paper-checkbox checked="{{concatMeasures}}">összefűzés</paper-checkbox>
+                                        <paper-checkbox checked="{{filterToFilename}}">intervallum hozzáadás fájlnévhez</paper-checkbox>
+                                    </div>
 
-                            <fmeter-datetime-picker-element
-                                label="Eddig"
-                                date="{{endTimestamp}}">
-                            </fmeter-datetime-picker-element>
 
+                                </div>
+                            </div>
+                            <div hidden="[[!exporting]]">
+                                <label>[[exportStateText]]</label>
+                                <paper-progress
+                                        value$="[[finishedExportCount]]"
+                                        min="0"
+                                        step="1"
+                                        max$="[[numberOfExports]]">
+                                </paper-progress>
+                            </div>
                         </div>
+                    </div>
+                    
+                    <div class="layout horizontal center" hidden="[[loading]]">
+                        <paper-input class="flex" value="{{measureSearchText}}">
+                            <iron-icon icon="fmeter-icons:search" slot="prefix"></iron-icon>
+                        </paper-input>
+                        
+                        <select class="sgx-select" on-change="perPageChange">
+                            <template is="dom-repeat" items="[[measurePerPageOptions]]" as="perPageOption">
+                                <option value="{{perPageOption}}">{{perPageOption}}</option>
+                            </template>
+                        </select>
+                    </div>
+                    <div class="layout horizontal center" hidden="[[loading]]">
                         <div>
-                            <div class="layout horizontal">
-                                <paper-button on-tap="onFilter">Szűrés</paper-button>
-                                <paper-button on-tap="onExport">Exportálás</paper-button>
-                            </div>
-                            <div class="layout vertical">
-                                <paper-checkbox checked="{{generateImages}}">képek generálása</paper-checkbox>
-                                <paper-checkbox checked="{{concatMeasures}}">összefűzés</paper-checkbox>
-                                <paper-checkbox checked="{{filterToFilename}}">intervallum hozzáadás fájlnévhez</paper-checkbox>
-                            </div>
-
-
+                            <paper-checkbox id="selectAllCheckbox" checked="{{selectAllMeasure}}">Összes kijelölése
+                            </paper-checkbox>
+                            <span class="badge sgx-bg selectedMeasureCountDisplay">
+                                {{selectedMeasures.length}} / {{measures.length}} / [[totalCount]]
+                            </span>
                         </div>
+                        <div class="flex"></div>
+                        <fmeter-pagination
+                                id="measurePaginator"
+                                total="[[totalCount]]"
+                                page="{{page}}"
+                                limit="{{measurePerPage}}"
+                                size="0"
+                                class="layout self-end">
+                        </fmeter-pagination>
                     </div>
-                    <div hidden="[[!exporting]]">
-                        <label>[[exportStateText]]</label>
-                        <paper-progress
-                                value$="[[finishedExportCount]]"
-                                min="0"
-                                step="1"
-                                max$="[[numberOfExports]]">
-                        </paper-progress>
+
+                    <div class="layout-load" hidden="[[!loading]]">
+                        <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
+                        <label hidden="[[!loading]]">Mérések betöltése ...</label>
+                    </div>
+
+                    <div hidden="[[loading]]">
+                        <!--<iron-list items="[[measures]]" as="measure">-->
+                        <!--<template>-->
+                        <template is="dom-repeat" items="[[measures]]" as="measure">
+                            <fmeter-measure-item-view
+                                    id="measure-{{ measure.id }}" class="card" data-measure-id="{{ measure.id }}"
+                                    class="card"
+                                    style="padding-top: 0; padding-bottom: 0;"
+                                    measure-run-delete-endpoint="[[measureRunDeleteEndpoint]]"
+                                    begin-timestamp="[[beginTimestamp]]"
+                                    end-timestamp="[[endTimestamp]]"
+                                    selected-measures="{{selectedMeasures}}"
+                                    measure-schedule-delete-endpoint="[[measureScheduleDeleteEndpoint]]"
+                                    measure-schedule-index-endpoint="[[measureScheduleIndexEndpoint]]"
+                                    measurement-editor-endpoint="[[measurementEditorEndpoint]]"
+                                    measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
+                                    measure-run-index-endpoint="[[measureRunIndexEndpoint]]"
+                                    measure-run-immediately-endpoint="[[measureRunImmediatelyEndpoint]]"
+                                    measure-configuration-endpoint="[[measureConfigurationEndpoint]]"
+                                    measure-delete-endpoint="[[measureDeleteEndpoint]]"
+                                    measure="[[measure]]">
+                            </fmeter-measure-item-view>
+
+                        </template>
+
+
+                        <!--</template>-->
+                        <!--</iron-list>-->
                     </div>
                 </div>
-            </div>
-
-            <div class="layout horizontal center" hidden="[[loading]]">
-				<paper-input class="flex" value="{{measureSearchText}}">
-                    <iron-icon icon="fmeter-icons:search" slot="prefix"></iron-icon>
-                </paper-input>
-				
-				<select class="sgx-select" on-change="perPageChange">
-					<template is="dom-repeat" items="[[measurePerPageOptions]]" as="perPageOption">
-						<option value="{{perPageOption}}">{{perPageOption}}</option>
-					</template>
-				</select>
-			</div>
-            <div class="layout horizontal center" hidden="[[loading]]">
-                <div>
-                    <paper-checkbox id="selectAllCheckbox" checked="{{selectAllMeasure}}">Összes kijelölése
-                    </paper-checkbox>
-					<span class="badge sgx-bg selectedMeasureCountDisplay">{{selectedMeasures.length}} / {{measures.length}} / [[totalCount]]</span>
-                </div>
-                <div class="flex"></div>
-                <fmeter-pagination
-                        id="measurePaginator"
-                        total="[[totalCount]]"
-                        page="{{page}}"
-                        limit="{{measurePerPage}}"
-                        size="0"
-                        class="layout self-end">
-                </fmeter-pagination>
-            </div>
-
-            <div class="layout-load" hidden="[[!loading]]">
-                <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
-                <label hidden="[[!loading]]">Mérések betöltése ...</label>
-            </div>
-
-            <div hidden="[[loading]]">
-                <!--<iron-list items="[[measures]]" as="measure">-->
-                <!--<template>-->
-                <template is="dom-repeat" items="[[measures]]" as="measure">
-                    <fmeter-measure-item-view
-                            id="measure-{{ measure.id }}" class="card" data-measure-id="{{ measure.id }}"
-                            class="card"
-                            style="padding-top: 0; padding-bottom: 0;"
-                            measure-run-delete-endpoint="[[measureRunDeleteEndpoint]]"
-                            begin-timestamp="[[beginTimestamp]]"
-                            end-timestamp="[[endTimestamp]]"
-                            selected-measures="{{selectedMeasures}}"
-                            measure-schedule-delete-endpoint="[[measureScheduleDeleteEndpoint]]"
-                            measure-schedule-index-endpoint="[[measureScheduleIndexEndpoint]]"
-                            measurement-editor-endpoint="[[measurementEditorEndpoint]]"
-                            measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
-                            measure-run-index-endpoint="[[measureRunIndexEndpoint]]"
-                            measure-run-immediately-endpoint="[[measureRunImmediatelyEndpoint]]"
-                            measure-configuration-endpoint="[[measureConfigurationEndpoint]]"
-                            measure-delete-endpoint="[[measureDeleteEndpoint]]"
-                            measure="[[measure]]">
-                    </fmeter-measure-item-view>
-
-                </template>
-
-
-                <!--</template>-->
-                <!--</iron-list>-->
             </div>
         </div>
-    </template>
-
-    <script>
-        // Gesture events like tap and track generated from touch will not be
-        // preventable, allowing for better scrolling performance.
-        Polymer.setPassiveTouchGestures(true);
-
-        class FmeterMeasureIndexView extends Polymer.Element {
-            static get is() {
-                return 'fmeter-measure-index-view';
-            }
-
-            static get properties() {
+    `;
+  }
+  static get properties() {
                 return {
                     storage: {
                         type: Boolean,
@@ -442,7 +453,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 this.addEventListener('measure-refresh', this.onMeasureRefresh, {passive: true});
 
                 let self = this;
-                socket.on('export_state', function (data) {
+                window.socketIO.on('export_state', function (data) {
                     console.debug('on export-state', data);
                     if (data.finished) {
                         self.set('finishedExportCount', self.get('finishedExportCount') + 1);
@@ -538,11 +549,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             observeSelectAllMeasure(selectAllMeasure) {
                 this.setAllMeasuresSelectedStatus(selectAllMeasure);
             }
-			
+
 			observeMeasurePerPage(measurePerPage) {
 				this.set("measureIndexParams.per_page", measurePerPage);
 			}
-			
+
 			observeMeasureSearchText(measureSearchText) {
 				this.set("measureIndexParams.search_text", measureSearchText);
 				this.setAllMeasuresSelectedStatus(false);
@@ -592,7 +603,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     }
                 );
             }
-            
+
             observeLoading(loading) {
                 if (!loading) {
                     this.setAllMeasuresSelectedStatus(true);
@@ -605,13 +616,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     element.updateResult();
                 });
             }
-			
+
 			perPageChange(e) {
 				this.set("measurePerPage", e.path[0].value);
 				this.setAllMeasuresSelectedStatus(false);
 			}
-        }
+}
 
-        window.customElements.define(FmeterMeasureIndexView.is, FmeterMeasureIndexView);
-    </script>
-</dom-module>
+customElements.define('fmeter-measure-index-view', FmeterMeasureIndexView);

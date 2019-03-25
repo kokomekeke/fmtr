@@ -2,6 +2,7 @@ from equipments.equipment_base import *
 import time
 from equipments.production import esmb_urh, antenna_rotator, miki_selector
 import visa
+import datetime
 
 
 @kernel.service_decorator('esmb_urh_eq')
@@ -41,13 +42,13 @@ class EquipmentEsmbURH(Equipment):
         if rot_req==True:
             rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
             rotator_module.config(parameters)
-
+        #valid wait till rotator is active
 
         self.instance = self.resource_manager.open_resource(ip_addr,
                                                             write_termination='\n', read_termination='\n')
 
         self.instance.timeout = 10
-        print('addressing' + str(ip_addr))
+        print('begin esmb-urh measurement addressing' + str(ip_addr))
         self.write_instance('FREQ ' + str(frequency) + ' HZ')
         self.write_instance('BAND ' + str(bw) + ' Hz')
         self.write_instance('INP:ATT:MODE AUTO')
@@ -79,7 +80,10 @@ class EquipmentEsmbURH(Equipment):
         self.write_instance("SENS:FUNC 'FREQuency:OFFSet'")
         self.write_instance("SENS:FUNC 'BAND'")
 
-        for x in range(0, int(interval / period)):
+        #print('Curr inteval for esmb:'+str(interval)+'period:'+str(period))
+        start = time.time()
+        while datetime.datetime.now().timestamp() - start < int(parameters['interval']):
+        #for x in range(0, int(interval / period)):
             start_time = time.time()
 
             try:
@@ -91,7 +95,7 @@ class EquipmentEsmbURH(Equipment):
 
             splitted_measurement_data = measurement_all.split(',')
 
-            #print("data result:" + str(measurement_all))
+            #print("ESMB-DUODEM data result:" + str(measurement_all))
 
             self.measurement = splitted_measurement_data[0]
             self.offset_freq = float(splitted_measurement_data[1])
@@ -119,6 +123,7 @@ class EquipmentEsmbURH(Equipment):
 
 
         #self.write_instance('INP:ATT:AUTO ON')
+        #print('ESMB duod meas end')
 
 
     def measure(self, parameters):

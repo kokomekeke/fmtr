@@ -392,6 +392,7 @@ class ResourceManager(Thread):
 
                     try:
                         '''
+
                         print('query on addr:' + str(addr_to_check))
                         rm=visa.ResourceManager(ResourceManager.backend_for_phy)
                         rot_instance = rm.open_resource('ASRL'+str(addr_to_check)+'::INSTR', read_termination='\r\n',

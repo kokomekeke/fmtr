@@ -1,10 +1,9 @@
 <div class="row">
     <div class="col-sm-6">
         {% if measure.id %}
-        <h2 class="title">{{ title }}</h2>
-        <label>{{ subtitle }}</label>
+            <h3 class="sgx-title-uppercase">{{ title }} <small>{{ subtitle }}</small></h3>
         {% else %}
-        <h2 class="title">{{ subtitle }}</h2>
+            <h3 class="sgx-title-uppercase">{{ subtitle }}</h3>
         {% endif %}
     </div>
     <!--<div id="form-buttons-top" class="col-sm-6 text-right">-->

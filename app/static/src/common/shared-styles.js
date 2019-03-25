@@ -1,21 +1,9 @@
-<!--
-@license
-Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
-This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
-The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
-The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
-Code distributed by Google as part of the polymer project is also
-subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
--->
+import { html } from '@polymer/polymer/polymer-element.js';
+import '@polymer/iron-flex-layout/iron-flex-layout-classes.js';
 
-<link rel="import" href="../bower_components/polymer/polymer-element.html">
-<link rel="import" href="../bower_components/iron-flex-layout/iron-flex-layout-classes.html">
-
-<!-- shared styles for all views -->
-<dom-module id="fmeter-shared-styles">
-    <template>
-
-        <style include="iron-flex iron-flex-reverse iron-flex-alignment">
+export const sharedStyles = html`
+    <style include="iron-flex iron-flex-reverse iron-flex-alignment"></style>
+    <style>
             .w100 {
                 width:100%;
             }
@@ -1305,6 +1293,17 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 border-radius: 9px;
                 padding: 9px;
             }
-        </style>
-    </template>
-</dom-module>
+            
+            .flex-grow-5 {
+                flex-grow: 5
+            }
+            
+            .flex-grow-6 {
+                flex-grow: 6
+            }
+            
+            .flex-grow-7 {
+                flex-grow: 5
+            }
+    </style>
+`;

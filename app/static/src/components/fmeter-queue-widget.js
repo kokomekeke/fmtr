@@ -1,24 +1,54 @@
-<!--
-@license
-Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
-This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
-The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
-The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
-Code distributed by Google as part of the polymer project is also
-subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
--->
+/**
+ @license
+ Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
+ This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
+ The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
+ The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
+ Code distributed by Google as part of the polymer project is also
+ subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
+ **/
 
-<link rel="import" href="../bower_components/polymer/polymer-element.html">
-<link rel="import" href="../bower_components/iron-icon/iron-icon.html">
-<link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
-<link rel="import" href="../bower_components/paper-dialog/paper-dialog.html">
-<link rel="import" href="fmeter-icons.html">
+import { PolymerElement, html } from '@polymer/polymer';
+import '@polymer/paper-item/paper-item.js';
+import '@polymer/paper-item/paper-icon-item.js'
+import '@polymer/paper-icon-button/paper-icon-button.js'
+import '@polymer/paper-dialog/paper-dialog.js'
+import '@polymer/paper-item/paper-item-body.js';
+import '@polymer/iron-icon/iron-icon.js';
 
-<link rel="import" href="fmeter-shared-styles.html">
+import '../common/icons.js';
+import { killQueueJob } from '../common/api.js'
+import { sharedStyles } from "../common/shared-styles.js";
 
-<dom-module id="fmeter-queue-widget">
-    <template>
-        <style include="fmeter-shared-styles">
+
+class FmeterQueueWidget extends PolymerElement {
+    static get properties() {
+        return {
+            queueId: {
+                type: Number
+            },
+            runningJob: {
+                type: Object,
+                value: null
+            },
+            pendingJobs: {
+                type: Array
+            },
+            dialogMessage: {
+                type: String
+            }
+        };
+    }
+
+    connectedCallback() {
+        super.connectedCallback();
+        this.initSocketConnection();
+    }
+
+    static get template() {
+        return html`
+         ${sharedStyles}
+         <style>
             .spinner {
                 -webkit-animation-name: spin;
                 -webkit-animation-duration: 4000ms;
@@ -74,6 +104,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
             .flat-table {
+                background-color: #f8f8f8;
                 width: 100%;
                 margin-bottom: 0px;
                 border-collapse:collapse;
@@ -83,10 +114,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                        -moz-border-radius: 3px;
             }
             .flat-table td {
-                box-shadow: inset 0 -1px rgba(0,0,0,0.25),
+                box-shadow: inset 0 -1px rgba(255,255,255,0.25),
                             inset 0 1px rgba(0,0,0,0.25);
             }
             .flat-table th {
+                background-color: #ffffff;
                 border-top: 0;
                 font-weight: normal;
                 -webkit-font-smoothing: antialiased;
@@ -110,11 +142,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 font-size: 12px;
             }
         </style>
-
-        <div>
-
+         <div>
             <div class="queue-widget slim-card">
-                <div class="card-header">Mérési sor</div>
+                <div class="card-header">Mérési sor <small>( [[queueId]] )</small></div>
                 <table class="flat-table flat-table-1">
                     <thead>
                     <th>Eszköz</th>
@@ -127,8 +157,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     <tbody>
 
                           <tr hidden="{{!runningJob}}">
-                            <td>[[runningJob.equipment_name]]</td>
-                            <td>[[runningJob.measure_name]]</td>
+                            <td><strong>[[runningJob.equipment_name]]</strong></td>
+                            <td><strong>[[runningJob.measure_name]]</strong></td>
                             <td>
                                 <iron-icon icon="fmeter-icons:[[_computeRunType(runningJob)]]"></iron-icon>
                             </td>
@@ -173,73 +203,48 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
               </div>
             </paper-dialog>
         </div>
+    `;
+    }
 
-    </template>
+    initSocketConnection() {
+        const queueId = this.get('queueId');
 
-    <script>
-        class FmeterQueueWidget extends Polymer.Element {
-            static get is() {
-                return 'fmeter-queue-widget';
+        window.socketIO.on(`process_queue_${queueId}`, (data) => {
+
+            if (data.running_job !== undefined) {
+                this.set('runningJob', data.running_job);
             }
 
-            static get properties() {
-                return {
-                    queueId: {
-                        type: Number
-                    },
-                    runningJob: {
-                        type: Object,
-                        value: null
-                    },
-                    pendingJobs: {
-                        type: Array
-                    },
-                    dialogMessage: {
-                        type: String
-                    }
-                };
+            if (data.queue !== undefined) {
+                this.set('pendingJobs', data.queue);
             }
 
-            connectedCallback() {
-                super.connectedCallback();
-                this.initSocketConnection();
-            }
+        });
+    }
 
-            initSocketConnection() {
-                let t = this;
+    _computeRunType(job) {
+        if (!job) return "";
+        return job.run_type == 'immediate' ? 'touch-app' : 'watch-later'
+    }
 
-                socket.on('process_queue_' + this.get('queueId'), function (data) {
-                    console.debug(data);
-                    if (typeof data.running_job !== 'undefined') {
-                        t.set('runningJob', data.running_job);
-                    }
+    handleJobKill(event) {
+        const queueId = this.get('queueId');
+        const scheduleId = event.target.id;
 
-                    if (typeof data.queue !== 'undefined') {
-                        t.set('pendingJobs', data.queue);
-                    }
 
-                });
-            }
+        killQueueJob(queueId, scheduleId).then((response) => {
 
-            _computeRunType(job) {
-                if (!job) return "";
-                return job.run_type == 'immediate' ? 'touch-app' : 'watch-later'
-            }
+            this.set('dialogMessage', response.data.message);
+            this.$.modal.open();
 
-            handleJobKill(event) {
-                const queueId = this.get('queueId');
-                const _this = this;
+        }).catch((error) => {
 
-                $.ajax({
-                    type: "POST",
-                    url: `/job/kill/${queueId}/${event.target.id}`
-                }).done(function (data) {
-                    _this.set('dialogMessage', data.message);
-                    _this.$.modal.open();
-                });
-            }
-        }
+            console.log(error);
 
-        window.customElements.define(FmeterQueueWidget.is, FmeterQueueWidget);
-    </script>
-</dom-module>
+        });
+
+    }
+
+}
+
+customElements.define('fmeter-queue-widget', FmeterQueueWidget);

@@ -1,4 +1,4 @@
-<!--
+/*
 @license
 Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
 This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
@@ -6,30 +6,36 @@ The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
 The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
 Code distributed by Google as part of the polymer project is also
 subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
--->
+*/
 
-<link rel="import" href="../bower_components/polymer/polymer-element.html">
-<link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
-<link rel="import" href="../bower_components/iron-collapse/iron-collapse.html">
-<link rel="import" href="../bower_components/iron-icon/iron-icon.html">
-<link rel="import" href="../bower_components/iron-list/iron-list.html">
-<link rel="import" href="../bower_components/iron-pages/iron-pages.html">
-<link rel="import" href="../bower_components/paper-button/paper-button.html">
-<link rel="import" href="../bower_components/paper-checkbox/paper-checkbox.html">
-<link rel="import" href="../bower_components/paper-dialog/paper-dialog.html">
-<link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
-<link rel="import" href="../bower_components/paper-item/paper-icon-item.html">
-<link rel="import" href="../bower_components/paper-tabs/paper-tabs.html">
-<link rel="import" href="../bower_components/moment-js/moment-js.html">
-<link rel="import" href="fmeter-pagination.html">
-<link rel="import" href="fmeter-shared-styles.html">
-<link rel="import" href="fmeter-icons.html">
-<link rel="import" href="fmeter-measure-configuration-view.html">
-<link rel="import" href="fmeter-measure-result-index-view.html">
+import {PolymerElement, html} from '@polymer/polymer';
+import '@polymer/iron-ajax/iron-ajax.js';
+import '@polymer/iron-collapse/iron-collapse.js';
+import '@polymer/iron-icon/iron-icon.js';
+import '@polymer/iron-list/iron-list.js';
+import '@polymer/iron-pages/iron-pages.js';
+import '@polymer/paper-button/paper-button.js';
+import '@polymer/paper-checkbox/paper-checkbox.js';
+import '@polymer/paper-dialog/paper-dialog.js';
+import '@polymer/paper-icon-button/paper-icon-button.js';
+import '@polymer/paper-item/paper-icon-item.js';
+import '@polymer/paper-tabs/paper-tabs.js';
+import './components/moment-js.js';
 
-<dom-module id="fmeter-measure-item-view">
-    <template>
-        <style include="fmeter-shared-styles">
+import './fmeter-measure-configuration-view.js';
+import './fmeter-measure-result-index-view.js';
+
+import './common/icons.js';
+import './fmeter-pagination.js';
+import { sharedStyles } from './common/shared-styles.js';
+
+
+class FmeterMeasureItemView extends PolymerElement {
+
+    static get template() {
+        return html`
+         ${sharedStyles}
+         <style>
             :host {
                 display: block;
             }
@@ -46,10 +52,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 margin-left: 16px;
                 margin-right: 16px;
             }
-
         </style>
-
-        <iron-ajax
+         <iron-ajax
                 id="measureRunImmediatelyAjax"
                 method="POST"
                 handle-as="json"
@@ -282,286 +286,284 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             </div>
         </iron-collapse>
-    </template>
+    `;
+    }
 
-    <script>
-        class FmeterMeasureItemView extends Polymer.Element {
-			isScheduleRecurring(schedule) {
-				return schedule.type == "interval" || schedule.type == "infinite";
-			}
-			isSchedulePeriodic(schedule) {
-				return schedule.type == "interval";
-			}
-			isScheduleInfinite(schedule) {
-				return schedule.type == "infinite";
-			}
-			
-            static get is() {
-                return 'fmeter-measure-item-view';
-            }
-			
-            static get properties() {
-                return {
-                    storage: {
-                        type: Boolean,
-                        value: () => window.storage
-                    },
-                    measureConfigurationEndpoint: {
-                        type: String,
-                        notify: true
-                    },
-                    measureRunImmediatelyEndpoint: {
-                        type: String,
-                        notify: true
-                    },
-                    measureDeleteEndpoint: {
-                        type: String,
-                        notify: true
-                    },
-                    measureRunIndexEndpoint: {
-                        type: String,
-                        notify: true
-                    },
-                    measureRunDetailEndpoint: {
-                        type: String,
-                        notify: true
-                    },
-                    measurementEditorEndpoint: {
-                        type: String,
-                        notify: true
-                    },
+    isScheduleRecurring(schedule) {
+        return schedule.type == "interval" || schedule.type == "infinite";
+    }
 
-                    measureRunDeleteEndpoint: {
-                        type: String,
-                        notify: true
-                    },
+    isSchedulePeriodic(schedule) {
+        return schedule.type == "interval";
+    }
 
-                    measureScheduleDeleteEndpoint: {
-                        type: String,
-                        notify: true
-                    },
+    isScheduleInfinite(schedule) {
+        return schedule.type == "infinite";
+    }
 
-                    selectedTab: {
-                        type: Number,
-                        notify: true,
-                        value: () => 0
-                    },
-                    measure: {
-                        type: Object,
-                        notify: true,
-                    },
-                    schedulePage: {
-                        type: Number,
-                        notify: true,
-                        value: () => 1
-                    },
-                    schedulePerPage: {
-                        type: Number,
-                        notify: true,
-                        value: () => 15
-                    },
-                    scheduleIndexParams: {
-                        type: Object,
-                        notify: true,
-                    },
-                    currentIcon: {
-                        type: String,
-                        notify: true,
-                        value: () => 'fmeter-icons:add-circle'
-                    },
-                    opened: {
-                        type: Boolean,
-                        notify: true,
-                        reflectToAttribute: true,
-                        value: () => false
-                    },
-                    checked: {
-                        type: Boolean,
-                        notify: true,
-                        value: () => false
-                    },
-                    disabled: {
-                        type: Boolean,
-                        notify: true,
-                        value: () => false
-                    },
+    static get is() {
+        return 'fmeter-measure-item-view';
+    }
 
-                    selectedMeasures: {
-                        type: Array,
-                        notify: true
-                    },
+    static get properties() {
+        return {
+            storage: {
+                type: Boolean,
+                value: () => window.storage
+            },
+            measureConfigurationEndpoint: {
+                type: String,
+                notify: true
+            },
+            measureRunImmediatelyEndpoint: {
+                type: String,
+                notify: true
+            },
+            measureDeleteEndpoint: {
+                type: String,
+                notify: true
+            },
+            measureRunIndexEndpoint: {
+                type: String,
+                notify: true
+            },
+            measureRunDetailEndpoint: {
+                type: String,
+                notify: true
+            },
+            measurementEditorEndpoint: {
+                type: String,
+                notify: true
+            },
 
-                    beginTimestamp: {
-                        type: String,
-                        notify: true
-                    },
-                    endTimestamp: {
-                        type: String,
-                        notify: true
-                    },
+            measureRunDeleteEndpoint: {
+                type: String,
+                notify: true
+            },
 
-                    deleteStatus: {
-                        type: Object,
-                        notify: true,
-                        value: () => null
-                    },
-                };
-            }
+            measureScheduleDeleteEndpoint: {
+                type: String,
+                notify: true
+            },
 
+            selectedTab: {
+                type: Number,
+                notify: true,
+                value: () => 0
+            },
+            measure: {
+                type: Object,
+                notify: true,
+            },
+            schedulePage: {
+                type: Number,
+                notify: true,
+                value: () => 1
+            },
+            schedulePerPage: {
+                type: Number,
+                notify: true,
+                value: () => 15
+            },
+            scheduleIndexParams: {
+                type: Object,
+                notify: true,
+            },
+            currentIcon: {
+                type: String,
+                notify: true,
+                value: () => 'fmeter-icons:add-circle'
+            },
+            opened: {
+                type: Boolean,
+                notify: true,
+                reflectToAttribute: true,
+                value: () => false
+            },
+            checked: {
+                type: Boolean,
+                notify: true,
+                value: () => false
+            },
+            disabled: {
+                type: Boolean,
+                notify: true,
+                value: () => false
+            },
 
-            static get observers() {
-                return [
-                    'observeSchedulePageChange(schedulePage)',
-                    'observeOpened(opened)',
-                    'observeChecked(selectedMeasures)',
-                ];
-            }
+            selectedMeasures: {
+                type: Array,
+                notify: true
+            },
 
-            connectedCallback(event) {
-                super.connectedCallback();
-                let self = this;
-                socket.on('measure_delete_state', function (data) {
-                    if (data.measure_id === self.get('measure.id')) {
-                        console.debug('on measure-delete-state', data);
+            beginTimestamp: {
+                type: String,
+                notify: true
+            },
+            endTimestamp: {
+                type: String,
+                notify: true
+            },
+
+            deleteStatus: {
+                type: Object,
+                notify: true,
+                value: () => null
+            },
+        };
+    }
 
 
-                        if (data.uncompleted === false) {
-                            self.updateStyles({
-                                'display': 'none',
-                            });
-                            self.set('deleteStatus', null);
-                        } else if (data.uncompleted === true) {
-                            self.set('disabled', true);
-                            self.updateStyles({
-                                'background-color': '#f5f5f5',
-                                'border-color': 'red',
-                            });
-                            self.set('deleteStatus', data);
-                        }
-                    }
-                });
-                //this.$.item.addEventListener('focused-changed', e => { this.onToggle(e) });
-            }
+    static get observers() {
+        return [
+            'observeSchedulePageChange(schedulePage)',
+            'observeOpened(opened)',
+            'observeChecked(selectedMeasures)',
+        ];
+    }
+
+    connectedCallback(event) {
+        super.connectedCallback();
+        let self = this;
+        socket.on('measure_delete_state', function (data) {
+            if (data.measure_id === self.get('measure.id')) {
+                console.debug('on measure-delete-state', data);
 
 
-            onToggle(event) {
-                this.$.contentCollapse.toggle();
-            }
-
-            observeChecked(selectedMeasures) {
-
-                let contains = this.get('selectedMeasures') && Array.isArray(this.get('selectedMeasures')) && this.get('selectedMeasures').indexOf(this.get('measure.id')) !== -1;
-                this.set('checked', contains);
-                console.debug(this.id, contains ? 'select measure' : 'unselect measure', this.get('measure.name'));
-            }
-
-            onSelectChange(event) {
-                let index = this.get('selectedMeasures').indexOf(this.get('measure.id'));
-                let checked = index === -1;
-                if (checked) {
-                    this.push('selectedMeasures', this.get('measure.id'));
-                } else {
-                    this.splice('selectedMeasures', index, 1);
-                }
-
-                this.set('checked', checked);
-
-                console.debug('selected measures changed:', this.get('selectedMeasures'));
-            }
-
-            observeOpened(opened) {
-                this.set('currentIcon', opened ? 'fmeter-icons:add-circle-outline' : 'fmeter-icons:add-circle');
-            }
-
-            observeSchedulePageChange(schedulePage) {
-                this.set('scheduleIndexParams', {
-                    page: schedulePage,
-                    per_page: this.get('schedulePerPage')
-                });
-            }
-
-            onRun(event) {
-                let request = this.$.measureRunImmediatelyAjax.generateRequest();
-                request.completes.then(function (req) {
-                        // succesful request, argument is iron-request element
-                        let response = req.response;
-                        console.debug('measure started', response);
-                    }, function (rejected) {
-                        // failed request, argument is an object
-                        let req = rejected.request;
-                        let error = rejected.error;
-                        console.warn('measure start failed', error);
-                    }
-                );
-            }
-
-            onSchedule(event) {
-
-            }
-
-            onOpenScheduleDelete(event) {
-                event.model.root.$.deleteScheduleConfirmModal.open();
-            }
-
-            onConfirmScheduleDelete(event) {
-                let request = event.model.root.$.deleteScheduleAjax.generateRequest();
-                let self = this;
-                let container = event.model.root.$.container;
-                container.setAttribute('style', 'background-color: #f5f5f5; border: red solid 1px;');
-                request.completes.then(function (req) {
-                        // succesful request, argument is iron-request element
-                        let response = req.response;
-                        console.debug('schedule deleted', response);
-
-
-                        container.setAttribute('style', 'background-color: transparent; border: none;');
-
-
-                        self.$.scheduleIndexAjax.generateRequest();
-
-                    }, function (rejected) {
-                        // failed request, argument is an object
-                        let req = rejected.request;
-                        let error = rejected.error;
-                        console.warn('schedule delete failed', error);
-                    }
-                );
-            }
-
-            onConfirmDelete(event) {
-                this.$.deleteConfirmModal.open();
-            }
-
-            onDelete(event) {
-                let request = this.$.measureDeleteAjax.generateRequest();
-                let self = this;
-                request.completes.then(function (req) {
-                        // succesful request, argument is iron-request element
-                        let response = req.response;
-                        console.debug('measure deleted', response);
-                        // self.updateStyles({
-                        //     'background-color': 'grey',
-                        // });
-                        // self.dispatchEvent(new CustomEvent('measure-refresh', {composed: true, bubbles: true}));
-                    }, function (rejected) {
-                        // failed request, argument is an object
-                        let req = rejected.request;
-                        let error = rejected.error;
-                        console.warn('measure delete failed', error);
-                    }
-                );
-            }
-
-            updateResult() {
-                if (this.opened) {
-                    console.log('update results');
-                    this.$.resultList.$.runIndexAjax.generateRequest();
+                if (data.uncompleted === false) {
+                    self.updateStyles({
+                        'display': 'none',
+                    });
+                    self.set('deleteStatus', null);
+                } else if (data.uncompleted === true) {
+                    self.set('disabled', true);
+                    self.updateStyles({
+                        'background-color': '#f5f5f5',
+                        'border-color': 'red',
+                    });
+                    self.set('deleteStatus', data);
                 }
             }
+        });
+        //this.$.item.addEventListener('focused-changed', e => { this.onToggle(e) });
+    }
+
+
+    onToggle(event) {
+        this.$.contentCollapse.toggle();
+    }
+
+    observeChecked(selectedMeasures) {
+
+        let contains = this.get('selectedMeasures') && Array.isArray(this.get('selectedMeasures')) && this.get('selectedMeasures').indexOf(this.get('measure.id')) !== -1;
+        this.set('checked', contains);
+        console.debug(this.id, contains ? 'select measure' : 'unselect measure', this.get('measure.name'));
+    }
+
+    onSelectChange(event) {
+        let index = this.get('selectedMeasures').indexOf(this.get('measure.id'));
+        let checked = index === -1;
+        if (checked) {
+            this.push('selectedMeasures', this.get('measure.id'));
+        } else {
+            this.splice('selectedMeasures', index, 1);
         }
 
-        window.customElements.define(FmeterMeasureItemView.is, FmeterMeasureItemView);
+        this.set('checked', checked);
+
+        console.debug('selected measures changed:', this.get('selectedMeasures'));
+    }
+
+    observeOpened(opened) {
+        this.set('currentIcon', opened ? 'fmeter-icons:add-circle-outline' : 'fmeter-icons:add-circle');
+    }
+
+    observeSchedulePageChange(schedulePage) {
+        this.set('scheduleIndexParams', {
+            page: schedulePage,
+            per_page: this.get('schedulePerPage')
+        });
+    }
+
+    onRun(event) {
+        let request = this.$.measureRunImmediatelyAjax.generateRequest();
+        request.completes.then(function (req) {
+                // succesful request, argument is iron-request element
+                let response = req.response;
+                console.debug('measure started', response);
+            }, function (rejected) {
+                // failed request, argument is an object
+                let req = rejected.request;
+                let error = rejected.error;
+                console.warn('measure start failed', error);
+            }
+        );
+    }
+
+    onSchedule(event) {
+
+    }
+
+    onOpenScheduleDelete(event) {
+        event.model.root.$.deleteScheduleConfirmModal.open();
+    }
+
+    onConfirmScheduleDelete(event) {
+        let request = event.model.root.$.deleteScheduleAjax.generateRequest();
+        let self = this;
+        let container = event.model.root.$.container;
+        container.setAttribute('style', 'background-color: #f5f5f5; border: red solid 1px;');
+        request.completes.then(function (req) {
+                // succesful request, argument is iron-request element
+                let response = req.response;
+                console.debug('schedule deleted', response);
 
 
-    </script>
-</dom-module>
+                container.setAttribute('style', 'background-color: transparent; border: none;');
+
+
+                self.$.scheduleIndexAjax.generateRequest();
+
+            }, function (rejected) {
+                // failed request, argument is an object
+                let req = rejected.request;
+                let error = rejected.error;
+                console.warn('schedule delete failed', error);
+            }
+        );
+    }
+
+    onConfirmDelete(event) {
+        this.$.deleteConfirmModal.open();
+    }
+
+    onDelete(event) {
+        let request = this.$.measureDeleteAjax.generateRequest();
+        let self = this;
+        request.completes.then(function (req) {
+                // succesful request, argument is iron-request element
+                let response = req.response;
+                console.debug('measure deleted', response);
+                // self.updateStyles({
+                //     'background-color': 'grey',
+                // });
+                // self.dispatchEvent(new CustomEvent('measure-refresh', {composed: true, bubbles: true}));
+            }, function (rejected) {
+                // failed request, argument is an object
+                let req = rejected.request;
+                let error = rejected.error;
+                console.warn('measure delete failed', error);
+            }
+        );
+    }
+
+    updateResult() {
+        if (this.opened) {
+            console.log('update results');
+            this.$.resultList.$.runIndexAjax.generateRequest();
+        }
+    }
+
+}
+
+customElements.define('fmeter-measure-item-view', FmeterMeasureItemView);

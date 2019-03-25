@@ -61,6 +61,7 @@ form .help-block {
   margin-bottom: 0;
 }
 
+.sgx-title-uppercase,
 .measure-title {
   color: #050457;
   text-transform: uppercase;
