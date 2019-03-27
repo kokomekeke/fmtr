@@ -203,6 +203,23 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
 
         return calculation_representation_builder.build()
 
+    @property
+    def presentation(self):
+        return [
+            dict(
+                id='chart',
+                slug=self.name,
+                result_name=self.client_result_name,
+                handler_name=self.client_handler_name,
+                data_key='chart',
+                labels_key='labels',
+                horizontal_title=self.horizontal_title,
+                vertical_title=self.vertical_title,
+                # horizontal_unit='s',
+                # vertical_unit='s',
+            )
+        ]
+
     def get_indicators(self, **kwargs):
 
         calculation = dict(

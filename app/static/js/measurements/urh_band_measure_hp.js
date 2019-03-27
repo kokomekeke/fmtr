@@ -22,14 +22,12 @@ const visualization = {
             yAxes: [{
                 scaleLabel: {
                     display: true,
-                    //labelString: 'Idő',
                     labelString: element.verticalTitle,
                 },
             }],
             xAxes: [{
                 scaleLabel: {
                     display: true,
-                    //labelString: 'Idő',
                     labelString: element.horizontalTitle,
                 },
                 type: 'linear',
@@ -100,9 +98,7 @@ const visualization = {
             }
         ];
 
-        //console.log('CURR BLOCK;'+JSON.stringify(frame.visualization_data['chart_obw']));
-        //console.log('CURR BLOCK;'+JSON.stringify(frame.visualization_data[element.dataKey]));
-        console.log('DIPLAY data:'+JSON.stringify(frame.visualization_data));
+
         datasets[0].data = frame.visualization_data[element.dataKey];
         datasets[1].data = frame.visualization_data.chart_limit_max;
         datasets[2].data = frame.visualization_data.chart_limit_min;
