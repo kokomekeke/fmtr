@@ -155,7 +155,7 @@ class MeasureServiceDuodem(MeasureService):
         # TODO histogram part index
         histo = []  # reset the old histogram
 
-        decimals=resolution
+        decimals=1#resolution
         data=(round(float(data), decimals))
         #print('curr data for histogram:'+str(data))
         #old_histo = self.session.data[data_selector]
