@@ -1,5 +1,9 @@
 from equipments.equipment_base import *
 import time
+from threading import *
+lock_miki = threading.Lock()
+event_miki=Event()
+event_miki.set()
 
 
 @kernel.service_decorator('miki_selector_eq')
@@ -8,6 +12,12 @@ class EquipmentMikiSELECTOR(Equipment):
         super().__init__()
 
     def config(self, parameters):
+        print('CURR MIKI reserv:'+str(lock_miki))
+
+        event_miki.wait()
+        event_miki.clear()
+        print('GET into miki set:'+str(event_miki))
+        #lock_miki.acquire() #TODO release at the end of the measure
         super().config(parameters)
         '''
         self.check_parameters([
@@ -96,3 +106,9 @@ class EquipmentMikiSELECTOR(Equipment):
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
+
+
+    def release_miki(self):
+        #lock_miki.release()
+        print('CURR miki released:'+str(lock_miki))
+        event_miki.set()
