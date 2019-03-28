@@ -372,10 +372,10 @@ class MeasureServiceDuodem(MeasureService):
         index_histo=self.create_histogram('chart_index_histo', data, 1)
         index_histo_perc=self.probability_to_percent(index_histo)
         index_values=[float(d['x']) for d in index_histo]
-        fast_avg_histo=self.create_histogram('chart_fast_avg_histo', data_fast_avg, 1)
+        fast_avg_histo=self.create_histogram('chart_fast_avg_histo', data_fast_avg, 0.1)
         fast_avg_histo_perc=self.probability_to_percent(fast_avg_histo)
         mpx_values =[float(d['x']) for d in fast_avg_histo]
-        itu_avg_histo=self.create_histogram('chart_itu_avg_histo', data_fast_avg, 1)
+        itu_avg_histo=self.create_histogram('chart_itu_avg_histo', data_fast_avg, 0.1)
         itu_avg_histo_perc=self.probability_to_percent(itu_avg_histo)
 
         return dict(
@@ -444,7 +444,6 @@ class MeasureServiceDuodem(MeasureService):
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-            .physical_value('lev').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('max_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('pilot_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('rds_index').set_value_from_owner().set_unit(unit='kHz').append() \
@@ -453,7 +452,6 @@ class MeasureServiceDuodem(MeasureService):
             .physical_value('mpx_itu_avg').set_value_from_owner().set_unit(unit='dBr').append() \
             .physical_value('inputval').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('esmb_freq').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('real_frequency').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('ps_bytes').set_value_from_owner().append() \
             .physical_value('real_frequency').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('calc_over').set_value_from_owner().set_unit(unit='E-6 Ratio').append()
