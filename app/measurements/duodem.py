@@ -150,13 +150,14 @@ class MeasureServiceDuodem(MeasureService):
 
     #only need in duodem!!!
     #TODO 3x
-    def create_histogram(self, data_selector,data, resolution):
+    def create_histogram(self, data_selector,data, resolution, rounding):
+        #TODO problem occured, rounding to resolution
         # TODO histogram part index
         histo = []  # reset the old histogram
 
-        decimals=0 #resolution
+        decimals=rounding
         data=(round(float(data), decimals))
-        #print('curr data:'+str(data))
+        #print('curr data for histogram:'+str(data))
         #old_histo = self.session.data[data_selector]
         #print('curr min:'+str(old_histo))
 
@@ -166,7 +167,7 @@ class MeasureServiceDuodem(MeasureService):
             #print('old histo:'+str(old_histo[0][0]['x']))
             category_values = [float(d['x']) for d in old_histo[0]]
             #TODO carrying out "in the interval","smallert than min","greater than higher"
-            print('curr old histo:' + str(old_histo))
+            #print('curr old histo:' + str(old_histo))
             # TODO result normalization, before calculation!!!
             normalized=[[]]
             weight=((self.cnt-1)/self.cnt)
@@ -252,7 +253,7 @@ class MeasureServiceDuodem(MeasureService):
                 end_condition=int((data-min_category)/resolution)
                 #print('GRATER end cond:'+str(end_condition))
                 while (index<=end_condition):
-                    #print('curr index in greater:'+str(index))
+                    print('curr index in greater:'+str(index))
                     try:
                         #print('index :' + str(index) + ',len old:' + str(len(old_histo)))
                         if (float(index) < float(len(category_values))):
@@ -369,13 +370,16 @@ class MeasureServiceDuodem(MeasureService):
             )
 
 
-        index_histo=self.create_histogram('chart_index_histo', data, 1)
+
+        index_histo=self.create_histogram('chart_index_histo', data, 1, 0)
         index_histo_perc=self.probability_to_percent(index_histo)
         index_values=[float(d['x']) for d in index_histo]
-        fast_avg_histo=self.create_histogram('chart_fast_avg_histo', data_fast_avg, 1)
+        print('CURR data for fast avg:'+str(data_fast_avg))
+        fast_avg_histo=self.create_histogram('chart_fast_avg_histo', float(data_fast_avg), 0.1, 1)
         fast_avg_histo_perc=self.probability_to_percent(fast_avg_histo)
+        print('CURR fast avg histo:'+str(fast_avg_histo))
         mpx_values =[float(d['x']) for d in fast_avg_histo]
-        itu_avg_histo=self.create_histogram('chart_itu_avg_histo', data_fast_avg, 1)
+        itu_avg_histo=self.create_histogram('chart_itu_avg_histo', data_fast_avg, 0.1, 1)
         itu_avg_histo_perc=self.probability_to_percent(itu_avg_histo)
 
         return dict(
@@ -444,7 +448,6 @@ class MeasureServiceDuodem(MeasureService):
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-            .physical_value('lev').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('max_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('pilot_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('rds_index').set_value_from_owner().set_unit(unit='kHz').append() \
@@ -453,7 +456,6 @@ class MeasureServiceDuodem(MeasureService):
             .physical_value('mpx_itu_avg').set_value_from_owner().set_unit(unit='dBr').append() \
             .physical_value('inputval').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('esmb_freq').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('real_frequency').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('ps_bytes').set_value_from_owner().append() \
             .physical_value('real_frequency').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('calc_over').set_value_from_owner().set_unit(unit='E-6 Ratio').append()

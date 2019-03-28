@@ -24,6 +24,8 @@ class EquipmentDuodem(Equipment):
 
             act_time = time.time()
 
+
+
             app.kernel().service('duodem').cnt = counter
             yield dict(
                 time=act_time,
