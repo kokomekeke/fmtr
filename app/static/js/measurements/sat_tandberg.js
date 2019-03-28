@@ -1,3 +1,110 @@
+const visualization = {
+    changeOptions(options, element) {
+        console.debug('change chart[sat_tandberg] configuration');
+
+        /* Marker and tooltip text generated here */
+        element.set('options.tooltips.callbacks', {
+            title: function (tooltipItems, data) {
+                return `Időbélyeg: ${tooltipItems[0].xLabel}`;
+            },
+            label: function (tooltipItem, data) {
+                let label = data.datasets[tooltipItem.datasetIndex].label;
+                return `${label}: ${tooltipItem.yLabel.toFixed(3)} dBuV`;
+            }
+        });
+
+        /* Chart scale configuration */
+        element.set('options.scales', {
+            yAxes: [{
+                scaleLabel: {
+                    display: true,
+                    //labelString: 'Idő',
+                    labelString: element.verticalTitle,
+                },
+            }],
+            xAxes: [{
+                type: "time",
+                ticks: {
+                    autoSkip: true,
+                    maxTicksLimit: 20
+                },
+                time: {
+                    displayFormats: {
+                        second: "HH:mm:ss"
+                    },
+                    unit: "second"
+                }
+            }]
+        });
+
+    },
+
+
+    changeData(data, frame, element) {
+        console.debug('change chart[sat_tandberg] data');
+
+        /* Loading data sets into chart */
+        element.set('data.datasets', [
+            {
+                label: 'Térerősség',
+                type: 'line',
+                fill: false,
+                lineTension: 0,
+                pointRadius: 0,
+                pointBorderWidth: 0,
+                borderWidth: 1,
+                pointBorderColor: 'transparent',
+                pointBackgroundColor: 'transparent',
+                borderColor: 'rgba(0, 76, 153, 0.9)',
+                data: frame.visualization_data[element.dataKey]
+            },
+            {
+                label: "Felső határ",
+                type: 'line',
+                fill: false,
+                lineTension: 0,
+                pointRadius: 0,
+                pointBorderWidth: 0,
+                borderWidth: 1,
+                pointBorderColor: 'transparent',
+                pointBackgroundColor: 'transparent',
+                borderColor: 'red',
+            },
+            {
+                label: "Alsó határ",
+                type: 'line',
+                fill: false,
+                lineTension: 0,
+                pointRadius: 0,
+                pointBorderWidth: 0,
+                borderWidth: 1,
+                pointBorderColor: 'transparent',
+                pointBackgroundColor: 'transparent',
+                borderColor: 'yellow',
+            },
+            {
+                label: "OBW",
+                type: 'line',
+                fill: false,
+                lineTension: 0,
+                pointRadius: 0,
+                pointBorderWidth: 0,
+                borderWidth: 1,
+                pointBorderColor: 'transparent',
+                pointBackgroundColor: 'transparent',
+                borderColor: 'orange',
+            }
+        ]);
+
+        //datasets[1].data = frame.visualization_data.chart_limit_max;
+        //datasets[2].data = frame.visualization_data.chart_limit_min;
+        //datasets[3].data = frame.visualization_data.obw_curve;
+        //datasets[3].data = frame.visualization_data['chart_obw'];
+
+    }
+};
+
+
 class SatTandbergMeasureHandler extends MeasureHandler {
     constructor(name, element, form_element, results_element, socket) {
         super(name, element, form_element, results_element, socket);
