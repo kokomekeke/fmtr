@@ -150,12 +150,12 @@ class MeasureServiceDuodem(MeasureService):
 
     #only need in duodem!!!
     #TODO 3x
-    def create_histogram(self, data_selector,data, resolution):
+    def create_histogram(self, data_selector,data, resolution, rounding):
         #TODO problem occured, rounding to resolution
         # TODO histogram part index
         histo = []  # reset the old histogram
 
-        decimals=1#resolution
+        decimals=rounding
         data=(round(float(data), decimals))
         #print('curr data for histogram:'+str(data))
         #old_histo = self.session.data[data_selector]
@@ -371,15 +371,15 @@ class MeasureServiceDuodem(MeasureService):
 
 
 
-        index_histo=self.create_histogram('chart_index_histo', data, 0.5)
+        index_histo=self.create_histogram('chart_index_histo', data, 1, 0)
         index_histo_perc=self.probability_to_percent(index_histo)
         index_values=[float(d['x']) for d in index_histo]
         print('CURR data for fast avg:'+str(data_fast_avg))
-        fast_avg_histo=self.create_histogram('chart_fast_avg_histo', float(data_fast_avg), 0.1)
+        fast_avg_histo=self.create_histogram('chart_fast_avg_histo', float(data_fast_avg), 0.1, 1)
         fast_avg_histo_perc=self.probability_to_percent(fast_avg_histo)
         print('CURR fast avg histo:'+str(fast_avg_histo))
         mpx_values =[float(d['x']) for d in fast_avg_histo]
-        itu_avg_histo=self.create_histogram('chart_itu_avg_histo', data_fast_avg, 0.1)
+        itu_avg_histo=self.create_histogram('chart_itu_avg_histo', data_fast_avg, 0.1, 1)
         itu_avg_histo_perc=self.probability_to_percent(itu_avg_histo)
 
         return dict(
