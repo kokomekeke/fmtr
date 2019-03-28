@@ -158,7 +158,7 @@ class MeasureServiceEsmbURH(MeasureService):
 
     def map_chart_data(self, **kwargs):
         #super().map_chart_data(**kwargs)
-        print('act data to chart esmb urh:' + str(self.session.data['chart_limit_max']))
+        print('act data to chart esmb urh:' + str(self.session.data))
         return dict(
             **kwargs,
             data=self.session.data['chart'],
