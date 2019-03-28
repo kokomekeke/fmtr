@@ -101,6 +101,22 @@ class FmeterTimeseriesView extends ChartContextMixin(
                     <label hidden="[[!loading]]">Mérések betöltése ...</label>
                 </div>
                 <div class="card">
+                    
+                    
+                    <!-- FIXME: Temp solution -->
+                    <select hidden="[[!isDuodem]]"
+                            id="typeSelect"
+                            style="width:100%; font-size: 14px;"
+                            value="{{measureDataToDraw::change}}">
+                      <option value="max_index">MAX index</option>
+                      <option value="pilot_index">PILOT index</option>
+                      <option value="rds_index">RDS index</option>
+                      <option value="last_max_index">Löket csúcsérték</option>
+                      <option value="esmb_level">ESMB szint</option>
+                      <option value="calc_over">Csúcslöket túllépési arány</option>
+                    </select>
+                     <!-- FIXME: Temp solution -->
+                
                     <fmeter-datetime-picker
                             label="Ettől"
                             date="{{timeseriesParams.begin}}">
@@ -123,6 +139,16 @@ class FmeterTimeseriesView extends ChartContextMixin(
 
   static get properties() {
                 return {
+                    isDuodem: {
+                        type: Boolean,
+                        computed: 'computeIsDuodem()'
+                    },
+
+                    equipmentSlug: {
+                        type: String,
+                        notify: true
+                    },
+
                     measureId: {
                         type: String,
                         notify: true
@@ -219,11 +245,16 @@ class FmeterTimeseriesView extends ChartContextMixin(
 
             }
 
+            computeIsDuodem() {
+                return this.get('equipmentSlug') === 'duodem' ;
+            }
+
             observeDatasets(datasets) {
                 console.debug('observe data', this.data);
             }
 
             onFilter() {
+                this.set('timeseriesParams.keys', [this.get("measureDataToDraw")]);
                 console.debug('filter for', this.timeseriesParams);
 
                 let request = this.$.timeseriesAjax.generateRequest();
