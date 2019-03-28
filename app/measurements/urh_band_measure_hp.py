@@ -213,10 +213,10 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
                 handler_name=self.client_handler_name,
                 data_key='chart',
                 labels_key='labels',
-                horizontal_title=self.horizontal_title,
-                vertical_title=self.vertical_title,
-                # horizontal_unit='s',
-                # vertical_unit='s',
+                horizontal_title='Frekvencia',
+                vertical_title='Jelszint',
+                horizontal_unit='Hz',
+                vertical_unit='dBm',
             )
         ]
 
