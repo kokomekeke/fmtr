@@ -891,7 +891,7 @@ devices:
 
         setter:
           q: "C"
-          r: "AZ=123"
+          r: "AZ=000"
 
       set_speed:
 
@@ -995,6 +995,7 @@ resources:
     device: device 7
   GPIB3::20::INSTR:
     device: device 7
+
 
   TCPIP::10.10.10.7::12345::SOCKET:
     device: device 8
