@@ -321,6 +321,8 @@ class EquipmentDuodem(Equipment):
         # TODO we should make only one instance
         # TODO if it close connection port!!!!!!!!!!!!!!!!!!!!!!!
 
+
+
     def calc_temp(self):
         data = my_duodem.m
         # this service require to observe 0x04 char, if not we run this process but do nothing
