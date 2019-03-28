@@ -12,7 +12,7 @@ class EquipmentMikiSELECTOR(Equipment):
         super().__init__()
 
     def config(self, parameters):
-        print('CURR MIKI reserv:'+str(lock_miki))
+        #print('CURR MIKI reserv:'+str(lock_miki))
 
         event_miki.wait()
         event_miki.clear()
@@ -110,5 +110,5 @@ class EquipmentMikiSELECTOR(Equipment):
 
     def release_miki(self):
         #lock_miki.release()
-        print('CURR miki released:'+str(lock_miki))
+        #print('CURR miki released:'+str(lock_miki))
         event_miki.set()
