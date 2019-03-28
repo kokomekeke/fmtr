@@ -1,14 +1,19 @@
 {% extends "layout.html" %}
 
-{% block title %} Oooops! {% endblock %}
+{% block title %}500 - Oooops! {% endblock %}
 {% block body %}
-  <h1>Belső hiba!</h1>
-<p>Úgy tűnik egy belső hibába futottal!</p>
-<img src="{{ url_for('static',filename='images/panda.png') }}"/>
-  <p><a href="{{ url_for('home.index') }}">Próbálj meg visszamenni a főoldalra!</a>
-      <p>
-    a hiba:
-          <br>
-    {{ e }}
-</p>
+
+    <div style="margin:0px auto">
+      <h1 class="sgx-font">500 <small> belső szerver hiba</small></h1>
+
+        <div><pre>{{ e }}</pre></div>
+
+        <hr>
+
+        <img src="{{ url_for('static',filename='images/panda.png') }}"/>
+
+        <a class="sgx-btn sgx-btn-blue" href="{{ url_for('home.index') }}">Vissza a műszerfalhoz</a>
+
+    </div>
+
 {% endblock %}

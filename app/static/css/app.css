@@ -457,3 +457,8 @@ body {
 .bg-gray {
     background-color: #f5f5f5;
 }
+
+.sgx-font {
+    color: rgb(5, 4, 87);
+    font-family: font-dotmatrix;
+}
