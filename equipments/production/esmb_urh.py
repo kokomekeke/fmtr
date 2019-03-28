@@ -121,7 +121,8 @@ class EquipmentEsmbURH(Equipment):
             self.real_frequency=float(float(parameters['frequency_f']))+ float(self.offset_freq)
             #self.att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
 
-
+        self.miki_module.release_miki()
+        #print('end duodem')
         #self.write_instance('INP:ATT:AUTO ON')
         #print('ESMB duod meas end')
 
