@@ -27,10 +27,10 @@ class EquipmentURHBandMeasureHP(Equipment):
         rot_req = (parameters['rot_req_f'])
 
         try:
-            miki_req = (parameters['miki_req_f'])
+            self.miki_req = (parameters['miki_req_f'])
         except Exception as ex:
             self.logger.info('No arguments:'+str(ex))
-            miki_req=True
+            self.miki_req=True
 
 
         self.average_number = (parameters['avg_number_f'])
@@ -60,10 +60,11 @@ class EquipmentURHBandMeasureHP(Equipment):
             rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
             rotator_module.config(parameters)
 
-        if miki_req==True:
-            print('miki req:'+str(miki_req))
-            miki_module = miki_selector.EquipmentMikiSELECTOR() #TODO need addr
-            miki_module.config(parameters)
+        if self.miki_req==True:
+            print('miki req:'+str(self.miki_req))
+            self.miki_module = miki_selector.EquipmentMikiSELECTOR() #TODO need addr
+            self.miki_module.config(parameters)
+
 
         adam_module=adam_relay.EquipmentAdamRELAY() #TODO need addr
         adam_module.config(parameters)
@@ -290,6 +291,9 @@ class EquipmentURHBandMeasureHP(Equipment):
                 time.sleep(sl)
             if x==(interval/period)-1:
                 #when the measure finished set back the default cnfg
+                if self.miki_req == True:
+                    print('RELEASE miki')
+                    self.miki_module.release_miki()
                 print('hp meas end')
                 '''
                 self.write_instance(':INIT:CONT OFF')
@@ -300,8 +304,14 @@ class EquipmentURHBandMeasureHP(Equipment):
                 '''
                 self.config({'start_f': 87000000, 'stop_f': 108000000, 'rbw_f': '1000', 'det_f': 'PEAK', 'no_val_f': 401, 'interval': 20, 'period': 10, 'tracemode_f': 'WRIT', 'rbw_vbw_f': '3', 'ref_level_f': '-40', 'inp_att_f': '0', 'sweep_time': 100, 'gpib_addr_f': str(self.gpib_addr), 'k_factor': 0.0, 'ip_addr_adam_f': str(self.adam_addr), 'port_adam_f': None, 'gpib_addr_miki_f': str(self.miki_addr), 'port_rotator_f': str(self.yaesu_port),  'act_pos_f': str(self.yaesu_pos), 'ant_addr_f': str(self.ant_addr), 'ant_addr_first_f': str(self.ant_sel_first), 'antenna': str(self.ant_sel), 'auto_export': False, 'avg_number_f': 1, 'inst_addr_first_f': str(self.inst_sel_first), 'max_limit_f': 140, 'min_limit_f': 40, 'obw': '99.00', 'rot_req_f': str(self.rot_check), 'set_pos_f':str(self.rot_pos)})
 
+                if self.miki_req == True:
+                    print('RELEASE miki')
+                    self.miki_module.release_miki()
                 #returned_config=self.check_config() #check the demanded config, for each parameter
-                #print('returned config from agilent:'+str(returned_config))
+
+
+
+
 
     def calculate_obw(self):
         obw = [None] * self.no_val

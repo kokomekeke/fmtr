@@ -36,8 +36,8 @@ class EquipmentEsmbURH(Equipment):
         det = str(parameters['det_f'])
         rot_req = (parameters['rot_req_f'])
 
-        miki_module = miki_selector.EquipmentMikiSELECTOR()
-        miki_module.config(parameters)
+        self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+        self.miki_module.config(parameters)
 
         if rot_req==True:
             rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
@@ -198,4 +198,7 @@ class EquipmentEsmbURH(Equipment):
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
+
+
+        self.miki_module.release_miki()
 
