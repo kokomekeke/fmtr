@@ -101,7 +101,7 @@ class MeasureServiceDuodem(MeasureService):
             dict(
                 id='chart1',
                 result_name=self.client_result_name,
-                data_key='chart_index_histo',
+                data_key='chart_index_histo_perc',
                 labels_key='data_index_category',
                 title='Index',
                 color='rgba(99, 132, 0, 0.8)',
@@ -113,7 +113,7 @@ class MeasureServiceDuodem(MeasureService):
             dict(
                 id='chart2',
                 result_name=self.client_result_name,
-                data_key='chart_fast_avg_histo',
+                data_key='chart_fast_avg_histo_perc',
                 labels_key='data_mpx_category',
                 title='MPX FAST',
                 color='rgba(0, 99, 132, 0.4)',
@@ -125,7 +125,7 @@ class MeasureServiceDuodem(MeasureService):
             dict(
                 id='chart3',
                 result_name=self.client_result_name,
-                data_key='chart_itu_avg_histo',
+                data_key='chart_itu_avg_histo_perc',
                 labels_key='data_mpx_category',
                 title='MPX ITU',
                 vertical_unit='%',
@@ -137,6 +137,16 @@ class MeasureServiceDuodem(MeasureService):
         ]
 
         super().config_equipment(self.equipment_params)
+
+
+
+    def probability_to_percent(self, hist_data):
+        print('CURR income hist data')
+        perc_data=[{'x':float(float(d['x'])), 'y':float(float(d['y'])*100)} for d in hist_data]
+
+        print('curr perc data:'+str(perc_data))
+
+        return perc_data
 
     #only need in duodem!!!
     #TODO 3x
@@ -293,7 +303,7 @@ class MeasureServiceDuodem(MeasureService):
             histo.append(dict(
                 x=str(int(data)),
                 y=str(1)))
-        #print('current histogram:'+str(data_selector)+str(histo))
+        print('current histogram for duodem:'+str(data_selector)+str(histo))
 
         return histo
 
@@ -360,10 +370,13 @@ class MeasureServiceDuodem(MeasureService):
 
 
         index_histo=self.create_histogram('chart_index_histo', data, 1)
+        index_histo_perc=self.probability_to_percent(index_histo)
         index_values=[float(d['x']) for d in index_histo]
         fast_avg_histo=self.create_histogram('chart_fast_avg_histo', data_fast_avg, 1)
+        fast_avg_histo_perc=self.probability_to_percent(fast_avg_histo)
         mpx_values =[float(d['x']) for d in fast_avg_histo]
         itu_avg_histo=self.create_histogram('chart_itu_avg_histo', data_fast_avg, 1)
+        itu_avg_histo_perc=self.probability_to_percent(itu_avg_histo)
 
         return dict(
             chart=chart,
@@ -374,6 +387,9 @@ class MeasureServiceDuodem(MeasureService):
             chart_index_histo=index_histo,
             chart_fast_avg_histo=fast_avg_histo,
             chart_itu_avg_histo=itu_avg_histo,
+            chart_index_histo_perc=index_histo_perc,
+            chart_fast_avg_histo_perc=fast_avg_histo_perc,
+            chart_itu_avg_histo_perc=itu_avg_histo_perc,
             index_category=index_values,
             mpx_category=mpx_values,
             chart_level=chart_level,
