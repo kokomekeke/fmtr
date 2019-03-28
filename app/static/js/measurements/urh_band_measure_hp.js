@@ -8,11 +8,10 @@ const visualization = {
                 return (tooltipItems[0].xLabel);
             },
             title: function (tooltipItems, data) {
-                return `Frekvencia: ${tooltipItems[0].xLabel.toFixed(3)} Hz`;
+                return `${tooltipItems[0].xLabel.toFixed(0)} ${element.horizontalUnit}`;
             },
             label: function (tooltipItem, data) {
-                let label = data.datasets[tooltipItem.datasetIndex].label;
-                return `${label}: ${tooltipItem.yLabel.toFixed(3)} dBuV/m`;
+                return `${tooltipItem.yLabel.toFixed(2)} ${element.verticalUnit}`;
             }
 
         };
@@ -22,13 +21,13 @@ const visualization = {
             yAxes: [{
                 scaleLabel: {
                     display: true,
-                    labelString: element.verticalTitle,
+                    labelString: `${element.verticalTitle} [ ${element.verticalUnit} ]`
                 },
             }],
             xAxes: [{
                 scaleLabel: {
                     display: true,
-                    labelString: element.horizontalTitle,
+                    labelString: `${element.horizontalTitle} [ ${element.horizontalUnit} ]`
                 },
                 type: 'linear',
                     ticks: {

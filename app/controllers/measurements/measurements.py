@@ -77,7 +77,8 @@ measurement_slug_timeseries_data = dict(
     occupancy_hp="sweep_time",
     field_strength_hp="median",
     narda="sweep_time",
-    duodem="max_index"
+    duodem="max_index",
+    urh_band_measure_hp="obw_val"
 )
 
 

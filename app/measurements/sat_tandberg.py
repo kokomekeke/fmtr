@@ -64,6 +64,7 @@ class MeasureServiceSATTandberg(MeasureService):
                 color='red',
                 horizontal_title='Idő',
                 vertical_title='Bemeneti szint [dBm]',
+                vertical_unit='dBm'
             ),
             dict(
                 id='chart2',
@@ -74,6 +75,7 @@ class MeasureServiceSATTandberg(MeasureService):
                 color='green',
                 horizontal_title='Idő',
                 vertical_title='C/N [dB]',
+                vertical_unit='dB'
             ),
             dict(
                 id='chart3',
@@ -84,6 +86,7 @@ class MeasureServiceSATTandberg(MeasureService):
                 color='blue',
                 horizontal_title='Idő',
                 vertical_title='C/N tartalék [dB]',
+                vertical_unit='dB'
             ),
             dict(
                 id='chart4',
@@ -93,7 +96,8 @@ class MeasureServiceSATTandberg(MeasureService):
                 title='BER',
                 color='yellow',
                 horizontal_title='Idő',
-                vertical_title='BER []',
+                vertical_title='BER',
+                vertical_unit=''
             ),
         ]
 

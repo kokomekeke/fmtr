@@ -5,11 +5,10 @@ const visualization = {
         /* Marker and tooltip text generated here */
         element.set('options.tooltips.callbacks', {
             title: function (tooltipItems, data) {
-                return `Időbélyeg: ${tooltipItems[0].xLabel}`;
+                return `${tooltipItems[0].xLabel}`;
             },
             label: function (tooltipItem, data) {
-                let label = data.datasets[tooltipItem.datasetIndex].label;
-                return `${label}: ${tooltipItem.yLabel.toFixed(3)} dBuV`;
+                return `${tooltipItem.yLabel.toFixed(3)} ${element.verticalUnit}`;
             }
         });
 
