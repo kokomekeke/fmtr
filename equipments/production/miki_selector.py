@@ -12,9 +12,9 @@ class EquipmentMikiSELECTOR(Equipment):
         super().__init__()
 
     def config(self, parameters):
-        #print('CURR MIKI reserv:'+str(lock_miki))
+        print('CURR MIKI reserv:'+str(event_miki))
 
-        event_miki.wait()
+        event_miki.wait(400)
         event_miki.clear()
         print('GET into miki set:'+str(event_miki))
         #lock_miki.acquire() #TODO release at the end of the measure
@@ -110,5 +110,5 @@ class EquipmentMikiSELECTOR(Equipment):
 
     def release_miki(self):
         #lock_miki.release()
-        #print('CURR miki released:'+str(lock_miki))
+        print('CURR miki released:'+str(event_miki))
         event_miki.set()
