@@ -76,12 +76,18 @@ measurement_slug_timeseries_data = dict(
     gps_request="locked",
     occupancy_hp="sweep_time",
     field_strength_hp="median",
-    narda="sweep_time"
+    narda="sweep_time",
+    duodem="max_index"
 )
 
 
 @current_kernel.app.after_request
 def after_all_requests(response):
+    """
+    Closing DB session at the end of request handling
+    :param response:
+    :return:
+    """
     db_session.close_session(thread_id=threading.get_ident())
     return response
 
@@ -92,10 +98,12 @@ def timeseries(measure_id):
     first_measure_result = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(
         MeasureRun.measure_id == measure_id
     ).first()
+
     measurement_unit = first_measure_result.additional_calculation_data(
             measurement_slug_timeseries_data[measure_entity.equipment.slug]
-        )
-    measureent_unit = measurement_unit.split(" ")[-1] if measurement_unit else ""
+    )
+    measurement_unit = measurement_unit.split(" ")[-1] if measurement_unit else ""
+
     return render_template(
         'measurements/timeseries.html',
         measure=measure_entity,
