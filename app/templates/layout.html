@@ -58,6 +58,19 @@
             type="text/javascript"
             src="{{ url_for('static', filename='node_modules/axios/dist/axios.min.js') }}">
     </script>
+    {# HammerJS drag & drop lib, dep of ChartJS Zoom ( https://hammerjs.github.io ) #}
+    <script
+            type="text/javascript"
+            src="{{ url_for('static', filename='node_modules/hammerjs/hammer.min.js') }}">
+    </script>
+
+
+    {# ChartJS zoom plugin ( https://github.com/chartjs/chartjs-plugin-zoom ) #}
+    <script
+            type="text/javascript"
+            src="{{ url_for('static', filename='node_modules/chartjs-plugin-zoom/dist/chartjs-plugin-zoom.min.js') }}">
+    </script>
+
 
     {# Application specfifc JavaScript #}
     <script type="text/javascript" src="{{ url_for('static', filename='js/charts/measure_chart.js') }}"></script>
