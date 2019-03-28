@@ -15,14 +15,14 @@ const visualization = {
         };
         element.set('options.tooltips.callbacks', callbacks);
 
-        let scales = {
+        element.set('options.scales', {
             xAxes: [
                 {
                     //stacked:'false',
                     labelAutoFit: true,
                     scaleLabel: {
                         display: true,
-                        labelString: element.horizontalTitle
+                        labelString: `${element.horizontalTitle} [${element.horizontalUnit}]`
                     },
                     id: "x_top",
                     position: 'top',
@@ -43,15 +43,14 @@ const visualization = {
                 //stacked:'true',
                 scaleLabel: {
                     display: true,
-                    labelString: element.verticalTitle
+                    labelString: `${element.verticalTitle} [${element.verticalUnit}]`
                 },
                 //labels: 'Löket [kHz]',
                 id: "y_left",
                 position: 'left'
             }]
-        };
+        });
 
-        element.set('options.scales', scales);
         element._setType('bar');
     },
 
