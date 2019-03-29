@@ -155,9 +155,16 @@ class MeasureServiceDuodem(MeasureService):
         # TODO histogram part index
         histo = []  # reset the old histogram
 
+        #only intiger base rounding allowed
+        #base_number=int(data)
         decimals=rounding
         data=(round(float(data), decimals))
-        #print('curr data for histogram:'+str(data))
+
+
+        #TODO round incoming data accoring to the resolution
+
+
+        print('curr rounded data for histogram:'+str(data))
         #old_histo = self.session.data[data_selector]
         #print('curr min:'+str(old_histo))
 
@@ -167,7 +174,7 @@ class MeasureServiceDuodem(MeasureService):
             #print('old histo:'+str(old_histo[0][0]['x']))
             category_values = [float(d['x']) for d in old_histo[0]]
             #TODO carrying out "in the interval","smallert than min","greater than higher"
-            #print('curr old histo:' + str(old_histo))
+            print('CURR old histo for data'+str(data_selector)+':' + str(old_histo))
             # TODO result normalization, before calculation!!!
             normalized=[[]]
             weight=((self.cnt-1)/self.cnt)
@@ -184,7 +191,7 @@ class MeasureServiceDuodem(MeasureService):
             min_category = min(category_values)
             max_category = max(category_values)
             if data in category_values: #we are in the band
-                #print('GET into interval:'+str(data))
+                print('GET into interval:'+str(data))
                 index=0
                 while(1):
                     try:
@@ -210,12 +217,13 @@ class MeasureServiceDuodem(MeasureService):
                         break
                     index += 1
             elif float(data) < float(min_category):
-                #print('GET into smaller than+data:'+str(data)+'min cat:'+str(min_category)+'max cat:'+str(max_category))
+                print('GET into smaller than+data:'+str(data)+'min cat:'+str(min_category)+'max cat:'+str(max_category))
                 index_shift_num = (min_category - data) / resolution  # only required when we are bellow the min
-                #print('curr shift num:'+str(index_shift_num))
+                print('CURR smaller shift num:'+str(index_shift_num))
                 first_iteration=True
                 index=0
-                end_condition=int(max_category-data)
+                end_condition=index_shift_num#int(max_category-data)
+                print('CURR smaller end condition')
                 while(index<=int(end_condition/resolution)):
                     #print('curr index:'+str(index)+'max_category:'+str(max_category*resolution)+'shift num:'+str(index_shift_num))
                     try:
@@ -248,10 +256,10 @@ class MeasureServiceDuodem(MeasureService):
                     except IndexError:
                         break
             else:
-                #print('GET into grater than:'+str(data))
+                print('GET into grater than:'+str(data)+'min cat:'+str(min_category)+'max cat:'+str(max_category))
                 index = 0
-                end_condition=int((data-min_category)/resolution)
-                #print('GRATER end cond:'+str(end_condition))
+                end_condition=int(((data+resolution)-min_category)/resolution)
+                print('GRATER end cond:'+str(end_condition))
                 while (index<=end_condition):
                     #print('curr index in greater:'+str(index))
                     try:
@@ -265,9 +273,12 @@ class MeasureServiceDuodem(MeasureService):
                                 x=str(current_x),
                                 y=str(current_y)))
                         elif (float(index)>=float(len(category_values))):
-                            # TODO problem occurs with the boundyris
+                            # TODO problem occurs with the boundarys
+                            #TODO occur a problem from data point
+
+
                             if (min_category+((index * resolution)))==(data):
-                                #print('index greater regist new data:' + str(index))
+                                print('index greater regist new data:' + str(index))
                                 current_y=(1/self.cnt)
                                 current_x = min_category + ((index * resolution))
                                 #print('current_x:'+str(current_x))
@@ -310,7 +321,7 @@ class MeasureServiceDuodem(MeasureService):
         return histo
 
     def optimize_data_for_chart(self, **kwargs):
-        print("optimizing data for chart in ant rot")
+        #print("optimizing data for chart in ant rot")
         data = str(kwargs['last_max_index'])  # .strip("\r\n\t")
         data_fast_avg = str(kwargs['mpx_fast_avg'])
         data_itu_avg = str(kwargs['mpx_itu_avg'])
@@ -322,8 +333,8 @@ class MeasureServiceDuodem(MeasureService):
         esmb_lev = float(kwargs['esmb_level'])
         offs_freq = float(kwargs['offs_freq'])
 
-        print('current chart limit:' + str(data_limit_min) + 'max,:' + str(data_limit_max))
-        print('calculated offs:' + str(offs_freq))
+        #print('current chart limit:' + str(data_limit_min) + 'max,:' + str(data_limit_max))
+        #print('calculated offs:' + str(offs_freq))
 
         x_resolution = 1
         # x axis max representation
@@ -372,10 +383,10 @@ class MeasureServiceDuodem(MeasureService):
             )
 
 
-
-        index_histo=self.create_histogram('chart_index_histo', data, 0.5, 1)
+        print('HISTO index:'+str(data))
+        index_histo=self.create_histogram('chart_index_histo', data, 0.1, 1)
         index_histo_perc=self.probability_to_percent(index_histo, 1)
-        index_values=[float(d['x']) for d in index_histo]
+        index_values=[float(d['x']) for d in index_histo_perc]
 
         a=1
         if a==1:
@@ -407,10 +418,12 @@ class MeasureServiceDuodem(MeasureService):
             itu_avg_histo_perc = [{'x': 0.0, 'y': 0.0}]
 
         #
-        mpx_values = [float(d['x']) for d in fast_avg_histo]
-        print('curr chart_fast_avg:'+str(chart_fast_avg))
-        print('calculated mpx fast avg:' + str(fast_avg_histo_perc))
-        print('calculated mpx itu avg:' + str(itu_avg_histo_perc))
+        mpx_values = [float(d['x']) for d in fast_avg_histo_perc]
+        print('CURR index histogram:'+str(index_histo_perc))
+        print('CURR index category:' + str(index_values))
+        #print('curr chart_fast_avg:'+str(chart_fast_avg))
+        #print('calculated mpx fast avg:' + str(fast_avg_histo_perc))
+        #print('calculated mpx itu avg:' + str(itu_avg_histo_perc))
         #TODO division not proper!!!, correct it (neg number also not occured
 
         return dict(
