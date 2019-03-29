@@ -225,16 +225,8 @@
 {% block scripts %}{% endblock %}
 
 
-{# 
-    StdErr Widget is used to push backend errors to frontend 
-    # TODO: better ux for backend error
-#}
-<script type="text/javascript">
-    addEventListener('DOMConetentLoaded', function() {
-        const stdErrWidget = new StdErrWidget(socket);
-        stdErrWidget.init();
-    });
-</script>
+    <fmeter-std-err-popup>
+    </fmeter-std-err-popup>
 
 {% block modals %}{% endblock %}
 

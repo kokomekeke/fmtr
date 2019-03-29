@@ -5,7 +5,7 @@ export default {
 	input: ['src/common/icons.js',
           'src/common/api.js',
           'src/common/shared-styles.js',
-
+			'src/components/fmeter-std-err-popup.js',
     			'src/components/fmeter-system-clock.js',
 				'src/components/fmeter-map-visualization.js',
 				'src/components/fmeter-modal.js',
