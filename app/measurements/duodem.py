@@ -373,8 +373,8 @@ class MeasureServiceDuodem(MeasureService):
 
 
 
-        index_histo=self.create_histogram('chart_index_histo', data, 1, 0)
-        index_histo_perc=self.probability_to_percent(index_histo, 0)
+        index_histo=self.create_histogram('chart_index_histo', data, 0.5, 1)
+        index_histo_perc=self.probability_to_percent(index_histo, 1)
         index_values=[float(d['x']) for d in index_histo]
 
         a=1
@@ -382,11 +382,11 @@ class MeasureServiceDuodem(MeasureService):
         #if act_time >= start_time + 60:
             #itu_avg_histo=dict()
             #itu_avg_histo_perc=dict()
-            fast_avg_histo = self.create_histogram('chart_fast_avg_histo', float(data_fast_avg), 1, 0)
-            fast_avg_histo_perc = self.probability_to_percent(fast_avg_histo, 0)
-            itu_avg_histo = self.create_histogram('chart_itu_avg_histo', data_itu_avg, 1, 0)
+            fast_avg_histo = self.create_histogram('chart_fast_avg_histo', float(data_fast_avg), 0.1, 1)
+            fast_avg_histo_perc = self.probability_to_percent(fast_avg_histo, 1)
+            itu_avg_histo = self.create_histogram('chart_itu_avg_histo', data_itu_avg, 0.1, 1)
 
-            itu_avg_histo_perc = self.probability_to_percent(itu_avg_histo, 0)
+            itu_avg_histo_perc = self.probability_to_percent(itu_avg_histo, 1)
 
         else:
             #untill 60 sec fill with zeros
