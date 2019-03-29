@@ -140,9 +140,9 @@ class MeasureServiceDuodem(MeasureService):
 
 
 
-    def probability_to_percent(self, hist_data):
+    def probability_to_percent(self, hist_data, rounder):
         print('CURR income hist data')
-        perc_data=[{'x':float(float(d['x'])), 'y':float(float(d['y'])*100)} for d in hist_data]
+        perc_data=[{'x':float(round(float(d['x']), rounder)), 'y':float(float(d['y'])*100)} for d in hist_data]
 
         print('curr perc data:'+str(perc_data))
 
@@ -253,7 +253,7 @@ class MeasureServiceDuodem(MeasureService):
                 end_condition=int((data-min_category)/resolution)
                 #print('GRATER end cond:'+str(end_condition))
                 while (index<=end_condition):
-                    print('curr index in greater:'+str(index))
+                    #print('curr index in greater:'+str(index))
                     try:
                         #print('index :' + str(index) + ',len old:' + str(len(old_histo)))
                         if (float(index) < float(len(category_values))):
@@ -270,6 +270,7 @@ class MeasureServiceDuodem(MeasureService):
                                 #print('index greater regist new data:' + str(index))
                                 current_y=(1/self.cnt)
                                 current_x = min_category + ((index * resolution))
+                                #print('current_x:'+str(current_x))
                                 histo.append(dict(
                                     x=str(current_x),
                                     y=str(current_y)))
@@ -364,6 +365,7 @@ class MeasureServiceDuodem(MeasureService):
                 y=self.do_calculation(data_fast_avg, 0, 0)
             )
         else:
+
             chart_itu_avg = dict(
             )
             chart_fast_avg = dict(
@@ -372,15 +374,44 @@ class MeasureServiceDuodem(MeasureService):
 
 
         index_histo=self.create_histogram('chart_index_histo', data, 1, 0)
-        index_histo_perc=self.probability_to_percent(index_histo)
+        index_histo_perc=self.probability_to_percent(index_histo, 0)
         index_values=[float(d['x']) for d in index_histo]
-        print('CURR data for fast avg:'+str(data_fast_avg))
-        fast_avg_histo=self.create_histogram('chart_fast_avg_histo', float(data_fast_avg), 0.1, 1)
-        fast_avg_histo_perc=self.probability_to_percent(fast_avg_histo)
-        print('CURR fast avg histo:'+str(fast_avg_histo))
-        mpx_values =[float(d['x']) for d in fast_avg_histo]
-        itu_avg_histo=self.create_histogram('chart_itu_avg_histo', data_fast_avg, 0.1, 1)
-        itu_avg_histo_perc=self.probability_to_percent(itu_avg_histo)
+
+        a=1
+        if a==1:
+        #if act_time >= start_time + 60:
+            #itu_avg_histo=dict()
+            #itu_avg_histo_perc=dict()
+            fast_avg_histo = self.create_histogram('chart_fast_avg_histo', float(data_fast_avg), 1, 0)
+            fast_avg_histo_perc = self.probability_to_percent(fast_avg_histo, 0)
+            itu_avg_histo = self.create_histogram('chart_itu_avg_histo', data_itu_avg, 1, 0)
+
+            itu_avg_histo_perc = self.probability_to_percent(itu_avg_histo, 0)
+
+        else:
+            #untill 60 sec fill with zeros
+            '''
+            fast_avg_histo = self.create_histogram('chart_fast_avg_histo', float(0), 0.1, 1)
+            fast_avg_histo_perc = self.probability_to_percent(fast_avg_histo, 1)
+            itu_avg_histo = self.create_histogram('chart_itu_avg_histo', float(0), 0.1, 1)
+
+            itu_avg_histo_perc = self.probability_to_percent(itu_avg_histo, 1)
+            '''
+
+
+            fast_avg_histo = [{'x': 0.0, 'y':0.0}]
+            fast_avg_histo_perc = [{'x': 0.0, 'y': 0.0}]
+            #mpx_values = dict()
+
+            itu_avg_histo = [{'x': 0.0, 'y': 0.0}]
+            itu_avg_histo_perc = [{'x': 0.0, 'y': 0.0}]
+
+        #
+        mpx_values = [float(d['x']) for d in fast_avg_histo]
+        print('curr chart_fast_avg:'+str(chart_fast_avg))
+        print('calculated mpx fast avg:' + str(fast_avg_histo_perc))
+        print('calculated mpx itu avg:' + str(itu_avg_histo_perc))
+        #TODO division not proper!!!, correct it (neg number also not occured
 
         return dict(
             chart=chart,
