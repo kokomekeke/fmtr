@@ -519,11 +519,11 @@ class MeasureServiceDuodem(MeasureService):
         #only for test    
         check_sum=self.check_histo_valid(index_histo_perc)
 
-        file_object = open(r'C:\Users\Andras Eszes\duo_histo.txt', 'a+')
+        #file_object = open(r'C:\Users\Andras Eszes\duo_histo.txt', 'a+')
         #;DATA'+str(index_histo_perc)+
-        file_object.write('CURR index:'+str(data)+';check sum:'+str(check_sum)+'\n')
-        file_object.write(str(time.time())+str(index_values)+'\n')
-        file_object.close()
+        #file_object.write('CURR index:'+str(data)+';check sum:'+str(check_sum)+'\n')
+        #file_object.write(str(time.time())+str(index_values)+'\n')
+        #file_object.close()
 
         print('CURR index data:'+str(index_histo_perc))
         print('CURR index category:' + str(index_values))

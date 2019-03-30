@@ -58,13 +58,15 @@ const visualization = {
         console.debug('change chart[DUODEM] data');
 
         const frameData = frame.visualization_data;
+        console.log(frameData);
         element.options.scales.xAxes[0].labels = frameData[element.labelsKey];
 
 
         element.set('data.datasets', [
 
+
             {
-                label: '',
+                //label: '',
                 backgroundColor: "#017f1a",
                 borderWidth: 2,
                 data: frameData[element.dataKey]
