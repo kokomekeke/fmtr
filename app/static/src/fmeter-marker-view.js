@@ -147,7 +147,7 @@ class FmeterMarkerView extends PolymerElement {
                         <template is="dom-repeat" items="[[points]]">
 
                             <tr>
-                                <td class="center-in-cell" style="width: 50px;">[[index]]</td>
+                                <td class="center-in-cell" style="width: 50px;">[[_plusOne(index)]]</td>
                                 <td class="center-in-cell" style="width: 220px;">[[item.title]]</td>
                                 <td class="center-in-cell" style="width: 220px;">[[item.label]]</td>
                                 <td class="pd-5">
@@ -282,6 +282,10 @@ class FmeterMarkerView extends PolymerElement {
     observeInstance(xAxisTitle, yAxisTitle) {
         this.titleX = xAxisTitle;
         this.titleY = yAxisTitle;
+    }
+
+    _plusOne(val) {
+        return val + 1;
     }
 
     observeSelected(data) {
@@ -861,7 +865,7 @@ class FmeterMarkerView extends PolymerElement {
                 /* Draw the number */
                 ctx.fillStyle = 'white';
                 ctx.font = "14px Tahoma";
-                ctx.fillText(index, marker.x - 2.5, marker.y - 25);
+                ctx.fillText(index + 1, marker.x - 2.5, marker.y - 25);
 
                 ctx.restore();
             }, this);

@@ -1192,7 +1192,7 @@ class ExportImageFileWriter(LoggableMixin):
 
         for index, m in enumerate(markers):
             self.ax.annotate(
-                "%d" % index,
+                "%d" % (index + 1),
                 xy=(x_markers[index], y_markers[index]),
                 textcoords='offset points',
                 xytext=(-3, 17),
@@ -1216,7 +1216,7 @@ class ExportImageFileWriter(LoggableMixin):
         """
         self.plt.text(
             0.99, 0.99,
-            "\n".join(["{index}. {text}\n {title}\n {label}\n".format(index=index,
+            "\n".join(["{index}. {text}\n {title}\n {label}\n".format(index=index + 1,
                                                                       text=m['text'],
                                                                       title=m['title'],
                                                                       label=m['label']) for index, m in enumerate(markers)]),
