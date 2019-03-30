@@ -514,14 +514,17 @@ class MeasureServiceDuodem(MeasureService):
         mpx_itu_values = [float(d['x']) for d in itu_avg_histo_perc]
         mpx_fast_values = [float(d['x']) for d in fast_avg_histo_perc]
         print('CURR index histogram:'+str(index_histo_perc))
+        '''
+        #only for test    
         check_sum=self.check_histo_valid(index_histo_perc)
-
+        
         file_object = open(r'C:\Users\Andras Eszes\duo_histo.txt', 'a+')
         #;DATA'+str(index_histo_perc)+
         file_object.write('CURR index:'+str(data)+';check sum:'+str(check_sum)+'\n')
         file_object.write(str(time.time())+str(index_values)+'\n')
         file_object.close()
         print('CURR index category:' + str(index_values))
+        '''
         #print('curr chart_fast_avg:'+str(chart_fast_avg))
         #print('calculated mpx fast avg:' + str(fast_avg_histo_perc))
         #print('calculated mpx itu avg:' + str(itu_avg_histo_perc))
