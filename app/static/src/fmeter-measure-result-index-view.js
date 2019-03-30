@@ -215,40 +215,31 @@ class FmeterMeasureResultIndexView extends PolymerElement {
             onOpenDeleteRunConfirm(event) {
                 event.model.root.$.deleteRunConfirmModal.open();
             }
+
             onConfirmDeleteRun(event) {
-                let request = event.model.root.$.deleteRunAjax.generateRequest();
-                let run = this.get('runs').indexOf(event.model.run);
-                let self = this;
+                const request = event.model.root.$.deleteRunAjax.generateRequest();
                 let container = event.model.root.$.container;
+
                 container.updateStyles({
                     'background-color': '#f5f5f5',
                     'border': 'red solid 1px',
                 });
 
-                request.completes.then(function (req) {
-                        // succesful request, argument is iron-request element
-                        let response = req.response;
-                        console.debug('run deleted', response);
+                request.completes.then((request) => {
+
+                        console.debug('Measure run successfully deleted', request.response);
 
                         container.updateStyles({
                             'background-color': 'transparent',
                             'border': 'none',
                         });
 
-                        self.$.runIndexAjax.generateRequest();
+                        this.set('runs.items',
+                                 this.get('runs.items').filter(run => run.id != event.model.run.id));
+                        this.set('runs.total_count', this.get('runs.total_count') - 1 )
 
+                }, (rejected) => console.warn('run delete failed', rejected.error) );
 
-
-                        self.$.runRepeater.render();
-                        // self.splice('runs', run, 1);
-                        // self.dispatchEvent(new CustomEvent('measure-refresh', {composed: true, bubbles: true}));
-                    }, function (rejected) {
-                        // failed request, argument is an object
-                        let req = rejected.request;
-                        let error = rejected.error;
-                        console.warn('run delete failed', error);
-                    }
-                );
             }
 
 }

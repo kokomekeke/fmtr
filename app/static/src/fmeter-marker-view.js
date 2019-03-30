@@ -720,11 +720,17 @@ class FmeterMarkerView extends PolymerElement {
         //});
 
         // add mouse down event handler
+        this.canvas.addEventListener("dblclick", (e) => {
+            this.chartt.resetZoom();
+        });
+
         this.canvas.addEventListener("mousedown", (e) => {
-            try {
-                self.onMouseDownHandler(e);
-            } catch (ex) {
-                console.warn(ex);
+            if (e.ctrlKey) {
+                try {
+                    self.onMouseDownHandler(e);
+                } catch (ex) {
+                    console.warn(ex);
+                }
             }
         }, false);
         // add mouse up event handler
@@ -737,6 +743,7 @@ class FmeterMarkerView extends PolymerElement {
         }, false);
 
         // add mouse move event handler
+        /*
         this.canvas.addEventListener("mousemove", (e) => {
             try {
                 self.onMouseMoveHandler(e);
@@ -744,6 +751,7 @@ class FmeterMarkerView extends PolymerElement {
                 console.warn(ex);
             }
         }, false);
+        */
 
         // add tooltips after title handler
         this.setupAfterTitle(function (tooltipItems, data) {

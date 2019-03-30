@@ -5,11 +5,13 @@ const visualization = {
         let callbacks = {
 
             title: function (tooltipItems, data) {
-                return `Frekvencia: ${tooltipItems[0].xLabel.toFixed(3)} Hz`;
+                //return `Frekvencia: ${tooltipItems[0].xLabel.toFixed(3)} Hz`;
+                return '';
             },
             label: function (tooltipItem, data) {
                 let label = data.datasets[tooltipItem.datasetIndex].label;
-                return `${label}: ${tooltipItem.yLabel.toFixed(3)} dBuV/m`;
+                return '';
+                //return `${label}: ${tooltipItem.yLabel.toFixed(3)} dBuV/m`;
             }
 
         };
@@ -19,7 +21,7 @@ const visualization = {
             xAxes: [
                 {
                     //stacked:'false',
-                    labelAutoFit: true,
+                    // labelAutoFit: true,
                     scaleLabel: {
                         display: true,
                         labelString: `${element.horizontalTitle} [${element.horizontalUnit}]`
@@ -57,10 +59,8 @@ const visualization = {
     changeData(data, frame, element) {
         console.debug('change chart[DUODEM] data');
 
-        const frameData = frame.visualization_data;
-        console.log(frameData);
-        element.options.scales.xAxes[0].labels = frameData[element.labelsKey];
 
+        element.set('options.scales.xAxes.0.labels', frame.visualization_data[element.labelsKey]);
 
         element.set('data.datasets', [
 
@@ -69,7 +69,7 @@ const visualization = {
                 //label: '',
                 backgroundColor: "#017f1a",
                 borderWidth: 2,
-                data: frameData[element.dataKey]
+                data: frame.visualization_data[element.dataKey]
             },
 
             /*

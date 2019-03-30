@@ -150,7 +150,8 @@ ChartContextMixin(
         console.debug('observe frame', frame);
 
         try {
-            // visualization.changeOptions(this.options, this);
+
+            //visualization.changeOptions(this.options, this);
             visualization.changeData(this.data, frame, this);
             this.set('data.labels', []);
 
@@ -159,7 +160,7 @@ ChartContextMixin(
             console.warn(err);
         }
 
-        this.$.markers.render();
+        // this.$.markers.render();
     }
 
 }
