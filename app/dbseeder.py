@@ -731,7 +731,7 @@ class DbSeeder(Kernel):
 
         user_operator = User()
         user_operator.username = 'operator'
-        user_operator.password = 'kiscica'
+        user_operator.password = 'qwe123'
         user_operator.active = True
         user_operator.roles = [
             operator_role,
@@ -741,7 +741,7 @@ class DbSeeder(Kernel):
 
         user_nmhh = User()
         user_nmhh.username = 'nmhh'
-        user_nmhh.password = 'kiskutya'
+        user_nmhh.password = 'qwe123'
         user_nmhh.active = True
         user_nmhh.roles = [
             nmhh_role,
