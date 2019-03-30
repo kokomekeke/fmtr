@@ -4,6 +4,7 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
+    "rollup:watch": "rm -rf dist && mkdir dist && rollup -c --watch",
     "rollup:linux": "rm -rf dist && mkdir dist && rollup -c",
     "rollup:windows": "IF EXIST dist ( rmdir /S /Q dist && mkdir dist && rollup -c ) ELSE ( mkdir dist && rollup -c )"
   },
