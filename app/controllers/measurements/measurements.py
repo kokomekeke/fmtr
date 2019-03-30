@@ -17,6 +17,7 @@ from flask import render_template_string
 from flask import request
 from flask import send_file
 from flask import url_for
+from flask import abort
 from sqlalchemy import desc, asc
 from sqlalchemy import func
 
@@ -966,6 +967,8 @@ def main_apply_measurement_changes():
     """
 
     equipment_slug = request.form['equipment_slug']
+    equipment = db_session.query(Equipment).filter_by(slug=equipment_slug).one_or_none()
+
 
     # Get the measurement service intance from kernel
     measure_service = current_kernel.service(equipment_slug)  # type: Measure
@@ -988,7 +991,7 @@ def main_apply_measurement_changes():
         if validate_forms(forms) and form.validate():
 
             # If the user not have permission to modify then show 403
-            if not app.all_modify_permission.can():
+            if not app.all_modify_permission.can() and not app.EquipmentModifyNeed(str(equipment.id)):
                 current_kernel.app.logger.info(
                     "Current user no permission to modify '%s' measurement." % equipment_slug)
                 return jsonify({'status': 1, 'message': save_permission_fail_message})
@@ -1481,20 +1484,23 @@ def schedule_measurement(measurement_id):
 
 # TODO: ezt a részt újraírni+ kideírteni hogy a kliens oldalon hogyan fut le az egész,megkeresni a pontos kódot,bemásolni/post request írása kliens oldalon
 @blueprint.route("/measurements/<int:measurement_id>/schedule_now", methods=['POST'])
-@app.all_schedule_permission.require()
 def schedule_measurement_now(measurement_id):
-    print("scheduling now", measurement_id)
-    measure = db_session.query(Measure).get(measurement_id)
-    measure_config = jsonpickle.decode(measure.config)
+    measure = db_session.query(Measure).filter_by(id=measurement_id).one_or_none()
 
-    scheduler = Scheduler()
-    scheduler.set_measure(measure)
-    scheduler.set_measure_time(measure.run_time)
-    scheduler.set_immediate_run_type()
-    scheduler.set_schedule_data(
-        {'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'), '%Y-%m-%d %H:%M:%S') + timedelta(
-            seconds=5),
-         'type': 'date'})
+    if not app.all_schedule_permission.can() and not app.EquipmentModifyNeed(str(measure.equipment_id)):
+        abort(403)
+    else:
+        measure = db_session.query(Measure).get(measurement_id)
+        measure_config = jsonpickle.decode(measure.config)
+
+        scheduler = Scheduler()
+        scheduler.set_measure(measure)
+        scheduler.set_measure_time(measure.run_time)
+        scheduler.set_immediate_run_type()
+        scheduler.set_schedule_data(
+            {'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'), '%Y-%m-%d %H:%M:%S') + timedelta(
+                seconds=5),
+             'type': 'date'})
 
     try:
         scheduler.schedule()
