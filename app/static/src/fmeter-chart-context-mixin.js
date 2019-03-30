@@ -30,6 +30,7 @@ export const ChartContextMixin = dedupingMixin((superClass) => class extends sup
             if (this.chart) {
                 this.chart.stop();
                 this.mixin(this.chart.data, this.data);
+                this.mixin(this.chart.options, this.options);
                 this.chart.update();
             } else {
                 this.async(function () {
