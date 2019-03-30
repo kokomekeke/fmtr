@@ -150,6 +150,7 @@ class DuodemMeasureResult extends BaseMeasureResult {
     }
 
     postProcessData(ts, data) {
+         console.log('DuodemMeasureResult.postProcessData', JSON.stringify(data));
         console.debug('DuodemMeasureResult.postProcessData', data);
         this.setAsHistogram(this.chart, {
             label: this.titleLabel,
