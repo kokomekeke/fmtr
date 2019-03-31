@@ -6,6 +6,7 @@ import calendar
 from equipments.production import antenna_rotator, miki_selector, adam_relay
 from equipments.equipment_base import *
 import visa
+import math
 
 @kernel.service_decorator('urh_band_measure_hp_eq')
 class EquipmentURHBandMeasureHP(Equipment):
@@ -317,6 +318,7 @@ class EquipmentURHBandMeasureHP(Equipment):
 
 
     def calculate_obw(self):
+
         obw = [None] * self.no_val
         self.trac = [None] * self.no_val
         act_freq = self.start_freq
@@ -342,32 +344,43 @@ class EquipmentURHBandMeasureHP(Equipment):
         border_value_mw = obw_sum * (((100 - self.obw) / 2) / 100)
 
         left_pow = 0.0
-        i = 0
+        i_left = 0
         left_freq = 0
         while left_pow < border_value_mw:
-            left_value_dbm = obw[i]
+            left_value_dbm = obw[i_left]
             left_value_mw = 10 ** (
                     left_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
             left_pow += left_value_mw
-            left_freq = self.start_freq + (i * self.freq_step)
-            i += 1
+            left_freq = self.start_freq + (i_left * self.freq_step)
+            i_left += 1
 
         self.obw_data['left_freq'] = left_freq
 
         # right frequency calculation
         right_pow = 0.0
         right_freq = 0
-        i = self.no_val - 1
+        i_right = self.no_val - 1
         while right_pow < border_value_mw:
-            right_value_dbm = obw[i]
+            right_value_dbm = obw[i_right]
             right_value_mw = 10 ** (
                     right_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
             right_pow += right_value_mw
-            right_freq = self.stop_freq - ((self.no_val - 1 - i) * self.freq_step)
-            i -= 1
+            right_freq = self.stop_freq - ((self.no_val - 1 - i_right) * self.freq_step)
+            i_right -= 1
+
+        self.ch_power_mw = 0  # initial value in mw
+        for i_ch_power in range(i_left, i_right, 1):
+            curr_power_dbm = float(obw[i_ch_power])
+            curr_power_mw = 10 ** (curr_power_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            self.ch_power_mw+=curr_power_mw
+
+        #transform ch power to dBm
+        self.ch_power_dbm=10*math.log10(float(self.ch_power_mw))
+
 
         self.obw_data['right_freq'] = right_freq
         self.obw_data['band'] = right_freq - left_freq
+        self.obw_data['ch_power']=self.ch_power_dbm
 
     def parse_trace(self, trac):
         splitted_trac = trac.split(",")

@@ -193,13 +193,15 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
             left_freq=round(kwargs['obw_data']['left_freq'], 6),
             right_freq=round(kwargs['obw_data']['right_freq'], 6),
             obw_val=round(kwargs['obw_data']['band'], 6),
+            ch_power=round(kwargs['obw_data']['ch_power'], 6),
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation)\
             .physical_value('sweep_time').set_value_from_owner().set_unit(unit='s').append() \
             .physical_value('left_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('right_freq').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('obw_val').set_value_from_owner().set_unit(unit='Hz').append()
+            .physical_value('obw_val').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('ch_power').set_value_from_owner().set_unit(unit='dBm').append()
 
         return calculation_representation_builder.build()
 
@@ -261,6 +263,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
             **kwargs,
             right_freq=round(kwargs['obw_data']['right_freq'], 6),
             left_freq=round(kwargs['obw_data']['left_freq'], 6),
+            ch_power=round(kwargs['obw_data']['ch_power'], 6),
             data=kwargs['chart'],
             obw_curve=kwargs['chart_obw'],
             labels=self.get_labels_for_chart()
