@@ -1145,6 +1145,8 @@ class ResourceManager(Thread):
 
                         self.read_str = str(self.card.read())
 
+
+
                         print('res from read in hp:' + str(self.read_str))
 
                         time.sleep(0.5)
@@ -1209,8 +1211,13 @@ class ResourceManager(Thread):
                         self.write_with_check('++auto 0')
                         self.write_with_check(string_qr)
                         time.sleep(1)
+                        #print('before read try to decode pck')
                         self.write_with_check('++read eoi')
                         self.read_str = self.card.read()
+
+                        #print('after read try to decode pck:'+str(self.read_str[0]))
+
+                        #print('DATA from instr:'+str(self.read_str))
 
                         time.sleep(0.5)
                     except Exception as ex_qr:

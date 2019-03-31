@@ -337,6 +337,10 @@ labels = {
         'set_pos_f':'Forgatási pozíció',
         'ant_addr_f':'Plisch cím',
         'rot_req_f':'Antenna Forgatás',
+        'ch_power':'Csatorna teljesítmény',
+        'left_freq':'OBW min',
+        'right_freq':'OBW max',
+        'obw_val':'Elfoglat sáv'
     },
     'urh_band_measure_hp_tandberg': {
         'start_f': 'Start frekvencia',

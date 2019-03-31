@@ -154,6 +154,9 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.write_instance('*ESE 1')
         self.write_instance('*SRE 32')
 
+        #self.instance.write('FORM:DATA INT,32')  # only for trace request
+        self.instance.write('FORM:DATA ASCII')  # only for trace request
+
         #self.average=':SENS:AVER:COUN '+str(self.average_number)
         #self.write_instance(str(self.average)) #TODO set avg
         self.write_instance(':SENS:AVER:STAT OFF')
@@ -259,7 +262,13 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             #print('res bw' + str(self.query_instance('BAND:RES?')))
 
+
+
             try:
+                #TODO get back the trace in binary
+
+
+
                 result = self.instance.query(":TRAC:DATA? TRACE1")  # query the trace
             except visa.VisaIOError:
                 self.logger.warning('occured a tmo in hp urh req data')
@@ -375,6 +384,7 @@ class EquipmentURHBandMeasureHP(Equipment):
             self.ch_power_mw+=curr_power_mw
 
         #transform ch power to dBm
+        self.ch_power_mw=self.ch_power_mw/(float(right_freq)-float(left_freq))
         self.ch_power_dbm=10*math.log10(float(self.ch_power_mw))
 
 
