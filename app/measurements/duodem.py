@@ -12,6 +12,7 @@ class MeasureServiceDuodem(MeasureService):
     measure_results = []
     amp_k_fact = 0
     cnt=1
+    mpx_cnt=1
 
     equipment_param_keys = [
         'interval',
@@ -97,6 +98,7 @@ class MeasureServiceDuodem(MeasureService):
 
     @property
     def presentation(self):
+        #print('curr index cat for representation:'+str('data_index_category'))
         return [
             dict(
                 id='chart1',
@@ -114,7 +116,7 @@ class MeasureServiceDuodem(MeasureService):
                 id='chart2',
                 result_name=self.client_result_name,
                 data_key='chart_fast_avg_histo_perc',
-                labels_key='data_mpx_category',
+                labels_key='data_mpx_fast_category',
                 title='MPX FAST',
                 color='rgba(0, 99, 132, 0.4)',
                 vertical_title='MPX',
@@ -126,7 +128,7 @@ class MeasureServiceDuodem(MeasureService):
                 id='chart3',
                 result_name=self.client_result_name,
                 data_key='chart_itu_avg_histo_perc',
-                labels_key='data_mpx_category',
+                labels_key='data_mpx_itu_category',
                 title='MPX ITU',
                 vertical_unit='%',
                 color='rgba(200, 0, 132, 0.4)',
@@ -138,26 +140,178 @@ class MeasureServiceDuodem(MeasureService):
 
         super().config_equipment(self.equipment_params)
 
+    def check_histo_valid(self, curr_hist):
+        #sum all of the elements of the currently observed data tuple
+        sum_check=0
+        used_data=[]
+        for check_val in (curr_hist):
+            sum_check+=float((check_val['y']))
+            if float((check_val['y']))!=0:
+                used_data.append(dict(
+                        x=str((check_val['x'])),
+                        y=str((check_val['y']))))
 
 
-    def probability_to_percent(self, hist_data):
-        print('CURR income hist data')
-        perc_data=[{'x':float(float(d['x'])), 'y':float(float(d['y'])*100)} for d in hist_data]
+        #print('curr sum from check:'+str(sum_check))
+        return dict(sum_check=sum_check, actual_data=used_data)
 
-        print('curr perc data:'+str(perc_data))
+    def histo_greater(self, data,old_histo, min_category, max_category, counter):
+        # steps
+        # 1 calculate the index number
+        # 2 fill the new interval with values (last index set to requred number, other set to zero
+        # 3 check proper interval selection
+
+        #print('GET into grater than:' + str(data) + 'min cat:' + str(min_category) + 'max cat:' + str(max_category))
+        index = 0
+        histo=[]
+
+        #get old indices
+        old_max_i=len(self.category_values)-1
+        new_max_i=int((data-min_category)/self.resolution)
+
+        #boundary_length=(max_category-min_category)/self.resolution
+        while (index <= new_max_i):
+            # print('curr index in greater:'+str(index))
+            try:
+                # print('index :' + str(index) + ',len old:' + str(len(old_histo)))
+                if (float(index) <= float(old_max_i)):
+                    # in the old histo band
+                    #nothing change
+                    current_y = float(float(old_histo[0][index]['y']))
+                    current_x = float(float(old_histo[0][index]['x']))
+                    histo.append(dict(
+                        x=str(current_x),
+                        y=str(current_y)))
+
+                elif(index==new_max_i):
+                    # print('reached the highest val end')
+                    current_y = (1 / counter)
+                    current_x = float(data)
+                    # last data putting
+                    histo.append(dict(
+                        x=str(current_x),
+                        y=str(current_y)))
+
+                else:
+                    # fill with dummy zeros
+                    # print('index greater fill with dummy:' + str(index))
+                    current_y = 0
+                    current_x = min_category + ((index * self.resolution))
+                    histo.append(dict(
+                        x=str(current_x),
+                        y=str(current_y)))
+
+
+                index += 1
+            except IndexError:
+                # print('exception occured in greater than')
+                break
+        return histo
+
+
+    def histo_in_int(self, data, old_histo,min_category, max_category, counter):
+        #print('GET into interval:' + str(data))
+        #works proper
+        index = 0
+        max_i=len(self.category_values)-1
+
+        data_i=int((data-min_category)/self.resolution)
+        # if (round((float(old_histo[0][index]['x'])), self.rounding) ==round(float(data), self.rounding)):
+
+        histo=[]
+        while (index<=max_i):
+            try:
+                #print('curr data + comparison:'+str(data)+',:'+str(old_histo[0][index]['x']))
+                if (data_i==index):
+                    current_y = float((float(old_histo[0][index]['y']) + (1 / counter)))
+                    current_x = float(float(old_histo[0][index]['x']))
+                    histo.append(dict(
+                        x=str(current_x),
+                        y=str(current_y)))
+                    #print('data to append in interval where prev exist:' + str(current_x) + ',:' + str(current_y))
+                else:
+                    current_y = float(float(old_histo[0][index]['y']))
+                    current_x = float(float(old_histo[0][index]['x']))
+                    histo.append(dict(
+                        x=str(current_x),
+                        y=str(current_y)))
+
+                    # print('data to append in interval 0:'+str(current_x)+',:'+str(current_y))
+            except IndexError:
+                break
+            index += 1
+        #print('len calc_histo in int' + str(len(histo)))
+        return histo
+
+    def histo_smaller(self, data, old_histo, min_category, max_category, counter):
+        #steps
+        #1 calculate the index shift number
+        #2 fill the new interval with values (first index set to requred number, other set to z
+        #3 check proper interval selection
+
+        histo=[]
+        index = 0
+
+        old_max_i = len(self.category_values)
+        new_max_i = ((max_category - data) / self.resolution)+1
+        shift_i=new_max_i-old_max_i
+
+
+        while (index <= int(new_max_i)):
+            #print('curr index:'+str(index)+'max_category:'+str(max_category*self.resolution)+'shift num:'+str(shift_i))
+            old_histo_index = int(index - shift_i)  # TODO not proper
+            try:
+
+                #if index <index_shift_num:
+                #fill the new band with zero
+                if index== 0:
+                        #fill with the required min values
+                        current_y = (1 / counter)
+                        current_x = data
+                elif index<shift_i:
+                        #fill the residual band with zeros
+                        current_y = 0
+                        current_x = (data + (index * self.resolution))
+
+                else:
+                    current_y = float(float(old_histo[0][old_histo_index]['y']))
+                    current_x = float(float(old_histo[0][old_histo_index]['x']))
+                    # print('set x:'+str(current_x)+'set y:'+str(current_y))
+
+                histo.append(dict(
+                    x=str(current_x),
+                    y=str(current_y)))
+
+            except IndexError:
+                break
+            index += 1
+
+        return histo
+
+
+    def probability_to_percent(self, hist_data, rounder):
+        #print('CURR income hist data')
+        perc_data=[{'x':float(round(float(d['x']), rounder)), 'y':float(float(d['y'])*100)} for d in hist_data]
+
+        #print('curr perc data:'+str(perc_data))
 
         return perc_data
 
     #only need in duodem!!!
-    #TODO 3x
-    def create_histogram(self, data_selector,data, resolution, rounding):
-        #TODO problem occured, rounding to resolution
-        # TODO histogram part index
+    #3x
+    def create_histogram(self, data_selector,data, resolution, rounding, weight_counter):
+        #rounding to resolution
+
         histo = []  # reset the old histogram
 
+        #only intiger base rounding allowed
+        #base_number=int(data)
         decimals=rounding
         data=(round(float(data), decimals))
-        #print('curr data for histogram:'+str(data))
+        self.resolution=resolution
+        self.rounding=rounding
+
+        #print('curr rounded data for histogram:'+str(data))
         #old_histo = self.session.data[data_selector]
         #print('curr min:'+str(old_histo))
 
@@ -165,12 +319,12 @@ class MeasureServiceDuodem(MeasureService):
             old_histo = self.session.data[data_selector]
             self.session.data[data_selector] = []
             #print('old histo:'+str(old_histo[0][0]['x']))
-            category_values = [float(d['x']) for d in old_histo[0]]
-            #TODO carrying out "in the interval","smallert than min","greater than higher"
-            #print('curr old histo:' + str(old_histo))
-            # TODO result normalization, before calculation!!!
+            self.category_values=category_values = [float(d['x']) for d in old_histo[0]]
+            # carrying out "in the interval","smallert than min","greater than higher"
+            #print('CURR old histo for data'+str(data_selector)+':' + str(old_histo))
+
             normalized=[[]]
-            weight=((self.cnt-1)/self.cnt)
+            weight=((weight_counter-1)/weight_counter)
             for d in old_histo[0]:
                 normalized[0].append(dict(
                     x=str(d['x']),
@@ -183,133 +337,26 @@ class MeasureServiceDuodem(MeasureService):
             #print('curr category values:'+str(category_values))
             min_category = min(category_values)
             max_category = max(category_values)
-            if data in category_values: #we are in the band
-                #print('GET into interval:'+str(data))
-                index=0
-                while(1):
-                    try:
-                        #print('curr data + comparison:'+str(data)+',:'+str(old_histo[0][index]['x']))
-                        if (float(old_histo[0][index]['x'])==float(data)):
-                            current_y = float((float(old_histo[0][index]['y']) + (1/self.cnt)))
-                            current_x = float(float(old_histo[0][index]['x']))
-                            histo.append(dict(
-                                x=str(current_x),
-                                y=str(current_y)))
-                            #print('data to append in interval where prev exist:' + str(current_x) + ',:' + str(current_y))
-                        else:
-                            current_y = float(float(old_histo[0][index]['y']))
-                            current_x = float(float(old_histo[0][index]['x']))
-                            histo.append(dict(
-                                x=str(current_x),
-                                y=str(current_y)))
+            if float(data) > float(max_category):
+                histo = self.histo_greater(data=data, old_histo=old_histo, min_category=min_category,  max_category=max_category, counter=weight_counter)
 
-                            #print('data to append in interval 0:'+str(current_x)+',:'+str(current_y))
-
-
-                    except IndexError:
-                        break
-                    index += 1
             elif float(data) < float(min_category):
-                #print('GET into smaller than+data:'+str(data)+'min cat:'+str(min_category)+'max cat:'+str(max_category))
-                index_shift_num = (min_category - data) / resolution  # only required when we are bellow the min
-                #print('curr shift num:'+str(index_shift_num))
-                first_iteration=True
-                index=0
-                end_condition=int(max_category-data)
-                while(index<=int(end_condition/resolution)):
-                    #print('curr index:'+str(index)+'max_category:'+str(max_category*resolution)+'shift num:'+str(index_shift_num))
-                    try:
-                        if first_iteration == True:
-                            current_y = (1/self.cnt)
-                            current_x=data
-
-                            first_iteration=False
-                        elif (float(index) >=(index_shift_num)):
-                            #TODO and (float(index) <=((max_category*resolution)+index_shift_num)
-                            #print('smaller than get into old')
-                            #in the old histo band
-
-                            old_histo_index=int(index-index_shift_num)
-                            #print('curr old histo index:'+str(old_histo_index))
-                            current_y = float(float(old_histo[0][old_histo_index]['y']))
-                            current_x=float(float(old_histo[0][old_histo_index]['x']))
-                            #print('set x:'+str(current_x)+'set y:'+str(current_y))
-
-                        else:
-                            current_y=0
-                            current_x=(data+(index*resolution))
-                        histo.append(dict(
-                                x=str(current_x),
-                                y=str(current_y)))
-
-                        #print('set smaller x:' + str(current_x) + 'set y:' + str(current_y)+',shift num:'+str(index_shift_num)+',curr index:'+str(index))
-                        index+=1
-
-                    except IndexError:
-                        break
-            else:
-                #print('GET into grater than:'+str(data))
-                index = 0
-                end_condition=int((data-min_category)/resolution)
-                #print('GRATER end cond:'+str(end_condition))
-                while (index<=end_condition):
-                    print('curr index in greater:'+str(index))
-                    try:
-                        #print('index :' + str(index) + ',len old:' + str(len(old_histo)))
-                        if (float(index) < float(len(category_values))):
-
-                            # in the old histo band
-                            current_y = float(float(old_histo[0][index]['y']))
-                            current_x = float(float(old_histo[0][index]['x']))
-                            histo.append(dict(
-                                x=str(current_x),
-                                y=str(current_y)))
-                        elif (float(index)>=float(len(category_values))):
-                            # TODO problem occurs with the boundyris
-                            if (min_category+((index * resolution)))==(data):
-                                #print('index greater regist new data:' + str(index))
-                                current_y=(1/self.cnt)
-                                current_x = min_category + ((index * resolution))
-                                histo.append(dict(
-                                    x=str(current_x),
-                                    y=str(current_y)))
-                            else:
-                                #print('index greater fill with dummy:' + str(index))
-                                current_y = 0
-                                current_x = min_category+((index * resolution))
-                                histo.append(dict(
-                                    x=str(current_x),
-                                    y=str(current_y)))
-
-                        else:
-                            #print('reached the highest val end')
-
-                            current_y = (1/self.cnt)
-                            current_x = float(data)
-                            #last data putting
-                            histo.append(dict(
-                                x=str(current_x),
-                                y=str(current_y)))
-
-                        #print('GREATER than app data:'+str(current_x)+','+str(current_y)+','+str(max_category))
-
-                        index += 1
-                    except IndexError:
-                        #print('exception occured in greater than')
-                        break
+                histo=self.histo_smaller(data=data, old_histo=old_histo, min_category=min_category, max_category=max_category, counter=weight_counter)
+            else: #we are in the band
+                histo=(self.histo_in_int(data=data, old_histo=old_histo, counter=weight_counter, min_category=min_category, max_category=max_category))
 
         except KeyError:
             #in the first round when there is no data
             #print('begin exception occured')
             histo.append(dict(
-                x=str(int(data)),
+                x=str((data)),
                 y=str(1)))
-        print('current histogram for duodem:'+str(data_selector)+str(histo))
+        #print('current histogram for duodem:'+str(data_selector)+str(histo))
 
         return histo
 
     def optimize_data_for_chart(self, **kwargs):
-        print("optimizing data for chart in ant rot")
+        #print("optimizing data for chart in ant rot")
         data = str(kwargs['last_max_index'])  # .strip("\r\n\t")
         data_fast_avg = str(kwargs['mpx_fast_avg'])
         data_itu_avg = str(kwargs['mpx_itu_avg'])
@@ -321,14 +368,7 @@ class MeasureServiceDuodem(MeasureService):
         esmb_lev = float(kwargs['esmb_level'])
         offs_freq = float(kwargs['offs_freq'])
 
-        print('current chart limit:' + str(data_limit_min) + 'max,:' + str(data_limit_max))
-        print('calculated offs:' + str(offs_freq))
 
-        x_resolution = 1
-        # x axis max representation
-        index_max = 10
-        mpx_itu_avg_max = 10
-        mpx_fast_avg_max = 10
 
         chart = dict(
             x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
@@ -364,23 +404,52 @@ class MeasureServiceDuodem(MeasureService):
                 y=self.do_calculation(data_fast_avg, 0, 0)
             )
         else:
+
             chart_itu_avg = dict(
             )
             chart_fast_avg = dict(
             )
 
 
+        #print('HISTO index:'+str(data))
+        index_histo=self.create_histogram('chart_index_histo', data, 1, 0, self.cnt)
+        index_histo_perc=self.probability_to_percent(index_histo, 0)
+        index_values=[float(d['x']) for d in index_histo_perc]
 
-        index_histo=self.create_histogram('chart_index_histo', data, 1, 0)
-        index_histo_perc=self.probability_to_percent(index_histo)
-        index_values=[float(d['x']) for d in index_histo]
-        print('CURR data for fast avg:'+str(data_fast_avg))
-        fast_avg_histo=self.create_histogram('chart_fast_avg_histo', float(data_fast_avg), 0.1, 1)
-        fast_avg_histo_perc=self.probability_to_percent(fast_avg_histo)
-        print('CURR fast avg histo:'+str(fast_avg_histo))
-        mpx_values =[float(d['x']) for d in fast_avg_histo]
-        itu_avg_histo=self.create_histogram('chart_itu_avg_histo', data_fast_avg, 0.1, 1)
-        itu_avg_histo_perc=self.probability_to_percent(itu_avg_histo)
+
+        if act_time >= start_time + 60:
+
+
+            fast_avg_histo = self.create_histogram('chart_fast_avg_histo', float(data_fast_avg), 0.1, 1, self.mpx_cnt)
+            fast_avg_histo_perc = self.probability_to_percent(fast_avg_histo, 1)
+            itu_avg_histo = self.create_histogram('chart_itu_avg_histo', data_itu_avg, 0.1, 1, self.mpx_cnt)
+
+            itu_avg_histo_perc = self.probability_to_percent(itu_avg_histo, 1)
+
+            self.mpx_cnt+=1
+
+        else:
+            #until 60 sec fill with zeros
+
+            fast_avg_histo = [{'x': 0.0, 'y':0.0}]
+            fast_avg_histo_perc = [{'x': 0.0, 'y': 0.0}]
+            #mpx_values = dict()
+
+            itu_avg_histo = [{'x': 0.0, 'y': 0.0}]
+            itu_avg_histo_perc = [{'x': 0.0, 'y': 0.0}]
+
+        #
+        mpx_itu_values = [float(d['x']) for d in itu_avg_histo_perc]
+        mpx_fast_values = [float(d['x']) for d in fast_avg_histo_perc]
+        #print('CURR index histogram:'+str(index_histo_perc))
+        #only for test    
+        check_sum=self.check_histo_valid(index_histo_perc)
+
+        #file_object = open(r'C:\Users\Andras Eszes\duo_histo.txt', 'a+')
+        #;DATA'+str(index_histo_perc)+
+        #file_object.write('CURR index:'+str(data)+';check sum:'+str(check_sum)+'\n')
+        #file_object.write(str(time.time())+str(index_values)+'\n')
+        #file_object.close()
 
         return dict(
             chart=chart,
@@ -395,7 +464,8 @@ class MeasureServiceDuodem(MeasureService):
             chart_fast_avg_histo_perc=fast_avg_histo_perc,
             chart_itu_avg_histo_perc=itu_avg_histo_perc,
             index_category=index_values,
-            mpx_category=mpx_values,
+            mpx_itu_category=mpx_itu_values,
+            mpx_fast_category=mpx_fast_values,
             chart_level=chart_level,
             chart_freq_offs=chart_freq_offs
         )
@@ -481,7 +551,8 @@ class MeasureServiceDuodem(MeasureService):
     def map_chart_data(self, **kwargs):
         #super().map_chart_data(**kwargs)
 
-        print('final displaying histo:' + str(kwargs['chart_index_histo']))
+        #print('final displaying histo:' + str(kwargs['chart_index_histo']))
+        print('final category histo:' + str(kwargs['index_category']))
 
         return dict(
             **kwargs,
@@ -494,7 +565,8 @@ class MeasureServiceDuodem(MeasureService):
             data_fast_avg_histo=kwargs['chart_fast_avg_histo'],
             data_itu_avg_histo=kwargs['chart_itu_avg_histo'],
             data_index_category=kwargs['index_category'],
-            data_mpx_category=kwargs['mpx_category'],
+            data_mpx_fast_category=kwargs['mpx_fast_category'],
+            data_mpx_itu_category=kwargs['mpx_itu_category'],
             labels=self.get_labels_for_chart()
         )
 

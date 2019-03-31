@@ -59,11 +59,14 @@ const visualization = {
     changeData(data, frame, element) {
         console.debug('change chart[DUODEM] data');
 
+
         element.set('options.scales.xAxes.0.labels', frame.visualization_data[element.labelsKey]);
+
         element.set('data.datasets', [
 
+
             {
-                label: '',
+                //label: '',
                 backgroundColor: "#017f1a",
                 borderWidth: 2,
                 data: frame.visualization_data[element.dataKey]
@@ -149,6 +152,7 @@ class DuodemMeasureResult extends BaseMeasureResult {
     }
 
     postProcessData(ts, data) {
+         console.log('DuodemMeasureResult.postProcessData', JSON.stringify(data));
         console.debug('DuodemMeasureResult.postProcessData', data);
         this.setAsHistogram(this.chart, {
             label: this.titleLabel,
