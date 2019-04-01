@@ -1,4 +1,4 @@
-from flask import render_template, redirect, request, url_for, current_app, Blueprint
+from flask import render_template, redirect, request, url_for, current_app, Blueprint, flash
 from flask_login import login_user, logout_user, current_user
 from flask_principal import Identity, identity_changed
 from datetime import datetime
@@ -14,6 +14,8 @@ blueprint = Blueprint(
     __name__,
     template_folder='../templates'
 )
+
+ACCESS_DENIED = "A megadott hozzáférési kulcsok érvénytelenek."
 
 
 @blueprint.route("/login", methods=["GET", "POST"])
@@ -49,13 +51,13 @@ def login():
                     ))
                     db_session.commit()
                 else:
-                    return render_template("home/login.html", form=form)
+                    return render_template("home/login.html", form=form, error_message=ACCESS_DENIED)
 
             except Exception as e:
                 current_app.logger.error("Login process failed: " + str(e))
+                return render_template("home/login.html", form=form, error_message=ACCESS_DENIED)
 
-            finally:
-                return redirect(next_redirect or url_for('home.index'))
+            return redirect(next_redirect or url_for('home.index'))
         else:
             current_app.logger.info("login is not valid")
             return render_template("home/login.html", form=form)

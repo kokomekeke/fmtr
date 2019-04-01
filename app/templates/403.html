@@ -1,10 +1,17 @@
 {% extends "layout.html" %}
 
-{% block title %} Oooops! {% endblock %}
+{% block title %}403 - Oooops! {% endblock %}
 {% block body %}
-<h1>Hozzáférés megtagadva</h1>
-<p>Ehhez művelethez nincs meg a jogosultsága</p>
-<img src="{{ url_for('static',filename='images/panda.png') }}"/>
-<p><a href="{{ url_for('home.index') }}">Próbálj meg visszamenni a főoldalra!</a>
-</p>
+
+    <div style="margin:0px auto">
+      <h1 class="sgx-font darkred-color">403 <small> hozzáférés megtagadva</small></h1>
+
+        <div></div>
+
+        <img src="{{ url_for('static',filename='images/panda.png') }}"/>
+
+        <a class="sgx-btn sgx-btn-blue" href="{{ url_for('home.index') }}">Vissza a műszerfalhoz</a>
+
+    </div>
+
 {% endblock %}

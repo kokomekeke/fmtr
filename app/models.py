@@ -123,6 +123,10 @@ class Equipment(db.Model, ModelJsonable):
         else:
             return not datetime.datetime.now()
 
+    @property
+    def number_of_measures(self):
+        return db_session.query(Measure).filter_by(major=True).join(Equipment).filter(Equipment.id == self.id).count()
+
     def filter_measure_runs(self, measure_seq, from_time: datetime, to_time: datetime, run_order_by=None):
         """
         Adott meres tipusra leszuri a kezdo es veg idopontkent megadott meres futtatasokat, ha azonositojuk benne van

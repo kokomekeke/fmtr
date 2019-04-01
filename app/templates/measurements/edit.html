@@ -11,10 +11,6 @@
 
 {% block body %}
 
-<fmeter-status-nav-bar
-    equipment-states="{{ equipment_states }}">
-</fmeter-status-nav-bar>
-
 <form id="form" method="post"
       data-validate-action="{{ url_for('measurements.measurements.main_validate_measurement', equipment_slug = measure.equipment.slug) }}"
       action="{{ url_for('measurements.measurements.main_apply_measurement_changes') }}">

@@ -15,9 +15,6 @@
 
 
 {% block body %}
-    <fmeter-status-nav-bar
-        equipment-states="{{ equipment_states }}">
-    </fmeter-status-nav-bar>
 
     <div id="alerts">
         {% include 'partials/flashes.html' %}
@@ -66,7 +63,7 @@
             measurement-index-endpoint="{{ url_for('measurements.measurements.api_measure_index', equipment_slug=equipment.slug) }}"
             equipment-detail-endpoint="{{ url_for('measurements.measurements.api_equipment_detail', equipment_slug=equipment.slug) }}"
             batch-export-endpoint="{{ url_for('measurements.measurements.export_batch', equipment_slug=equipment.slug) }}"
-            total-count="{{ total_count }}">
+            total-count="{{ equipment.number_of_measures }}">
 
         <div slot="content">
 
@@ -80,7 +77,7 @@
                 </div>
             </div>
             <fmeter-queue-widget
-                queue-id="{{ que_id }}">
+                queue-id="{{ equipment.que_id }}">
             </fmeter-queue-widget>
 
         </div>
@@ -110,5 +107,4 @@
 {% endblock %}
 
 {% block modals %}
-{% include 'partials/schedule_modal.html' %}
 {% endblock %}

@@ -89,6 +89,20 @@ class EquipmentPermission(Permission):
         )
 
 
+class EquipmentViewPermission(Permission):
+    def __init__(self, equipment_id):
+        super(EquipmentViewPermission, self).__init__(
+            EquipmentViewNeed(str(equipment_id))
+        )
+
+
+class EquipmentSchedulePermission(Permission):
+    def __init__(self, equipment_id):
+        super(EquipmentSchedulePermission, self).__init__(
+            EquipmentScheduleNeed(str(equipment_id))
+        )
+
+
 administrator_permission = Permission(
     RoleNeed('administrator'),
     AllViewNeed(),

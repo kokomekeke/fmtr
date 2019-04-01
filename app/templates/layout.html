@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}{# Page Title #}{% endblock %}</title>
+    <title>{% block title %}{# Page Title #}{% endblock %} — FMeter</title>
     <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
 
     <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/bootstrap/dist/css/bootstrap.css') }}"/>
@@ -178,6 +178,11 @@
         </div><!--/.nav-collapse -->
     </div>
 </nav>
+{% if current_user.is_authenticated %}
+    <fmeter-status-nav-bar
+        equipment-states="{{ equipment_states }}">
+    </fmeter-status-nav-bar>
+{% endif %}
 
 <script type=text/javascript>
   $SCRIPT_ROOT = {{ request.script_root|tojson|safe }};
