@@ -686,9 +686,8 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         """
-        Define users
+        Define default users
         """
-
         user_rendszergazda = User()
         user_rendszergazda.username = 'rendszergazda'
         user_rendszergazda.password = 'dimenzio'

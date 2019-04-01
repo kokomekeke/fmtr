@@ -532,112 +532,29 @@ def api_schedule_index(measure_id, page, per_page, from_str, to_str):
     return jsonify([m.to_json() for m in schedules])
 
 
-@blueprint.route("/measurements/<string:equipment_slug>/",
-                 defaults={'page': 1, 'from_str': None, 'to_str': None, 'opened_measure_id': None,
-                           'active_result_page': None},
-                 methods=['GET'])
-@blueprint.route("/measurements/<string:equipment_slug>/<int:page>",
-                 defaults={'from_str': None, 'to_str': None, 'opened_measure_id': None, 'active_result_page': None},
-                 methods=['GET'])
-@blueprint.route("/measurements/<string:equipment_slug>/<int:page>/<int:active_result_page>",
-                 defaults={'from_str': None, 'to_str': None, 'opened_measure_id': None},
-                 methods=['GET'])
-@blueprint.route("/measurements/<string:equipment_slug>/<int:page>/<int:active_result_page>/<int:opened_measure_id>/",
-                 defaults={'from_str': None, 'to_str': None},
-                 methods=['GET'])
-@blueprint.route(
-    "/measurements/<string:equipment_slug>/<int:page>/<int:active_result_page>/<int:opened_measure_id>/<string:from_str>/<string:to_str>",
-    defaults={},
-    methods=['GET'])
-def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_result_page):
-    begin_timestamp = datetime.now()
+@blueprint.route("/measurements/<string:equipment_slug>/", methods=['GET'])
+def index(equipment_slug):
+    """
+    View function of the Equipment index page
+    :param equipment_slug: Slug of the Equipment model
+    :return:
+    """
+    equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).one_or_none()
+    if not equipment:
+        abort(404)
 
-    equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
+    if app.all_view_permission.can() or app.EquipmentViewPermission(equipment.id).can():
 
-    from_time = __str2time(from_str)
-    to_time = __str2time(to_str)
+        measure_service = current_kernel.service(equipment_slug)  # type: MeasureService
 
-    """ Értelmetlen időszűrés kezelése, felhasználó értesítése """
-    if to_time and from_time and not to_time > from_time:
-        ssr_export_alert = {'class': 'alert-warning',
-                            'msg': export_date_error_message}
-        from_time = datetime.now()
-        to_time = from_time - timedelta(days=1)
-    else:
-        ssr_export_alert = None
+        return render_template(
+            'measurements/index.html',
+            equipment=equipment,
+            handler_name=measure_service.client_handler_name,
+        )
 
-    # TODO: modelhez
-    total_count = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
-        Equipment.id == equipment.id).count()
-    pagination = Pagination(total_count, page, per_page=PER_PAGE)
-    if not pagination.is_valid:
-        page = 1
-
-    offset = (page - 1) * PER_PAGE
-    # TODO: modelhez
-    measure_query = db_session.query(Measure) \
-        .filter_by(major=True) \
-        .join(Equipment).filter(Equipment.id == equipment.id) \
-        .order_by(asc(Measure.name))
-
-    measures = measure_query.all()
-    all_meas = measures
-    measures = measures[offset:offset + PER_PAGE]
-
-    # TODO: Ez itt mit csinál vajon??
-    if equipment_slug == 'field_strength_esmb_fft' or equipment_slug == 'frequency_ek_fft':
-        for x in measures:
-            if equipment_slug == 'field_strength_esmb_fft':
-                conf = jsonpickle.decode(x.config)
-                if 'esmb_id' in conf:
-                    x.esmb_measure = db_session.query(Measure).get(conf['esmb_id'])
-            if equipment_slug == 'frequency_ek_fft':
-                conf = jsonpickle.decode(x.config)
-                if 'ek_id' in conf:
-                    x.ek_measure = db_session.query(Measure).get(conf['ek_id'])
-
-    measure_service = current_kernel.service(equipment_slug)  # type: MeasureService
-
-    tmrw = datetime.now() + timedelta(days=1)
-    tmrw_midnight = tmrw.replace(hour=0, minute=0, second=0, microsecond=0)
-
-    export_form = ExportForm(
-        start_date=from_time if from_str else tmrw_midnight - timedelta(days=1),
-        end_date=to_time if to_str else tmrw_midnight
-    )
-
-    end_timestamp = datetime.now()
-
-    current_kernel.app.logger.info('index request took %s s for %s result' % (
-        (end_timestamp - begin_timestamp).total_seconds(),
-        total_count
-    ))
-
-    #measurement_model = db_session.query(Measure).get(equipment.id)
-
-    return render_template(
-        'measurements/index.html',
-        equipment=equipment,
-        equipment_slug=equipment_slug,
-        que_id=str(equipment.que_id),  # db_session.query(Equipment).get(equipment),
-        measures=measures,
-        # all_meas=all_meas,
-        export_form=export_form,
-        page=page,
-        opened_measure_id=opened_measure_id,
-        from_time=from_time,
-        to_time=to_time,
-        ssr_export_alert=ssr_export_alert,
-        handler_name=measure_service.client_handler_name,
-        sched_form=SchedulerForm(),
-        # events=db_session.query(EventLog).filter(EventLog.equipment_id == equipment.id).order_by(
-        #     desc(EventLog.timestamp)).all(),
-        shift_number=measure_service.SHIFT_NUMBER,
-        total_count=total_count,
-        pagination=pagination,
-        today=datetime.today(),
-        tomorrow=datetime.today() + timedelta(days=1)
-    )
+    else:  # Access denied
+        abort(403)
 
 
 @blueprint.route("/measurement/<string:equipment_slug>/event_log", methods=['GET'])
@@ -645,55 +562,6 @@ def event_log(equipment_slug):
     equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
     return db_session.query(EventLog).filter(EventLog.equipment_id == equipment.id).order_by(
         desc(EventLog.timestamp)).all()
-
-
-@blueprint.route("/measurement/resultpage/<string:equipment_slug>/<int:measure_id>/",
-                 methods=['GET'])
-def result_paginator(equipment_slug, measure_id):
-    begin_timestamp = datetime.now()
-
-    equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
-
-    active_result_page = int(request.args.get('active_result_page', 1))
-
-    from_time = __str2time(request.args.get('from_str', None))
-    to_time = __str2time(request.args.get('to_str', None))
-
-    # TODO: modelhez
-    measure_query = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
-        Equipment.id == equipment.id,
-        Measure.id == measure_id
-    )
-    measure = measure_query.first()
-
-    """ Paginatorok a eredmenyekhez """
-
-    """ A jelenleg aktiv oldal lapozasa, a tobbi a nulladik oldalra """
-    active_result_page = 1 if active_result_page is None else active_result_page
-    offset_val = (active_result_page - 1) * PER_PAGE
-
-    """ eredmenyek szurese datum alapjan, es csak az adott paginated page szürése """
-    all_in_interval = measure.get_measure_runs_by_interval(from_time, to_time)
-
-    total_count = all_in_interval.count() if from_time and to_time else len(all_in_interval)
-
-    paginated_runs = all_in_interval[offset_val:offset_val + PER_PAGE]
-
-    paginator = Pagination(total_count, active_result_page, PER_PAGE)
-
-    end_timestamp = datetime.now()
-
-    current_kernel.app.logger.info('result_paginator request took %s s for %s result' % (
-        (end_timestamp - begin_timestamp).total_seconds(),
-        total_count
-    ))
-
-    return render_template('partials/measurements/index/ajax_templates/result_page.html',
-                           measure=measure,
-                           equipment=equipment,
-                           paginated_runs=paginated_runs,
-                           paginator=paginator,
-                           num_of_meas_runs=total_count)
 
 
 @blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['DELETE', 'GET'])
@@ -719,6 +587,8 @@ def main_delete_measurement(equipment_slug, measure_id):
             """
             Worker task function to delete measure-run with meaure-results
             :param run_id: Measure-run id
+            :param run_count:
+            :param currently_deleted_count:
             :return:
             """
             with app.kernel().app.app_context():
@@ -1482,32 +1352,43 @@ def schedule_measurement(measurement_id):
     return jsonify({'status': 1, 'message': 'Measurement have been successfully scheduled.'})
 
 
-# TODO: ezt a részt újraírni+ kideírteni hogy a kliens oldalon hogyan fut le az egész,megkeresni a pontos kódot,bemásolni/post request írása kliens oldalon
 @blueprint.route("/measurements/<int:measurement_id>/schedule_now", methods=['POST'])
 def schedule_measurement_now(measurement_id):
-    measure = db_session.query(Measure).filter_by(id=measurement_id).one_or_none()
+    """
+    Schedule a measurement immediately
+    :param measurement_id: id of the measurement to be scheduled
+    :return:
+    """
+    measure = db_session.query(Measure).get(measurement_id)
 
-    if not app.all_schedule_permission.can() and not app.EquipmentModifyNeed(str(measure.equipment_id)):
-        abort(403)
-    else:
-        measure = db_session.query(Measure).get(measurement_id)
-        measure_config = jsonpickle.decode(measure.config)
+    # Check for equipment permission
+    if app.all_schedule_permission.can() or app.EquipmentSchedulePermission(measure.equipment_id).can():
 
         scheduler = Scheduler()
         scheduler.set_measure(measure)
         scheduler.set_measure_time(measure.run_time)
         scheduler.set_immediate_run_type()
-        scheduler.set_schedule_data(
-            {'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'), '%Y-%m-%d %H:%M:%S') + timedelta(
-                seconds=5),
-             'type': 'date'})
 
-    try:
-        scheduler.schedule()
-    except MeasureException as e:
-        return jsonify({"errors": {'global': e.args[0]}})
+        padding = timedelta(seconds=5)
+        run_date = datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'), '%Y-%m-%d %H:%M:%S') + padding
 
-    return jsonify({'status': 1, 'message': 'Sikeresen elmentve.'})
+        scheduler.set_schedule_data(dict(
+            run_date=run_date,
+            type='date'
+        ))
+
+        try:
+            scheduler.schedule()
+        except MeasureException as e:
+            return jsonify({"errors": {'global': e.args[0]}})
+
+        return jsonify(dict(
+            status=1,
+            message='Sikeresen elmentve.'
+        ))
+
+    else:  # Access denied
+        abort(403)
 
 
 @blueprint.route("/measurements/<measure_id>/schedule", methods=['GET'])

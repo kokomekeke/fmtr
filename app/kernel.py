@@ -235,6 +235,7 @@ class Kernel(Command, LoggableMixin):
 
                 for role in current_user.roles:
                     for right in role.equipment_roles:
+                        identity.provides.add(app.EquipmentViewNeed(str(right.equipment_id)))
                         identity.provides.add(app.EquipmentCreateNeed(str(right.equipment_id)))
                         identity.provides.add(app.EquipmentModifyNeed(str(right.equipment_id)))
                         identity.provides.add(app.EquipmentDeleteNeed(str(right.equipment_id)))
