@@ -46,8 +46,9 @@ class EquipmentAntennaROTATOR(Equipment):
         print('actual parity:' + str(self.instance.parity))
 
         self.rotator_coeff = float(GlobalVar.get(key='rotator_coeff').value)
+        self.rotator_start = float(GlobalVar.get(key='rotator_start').value) #offset deg (relative to 0 deg)
 
-        set_pos = float(set_pos) / self.rotator_coeff
+        set_pos = (float(set_pos) / self.rotator_coeff)+float(self.rotator_start)
 
         pos_format = str("{0:0=3d}".format(int(set_pos)))
 
@@ -289,7 +290,7 @@ class EquipmentAntennaROTATOR(Equipment):
         rotator_coeff=(end_formatted-begin_formatted)/360
         #rotator_coeff=1.208
 
-        yield dict(time=start_time, result=str(rotator_coeff), rotator_coeff=rotator_coeff)
+        yield dict(time=start_time, result=str(rotator_coeff), rotator_coeff=rotator_coeff, rotator_start=begin_formatted)
 
         #print('ant rot single result:' + str(measurement))
 

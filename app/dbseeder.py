@@ -262,12 +262,21 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         rotator_coeff = GlobalVar()
-        rotator_coeff.name = 'EK895-FFT Frekvencia hiba'
+        rotator_coeff.name = 'ROTATOR coefficient'
         rotator_coeff.k_factor = 18
         rotator_coeff.slug = 'rotator_coeff'
         rotator_coeff.value = 1.208
         rotator_coeff.workstation = ws_tarnok
         db.session.add(rotator_coeff)
+        db.session.commit()
+
+        rotator_start = GlobalVar()
+        rotator_start.name = 'EK895-FFT Frekvencia hiba'
+        rotator_start.k_factor = 18
+        rotator_start.slug = 'rotator_start'
+        rotator_start.value = 30
+        rotator_start.workstation = ws_tarnok
+        db.session.add(rotator_start)
         db.session.commit()
 
         # Instruments - KHRH:
