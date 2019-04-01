@@ -34,6 +34,7 @@ class MeasureServiceDuodem(MeasureService):
 
     ]
 
+
     alerts = [
         Alert(
             name='chart.y',
@@ -41,20 +42,25 @@ class MeasureServiceDuodem(MeasureService):
             max_param='max_limit_f'
         ),
         Alert(
-            name='chart_level.y',
-            min_param='min_limit_level',
-            max_param='max_limit_level'
-        ),
-        Alert(
             name='chart_freq_offs.y',
             min_param='min_limit_freq_offs',
-            max_param='max_limit_freq_offs'
+            max_param='max_limit_freq_offs',
+            wo_chart=True,
+        ),
+        Alert(
+            name='chart_level.y',
+            min_param='min_limit_level',
+            max_param='max_limit_level',
+            wo_chart=True,
         ),
         Alert(
             name='chart_itu_avg.y',
             min_param='min_limit_itu_avg',
-            max_param='max_limit_itu_avg'
+            max_param='max_limit_itu_avg',
+            wo_chart=True,
         ),
+
+
     ]
 
     def __init__(self):
@@ -476,7 +482,7 @@ class MeasureServiceDuodem(MeasureService):
         return []
 
     def get_additional_calculation(self, **kwargs):
-        print("doing addtiional calculations in ant rot")
+        #print("doing addtiional calculations in ant rot:"+str(kwargs['max_param']))
 
         level = kwargs['result']
         decoded_rds = kwargs['decoded_rds']
@@ -552,10 +558,12 @@ class MeasureServiceDuodem(MeasureService):
         #super().map_chart_data(**kwargs)
 
         #print('final displaying histo:' + str(kwargs['chart_index_histo']))
-        print('final category histo:' + str(kwargs['index_category']))
+        print('CHART limit max:' + str(self.session.data))
 
         return dict(
             **kwargs,
+            #min=0,
+            #max=100,
             data=self.session.data['chart'],
             data_limit_max=self.session.data['chart_limit_max'],
             data_limit_min=self.session.data['chart_limit_min'],
@@ -572,11 +580,15 @@ class MeasureServiceDuodem(MeasureService):
 
     def map_live_data(self, **kwargs):
         values = [float(d['y']) for d in self.session.data['chart']]
+        #TODO the limit accounts here, let consider only the "y" value
+        print('MIN val:'+str(max(values)))
+
         return dict(
             **kwargs,
             min=min(values),
             max=max(values),
         )
+
 
     def map_end_status(self, **kwargs):
         base_kwargs = super().map_end_status(**kwargs)

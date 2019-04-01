@@ -846,15 +846,17 @@ class MeasureService(LoggableMixin):
 
 
                     # Riasztasok - tolerancia dontes
+
+                        #perform limit processing on normal way
                     self.process_alerts(
-                        equipment=self.equipment_db,
-                        measure=self.measure,
-                        run=self.measure_run,
-                        result=result,
-                        context=live_data,
-                        alerts=self.alerts,
-                        data_attribute=self.DATA_ATTRIBUTE_IN_RESULT
-                    )
+                            equipment=self.equipment_db,
+                            measure=self.measure,
+                            run=self.measure_run,
+                            result=result,
+                            context=live_data,
+                            alerts=self.alerts,
+                            data_attribute=self.DATA_ATTRIBUTE_IN_RESULT
+                        )
 
                     # Élő továbbítása a UI felé
                     socket.emit('m_' + self.name, live_data)
@@ -1395,7 +1397,10 @@ class MeasureService(LoggableMixin):
         :param alerts: Riasztasok listaja
         :return:
         """
+        #print('GET into proc alert, curr alerts:'+str(alerts))
         for alert in alerts:
+            #print('CURR alert type:' + str(alert.wo_chart))
+
             try:
                 alert_status = alert.tolerance_decision(
                     parameters=self.config,
@@ -1416,8 +1421,8 @@ class MeasureService(LoggableMixin):
 
                 # Maximum vonal
                 maximum = alert.max_limit
-                #print('CURR context2:'+str(context))
-                if alert.has_max_limit(parameters=self.config):
+
+                if alert.has_max_limit(parameters=self.config) and alert.wo_chart!=True:
                     if maximum > context['max']:
                         context['max'] = maximum
 
@@ -1433,8 +1438,11 @@ class MeasureService(LoggableMixin):
                     ]
                     self.logger.info('Add maximum limit to chart, %s' % context['data_limit_max'])
                 # Minimum vonal
+                #TODO do other fun where the diagram calibration not influenced by the limit lines
+
                 minimum = alert.min_limit
-                if alert.has_min_limit(parameters=self.config):
+
+                if alert.has_min_limit(parameters=self.config) and alert.wo_chart!=True:
                     #TODO gáz van, valamikor none -al tér vissza
                     try:
                         if float(minimum) < float(context['min']):
@@ -1458,6 +1466,9 @@ class MeasureService(LoggableMixin):
                 self.logger.error(alert_key_error)
                 self.logger.error(context.keys())
                 traceback.print_exc()
+
+
+
 
     def after_measure(self, param):
         pass

@@ -316,6 +316,9 @@ const urh_band_measure_hp_initiable = {
         interpolation_choose = 1;
         options.data.datasets[0].type = 'line';
         options.data.datasets[0].label = 'dBuV';
+
+
+
         options.data.datasets =
             options.data.datasets.concat(
                 [{

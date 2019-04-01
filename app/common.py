@@ -142,13 +142,14 @@ class Alert(LoggableMixin):
     ]
 
     def __init__(self, name: str, min_limit: float = None, max_limit: float = None, min_param: str = None,
-                 max_param: str = None):
+                 max_param: str = None, wo_chart: bool=False):
         super().__init__()
         self.name = name
         self.max_limit = max_limit
         self.max_param = max_param
         self.min_limit = min_limit
         self.min_param = min_param
+        self.wo_chart=wo_chart
 
         self.status = self.TOLERANCE_DECISION_TYPE_NORMAL
         self.value = None
