@@ -118,13 +118,18 @@ class DuodemMeasureHandler extends MeasureHandler {
         console.debug('DuodemMeasureHandler.postProcessData', data);
 
         this.chart_data = data;
+
+
         this.chart.data.datasets[0].data = data.data; //last max index in kHz
         this.chart.data.datasets[1].data = data.data_fast_avg; //fast_avg in dBr
         this.chart.data.datasets[2].data = data.data_itu_avg; //avg_index in dBr
 
-        console.log('ALERT MAX in chart:'+JSON.stringify(data.data_limit_max));
+        //console.log('ALERT DATA:'+JSON.stringify(data));
+        //console.log('ALERT MAX in chart:'+JSON.stringify(data.max));
+        //console.log('ALERT MIN in chart:'+JSON.stringify(data.min));
         this.initAndSetDataset(3, data.data_limit_max, this.unit, 'MAX limit', 'red', "left_axis");
         this.initAndSetDataset(4, data.data_limit_min, this.unit, 'MIN limit', 'yellow', "left_axis");
+
 
         $('#parameters tbody').html(data.config);
     }
