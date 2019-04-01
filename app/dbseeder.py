@@ -261,6 +261,15 @@ class DbSeeder(Kernel):
         db.session.add(ek895_fft_freq_error)
         db.session.commit()
 
+        rotator_coeff = GlobalVar()
+        rotator_coeff.name = 'EK895-FFT Frekvencia hiba'
+        rotator_coeff.k_factor = 18
+        rotator_coeff.slug = 'rotator_coeff'
+        rotator_coeff.value = 1.208
+        rotator_coeff.workstation = ws_tarnok
+        db.session.add(rotator_coeff)
+        db.session.commit()
+
         # Instruments - KHRH:
         inst_fft_i = Instrument(
             workstation=ws_tarnok,

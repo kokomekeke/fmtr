@@ -58,7 +58,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         #TODO mgirate to free use rot_req and and miki_req
         if rot_req==True:
             rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
-            rotator_module.config(parameters)
+            rotator_module.setting_calibrated(parameters)
 
         if self.miki_req==True:
             print('miki req:'+str(self.miki_req))

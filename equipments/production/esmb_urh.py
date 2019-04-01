@@ -41,7 +41,7 @@ class EquipmentEsmbURH(Equipment):
 
         if rot_req==True:
             rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
-            rotator_module.config(parameters)
+            rotator_module.setting_calibrated(parameters)
         #valid wait till rotator is active
 
         self.instance = self.resource_manager.open_resource(ip_addr,
