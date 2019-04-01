@@ -72,6 +72,10 @@ form .help-block {
   background-color: #FFFFFF;
 }
 
+.navbar-default .navbar-nav > li > a {
+    text-transform: uppercase;
+}
+
 @media (min-width: 768px ) {
 
   #form-buttons .btn-block {
@@ -465,4 +469,10 @@ body {
 
 .darkred-color {
     color: darkred;
+}
+
+.dropdown-menu > li > a:hover, .dropdown-menu > li > a:focus {
+    color: #262626;
+    text-decoration: none;
+    background-color: rgba(127, 127, 127, 0.2);
 }
