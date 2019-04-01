@@ -2,6 +2,9 @@ from equipments.equipment_base import *
 import time
 from visa import constants
 from app.models import GlobalVar
+from threading import *
+event_rotator=Event()
+event_rotator.set()
 
 current_kernel = app.kernel()
 
@@ -12,6 +15,8 @@ class EquipmentAntennaROTATOR(Equipment):
 
 
     def setting_calibrated(self, parameters):
+        event_rotator.wait(400)
+        event_rotator.clear()
         #it can be use only for general measurements
         #calibration required before
 
@@ -102,6 +107,8 @@ class EquipmentAntennaROTATOR(Equipment):
         print('rot conf process finished with position:'+str(act_pos))
 
     def config(self, parameters):
+        event_rotator.wait(400)
+        event_rotator.clear()
         #this function is corresponding to the configuration of calibration process
 
         print("yaesu conf routine")
@@ -292,6 +299,8 @@ class EquipmentAntennaROTATOR(Equipment):
 
         yield dict(time=start_time, result=str(rotator_coeff), rotator_coeff=rotator_coeff, rotator_start=begin_formatted)
 
-        #print('ant rot single result:' + str(measurement))
 
+    def release_rotator(self):
+        #release rotator from lock
+        event_rotator.set()
 
