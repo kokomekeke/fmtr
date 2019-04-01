@@ -462,3 +462,7 @@ body {
     color: rgb(5, 4, 87);
     font-family: font-dotmatrix;
 }
+
+.darkred-color {
+    color: darkred;
+}
