@@ -45,7 +45,9 @@ class EquipmentAntennaROTATOR(Equipment):
 
         print('actual parity:' + str(self.instance.parity))
 
-        set_pos = float(set_pos) / 1.208
+        self.rotator_coeff = float(GlobalVar.get(key='rotator_coeff').value)
+
+        set_pos = float(set_pos) / self.rotator_coeff
 
         pos_format = str("{0:0=3d}".format(int(set_pos)))
 
@@ -78,7 +80,7 @@ class EquipmentAntennaROTATOR(Equipment):
             while actual_rel > int(set_pos):
                 act_pos = self.query_instance('C')
                 actual_rel = int(act_pos.split("=")[1])
-                measurement = str(float(actual_rel) * 1.208)
+                measurement = str(float(actual_rel) * self.rotator_coeff)
                 # yield dict(time=start_time, result=measurement)
                 #print('act L:' + str(actual_rel))
             self.write_instance('S')
@@ -88,7 +90,7 @@ class EquipmentAntennaROTATOR(Equipment):
             while actual_rel < int(set_pos):
                 act_pos = self.query_instance('C')
                 actual_rel = int(act_pos.split("=")[1])
-                measurement = str(float(actual_rel) * 1.208)
+                measurement = str(float(actual_rel) * self.rotator_coeff)
 
                 # yield dict(time=start_time, result=measurement)
                 #print('act R:' + str(actual_rel))
@@ -129,10 +131,10 @@ class EquipmentAntennaROTATOR(Equipment):
         self.instance.timeout = 20000
 
         self.instance.parity = constants.Parity.none
-
+        '''
         print('actual parity:' + str(self.instance.parity))
 
-        set_pos = float(set_pos) / 1.208
+        set_pos = float(set_pos) / self.rotator_coeff
 
         pos_format = str("{0:0=3d}".format(int(set_pos)))
 
@@ -180,10 +182,10 @@ class EquipmentAntennaROTATOR(Equipment):
                 # yield dict(time=start_time, result=measurement)
                 #print('act R:' + str(actual_rel))
             self.write_instance('S')
+        '''
 
         time.sleep(0.5)
 
-        print('rot conf process finished with position:'+str(act_pos))
 
     def measure(self, parameters):
         # if it not sense anything from the motion point in 20 seconds the calcibration will be finished
@@ -278,14 +280,16 @@ class EquipmentAntennaROTATOR(Equipment):
                 print('indexerror')
         '''
         start_time=time.time()
-        begin_pos = self.query_instance('C')
+        begin_pos = (self.query_instance('C'))
+        begin_formatted = int(begin_pos.split("=")[1])
         time.sleep(interval)
-        end_pos = self.query_instance('C')
+        end_pos = (self.query_instance('C'))
+        end_formatted = int(end_pos.split("=")[1])
 
-        rotator_coeff=(end_pos-begin_pos)/360
+        rotator_coeff=(end_formatted-begin_formatted)/360
         #rotator_coeff=1.208
 
-        yield dict(time=start_time, result=rotator_coeff, rotator_coeff=rotator_coeff)
+        yield dict(time=start_time, result=str(rotator_coeff), rotator_coeff=rotator_coeff)
 
         #print('ant rot single result:' + str(measurement))
 
