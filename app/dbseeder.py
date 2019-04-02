@@ -262,7 +262,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         rotator_coeff = GlobalVar()
-        rotator_coeff.name = 'ROTATOR coefficient'
+        rotator_coeff.name = 'Forgató korr. együttható'
         rotator_coeff.k_factor = 18
         rotator_coeff.slug = 'rotator_coeff'
         rotator_coeff.value = 1.208
@@ -271,7 +271,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         rotator_start = GlobalVar()
-        rotator_start.name = 'ROTATOR start'
+        rotator_start.name = 'Forgató offset'
         rotator_start.k_factor = 18
         rotator_start.slug = 'rotator_start'
         rotator_start.value = 30
