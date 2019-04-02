@@ -110,5 +110,5 @@ class EquipmentMikiSELECTOR(Equipment):
 
     def release_miki(self):
         #lock_miki.release()
-        print('CURR miki released:'+str(event_miki))
+        #print('CURR miki released:'+str(event_miki))
         event_miki.set()

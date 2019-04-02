@@ -64,6 +64,11 @@ class MeasureServiceAntennaROTATOR(MeasureService):
 
     def optimize_data_for_chart(self, **kwargs):
         print("optimizing data for chart in ant rot")
+        rotator_coeff = kwargs['result']
+        rotator_start = kwargs['rotator_start']
+        #print('curr rotator start:'+str(rotator_start))
+        self.save_globals(rotator_start=rotator_start)
+        self.save_globals(rotator_coeff=rotator_coeff)  # put rotator correction value into globvar
         data = kwargs['result'].strip("\r\n\t")
 
         return dict(chart=dict(
@@ -100,6 +105,8 @@ class MeasureServiceAntennaROTATOR(MeasureService):
 
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
+
+
         print('CURR rot data:'+str(self.session.data['chart']))
         return dict(
             **kwargs,

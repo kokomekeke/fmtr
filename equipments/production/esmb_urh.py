@@ -34,14 +34,14 @@ class EquipmentEsmbURH(Equipment):
         bw = float(parameters['bw_f'])
         dem = str(parameters['dem_f'])
         det = str(parameters['det_f'])
-        rot_req = (parameters['rot_req_f'])
+        self.rot_req = (parameters['rot_req_f'])
 
         self.miki_module = miki_selector.EquipmentMikiSELECTOR()
         self.miki_module.config(parameters)
 
-        if rot_req==True:
-            rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
-            rotator_module.config(parameters)
+        if self.rot_req==True:
+            self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+            self.rotator_module.setting_calibrated(parameters)
         #valid wait till rotator is active
 
         self.instance = self.resource_manager.open_resource(ip_addr,
@@ -122,6 +122,9 @@ class EquipmentEsmbURH(Equipment):
             #self.att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
 
         self.miki_module.release_miki()
+
+        if self.rot_req==True:
+            self.rotator_module.release_rotator()
         #print('end duodem')
         #self.write_instance('INP:ATT:AUTO ON')
         #print('ESMB duod meas end')
@@ -200,6 +203,8 @@ class EquipmentEsmbURH(Equipment):
             if sl > 0:
                 time.sleep(sl)
 
-
         self.miki_module.release_miki()
+
+        if self.rot_req == True:
+            self.rotator_module.release_rotator()
 
