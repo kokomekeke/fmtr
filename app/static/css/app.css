@@ -470,5 +470,5 @@ body {
 }
 
 .content {
-  min-height: calc(100vh - 70px - 150px);
+  min-height: calc(100vh - 65px - 56px - 90px);
 }

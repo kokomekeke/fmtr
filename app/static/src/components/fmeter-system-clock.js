@@ -1,6 +1,8 @@
 import { LitElement, html, css } from 'lit-element';
-import '@polymer/paper-dialog/paper-dialog.js'
-import '@polymer/paper-button/paper-button.js'
+import './fmeter-modal.js';
+import '../views/fmeter-upcoming-schedules-view.js';
+import '@polymer/paper-dialog/paper-dialog.js';
+import '@polymer/paper-button/paper-button.js';
 
 class FmeterSystemClock extends LitElement {
   static get properties() {
@@ -42,11 +44,6 @@ class FmeterSystemClock extends LitElement {
                 font-size: 12px;
             }
             
-            .title {
-                font-family: 'font-dotmatrix';
-                font-size: 45px;
-            }
-            
             .pd-10 {
                 padding: 10px;
             }
@@ -63,6 +60,12 @@ class FmeterSystemClock extends LitElement {
                 text-transform: uppercase;
                 font-weight: 300;
             }
+            
+            .title {
+              color: #050457;
+              text-transform: uppercase;
+              font-weight: 300;
+            }      
     `;
   }
 
@@ -72,26 +75,19 @@ class FmeterSystemClock extends LitElement {
               <div class="date">${this.date}</div>
               <div>${this.time}</div>
           </div>
-          
-            <paper-dialog id="modal" modal class="pd-10">
-              <h1>
-                <span class="title sgx-blue">FMeter</span>
-                <small class="small-text">automatikus mérésvezérlő szoftver</small>
-              </h1>
-              <div>
-                <p><strong>Verzió: </strong>${this.version}</p>
-                <p><strong>Utolsó frissítés: </strong>${this.updatedOn}</p>
+          <fmeter-modal id="modal">
+              <div slot="title">
+                <h3 class="title">Közeledő ütemezések <small>( 1 órás ablak )</small></h3>
               </div>
-                
-              <div class="buttons">
-                <paper-button class="sgx-blue" dialog-confirm autofocus>bezárás</paper-button>
-              </div>
-            </paper-dialog>
+              <span slot="content">
+                <fmeter-upcoming-schedules-view></fmeter-upcoming-schedules-view>
+              </span>
+          </fmeter-modal>
     `;
   }
 
   toggleModal() {
-    this.shadowRoot.getElementById('modal').open();
+    this.shadowRoot.getElementById('modal').show()
   }
 }
 

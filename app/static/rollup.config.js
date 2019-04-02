@@ -7,6 +7,7 @@ export default {
           'src/common/shared-styles.js',
 
     			'src/components/fmeter-system-clock.js',
+				'src/components/fmeter-modal.js',
 					'src/components/fmeter-logged-in-users.js',
 					'src/components/fmeter-queue-widget.js',
 					'src/components/fmeter-status-nav-bar.js',
