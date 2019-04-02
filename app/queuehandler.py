@@ -84,14 +84,19 @@ class QueueHandler(LoggableMixin):
                 self.logger.info("Adding a job[%s][%s] to the queue" % (schedule_id,
                                                                         measure_name))
 
-                self.queue.appendleft(dict(
+                queue_item = dict(
                     measure_name=measure_name,
                     schedule_id=schedule_id,
                     schedule=schedule,
                     measure_data=measure_data,
                     run_type=run_type,
                     equipment_name=equipment.name
-                ))
+                )
+
+                if run_type == 'immediate':
+                    self.queue.append(queue_item)
+                else:
+                    self.queue.appendleft(queue_item)
 
                 self.emit_state_to_ui()
 
