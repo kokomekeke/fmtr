@@ -271,7 +271,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         rotator_start = GlobalVar()
-        rotator_start.name = 'EK895-FFT Frekvencia hiba'
+        rotator_start.name = 'ROTATOR start'
         rotator_start.k_factor = 18
         rotator_start.slug = 'rotator_start'
         rotator_start.value = 30
