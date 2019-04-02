@@ -54,8 +54,6 @@ ChartContextMixin(
                 height: 100%;
             }
         </style>
-        <script type="text/javascript" src="../node_modules/chart.js/dist/Chart.bundle.js"></script>
-        <script type="text/javascript" src="../node_modules/chartjs-plugin-datalabels/dist/chartjs-plugin-datalabels.js"></script>
         
         <iron-ajax
                 id="markerGetterAjax"

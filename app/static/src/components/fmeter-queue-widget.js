@@ -25,7 +25,9 @@ class FmeterQueueWidget extends PolymerElement {
     static get properties() {
         return {
             queueId: {
-                type: Number
+                type: Number,
+                notify: true,
+                observer: '_queueIdObserver'
             },
             runningJob: {
                 type: Object,
@@ -40,8 +42,8 @@ class FmeterQueueWidget extends PolymerElement {
         };
     }
 
-    connectedCallback() {
-        super.connectedCallback();
+    _queueIdObserver() {
+        console.debug(`QueueId set to ${this.get('queueId')}, starting socket communication`)
         this.initSocketConnection();
     }
 
@@ -207,9 +209,8 @@ class FmeterQueueWidget extends PolymerElement {
     }
 
     initSocketConnection() {
-        const queueId = this.get('queueId');
 
-        window.socketIO.on(`process_queue_${queueId}`, (data) => {
+        window.socketIO.on(`process_queue_${this.get('queueId')}`, (data) => {
 
             if (data.running_job !== undefined) {
                 this.set('runningJob', data.running_job);
@@ -220,6 +221,7 @@ class FmeterQueueWidget extends PolymerElement {
             }
 
         });
+
     }
 
     _computeRunType(job) {
