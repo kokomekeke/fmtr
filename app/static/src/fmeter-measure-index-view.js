@@ -22,7 +22,7 @@ import '@polymer/app-storage/app-localstorage/app-localstorage-document.js';
 import './fmeter-measure-item-view.js';
 import './fmeter-pagination.js';
 import './fmeter-marker-view.js';
-// mport './components/fmeter-queue-widget.js';
+import './components/fmeter-queue-widget.js';
 import './components/fmeter-datetime-picker.js';
 
 import './common/icons.js';
@@ -115,9 +115,24 @@ class FmeterMeasureIndexView extends PolymerElement {
         </iron-ajax>
         
         <div class="layout horizontal">
-        
+             
+
             <div class="content">
-                <slot name="content"></slot>
+            
+                <!--<slot name="content"></slot>-->
+                <div class="slim-card">
+                    <div class="card-header">Aktuális mérés</div>
+                    <div>
+                        <canvas id="chart"
+                                width="500"
+                                height="300">
+                        </canvas>
+                    </div>
+                </div>
+                <fmeter-queue-widget
+                    queue-id="[[equipment.que_id]]">
+                </fmeter-queue-widget>
+                
             </div>
             
             <div class="flex">
@@ -413,18 +428,25 @@ class FmeterMeasureIndexView extends PolymerElement {
                     beginTimestamp: {
                         type: String,
                         notify: true,
-                        value: moment().format('YYYY-MM-DD 00:00:00'),
+                        value: () => moment().format('YYYY-MM-DD 00:00:00'),
                     },
+
                     endTimestamp: {
                         type: String,
                         notify: true,
-                        value: moment().add("days", 1).format('YYYY-MM-DD 00:00:00'),
+                        value: () => moment().add("days", 1).format('YYYY-MM-DD 00:00:00'),
                     },
+
 					measureSearchText: {
 						type: String,
 						notify: true,
-						value: ""
-					}
+						value: () => ""
+					},
+
+                    handlerName: {
+                        type: String,
+                        notify: true
+                    }
                 };
             }
 
@@ -444,13 +466,30 @@ class FmeterMeasureIndexView extends PolymerElement {
 					'observeMeasurePerPage(measurePerPage)',
 					'observeMeasureSearchText(measureSearchText)',
                     'observeLoading(loading)',
+                    'observeEquipment(equipment)'
                 ];
             }
 
+            observeEquipment(equipment) {
+                /* Attaching realtime chart handler */
+
+                this.MeasureHandler = getClass(this.get('handlerName'));
+
+                this.measureHandler = new this.MeasureHandler(equipment.slug,
+                                                              this.shadowRoot.getElementById('chart'),
+                                                              null,
+                                                              null,
+                                                              window.socketIO);
+
+                this.measureHandler.init();
+            }
 
             connectedCallback() {
                 super.connectedCallback();
                 this.addEventListener('measure-refresh', this.onMeasureRefresh, {passive: true});
+
+
+
 
                 let self = this;
                 window.socketIO.on('export_state', function (data) {

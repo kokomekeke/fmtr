@@ -63,8 +63,9 @@
             measurement-index-endpoint="{{ url_for('measurements.measurements.api_measure_index', equipment_slug=equipment.slug) }}"
             equipment-detail-endpoint="{{ url_for('measurements.measurements.api_equipment_detail', equipment_slug=equipment.slug) }}"
             batch-export-endpoint="{{ url_for('measurements.measurements.export_batch', equipment_slug=equipment.slug) }}"
-            total-count="{{ equipment.number_of_measures }}">
-
+            total-count="{{ equipment.number_of_measures }}"
+            handler-name="{{ handler_name }}">
+        {#
         <div slot="content">
 
             <div class="slim-card">
@@ -81,7 +82,7 @@
             </fmeter-queue-widget>
 
         </div>
-
+        #}
     </fmeter-measure-index-view>
 </div>
 {% endblock %}
@@ -89,20 +90,13 @@
 
 {% block scripts %}
 <script type="text/javascript">
-
+    {#
         console.debug('loaded from index template script', new Date());
 
         let chart = new {{ handler_name }}('{{ equipment.slug }}', '{{ equipment.slug }}_chart', null, null, socket);
         console.debug('{{ equipment.slug }}', 'create socket client to', '#{{ equipment.slug }}_chart');
         chart.init();
-
-        let measureList = new MeasurementList(
-            '.measure-record',
-            '{{ url_for('measurements.measurements.measurement_schedules', measure_id='__id__') }}',
-            '{{ url_for('schedule.edit', schedule_id='__id__') }}',
-
-        );
-
+    #}
 </script>
 {% endblock %}
 
