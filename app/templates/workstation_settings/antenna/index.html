@@ -30,7 +30,13 @@
         <tr>
             <td>{{ antenna.name }}</td>
             <td>{{ antenna.k_factor }}</td>
-            <td>{{ antenna.equipments|map(attribute='name')|join(', ') }}</td>
+            <td>
+                <ul>
+                {% for equipment in antenna.equipments %}
+                    <li>{{ equipment.name }}</li>
+                {% endfor %}
+                </ul>
+            </td>
             <!--
 			<td class="text-right">
                 <form action="{{ url_for('workstation_settings.antenna.delete', id=antenna.id) }}" class="inline-form" method="POST" onsubmit="return confirm('Are you sure?')">
