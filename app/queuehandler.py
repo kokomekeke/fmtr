@@ -93,9 +93,10 @@ class QueueHandler(LoggableMixin):
                     equipment_name=equipment.name
                 )
 
-                if run_type == 'immediate':
+                if run_type == 'immediate':  # Immediate job added after the running job
                     self.queue.append(queue_item)
-                else:
+
+                else:  # Scheduled jobs to the end of the Queue
                     self.queue.appendleft(queue_item)
 
                 self.emit_state_to_ui()
