@@ -940,16 +940,22 @@ class Schedule(db.Model, ModelJsonable):
 
     def to_json(self):
         result = super().to_json()
-
+        result['measure_name'] = self.measure.name
+        result['equipment_name'] = self.equipment.name
         result['next_run_time'] = datetime.datetime.fromtimestamp(
-            self.job.next_run_time).isoformat() if self.job and self.job.next_run_time else None
+            self.job.next_run_time).isoformat(sep=" ") if self.job and self.job.next_run_time else None
         result['statusable'] = result['next_run_time'] is not None
         result['deleteable'] = self.start_date.timestamp() > datetime.datetime.now().timestamp()
         result['start_date'] = self.start_date.isoformat()
         result['end_date'] = self.end_date.isoformat() if self.end_date is not None else None
         result['type_meta_text'] = self.get_type_meta()
         result['type_translated'] = self.get_type()
-        result['creator'] = db_session.query(User).filter_by(id=self.creator).one_or_none()
+
+        creator = db_session.query(User).filter_by(id=self.creator).one_or_none()
+        if creator:
+            result['creator'] = creator.info
+        else:
+            result['creator'] = None
 
         return result
 
@@ -1027,6 +1033,19 @@ class User(db.Model, UserMixin, ModelJsonable):
         :return:
         """
         return self.password == password
+
+    @property
+    def info(self):
+        return dict(
+            username=self.username,
+        )
+
+    def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
+        blacklisted_attributes.append(['password'])
+        blacklisted_attributes.append(['api_key'])
+
+        return super().to_json(additional_attributes=additional_attributes,
+                               blacklisted_attributes=blacklisted_attributes)
 
 
 # Define the Role data-model

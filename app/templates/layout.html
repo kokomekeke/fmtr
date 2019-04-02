@@ -102,7 +102,7 @@
 </head>
 <body>
 
-<!-- Static navbar -->
+{# Top main navbar #}
 <nav class="navbar navbar-default navbar-sgx navbar-static-top">
     <div class="container">
         <div class="navbar-header">
@@ -119,6 +119,11 @@
                 <div class="col-xs-9">
                     <ul class="nav navbar-nav">
                         <li>
+                            <div class="sgx-font logo">
+                                <a class="fmeter-text" href="{{ url_for('home.index') }}">FMeter</a>
+                            </div>
+                        </li>
+                        <li style="display: none">
                             <a class="logo" href="{{ url_for('home.index') }}">
                                 <img src="{{ url_for('static',filename='images/sgxcomm-logo-2.jpg') }}" height=32px/>
                             </a>
@@ -149,7 +154,9 @@
 						
                         {% if current_user.is_authenticated %}
                         <li>
-                            <a href="{{ url_for('auth.logout') }}">Kijelentkezés ({{ current_user.username }})</a>
+                            <a href="{{ url_for('auth.logout') }}">
+                                Kijelentkezés <small>( {{ current_user.username }} )</small>
+                            </a>
                         </li>
                         {% endif %}
 
@@ -175,23 +182,41 @@
 
             </div>
 
-        </div><!--/.nav-collapse -->
+        </div>
     </div>
 </nav>
+
+
 {% if current_user.is_authenticated %}
-    <fmeter-status-nav-bar
-        equipment-states="{{ equipment_states }}">
-    </fmeter-status-nav-bar>
+
+    {# Equipment status nav bar #}
+    <div style="height: 65px">
+        <fmeter-status-nav-bar
+            equipment-states="{{ equipment_states }}">
+        </fmeter-status-nav-bar>
+    </div>
+
+
 {% endif %}
+
+
+<div class="container content">
+    {% block body %}{# Main content #}{% endblock %}
+</div>
+
+
+<hr>
+<footer class="container">
+    <a class="logo" href="https://sagaxcommunications.com" target="_blank">
+        <img src="{{ url_for('static',filename='images/sgxcomm-logo-2.jpg') }}" height=32px/>
+    </a>
+    <strong>Verzió: </strong>{{ fmeter_info.version }} <strong>Utolsó frissítés: </strong>{{ fmeter_info.last_update }}
+</footer>
+
 
 <script type=text/javascript>
   $SCRIPT_ROOT = {{ request.script_root|tojson|safe }};
 </script>
-
-<div class="container">
-    {% block body %}{% endblock %}
-
-</div>
 
 {% block scripts %}{% endblock %}
 

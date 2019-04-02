@@ -70,8 +70,6 @@ class IsWorkingDataAccessObject:
                     state=0
                 ))
 
-            print('curr instruments:'+str(self.instruments))
-
             # TODO: Valami kevésbé beégetett megoldás...
             '''
             Manually register 

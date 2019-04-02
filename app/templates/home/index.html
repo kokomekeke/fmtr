@@ -1,6 +1,6 @@
 {% extends "layout.html" %}
 
-{% block title %} Index oldal {% endblock %}
+{% block title %}Műszerfal{% endblock %}
 
 {% block head_scripts %}
      <script type="module" src="{{ url_for('static', filename='dist/fmeter-home-view.js') }}"></script>
@@ -13,11 +13,6 @@
     devices="{{ is_working.devices }}"
     instruments="{{ is_working.instruments }}">
 </fmeter-home-view>
-
-<div>
-    <strong>Verzió: </strong>{{ fmeter_info.version }}
-    <strong>Utolsó frissítés: </strong>{{ fmeter_info.last_update }}
-</div>
 
 {% endblock %}
 
