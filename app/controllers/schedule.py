@@ -40,6 +40,21 @@ blueprint = Blueprint(
 )
 
 
+@blueprint.route('/api/schedules')
+def schedules_api():
+    """
+    # TODO: make it adjustable
+    Loading schedules in a 1 hour window
+    :return: upcoming schedules in JSON format response
+    """
+    from_time = datetime.now()
+    to_time = (datetime.now() + timedelta(hour=1))  # Adding 1 hour window
+
+    schedules = Schedule.filtered_schedules_table_data(from_time, to_time)
+
+    return jsonify([schedule.to_json() for schedule in schedules])
+
+
 @event.listens_for(Schedule, 'after_update')
 def receive_(mapper, connection, target):
     print("listens for after update")
