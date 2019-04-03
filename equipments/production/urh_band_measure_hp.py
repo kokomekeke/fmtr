@@ -110,7 +110,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         else:
             self.write_instance('BAND:RES ' + str(resolution / 1000) + ' KHz')
 
-        vbw = int(resolution) * int(vbw_rbw)
+        vbw = float(resolution) * float(vbw_rbw)
 
         #print('vbw set:' + str(vbw_rbw))
 
