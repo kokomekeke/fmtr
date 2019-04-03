@@ -29,7 +29,7 @@ class QueueHandler(LoggableMixin):
         self.measure = None
 
         self.emit_state_to_ui()
-        self.logger.info("QueueHandler instance initialized")
+        self.logger.info("QueueHandler[%d] instance initialized" % self.que_id)
 
     @property
     def distinguised_name(self):
