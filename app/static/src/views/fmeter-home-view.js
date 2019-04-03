@@ -79,13 +79,11 @@ class FmeterHomeView extends PolymerElement {
                 </template>
             </div>
             <div class="flex-5">
-                <fmeter-queue-widget
-                    queue-id="1">
-                </fmeter-queue-widget>
-                <fmeter-queue-widget
-                    queue-id="2">
-                </fmeter-queue-widget>
-                
+                <template is="dom-repeat" items="[[queueIds]]" as="queueId">
+                    <fmeter-queue-widget
+                        queue-id="[[queueId]]">
+                    </fmeter-queue-widget>
+                </template>
             </div>
         </div>
     `;
@@ -97,6 +95,9 @@ class FmeterHomeView extends PolymerElement {
             type: Array
         },
         instruments: {
+            type: Array
+        },
+        queueIds: {
             type: Array
         }
     }

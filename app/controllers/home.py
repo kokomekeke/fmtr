@@ -1,4 +1,5 @@
 import app
+import json
 
 from flask import jsonify
 from flask import render_template, Blueprint, current_app
@@ -12,6 +13,8 @@ blueprint = Blueprint(
     __name__,
     template_folder='../templates'
 )
+
+kernel = app.kernel()
 
 # @app.errorhandler(500)
 # def internal_error(e):
@@ -32,7 +35,12 @@ def toggle_audio_view(slug):
 
 @blueprint.route("/")
 def index():
-    return render_template("home/index.html")
+    json_queue_ids = json.dumps(kernel.current_workstation.queue_ids)
+
+    return render_template(
+        "home/index.html",
+        queue_ids=json_queue_ids
+    )
 
 
 STATION_CONTROLLER_STATES = {
