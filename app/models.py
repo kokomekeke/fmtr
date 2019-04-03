@@ -82,6 +82,16 @@ class Workstation(db.Model, ModelJsonable):
     equipments = relationship('Equipment', lazy='joined')
     location_name = db.Column(db.String(255))
 
+    @property
+    def queue_ids(self):
+        queues = []
+
+        for equipment in self.equipments:
+            if equipment.que_id not in queues:
+                queues.append(equipment.que_id)
+
+        return queues
+
 
 class Equipment(db.Model, ModelJsonable):
     __tablename__ = 'equipments'

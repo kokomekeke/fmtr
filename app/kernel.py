@@ -659,12 +659,17 @@ class Server(Kernel, Command):
         :return:
         """
         try:
+
+            from app.models import Workstation, db_session
+
             self.app.logger.info('Set workstation: %s' % workstation)
             self.workstation_slug = workstation
-            from app.models import Workstation, db_session
-            self.workstation = db_session.query(Workstation).filter_by(slug=workstation).first()
+
+            self.workstation = db_session.query(Workstation).filter_by(slug=workstation).one_or_none()
+
             if self.workstation is None:
                 raise ApplicationException(message='No workstation found with name "%s"' % workstation)
+
         except BaseException as ex:
             self.app.logger.error(str(ex))
             traceback.print_exc()
@@ -692,20 +697,18 @@ class Server(Kernel, Command):
 
     def init_queues(self):
         try:
+            from app.models import Workstation, db_session
             from app.queuehandler import QueueHandler
 
-            que_id_start = 1
-            self.max_que_id = 6
-
             """ Creating instances of QueueHandler, one per queue. """
-            for que_id in range(que_id_start, int(self.max_que_id)+1, 1):
+            for queue_id in self.workstation.queue_ids:
                 queue_handler = QueueHandler(
                     socketio=self.socketio,
-                    que_id=que_id
+                    que_id=queue_id
                 )
                 queue_handler.start_worker()
 
-                self.register_service('queue_handler_' + str(que_id), queue_handler)
+                self.register_service('queue_handler_' + str(queue_id), queue_handler)
 
         except BaseException as ex:
             traceback.print_exc()
@@ -715,23 +718,25 @@ class Server(Kernel, Command):
     def run_scheduler(self):
         try:
             db = self.service('db')  # type: SQLAlchemy
-            jobstores = {
-                'default': SQLAlchemyJobStore(engine=db.engine, tablename='scheduled_jobs')
-            }
-            executors = {
-                'default': ThreadPoolExecutor(20),
-                'processpool': ProcessPoolExecutor(20)
-            }
-            job_defaults = {
-                'coalesce': False,
-                'max_instances': 1
-            }
+
+            # Scheduler configuration
             scheduler = BackgroundScheduler(
-                jobstores=jobstores,
-                executors=executors,
-                job_defaults=job_defaults,
-                timezone=utc)
+                jobstores=dict(
+                    default=SQLAlchemyJobStore(engine=db.engine, tablename='scheduled_jobs')
+                ),
+                executors=dict(
+                    default=ThreadPoolExecutor(20),
+                    processpool=ProcessPoolExecutor(20)
+                ),
+                job_defaults=dict(
+                    coalesce=False,
+                    max_instances=1
+                ),
+                timezone=utc
+            )
+
             scheduler.start()
+
             self.register_service('scheduler', scheduler)
         except BaseException as ex:
             self.app.logger.error(str(ex))
@@ -760,8 +765,7 @@ class Server(Kernel, Command):
         from app.controllers.measurements.urh_demodulation import blueprint as urh_demodulation_blueprint
         from app.controllers.measurements.gps_request import blueprint as gps_request_blueprint
         from app.controllers.measurements.urh_band_measure_hp import blueprint as urh_band_measure_hp_blueprint
-        from app.controllers.measurements.urh_band_measure_hp_tandberg import \
-            blueprint as urh_band_measure_hp_tandberg_blueprint
+        from app.controllers.measurements.urh_band_measure_hp_tandberg import blueprint as urh_band_measure_hp_tandberg_blueprint
         from app.controllers.measurements.sat_tandberg import blueprint as sat_tandberg_blueprint
         from app.controllers.measurements.duodem import blueprint as duodem_blueprint
         from app.controllers.workstation_settings.antenna import blueprint as ws_antenna_blueprint
@@ -798,16 +802,14 @@ class Server(Kernel, Command):
         self.app.register_blueprint(ws_antenna_blueprint)
         self.app.register_blueprint(ws_globals_blueprint)
         self.app.register_blueprint(ws_equipment_blueprint)
-
         self.app.register_blueprint(home_blueprint)
-        current_app.logger.info("- %s" % home_blueprint.name)
         self.app.register_blueprint(schedule_blueprint)
         self.app.register_blueprint(data_blueprint)
         self.app.register_blueprint(eventlog_blueprint)
         self.app.register_blueprint(auth_blueprint)
 
     def register_middlewares(self):
-        self.app.logger.info("registering the middlewares")
+        self.app.logger.info("Registering the middlewares")
         self.app.wsgi_app = MethodMiddleware(self.app.wsgi_app)
 
         """
@@ -818,10 +820,12 @@ class Server(Kernel, Command):
                                              static_dirs=[os.path.join(os.path.dirname(__name__), 'app/static')])
 
         """
-        Debug Tool for SQL Query-s
+        Debug Tool for SQL Query-s ( localhost:5000/__sqltap__ )
+            
+            docs: https://github.com/inconshreveable/sqltap
+        
         """
         self.app.wsgi_app = SQLTapMiddleware(self.app.wsgi_app)
-
 
     @staticmethod
     def print_startup_info():
@@ -852,6 +856,7 @@ class Server(Kernel, Command):
         try:
             self.log_event(message='Application ended')
             self.app.logger.warning('Application shut down')
+
             if not self.app.config['DISABLE_SCHEDULER']:
                 scheduler = self.service('scheduler')
                 scheduler.shutdown()
@@ -864,13 +869,11 @@ class Server(Kernel, Command):
 
 
 class FmeterShell(FlaskShell, Kernel):
-    help = description = 'Runs a Python shell inside Flask application context, withoout IPython and BPython.'
+    help = description = 'Runs a Python shell inside Flask application context, without IPython and BPython.'
 
     option_list = Kernel.option_list
 
     def __init__(self, app, kernel_registry, banner=None, make_context=None, use_ipython=True, use_bpython=True):
-        # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-        # print("initing the flask shell")
         FmeterShell.__bases__[1].__init__(self, app, kernel_registry)
         FmeterShell.__bases__[0].__init__(self, banner, make_context, use_ipython, use_bpython)
 
@@ -896,8 +899,6 @@ class FmeterShell(FlaskShell, Kernel):
 
 
 class KernelRegistry:
-    # TODO: csak szemeteli a logot, maximum külön file-ba, a debug log csatorna is használható.
-    # print("kernel registry class")
     commands = {}
     current_kernel = None
 
