@@ -1,3 +1,4 @@
+import psutil
 from sqlalchemy import asc
 
 from app.measurements.base import MeasureService
@@ -213,6 +214,7 @@ def inject_now():
 def inject_system_clock():
     return dict(system_clock=current_app.system_clock.utc)
 
+
 @kernel.app.context_processor
 def inject_fmeter_info():
     """
@@ -233,8 +235,13 @@ def inject_fmeter_info():
         head_commit_time = datetime.now()
         sha = ''
     finally:
+        memory = psutil.virtual_memory()
+
         return dict(fmeter_info=dict(version='%s:%s' % (version, sha),
-                                     last_update=head_commit_time.strftime('%Y-%m-%d %H:%M:%S')))
+                                     last_update=head_commit_time.strftime('%Y-%m-%d %H:%M:%S'),
+                                     cpu_load=psutil.cpu_percent(),
+                                     memory_available=memory.available >> 30,
+                                     memory_total=memory.total >> 30))
 
 
 @kernel.app.context_processor

@@ -388,7 +388,7 @@ class FmeterMeasureDetailView extends PolymerElement {
     }
 
     graphFilter() {
-        return node => (node.localName === 'fmeter-chart-view');
+        return node => (node.localName === 'fmeter-chart-view' || node.localName === 'fmeter-map-visualization');
     }
 
     observeBeginTimestamp(beginTimestampIso) {
