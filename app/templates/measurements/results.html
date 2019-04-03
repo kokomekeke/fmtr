@@ -10,6 +10,7 @@
     <script type="module" src="{{ url_for('static', filename='dist/fmeter-measure-detail-view.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='dist/fmeter-marker-view.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='dist/fmeter-chart-view.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='dist/fmeter-map-visualization.js') }}"></script>
 
 {% endblock %}
 
@@ -45,20 +46,38 @@
         #}
         <!--<div slot="content">-->
         {% for c in presentation_charts %}
-            <fmeter-chart-view
-                    slot="content"
-                    class="pd-10"
-                    visualization-id="{{ c.id }}"
-                    slug="{{ c.slug }}"
-                    result-name="{{ c.result_name }}"
-                    handler-name="{{ c.handler_name }}"
-                    data-key="{{ c.data_key }}"
-                    labels-key="{{ c.labels_key }}"
-                    horizontal-title="{{ c.horizontal_title }}"
-                    vertical-title="{{ c.vertical_title }}"
-                    horizontal-unit="{{ c.horizontal_unit }}"
-                    vertical-unit="{{ c.vertical_unit }}">
-            </fmeter-chart-view>
+
+            {% if c.type and c.type == 'map' %}
+                <fmeter-map-visualization
+                        slot="content"
+                        class="pd-10"
+                        visualization-id="{{ c.id }}"
+                        slug="{{ c.slug }}"
+                        result-name="{{ c.result_name }}"
+                        handler-name="{{ c.handler_name }}"
+                        data-key="{{ c.data_key }}"
+                        labels-key="{{ c.labels_key }}"
+                        horizontal-title="{{ c.horizontal_title }}"
+                        vertical-title="{{ c.vertical_title }}"
+                        horizontal-unit="{{ c.horizontal_unit }}"
+                        vertical-unit="{{ c.vertical_unit }}">
+                </fmeter-map-visualization>
+            {% else %}
+                <fmeter-chart-view
+                        slot="content"
+                        class="pd-10"
+                        visualization-id="{{ c.id }}"
+                        slug="{{ c.slug }}"
+                        result-name="{{ c.result_name }}"
+                        handler-name="{{ c.handler_name }}"
+                        data-key="{{ c.data_key }}"
+                        labels-key="{{ c.labels_key }}"
+                        horizontal-title="{{ c.horizontal_title }}"
+                        vertical-title="{{ c.vertical_title }}"
+                        horizontal-unit="{{ c.horizontal_unit }}"
+                        vertical-unit="{{ c.vertical_unit }}">
+                </fmeter-chart-view>
+            {% endif %}
         {% endfor %}
         <!--</div>-->
 

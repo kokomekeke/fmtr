@@ -71,6 +71,9 @@
             src="{{ url_for('static', filename='node_modules/chartjs-plugin-zoom/dist/chartjs-plugin-zoom.min.js') }}">
     </script>
 
+    {# Leaflet map plugin ( https://leafletjs.com ) #}
+    <script src="{{ url_for('static', filename='node_modules/leaflet/dist/leaflet.js') }}"></script>
+
 
     {# Application specfifc JavaScript #}
     <script type="text/javascript" src="{{ url_for('static', filename='js/charts/measure_chart.js') }}"></script>
