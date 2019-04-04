@@ -63,6 +63,91 @@ def station_controller_state():
     })
 
 
+@blueprint.route('/api/workstation-info')
+def workstation_info_api():
+    """
+    Endpoint provide information about the server, polled by <fmeter-workstation-info>
+    :return:
+    """
+    import platform
+    import datetime
+    import time
+    import os
+    import psutil
+
+    def bytes2human(n):
+        # http://code.activestate.com/recipes/578019
+        # >>> bytes2human(10000)
+        # '9.8K'
+        # >>> bytes2human(100001221)
+        # '95.4M'
+        symbols = ('K', 'M', 'G', 'T', 'P', 'E', 'Z', 'Y')
+        prefix = {}
+        for i, s in enumerate(symbols):
+            prefix[s] = 1 << (i + 1) * 10
+        for s in reversed(symbols):
+            if n >= prefix[s]:
+                value = float(n) / prefix[s]
+                return '%.1f %sB' % (value, s)
+        return "%s B" % n
+
+    disks = []
+    for part in psutil.disk_partitions(all=False):
+        if os.name == 'nt':
+            if 'cdrom' in part.opts or part.fstype == '':
+                # skip cd-rom drives with no disk in it; they may raise
+                # ENOENT, pop-up a Windows GUI error for a non-ready
+                # partition or just hang.
+                continue
+
+        usage = psutil.disk_usage(part.mountpoint)
+
+        if (usage.total / (1024.0 ** 3)) > 50:  # Only consider disk larger than 50GB
+            disks.append(dict(
+                device=part.device,
+                total=bytes2human(usage.total),
+                used=bytes2human(usage.used),
+                free=bytes2human(usage.free),
+                usage_percent=int(usage.percent),
+                fs_type=part.fstype,
+                mountpoint=part.mountpoint))
+
+    cpu = dict(
+        number_of_cores=psutil.cpu_count(),
+        load_percent=psutil.cpu_percent(),
+        load_freq=round(psutil.cpu_freq().current / 1000, 2)
+    )
+
+    boot_time = datetime.datetime.fromtimestamp(psutil.boot_time())
+    running_since = boot_time.isoformat(sep=" ")
+    uptime_in_seconds = int(round(time.time() - psutil.boot_time()))
+    uptime_formatted = "{:0>8}".format(str(datetime.timedelta(seconds=uptime_in_seconds)))
+
+    os, name, version, _, _, _ = platform.uname()
+    version = version.split('-')[0]
+    os = dict(
+        type=os,
+        version=version,
+        name=name,
+        uptime=uptime_formatted,
+        running_since=running_since
+    )
+
+    memory = psutil.virtual_memory()
+    memory = dict(
+        used=memory.used >> 30,
+        total=memory.total >> 30,
+        percent=memory.percent
+    )
+
+    return jsonify(dict(
+        os=os,
+        cpu=cpu,
+        memory=memory,
+        disks=disks
+    ))
+
+
 @blueprint.route('/list-instruments')
 def inst_test():
     equipments = db_session.query(Equipment).all()

@@ -29,17 +29,32 @@ class FmeterQueueWidget extends PolymerElement {
                 notify: true,
                 observer: '_queueIdObserver'
             },
+            canHide: {
+                type: Boolean,
+                value: () => false
+            },
             runningJob: {
                 type: Object,
-                value: null
+                value: () => null
             },
             pendingJobs: {
-                type: Array
+                type: Array,
+                value: () => []
             },
             dialogMessage: {
                 type: String
+            },
+            isHidden: {
+                type: Boolean,
+                computed: '_computeIsHidden(pendingJobs, runningJob, canHide)'
             }
-        };
+        }
+    }
+
+    _computeIsHidden(pending, running, canHide) {
+        let isHidden = !running && pending.length === 0 && canHide;
+        console.log(isHidden);
+        return isHidden;
     }
 
     _queueIdObserver() {
@@ -144,7 +159,7 @@ class FmeterQueueWidget extends PolymerElement {
                 font-size: 12px;
             }
         </style>
-         <div>
+         <div hidden$="[[isHidden]]">
             <div class="queue-widget slim-card">
                 <div class="card-header">Mérési sor <small>( [[queueId]] )</small></div>
                 <table class="flat-table flat-table-1">
@@ -214,10 +229,14 @@ class FmeterQueueWidget extends PolymerElement {
 
             if (data.running_job !== undefined) {
                 this.set('runningJob', data.running_job);
+            } else {
+                this.set('runningJob', null);
             }
 
             if (data.queue !== undefined) {
                 this.set('pendingJobs', data.queue);
+            } else {
+                this.set('pendingJobs', []);
             }
 
         });
