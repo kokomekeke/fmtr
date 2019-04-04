@@ -42,7 +42,10 @@ class FmeterMap extends LitElement {
 
       this.greenIcon = new L.icon({
           iconUrl: '/static/node_modules/leaflet/dist/images/marker-icon.png',
-          shadowUrl: '/static/node_modules/leaflet/dist/images/marker-shadow.png'
+          shadowUrl: '/static/node_modules/leaflet/dist/images/marker-shadow.png',
+
+          iconAnchor:   [12, 41], // point of the icon which will correspond to marker's location
+          shadowAnchor: [12, 41],  // the same for the shadow
       });
 
       /* Loading tiles from server */
