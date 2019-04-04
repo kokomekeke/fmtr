@@ -242,7 +242,7 @@ def inject_fmeter_info():
         return dict(fmeter_info=dict(version='%s:%s' % (version, sha),
                                      last_update=head_commit_time.strftime('%Y-%m-%d %H:%M:%S'),
                                      cpu_load=psutil.cpu_percent(),
-                                     memory_available=memory.available >> 30,
+                                     memory_used=memory.used >> 30,
                                      memory_total=memory.total >> 30))
 
 
