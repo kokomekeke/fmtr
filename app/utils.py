@@ -155,11 +155,13 @@ def inject_equipments():
             if current_user.is_authenticated:
                 if app.all_view_permission.can():
                     equipments = db_session.query(Equipment).filter_by(
-                        workstation_id=kernel.current_workstation.id
+                        workstation_id=kernel.current_workstation.id,
+                        visible=True
                     ).order_by(asc(Equipment.name)).all()
                 else:
                     equipments = db_session.query(Equipment).filter_by(
-                        workstation_id=app.kernel().workstation.id
+                        workstation_id=app.kernel().workstation.id,
+                        visible=True
                     ).join(Equipment.roles).join(Role.users).filter_by(
                         id=user.id
                     ).order_by(asc(Equipment.name)).all()
