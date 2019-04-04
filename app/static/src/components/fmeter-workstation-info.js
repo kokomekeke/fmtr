@@ -109,6 +109,7 @@ class FmeterWorkstationInfo extends LitElement {
                         <div>
                             <ul>
                                 <li><strong>Órajel: </strong>${this.ws.cpu.load_freq} Ghz</li>
+                                <li><strong>Magok száma: </strong>${this.ws.cpu.core_count}</li>
                                 <li><strong>Terhelés: </strong>${this.ws.cpu.load_percent} %</li>
                             </ul>
                             <paper-progress

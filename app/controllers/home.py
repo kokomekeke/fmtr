@@ -113,7 +113,7 @@ def workstation_info_api():
                 mountpoint=part.mountpoint))
 
     cpu = dict(
-        number_of_cores=psutil.cpu_count(),
+        core_count=psutil.cpu_count(),
         load_percent=psutil.cpu_percent(),
         load_freq=round(psutil.cpu_freq().current / 1000, 2)
     )
