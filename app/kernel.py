@@ -771,6 +771,7 @@ class Server(Kernel, Command):
         from app.controllers.workstation_settings.antenna import blueprint as ws_antenna_blueprint
         from app.controllers.workstation_settings.globalvar import blueprint as ws_globals_blueprint
         from app.controllers.workstation_settings.equipment import blueprint as ws_equipment_blueprint
+        from app.controllers.workstation_settings.user import blueprint as ws_user_blueprint
         from app.controllers.measurements.measurements import blueprint as measurements_blueprint
 
         from app.controllers.home import blueprint as home_blueprint
@@ -778,6 +779,7 @@ class Server(Kernel, Command):
         from app.controllers.schedule import blueprint as schedule_blueprint
         from app.controllers.data import blueprint as data_blueprint
         from app.controllers.eventlog import blueprint as eventlog_blueprint
+        from app.controllers.map_tiles import blueprint as map_tiles_blueprint
 
         self.app.register_blueprint(measurements_blueprint)
         self.app.register_blueprint(narda_blueprint)
@@ -802,6 +804,8 @@ class Server(Kernel, Command):
         self.app.register_blueprint(ws_antenna_blueprint)
         self.app.register_blueprint(ws_globals_blueprint)
         self.app.register_blueprint(ws_equipment_blueprint)
+        self.app.register_blueprint(ws_user_blueprint)
+        self.app.register_blueprint(map_tiles_blueprint)
         self.app.register_blueprint(home_blueprint)
         self.app.register_blueprint(schedule_blueprint)
         self.app.register_blueprint(data_blueprint)

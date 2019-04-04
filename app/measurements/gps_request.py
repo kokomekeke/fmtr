@@ -65,6 +65,25 @@ class MeasureServiceGPSRequest(MeasureService):
 
         super().config_equipment(self.equipment_params)
 
+    @property
+    def presentation(self):
+        return [
+            dict(
+                id='chart',
+                type='map',
+                slug=self.name,
+                result_name=self.client_result_name,
+                handler_name=self.client_handler_name,
+                data_key='data',
+                labels_key='labels',
+                horizontal_title=self.horizontal_title,
+                vertical_title=self.vertical_title,
+                additional_label=self.additional_label,
+                horizontal_unit='s',
+                vertical_unit='s',
+            )
+        ]
+
     def get_representable_value(self, value, time_zero=None):
         if isinstance(value, list):
             return ''.join(value)

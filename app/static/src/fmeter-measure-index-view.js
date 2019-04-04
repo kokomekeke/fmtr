@@ -118,7 +118,6 @@ class FmeterMeasureIndexView extends PolymerElement {
              
 
             <div class="content">
-            
                 <!--<slot name="content"></slot>-->
                 <div class="slim-card">
                     <div class="card-header">Aktuális mérés</div>
@@ -473,6 +472,7 @@ class FmeterMeasureIndexView extends PolymerElement {
             observeEquipment(equipment) {
                 /* Attaching realtime chart handler */
 
+                /* TODO: avoid using eval for Class lookup ( from  string ) */
                 this.MeasureHandler = getClass(this.get('handlerName'));
 
                 this.measureHandler = new this.MeasureHandler(equipment.slug,

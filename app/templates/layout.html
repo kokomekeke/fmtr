@@ -58,6 +58,7 @@
             type="text/javascript"
             src="{{ url_for('static', filename='node_modules/axios/dist/axios.min.js') }}">
     </script>
+
     {# HammerJS drag & drop lib, dep of ChartJS Zoom ( https://hammerjs.github.io ) #}
     <script
             type="text/javascript"
@@ -70,6 +71,9 @@
             type="text/javascript"
             src="{{ url_for('static', filename='node_modules/chartjs-plugin-zoom/dist/chartjs-plugin-zoom.min.js') }}">
     </script>
+
+    {# Leaflet map plugin ( https://leafletjs.com ) #}
+    <script src="{{ url_for('static', filename='node_modules/leaflet/dist/leaflet.js') }}"></script>
 
 
     {# Application specfifc JavaScript #}
@@ -147,7 +151,7 @@
                                 <li><a href="{{ url_for('workstation_settings.antenna.index') }}">Antennák</a>
                                 <li><a href="{{ url_for('workstation_settings.equipment.index') }}">Műszerek</a>
                                 <li><a href="{{ url_for('workstation_settings.globalvar.index') }}">Változók</a>
-
+                                <li><a href="{{ url_for('workstation_settings.user.index') }}">Felhasználó</a>
 
                             </ul>
                         </li>
@@ -210,7 +214,10 @@
     <a class="logo" href="https://sagaxcommunications.com" target="_blank">
         <img src="{{ url_for('static',filename='images/sgxcomm-logo-2.jpg') }}" height=32px/>
     </a>
-    <strong>Verzió: </strong>{{ fmeter_info.version }} <strong>Utolsó frissítés: </strong>{{ fmeter_info.last_update }}
+    <span class="pd-10"><strong>Verzió: </strong>{{ fmeter_info.version }}</span>
+    <span class="pd-10"><strong>Utolsó frissítés: </strong>{{ fmeter_info.last_update }}</span>
+    <span class="pd-10"><strong>Processzor: </strong>{{ fmeter_info.cpu_load }} %</span>
+    <span class="pd-10"><strong>Memória: </strong>{{ fmeter_info.memory_used }} / {{ fmeter_info.memory_total }} GB</span>
 </footer>
 
 

@@ -1,3 +1,4 @@
+import psutil
 from sqlalchemy import asc
 
 from app.measurements.base import MeasureService
@@ -154,11 +155,13 @@ def inject_equipments():
             if current_user.is_authenticated:
                 if app.all_view_permission.can():
                     equipments = db_session.query(Equipment).filter_by(
-                        workstation_id=kernel.current_workstation.id
+                        workstation_id=kernel.current_workstation.id,
+                        visible=True
                     ).order_by(asc(Equipment.name)).all()
                 else:
                     equipments = db_session.query(Equipment).filter_by(
-                        workstation_id=app.kernel().workstation.id
+                        workstation_id=app.kernel().workstation.id,
+                        visible=True
                     ).join(Equipment.roles).join(Role.users).filter_by(
                         id=user.id
                     ).order_by(asc(Equipment.name)).all()
@@ -213,6 +216,7 @@ def inject_now():
 def inject_system_clock():
     return dict(system_clock=current_app.system_clock.utc)
 
+
 @kernel.app.context_processor
 def inject_fmeter_info():
     """
@@ -233,8 +237,13 @@ def inject_fmeter_info():
         head_commit_time = datetime.now()
         sha = ''
     finally:
+        memory = psutil.virtual_memory()
+
         return dict(fmeter_info=dict(version='%s:%s' % (version, sha),
-                                     last_update=head_commit_time.strftime('%Y-%m-%d %H:%M:%S')))
+                                     last_update=head_commit_time.strftime('%Y-%m-%d %H:%M:%S'),
+                                     cpu_load=psutil.cpu_percent(),
+                                     memory_used=memory.used >> 30,
+                                     memory_total=memory.total >> 30))
 
 
 @kernel.app.context_processor

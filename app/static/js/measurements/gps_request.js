@@ -49,6 +49,24 @@ const visualization = {
     },
 
     changeData(data, frame, element) {
+        const frameData = frame.visualization_data;
+        element.set('data.longitude', frame.visualization_data[element.dataKey][0].y);
+        element.set('data.latitude', frame.visualization_data['data_h'][0].y);
+
+        const markers = [];
+
+        frameData[element.dataKey].forEach((value, index) => {
+            markers.push({
+                     longitude: value.y,
+                     latitude: frameData['data_h'][index].y,
+                    })
+        });
+
+        element.set('data.markers', markers);
+
+        /*
+
+
         console.debug('change chart[gps_request] data');
         let datasets = [
             {
@@ -107,6 +125,9 @@ const visualization = {
         datasets[3].data = frame.visualization_data.data_limit_min;
 
         element.set('data.datasets', datasets);
+
+
+         */
     }
 };
 

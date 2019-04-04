@@ -45,6 +45,7 @@
     "jquery": "^3.3.1",
     "jquery-ui": "^1.12.1",
     "jquery.easyui": "^1.0.0",
+    "leaflet": "^1.4.0",
     "lit-element": "^2.0.1",
     "lit-html": "^1.0.0",
     "moment-js": "^1.1.15",
