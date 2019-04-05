@@ -41,6 +41,7 @@ from app.scheduler import Scheduler
 from app.utils import __str2time
 from app.utils import _datetime
 from app.common import RuntimeMeasure
+from app.services import toggle_automatic_jobs_in_queue
 
 MINOR_MEASUREMENT_NAME = 'Segédmérés "%s" méréshez'
 
@@ -191,6 +192,36 @@ def api_equipment_detail(equipment_slug):
         finally:
             rm.log()
     return jsonify(equipment)
+
+
+@blueprint.route("/api/queues/<int:queue_id>/scheduling/", defaults=dict(cmd=None), methods=['GET', 'POST'])
+@blueprint.route("/api/queues/<int:queue_id>/scheduling/<string:cmd>", methods=['GET', 'POST'])
+def api_queue_enable_disable_schedules(queue_id: int, cmd: str):
+    """
+    Endpoint to enable/disable all schedules in Queue
+    :param queue_id:
+    :param cmd: Auto schedules of Queue enabled/disabled based on this flag, if true enabled if false disabled
+    :return:
+    """
+    if cmd != 'pause' and cmd != 'resume':
+        return jsonify(dict(
+            message='pause or resume'
+        )), 422
+
+    try:
+
+        toggle_automatic_jobs_in_queue(queue_id=queue_id, cmd=cmd)
+
+    except BaseException as e:
+        return jsonify(dict(
+            message=str(e)
+        ))
+
+    msg = 'elindítva' if cmd == 'resume' else 'felfüggesztve'
+
+    return jsonify(dict(
+        message='Minden automatikus mérés %s a %d mérési sorban.' % (msg, queue_id)
+    ))
 
 
 @blueprint.route("/api/<string:equipment_slug>/measures/",

@@ -17,7 +17,8 @@ import '@polymer/paper-item/paper-item-body.js';
 import '@polymer/iron-icon/iron-icon.js';
 
 import '../common/icons.js';
-import { killQueueJob } from '../common/api.js'
+import { killQueueJob,
+         pauseOrResumeSchedulesInQueue } from '../common/api.js'
 import { sharedStyles } from "../common/shared-styles.js";
 import { successNotification } from "../common/notifications";
 
@@ -158,10 +159,35 @@ class FmeterQueueWidget extends PolymerElement {
                 padding: 2px;
                 font-size: 12px;
             }
+            
+            paper-icon-button {
+                padding-top: 0;
+                padding-bottom: 0;
+                height: 20px;
+            }
+            
+                        
+            .icons {
+                float: right;
+            }
+
         </style>
          <div hidden$="[[isHidden]]">
             <div class="queue-widget slim-card">
-                <div class="card-header">Mérési sor <small>( [[queueId]] )</small></div>
+                <div class="card-header">Mérési sor <small>( [[queueId]] )</small>
+                    <span class="icons">
+                        <paper-icon-button icon="fmeter-icons:play-circle-filled"
+                                           cmd="resume"
+                                           on-click="handleSchedulePauseResume"
+                                           title="Időzített mérések engedélyezése"
+                        ></paper-icon-button>
+                        <paper-icon-button icon="fmeter-icons:pause-circle-filled"
+                                           cmd="pause"
+                                           on-click="handleSchedulePauseResume"
+                                           title="Időzített mérések letiltása"
+                        ></paper-icon-button>
+                    </span>
+                </div>
                 <table class="flat-table flat-table-1">
                     <thead>
                     <th>Eszköz</th>
@@ -255,6 +281,21 @@ class FmeterQueueWidget extends PolymerElement {
 
             console.log(error);
 
+        });
+
+    }
+
+    handleSchedulePauseResume(event) {
+        const queueId = this.get('queueId');
+        console.log(event.target);
+        const cmd = event.target.getAttribute('cmd');
+
+        pauseOrResumeSchedulesInQueue(queueId, cmd).then(response => {
+
+            successNotification(response.data.message);
+
+        }).catch(error => {
+            console.log(error)
         });
 
     }
