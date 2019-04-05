@@ -63,6 +63,8 @@ class EquipmentEsmbURH(Equipment):
 
         print('addressing end')
 
+        time.sleep(float(parameters['meas_time_f']))
+
         time.sleep(0.5)
 
     def duod_meas(self, parameters):

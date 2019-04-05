@@ -494,7 +494,7 @@ class MeasureServiceDuodem(MeasureService):
         mpx_itu_avg = kwargs['mpx_itu_avg']
         last_max_index = kwargs['last_max_index']
         pi_bytes = str(kwargs['pi_bytes'])
-        esmb_lev = float(kwargs['esmb_level'])
+        #esmb_lev = float(kwargs['esmb_level'])
         esmb_freq = float(kwargs['esmb_freq'])
         ps_bytes = str(kwargs['decoded_ps'])
         att_stat = str(kwargs['att_stat'])
@@ -507,7 +507,7 @@ class MeasureServiceDuodem(MeasureService):
 
         calculation = dict(
             lev=level,
-            inputval=esmb_lev,
+            #inputval=esmb_lev,
             decoded_rds=decoded_rds,
             decoded_ps=decoded_ps,
             max_index=max_index,
@@ -530,7 +530,6 @@ class MeasureServiceDuodem(MeasureService):
             .physical_value('mpx_fast_avg').set_value_from_owner().set_unit(unit='dBr').append() \
             .physical_value('last_max_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('mpx_itu_avg').set_value_from_owner().set_unit(unit='dBr').append() \
-            .physical_value('inputval').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('esmb_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('ps_bytes').set_value_from_owner().append() \
             .physical_value('real_frequency').set_value_from_owner().set_unit(unit='Hz').append() \
