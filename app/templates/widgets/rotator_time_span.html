@@ -1,0 +1,56 @@
+<div class="form-group col-sm-12">
+    <div class="row">
+        <!-- FIXME: Miért nem labelmapból vesszük?-->
+        <label id="rotator_time_span_label" class="col-sm-4 text-right meas-label">Rotator kalibráció hossz</label>
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                <input class='form-control input-sm',
+                        style='background-color: #55dafc',
+                        id='rotator_time_span_indicator',
+                        readonly='readonly'
+                        >
+                </input>
+                <span class="input-group-addon">sec</span>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+        $(function () {
+
+            let setDelayTime = function() {
+                                /* Foglalasi ido kalkulalasa */
+                                let delay_time = 0;
+                                let config_time = 40;
+                                //let measure_prep_time = 15 + 10; /* Gyakorlati tapasztalat alapjan korrekcio */
+                                //let measure_time = 800/$('#span_f_select_field').val();
+                                //let avg_time = parseInt($("input[name$='avg_no_f']").val(), 10);
+                                let readout_time = 15;
+
+                                /* Foglalasi ido osszegzese */
+                                delay_time += config_time;
+
+                                /* Foglalasi ido megjelenitese visszamlalon,
+                                   es meresi ido (foglalasi ido) beallitasa  */
+                                $('#rotator_time_span_indicator, input[id$="interval"]')
+                                    .val(Math.ceil(delay_time));
+
+
+                            };
+
+            /* Betolteskor beallitas */
+            setDelayTime();
+
+            /* Beallitas ha valtoztatas tortenik az inputokon */
+            //$("#span_f_select_field, input[name$='avg_no_f']").on('change', setDelayTime);
+
+            /* Indicator ertek es Label csereje, a ws kapott allapot alapjan */
+            window.addEventListener('current_context_changed', function (e) {
+                if (e.detail) {
+                    $('#rotator_time_span_indicator').val(e.detail.current_delay_time);
+                    $('#rotator_time_span_label').html(e.detail.current_delay_name);
+                    console.debug('Context changed', e.detail);
+                }
+            });
+        });
+</script>

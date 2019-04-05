@@ -9,7 +9,7 @@ event_rotator.set()
 current_kernel = app.kernel()
 
 
-@kernel.service_decorator('antenna_rotator_eq')
+@kernel.service_decorator('antenna_rotator_eq', slug='antenna_rotator')
 class EquipmentAntennaROTATOR(Equipment):
     current_kernel.app.logger.info('Antenna rotator config running.')
 
@@ -119,6 +119,7 @@ class EquipmentAntennaROTATOR(Equipment):
             "set_pos_f"
         ], parameters)
         '''
+        self.delay_non_blocking(2, 'CONFIG')
 
         port = str(parameters['port_rotator_f'])
         set_pos = float(parameters['set_pos_f'])
@@ -139,58 +140,7 @@ class EquipmentAntennaROTATOR(Equipment):
         self.instance.timeout = 20000
 
         self.instance.parity = constants.Parity.none
-        '''
-        print('actual parity:' + str(self.instance.parity))
 
-        set_pos = float(set_pos) / self.rotator_coeff
-
-        pos_format = str("{0:0=3d}".format(int(set_pos)))
-
-        print('pos formatted:' + str(pos_format))
-
-        # print(instance.write("M320"))
-
-        self.write_instance('X4') #set speed to max
-
-        self.write_instance('M' + str(pos_format))
-
-        print('turnable pos:' + str(pos_format))
-
-        # query the actual position
-
-
-        while (1):
-            try:
-                act_pos = self.query_instance('C')
-
-                #print('actual position:' + str(act_pos))
-                actual_rel = int(act_pos.split("=")[1])
-                break
-            except IndexError:
-                print('indexerror')
-
-        # decide to which direction to start the rotator, it is neccessary to avoid the overlapping
-        if (actual_rel >= int(set_pos)):
-            self.write_instance('L')  # begin the rotation to left
-            while actual_rel > int(set_pos):
-                act_pos = self.query_instance('C')
-                actual_rel = int(act_pos.split("=")[1])
-                measurement = str(float(actual_rel) * 1.208)
-                # yield dict(time=start_time, result=measurement)
-                #print('act L:' + str(actual_rel))
-            self.write_instance('S')
-
-        else:
-            self.write_instance('R')  # begin the rotation to right
-            while actual_rel < int(set_pos):
-                act_pos = self.query_instance('C')
-                actual_rel = int(act_pos.split("=")[1])
-                measurement = str(float(actual_rel) * 1.208)
-
-                # yield dict(time=start_time, result=measurement)
-                #print('act R:' + str(actual_rel))
-            self.write_instance('S')
-        '''
 
         time.sleep(0.5)
 
@@ -205,7 +155,7 @@ class EquipmentAntennaROTATOR(Equipment):
         #3 after 2 sec unchanging the calibration will be finished
         #4 substitute the start pos from the end pos and get a ratio number
 
-        print("yaesu meas routine")
+
 
         self.check_parameters([
             "port_rotator_f",
@@ -216,6 +166,8 @@ class EquipmentAntennaROTATOR(Equipment):
         port = str(parameters['port_rotator_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
+
+        self.delay_non_blocking(5, 'PREPARE')
 
         # port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
         # port='ASRL4'
@@ -232,13 +184,6 @@ class EquipmentAntennaROTATOR(Equipment):
             self.instance.parity = constants.Parity.none
 
         print("yaesu conf routine")
-        '''
-        print('config ant rot with this params:'+str(parameters))
-        self.check_parameters([
-            "port_rotator_f",
-            "set_pos_f"
-        ], parameters)
-        '''
 
         port = str(parameters['port_rotator_f'])
         set_pos = float(parameters['set_pos_f'])
@@ -258,44 +203,19 @@ class EquipmentAntennaROTATOR(Equipment):
 
         self.instance.parity = constants.Parity.none
 
-        '''
-        print('actual parity:' + str(self.instance.parity))
 
-        set_pos = float(set_pos) / 1.208
-
-        pos_format = str("{0:0=3d}".format(int(set_pos)))
-
-        print('pos formatted:' + str(pos_format))
-
-        # print(instance.write("M320"))
-
-        self.write_instance('X3')  # set speed to 3
-
-        self.write_instance('M' + str(pos_format))
-
-        print('turnable pos:' + str(pos_format))
-
-        # query the actual position   
-
-        while (1):
-            try:
-                act_pos = self.query_instance('C')
-
-                # print('actual position:' + str(act_pos))
-                actual_rel = int(act_pos.split("=")[1])
-                break
-            except IndexError:
-                print('indexerror')
-        '''
         start_time=time.time()
         begin_pos = (self.query_instance('C'))
         begin_formatted = int(begin_pos.split("=")[1])
+        self.delay_non_blocking(int(interval), "Forgassa 0-ra!")
         time.sleep(interval)
         end_pos = (self.query_instance('C'))
         end_formatted = int(end_pos.split("=")[1])
 
         rotator_coeff=(end_formatted-begin_formatted)/360
         #rotator_coeff=1.208
+
+        self.delay_non_blocking(int(0), "Kalibráció kész")
 
         yield dict(time=start_time, result=str(rotator_coeff), rotator_coeff=rotator_coeff, rotator_start=begin_formatted)
 
