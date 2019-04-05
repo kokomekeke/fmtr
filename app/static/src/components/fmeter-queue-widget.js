@@ -19,7 +19,7 @@ import '@polymer/iron-icon/iron-icon.js';
 import '../common/icons.js';
 import { killQueueJob } from '../common/api.js'
 import { sharedStyles } from "../common/shared-styles.js";
-
+import { successNotification } from "../common/notifications";
 
 class FmeterQueueWidget extends PolymerElement {
     static get properties() {
@@ -213,12 +213,6 @@ class FmeterQueueWidget extends PolymerElement {
                     </tbody>
                 </table>
             </div>
-            <paper-dialog id="modal" modal>
-              <h3>[[dialogMessage]]</h3>
-              <div class="buttons">
-                <paper-button class="bg-red" raised dialog-confirm autofocus>bezárás</paper-button>
-              </div>
-            </paper-dialog>
         </div>
     `;
     }
@@ -255,8 +249,7 @@ class FmeterQueueWidget extends PolymerElement {
 
         killQueueJob(queueId, scheduleId).then((response) => {
 
-            this.set('dialogMessage', response.data.message);
-            this.$.modal.open();
+            successNotification(response.data.message);
 
         }).catch((error) => {
 
