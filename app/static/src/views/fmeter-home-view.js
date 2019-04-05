@@ -55,6 +55,21 @@ class FmeterHomeView extends PolymerElement {
             .flex-5 {
               @apply --layout-flex-5;
             }
+            
+            .flex-6 {
+              @apply --layout-flex-6;
+            }
+            
+            .list-item {
+                padding: 5px 0 0 5px;
+                --paper-item-body-two-line-min-height: 10px;
+                --paper-font-subhead: 0px;
+            }
+            
+            .f-12 {
+                color: black;
+                font-size: 12px !important;
+            }
         </style>
         <div class="state-box">
             <div class="flex-3">
@@ -62,42 +77,42 @@ class FmeterHomeView extends PolymerElement {
                 <div class="slim-card">
                     <h3 class="card-header">Eszözök</h3>
                     <template role="listbox" id="equipment-info-list" is="dom-repeat" items="[[devices]]" as="device">
-                          <paper-icon-item disabled>
+                          <paper-icon-item disabled class="list-item">
                             <iron-icon class$="[[_computeStatusIcon(device.state)]]"
                                        icon="fmeter-icons:[[_computeStatusIcon(device.state)]]" slot="item-icon"></iron-icon>
                             <paper-item-body two-line>
-                              <div>[[device.name]]</div>
-                              <div secondary><strong>[[device.type]]: </strong>[[device.address]]</div>
+                              <div class="font-12">[[device.name]]</div>
+                              <div secondary class="font-12"><strong>[[device.type]]: </strong>[[device.address]]</div>
                             </paper-item-body>
                           </paper-icon-item>
                     </template>
                 </div>
                 
-            </div>
-            <div class="flex-3">
-                <div class="slim-card">
+                 <div class="slim-card">
                     <h3 class="card-header">Műszerek</h3>
                     <template role="listbox" id="instrument-list" is="dom-repeat" items="[[instruments]]" as="instrument">
-                        <paper-icon-item disabled>
+                        <paper-icon-item disabled class="list-item">
                           <iron-icon class$="[[_computeStatusIcon(instrument.state)]]"
                                      icon="fmeter-icons:[[_computeStatusIcon(instrument.state)]]" slot="item-icon"></iron-icon>
                           <paper-item-body two-line>
-                            <div style="font-size: 12px">[[instrument.name]]</div>
-                            <div secondary><!--<strong>[[instrument.type]]: </strong>-->[[instrument.visa_addr]]</div>
+                            <div class="font-12">[[instrument.name]]</div>
+                            <div secondary class="font-12"><!--<strong>[[instrument.type]]: </strong>-->[[instrument.visa_addr]]</div>
                           </paper-item-body>
                         </paper-icon-item>
                     </template>
                 </div>
+                
+            </div>
+            <div class="flex-6">
+                <template is="dom-repeat" items="[[queueIds]]" as="queueId">
+                    <fmeter-queue-widget
+                        queue-id="[[queueId]]">
+                    </fmeter-queue-widget>
+                </template>
             </div>
             <div class="flex-5">
                 <fmeter-workstation-info>
                 </fmeter-workstation-info>
-                <template is="dom-repeat" items="[[queueIds]]" as="queueId">
-                    <fmeter-queue-widget
-                        can-hide="true"
-                        queue-id="[[queueId]]">
-                    </fmeter-queue-widget>
-                </template>
             </div>
         </div>
     `;

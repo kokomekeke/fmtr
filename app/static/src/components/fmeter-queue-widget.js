@@ -146,7 +146,7 @@ class FmeterQueueWidget extends PolymerElement {
             }
             .flat-table td {
                 color: #000000;
-                padding: 0.7em 1em 0.7em 1.15em;
+                padding: 0.5em 0.5em 0.5em 0.5em;
                 font-size: 11px;
             }
             .flat-table tr {
@@ -156,7 +156,7 @@ class FmeterQueueWidget extends PolymerElement {
             }
 
             .stp-btn {
-                padding: 2px;
+                padding: 0px;
                 font-size: 12px;
             }
             
