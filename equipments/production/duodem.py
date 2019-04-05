@@ -136,6 +136,8 @@ class EquipmentDuodem(Equipment):
         # miki_module=miki_selector.EquipmentMikiSELECTOR()
         # miki_module.config(parameters)
 
+        time.sleep(float(parameters['meas_time_f']))
+
         '''
         if rot_req==True:
             rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
