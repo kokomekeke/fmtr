@@ -81,10 +81,27 @@ class FmeterMeasureIndexView extends PolymerElement {
             }
 
             .content {
-                margin: 16px;
+                /*margin: 16px;*/
                 width: 600px;
             }
            
+            .flex-horizontal {
+                display: inline-flex;
+                flex-grow: 1;
+            }
+            
+            .flex-10 {
+                flex-grow: 10;
+            }
+            
+            
+            .flex-6 {
+                flex-grow: 6;
+            }
+            
+            .filter-box {
+                padding: 15px;
+            }
         </style>
         
         
@@ -114,10 +131,10 @@ class FmeterMeasureIndexView extends PolymerElement {
                 body="[[exportModel]]">
         </iron-ajax>
         
-        <div class="layout horizontal">
+        <div class="flex-horizontal">
              
 
-            <div class="content">
+            <div class="flex-10">
                 <!--<slot name="content"></slot>-->
                 <div class="slim-card">
                     <div class="card-header">Aktuális mérés</div>
@@ -134,10 +151,10 @@ class FmeterMeasureIndexView extends PolymerElement {
                 
             </div>
             
-            <div class="flex">
+            <div class="flex-6">
                 <div hidden="[[!measures.length]]" class="layout vertical">
                     <div class="layout vertical">
-                        <div class="layout vertical card">
+                        <div class="layout vertical slim-card filter-box">
                             <div class="header-control">
                                 <div class="flex" style="position: relative;">
 
@@ -178,7 +195,7 @@ class FmeterMeasureIndexView extends PolymerElement {
                         </div>
                     </div>
                     
-                    <div class="layout horizontal center" hidden="[[loading]]">
+                    <div class="layout horizontal center pd-10" hidden="[[loading]]">
                         <paper-input class="flex" value="{{measureSearchText}}">
                             <iron-icon icon="fmeter-icons:search" slot="prefix"></iron-icon>
                         </paper-input>
@@ -189,6 +206,7 @@ class FmeterMeasureIndexView extends PolymerElement {
                             </template>
                         </select>
                     </div>
+                    
                     <div class="layout horizontal center" hidden="[[loading]]">
                         <div>
                             <paper-checkbox id="selectAllCheckbox" checked="{{selectAllMeasure}}">Összes kijelölése
