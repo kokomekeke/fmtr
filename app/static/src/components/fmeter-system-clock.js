@@ -65,7 +65,7 @@ class FmeterSystemClock extends LitElement {
               color: #050457;
               text-transform: uppercase;
               font-weight: 300;
-            }      
+            }    
     `;
   }
 
