@@ -1,5 +1,17 @@
 {% extends "layout.html" %}
 
+{% block head_scripts %}
+    {# DataTables jQuery plugin #}
+    <link
+            rel="stylesheet"
+            href="{{ url_for('static', filename='node_modules/datatables.net-dt/css/jquery.dataTables.css') }}"
+    />
+    <script
+            type="text/javascript"
+            src="{{ url_for('static', filename='node_modules/datatables.net/js/jquery.dataTables.js') }}">
+    </script>
+{% endblock %}
+
 {% block title %} Esemény napló {% endblock %}
 {% block body %}
 
