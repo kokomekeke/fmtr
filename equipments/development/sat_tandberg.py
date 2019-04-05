@@ -25,7 +25,7 @@ class EquipmentSATTandberg(Equipment):
                 result = dict(signal_level=int(random.randint(-100, 10)),
                               cn_ratio=int(random.randint(-100, 10)),
                               ebn_margin=int(random.randint(-100, 10)),
-                              ber=0.00001,
+                              ber=0.00001345,
                               lock_state=2)
                 current_lock = result['lock_state']
                 if int(current_lock)==2:

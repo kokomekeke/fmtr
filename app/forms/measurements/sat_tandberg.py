@@ -113,6 +113,21 @@ class SATTandbergForm(BaseMeasureForm):
             validate_max_limit_f,
         ],
         default=140)
+    min_limit_cnr_margin = IntegerField(
+        labels.get_label('min_limit_cnr_margin'),
+        validators=[
+            Optional(strip_whitespace=True),
+            #validate_min_limit_f,
+        ],
+        default=0)
+
+    max_limit_cnr_margin = IntegerField(
+        labels.get_label('max_limit_cnr_margin'),
+        validators=[
+            Optional(strip_whitespace=True),
+            #validate_max_limit_f,
+        ],
+        default=140)
 
 
 

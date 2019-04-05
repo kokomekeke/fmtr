@@ -1,4 +1,3 @@
-import psutil
 from sqlalchemy import asc
 
 from app.measurements.base import MeasureService
