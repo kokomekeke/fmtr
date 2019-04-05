@@ -61,14 +61,13 @@ class FmeterHomeView extends PolymerElement {
             }
             
             .list-item {
-                padding: 5px 0 0 5px;
+                padding: 7px 5px 5px 7px;
                 --paper-item-body-two-line-min-height: 10px;
-                --paper-font-subhead: 0px;
             }
             
-            .f-12 {
+            .font-12 {
                 color: black;
-                font-size: 12px !important;
+                font-size: 11px !important;
             }
         </style>
         <div class="state-box">
