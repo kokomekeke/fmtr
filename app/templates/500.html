@@ -1,19 +1,5 @@
-{% extends "layout.html" %}
+{% extends "base_error.html" %}
 
-{% block title %}500 - Oooops! {% endblock %}
-{% block body %}
-
-    <div style="margin:0px auto">
-      <h1 class="sgx-font darkred-color">500 <small> belső szerver hiba</small></h1>
-
-        <div><pre>{{ e }}</pre></div>
-
-        <hr>
-
-        <img src="{{ url_for('static',filename='images/panda.png') }}"/>
-
-        <a class="sgx-btn sgx-btn-blue" href="{{ url_for('home.index') }}">Vissza a műszerfalhoz</a>
-
-    </div>
-
-{% endblock %}
+{% block error_code %}500{% endblock %}
+{% block error_name %}belső szerver hiba{% endblock %}
+{% block error_content %}<pre>{{ e }}</pre>{% endblock %}
