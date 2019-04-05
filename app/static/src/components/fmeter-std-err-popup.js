@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit-element';
-import '@polymer/paper-dialog/paper-dialog.js'
-import '@polymer/paper-button/paper-button.js'
+import './fmeter-modal.js';
+
 
 class FmeterStdErrPopup extends LitElement {
   constructor() {
@@ -60,32 +60,46 @@ class FmeterStdErrPopup extends LitElement {
             .text-align-center {
                 text-align: center;
             }
+            
+            pre {
+                background-color: black;
+                color: white;
+                padding: 10px;
+                border-radius: 7px;
+            }
     `;
   }
 
   render(){
     return html`
-            <paper-dialog id="modal" modal class="pd-10">
-               <div class="text-align-center">
+            <fmeter-modal class="pd-10">
+               <div slot="title" class="text-align-center">
                 <h1><span class="title red">Hiba történt!</span></h1>
                 <p class="small-text">mérés nem képes tovább müködni</p>
                </div>
 
               
-              <div>
-                <strong>elkapott hibajelenség: </strong><pre>${this.meassage}</pre>
-                <pre>${this.traceback}</pre>
+              <div slot="content">
+                <strong>elkapott hibajelenség: </strong>
+                
+                <pre>${this.meassage}</pre>
+                ${this.traceback ?
+                    html`<pre>${this.traceback}</pre>`
+                    :
+                    html``
+                }
+                <slot name="error_reporting_contact"></slot>
               </div>
                 
               <div class="buttons">
                 <paper-button class="sgx-blue" dialog-confirm autofocus>bezárás</paper-button>
               </div>
-            </paper-dialog>
+            </fmeter-modal>
     `;
   }
 
   openModal() {
-    this.shadowRoot.getElementById('modal').open();
+    this.shadowRoot.querySelector('fmeter-modal').show();
   }
 }
 
