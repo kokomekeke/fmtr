@@ -475,7 +475,7 @@ class FmeterMeasureIndexView extends PolymerElement {
                 /* TODO: avoid using eval for Class lookup ( from  string ) */
                 this.MeasureHandler = getClass(this.get('handlerName'));
 
-                this.measureHandler = new this.MeasureHandler(equipment.slug,
+                this.measureHandler = new this.MeasureHandler(this.get('equipment.slug'),
                                                               this.shadowRoot.getElementById('chart'),
                                                               null,
                                                               null,

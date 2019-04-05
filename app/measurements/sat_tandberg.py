@@ -9,8 +9,6 @@ class MeasureServiceSATTandberg(MeasureService):
     name = 'sat_tandberg'
     measure_results = []
 
-
-
     equipment_param_keys = [
 
         'interval',
@@ -43,11 +41,12 @@ class MeasureServiceSATTandberg(MeasureService):
             wo_chart=True,
         ),
     ]
+
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
     def config_equipment(self, config):
-        print("configin tandberg"+str(config))
+
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
@@ -113,7 +112,7 @@ class MeasureServiceSATTandberg(MeasureService):
         data_level = int(data['signal_level'])
         data_cn = int(data['cn_ratio']) / 100
         data_margin = int(data['ebn_margin']) / 100
-        ber=float(data['ber'])
+        ber = float(data['ber'])
 
         data_limit_min = self.min_limit
         data_limit_max = self.max_limit
@@ -146,22 +145,19 @@ class MeasureServiceSATTandberg(MeasureService):
 
         )
 
-
-
     def get_labels_for_chart(self):
         print("getting labels for chart in sat")
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
-
     def get_additional_calculation(self, **kwargs):
         data = kwargs['result']
-        lock_state=str(data['lock_state'])
+        lock_state = str(data['lock_state'])
 
-        if float(lock_state)==2:
-            lock_state_bool=('Locked')
+        if float(lock_state) == 2:
+            lock_state_bool = ('Locked')
         else:
-            lock_state_bool=('Unlocked')
+            lock_state_bool = ('Unlocked')
         signal_level = int(data['signal_level'])
         data_cn = int(data['cn_ratio']) / 100
         data_margin = int(data['ebn_margin']) / 100
@@ -179,10 +175,9 @@ class MeasureServiceSATTandberg(MeasureService):
         calculation = {
 
             'signal_level': signal_level,
-            'lock_state':lock_state_bool,
+            'lock_state': lock_state_bool,
 
         }
-
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('signal_level').set_value_from_owner().set_unit(unit='dBm').append() \
