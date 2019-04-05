@@ -147,7 +147,7 @@ class FmeterQueueWidget extends PolymerElement {
             .flat-table td {
                 color: #000000;
                 padding: 0.5em 0.5em 0.5em 0.5em;
-                font-size: 11px;
+                font-size: 13px;
             }
             .flat-table tr {
                 -webkit-transition: background 0.3s, box-shadow 0.3s;
@@ -209,10 +209,12 @@ class FmeterQueueWidget extends PolymerElement {
                                 <iron-icon class="spinner running-color" icon="fmeter-icons:settings"></iron-icon>
                             </td>
                             <td>[[runningJob.schedule.creator.username]]</td>
-                            <td>
-                                <paper-button on-tap="handleJobKill" id="[[runningJob.schedule_id]]" class="stp-btn">
-                                    Leállít
-                                </paper-button>
+                            <td>                                
+                                <paper-icon-button icon="fmeter-icons:close"
+                                                   on-tap="handleJobKill"
+                                                   id="[[runningJob.schedule_id]]"
+                                                   title="Leállít"
+                                ></paper-icon-button>
                             </td>
                         </tr>
 
@@ -230,9 +232,11 @@ class FmeterQueueWidget extends PolymerElement {
                             </td>
                             <td>[[job.schedule.creator.username]]</td>
                             <td>
-                                <paper-button on-tap="handleJobKill" id="[[job.schedule_id]]" class="stp-btn">
-                                    Leállít
-                                </paper-button>
+                                <paper-icon-button icon="fmeter-icons:close"
+                                                   on-tap="handleJobKill"
+                                                   id="[[job.schedule_id]]"
+                                                   title="Leállít"
+                                ></paper-icon-button>
                             </td>
                         </tr>
                     </template>
