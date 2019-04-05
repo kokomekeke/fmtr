@@ -1,4 +1,5 @@
 import { html } from '@polymer/polymer/polymer-element.js';
+import { css } from 'lit-element';
 import '@polymer/iron-flex-layout/iron-flex-layout-classes.js';
 
 export const sharedStyles = html`
@@ -1307,3 +1308,42 @@ export const sharedStyles = html`
             }
     </style>
 `;
+
+export const cardStyles = css`
+            .card {
+                border: 1px solid #e3e3e3;
+                margin: 10px;
+                padding: 16px;
+                color: #757575;
+                border-radius: 3px;
+                background-color: #fff;
+                box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12), 0 3px 1px -2px rgba(0, 0, 0, 0.2);
+            }
+
+            .card-rounded {
+                border: 1px solid #e3e3e3;
+                margin: 10px;
+                padding: 16px;
+                color: #757575;
+                border-radius: 9px;
+                background-color: #fff;
+                box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12), 0 3px 1px -2px rgba(0, 0, 0, 0.2);
+            }
+
+            .card-header {
+                font-size: 14px;
+                text-transform: uppercase;
+                padding: 5px;
+                margin: 3px;
+                color: #050457;
+                border-bottom: 1px solid #050457;
+            }
+
+            .slim-card {
+                border: 1px solid #e3e3e3;
+                margin: 5px;
+                color: #000000;
+                border-radius: 3px;
+                background-color: #fff;
+                box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12), 0 3px 1px -2px rgba(0, 0, 0, 0.2);
+            }`;

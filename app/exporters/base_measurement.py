@@ -1131,6 +1131,7 @@ class ExportImageFileWriter(LoggableMixin):
 
     def __enter__(self):
         import matplotlib.pyplot as plt
+        #TODO change the scaling here
         self.plt = plt
         fig, ax = plt.subplots()
         self.fig = fig

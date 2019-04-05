@@ -5,6 +5,7 @@ import '@polymer/paper-item/paper-item-body.js';
 import '@polymer/iron-icon/iron-icon.js';
 
 import '../components/fmeter-queue-widget.js';
+import '../components/fmeter-workstation-info.js';
 
 import '../common/icons.js';
 import { sharedStyles } from "../common/shared-styles";
@@ -47,40 +48,53 @@ class FmeterHomeView extends PolymerElement {
               @apply --layout-flex-3;
             }
             
+            .flex-2 {
+               @apply --layout-flex-2;
+            }
+            
             .flex-5 {
               @apply --layout-flex-5;
             }
         </style>
         <div class="state-box">
-            <div class="flex-3 slim-card">
-                <h3 class="card-header">Eszözök</h3>
-                <template role="listbox" id="equipment-info-list" is="dom-repeat" items="[[devices]]" as="device">
-                      <paper-icon-item disabled>
-                        <iron-icon class$="[[_computeStatusIcon(device.state)]]"
-                                   icon="fmeter-icons:[[_computeStatusIcon(device.state)]]" slot="item-icon"></iron-icon>
-                        <paper-item-body two-line>
-                          <div>[[device.name]]</div>
-                          <div secondary><strong>[[device.type]]: </strong>[[device.address]]</div>
-                        </paper-item-body>
-                      </paper-icon-item>
-                </template>
+            <div class="flex-3">
+            
+                <div class="slim-card">
+                    <h3 class="card-header">Eszözök</h3>
+                    <template role="listbox" id="equipment-info-list" is="dom-repeat" items="[[devices]]" as="device">
+                          <paper-icon-item disabled>
+                            <iron-icon class$="[[_computeStatusIcon(device.state)]]"
+                                       icon="fmeter-icons:[[_computeStatusIcon(device.state)]]" slot="item-icon"></iron-icon>
+                            <paper-item-body two-line>
+                              <div>[[device.name]]</div>
+                              <div secondary><strong>[[device.type]]: </strong>[[device.address]]</div>
+                            </paper-item-body>
+                          </paper-icon-item>
+                    </template>
+                </div>
+                
             </div>
-            <div class="flex-3 slim-card">
-                <h3 class="card-header">Műszerek</h3>
-                <template role="listbox" id="instrument-list" is="dom-repeat" items="[[instruments]]" as="instrument">
-                    <paper-icon-item disabled>
-                      <iron-icon class$="[[_computeStatusIcon(instrument.state)]]"
-                                 icon="fmeter-icons:[[_computeStatusIcon(instrument.state)]]" slot="item-icon"></iron-icon>
-                      <paper-item-body two-line>
-                        <div>[[instrument.name]]</div>
-                        <div secondary><!--<strong>[[instrument.type]]: </strong>-->[[instrument.visa_addr]]</div>
-                      </paper-item-body>
-                    </paper-icon-item>
-                </template>
+            <div class="flex-3">
+                <div class="slim-card">
+                    <h3 class="card-header">Műszerek</h3>
+                    <template role="listbox" id="instrument-list" is="dom-repeat" items="[[instruments]]" as="instrument">
+                        <paper-icon-item disabled>
+                          <iron-icon class$="[[_computeStatusIcon(instrument.state)]]"
+                                     icon="fmeter-icons:[[_computeStatusIcon(instrument.state)]]" slot="item-icon"></iron-icon>
+                          <paper-item-body two-line>
+                            <div style="font-size: 12px">[[instrument.name]]</div>
+                            <div secondary><!--<strong>[[instrument.type]]: </strong>-->[[instrument.visa_addr]]</div>
+                          </paper-item-body>
+                        </paper-icon-item>
+                    </template>
+                </div>
             </div>
             <div class="flex-5">
+                <fmeter-workstation-info>
+                </fmeter-workstation-info>
                 <template is="dom-repeat" items="[[queueIds]]" as="queueId">
                     <fmeter-queue-widget
+                        can-hide="true"
                         queue-id="[[queueId]]">
                     </fmeter-queue-widget>
                 </template>
