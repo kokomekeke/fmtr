@@ -36,6 +36,12 @@ class MeasureServiceSATTandberg(MeasureService):
             min_param='min_limit_f',
             max_param='max_limit_f'
         ),
+        Alert(
+            name='chart_margin.y',
+            min_param='min_limit_cnr_margin',
+            max_param='max_limit_cnr_margin',
+            wo_chart=True,
+        ),
     ]
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -107,7 +113,8 @@ class MeasureServiceSATTandberg(MeasureService):
         data_level = int(data['signal_level'])
         data_cn = int(data['cn_ratio']) / 100
         data_margin = int(data['ebn_margin']) / 100
-        ber=int(data['ber'])
+        ber=float(data['ber'])
+
         data_limit_min = self.min_limit
         data_limit_max = self.max_limit
 
@@ -134,7 +141,7 @@ class MeasureServiceSATTandberg(MeasureService):
             ),
             chart_ber=dict(
                 x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
-                y=self.do_calculation(ber, 0, 0)
+                y=ber
             )
 
         )
@@ -201,6 +208,7 @@ class MeasureServiceSATTandberg(MeasureService):
 
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
+        
         return dict(
             **kwargs,
             data=self.session.data['chart'],
