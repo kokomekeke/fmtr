@@ -130,7 +130,6 @@ class Equipment(LoggableMixin):
         self.exited = False
 
         elapsed_time = 0
-
         """ Fallback default if delay_name not defiend by call """
         if delay_name is None:
             delay_name = "Hátralévő idő"
@@ -141,6 +140,7 @@ class Equipment(LoggableMixin):
                 context=dict(current_delay_time=delay - elapsed_time, current_delay_name=delay_name),
                 **kwargs
             ))
+
             self.logger.debug('Left %s from delay %s' % (delay - elapsed_time, delay_name))
             elapsed_time += 1
             time.sleep(1)
