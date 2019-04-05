@@ -81,6 +81,8 @@ class Workstation(db.Model, ModelJsonable):
     measures = relationship('Measure')
     equipments = relationship('Equipment', lazy='joined')
     location_name = db.Column(db.String(255))
+    error_reporting_email = db.Column(db.String(255))
+    error_reporting_tel = db.Column(db.String(255))
 
     @property
     def queue_ids(self):
