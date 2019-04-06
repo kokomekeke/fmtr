@@ -164,8 +164,10 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.write_instance(':SENS:AVER:STAT OFF')
         self.write_instance(':AVER:CLE')
 
-        #if int(self.average_number)>0:
-        self.write_instance(':AVER:COUN '+str(self.average_number))
+        if int(self.average_number)>0:
+            self.write_instance(':AVER:COUN '+str(self.average_number))
+        else:
+            self.write_instance(':SENS:AVER:STAT OFF')
 
         #self.write_instance('*SRE')
 
@@ -315,7 +317,7 @@ class EquipmentURHBandMeasureHP(Equipment):
                     self.rotator_module.release_rotator()
                 print('hp meas end')
                 self.write_instance(':INIT:CONT ON')
-                print('HP count:'+str(self.write_instance(':INIT:CONT?')))
+                #print('HP count:'+str(self.write_instance(':INIT:CONT?')))
                 '''
                 self.write_instance(':INIT:CONT OFF')
                 time.sleep(1)
