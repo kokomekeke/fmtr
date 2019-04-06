@@ -81,7 +81,6 @@ class EquipmentNarda(Equipment):
         ], parameters)
 
         self.logger.info('narda meas begin in prod')
-
         no_of_values = str(parameters['no_val_f'])
         detector = str(parameters['det_f'])
         tracemode = str(parameters['tracemode_f'])

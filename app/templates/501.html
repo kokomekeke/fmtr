@@ -1,19 +1,5 @@
-{% extends "layout.html" %}
+{% extends "base_error.html" %}
 
-{% block title %}501 - Oooops! {% endblock %}
-{% block body %}
-
-    <div style="margin:0px auto">
-      <h1 class="sgx-font darkred-color">501 <small> nem található a kersett erőforrás</small></h1>
-
-        <div><pre>{{ e }}</pre></div>
-
-        <hr>
-
-        <img src="{{ url_for('static',filename='images/panda.png') }}"/>
-
-        <a class="sgx-btn sgx-btn-blue" href="{{ url_for('home.index') }}">Vissza a műszerfalhoz</a>
-
-    </div>
-
-{% endblock %}
+{% block error_code %}501{% endblock %}
+{% block error_name %}nem található a kersett erőforrás{% endblock %}
+{% block error_content %}{% endblock %}

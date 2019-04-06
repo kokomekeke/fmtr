@@ -26,6 +26,7 @@ import './components/fmeter-datetime-picker.js';
 import './common/icons.js';
 import './fmeter-pagination.js';
 import {sharedStyles} from "./common/shared-styles";
+import {successNotification} from "./common/notifications";
 
 
 
@@ -236,7 +237,9 @@ class FmeterMeasureResultIndexView extends PolymerElement {
 
                         this.set('runs.items',
                                  this.get('runs.items').filter(run => run.id != event.model.run.id));
-                        this.set('runs.total_count', this.get('runs.total_count') - 1 )
+                        this.set('runs.total_count', this.get('runs.total_count') - 1 );
+
+                        successNotification('Futás sikeresen törölve');
 
                 }, (rejected) => console.warn('run delete failed', rejected.error) );
 

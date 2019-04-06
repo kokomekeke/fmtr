@@ -21,7 +21,7 @@ class FmeterMeasureConfigurationView extends PolymerElement {
          ${sharedStyles}
          <style>
             :host {
-                display: block;
+                display: flex;
                 @apply --layout-vertical;
             }
         </style>

@@ -13,6 +13,10 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap-datetimepicker.min.css') }}"/>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}"/>
 
+    {# Noty notification lib ( https://ned.im/noty ) #}
+    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/noty/lib/noty.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/noty/lib/themes/semanticui.css') }}">
+
     {# 3rd Party JavaScript #}
     <script 
             type="text/javascript"
@@ -59,12 +63,17 @@
             src="{{ url_for('static', filename='node_modules/axios/dist/axios.min.js') }}">
     </script>
 
-    {# HammerJS drag & drop lib, dep of ChartJS Zoom ( https://hammerjs.github.io ) #}
+    {# Noty notification lib ( https://ned.im/noty ) #}
+    <script
+            type="text/javascript"
+            src="{{ url_for('static', filename='node_modules/noty/lib/noty.min.js') }}">
+    </script>
+
+    {# HammerJS gesture lib, dep of ChartJS Zoom ( https://hammerjs.github.io ) #}
     <script
             type="text/javascript"
             src="{{ url_for('static', filename='node_modules/hammerjs/hammer.min.js') }}">
     </script>
-
 
     {# ChartJS zoom plugin ( https://github.com/chartjs/chartjs-plugin-zoom ) #}
     <script
@@ -85,12 +94,13 @@
     <script type="text/javascript" src="{{ url_for('static', filename='js/export/logger.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/export/widget.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/app.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/std_err.js') }}"></script>
 
     {# Global registered WebComponents #}
     <script type="module" src="{{ url_for('static', filename='dist/fmeter-logged-in-users.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='dist/fmeter-system-clock.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='dist/fmeter-status-nav-bar.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='dist/fmeter-std-err-popup.js') }}"></script>
+
 
     {% block head_scripts %}{# JavaScript code injected here on subpages #}{% endblock %}
 
@@ -177,8 +187,6 @@
 				</div>
                 <div class="col-xs-2">
                     <fmeter-system-clock
-                        version="{{ fmeter_info.version }}"
-                        updatedOn="{{ fmeter_info.last_update }}"
                         date="{{ system_clock.date }}"
                         time="{{ system_clock.time }}">
                     </fmeter-system-clock>
@@ -206,6 +214,20 @@
 
 <div class="container content">
     {% block body %}{# Main content #}{% endblock %}
+    {% block modals %}
+    <fmeter-std-err-popup>
+
+        <div slot="error_reporting_contact">
+            <span class="pd-10">
+                <strong>Hibajelentés: </strong>
+                {{ base.error_reporting_tel }}
+                vagy
+                {{ base.error_reporting_email }}
+            </span>
+        </div>
+
+    </fmeter-std-err-popup>
+    {% endblock %}
 </div>
 
 
@@ -214,9 +236,9 @@
     <a class="logo" href="https://sagaxcommunications.com" target="_blank">
         <img src="{{ url_for('static',filename='images/sgxcomm-logo-2.jpg') }}" height=32px/>
     </a>
-    <span class="pd-10"><strong>Verzió: </strong>{{ fmeter_info.version }}</span>
-    <span class="pd-10"><strong>Utolsó frissítés: </strong>{{ fmeter_info.last_update }}</span>
-    <span class="pd-10"><strong>Hibajelentés: </strong> {{ '__WS__TELEPHONE_NUM__' }} </span>
+    <span class="pd-10"><strong>Verzió: </strong>{{ base.version }}</span>
+    <span class="pd-10"><strong>Utolsó frissítés: </strong>{{ base.last_update }}</span>
+    <span class="pd-10"><strong>Hibajelentés: </strong> {{ base.error_reporting_tel }}  vagy {{ base.error_reporting_email }}</span>
 </footer>
 
 
@@ -227,18 +249,6 @@
 {% block scripts %}{% endblock %}
 
 
-{# 
-    StdErr Widget is used to push backend errors to frontend 
-    # TODO: better ux for backend error
-#}
-<script type="text/javascript">
-    addEventListener('DOMConetentLoaded', function() {
-        const stdErrWidget = new StdErrWidget(socket);
-        stdErrWidget.init();
-    });
-</script>
-
-{% block modals %}{% endblock %}
 
 </body>
 </html>

@@ -95,11 +95,11 @@ def calculate_distribution(num_of_val, scatter):
     '''
     #magnify the values
 
-    y1=5000*y1
+    y1=1000*y1
     #offse
-    y1=y1-150
+    y1=y1#-150
 
-    return y1
+    return list(y1)
 
 
 #calculate_distribution(800)

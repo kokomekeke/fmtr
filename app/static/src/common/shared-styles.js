@@ -53,6 +53,11 @@ export const sharedStyles = html`
                 /*font-size: 12px;*/
                 /*-webkit-font-smoothing: antialiased;*/
             }
+            
+            paper-checkbox {
+              --paper-checkbox-checked-color: #050457;
+              --paper-checkbox-checked-ink-color: #050457;
+            }
 
             div.layout-load {
                 @apply --layout-vertical;

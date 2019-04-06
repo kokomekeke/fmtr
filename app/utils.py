@@ -217,9 +217,9 @@ def inject_system_clock():
 
 
 @kernel.app.context_processor
-def inject_fmeter_info():
+def inject_base():
     """
-    Bináris verzió információ
+    Layout level Jinja variables injected to template context
     :return:
     """
     # Modul verzió kinyerése (PEP 396 -- Module Version Numbers)
@@ -236,9 +236,14 @@ def inject_fmeter_info():
         head_commit_time = datetime.now()
         sha = ''
     finally:
-
-        return dict(fmeter_info=dict(version='%s:%s' % (version, sha),
-                                     last_update=head_commit_time.strftime('%Y-%m-%d %H:%M:%S')))
+        return dict(
+            base=dict(
+              version='%s:%s' % (version, sha),
+              last_update=head_commit_time.strftime('%Y-%m-%d %H:%M:%S'),
+              error_reporting_tel=kernel.current_workstation.error_reporting_tel,
+              error_reporting_email=kernel.current_workstation.error_reporting_email
+            )
+        )
 
 
 @kernel.app.context_processor
