@@ -67,36 +67,56 @@ class DbSeeder(Kernel):
 
         db.create_all()
 
-        # supported worksttaions
+        # --------------------------------------------------------------------------------------------------------------
+        #                                             Workstation Model seeds
+        # --------------------------------------------------------------------------------------------------------------
 
-        ws_tarnok = Workstation()
-        ws_tarnok.name = 'Tárnok KHRH'
-        ws_tarnok.slug = 'hun_tarnok_khrh'
-        ws_tarnok.latitude = '47.22.50'
-        ws_tarnok.longitude = '18.52.38'
-        ws_tarnok.location_name = 'TARNOK'
-        db.session.add(ws_tarnok)
-        self.app.logger.info('Create workstation "%s"' % ws_tarnok.name)
+        """
+        Antenna Hungária - Tárnok KHRH állomás
+        """
+        ws_tarnok_khrh = Workstation(
+            name='Tárnok KHRH',
+            slug='hun_tarnok_khrh',
+            latitude='47.22.50',
+            longitude='18.52.38',
+            location_name = 'TARNOK',
+            error_reporting_email='tarnok@ahrt.hu',
+            error_reporting_tel='06 23 365 405'
+        )
+        db.session.add(ws_tarnok_khrh)
+        self.app.logger.info('Created workstation "%s"' % ws_tarnok_khrh.name)
         db.session.commit()
 
-        ws_tarnok_urh = Workstation()
-        ws_tarnok_urh.name = 'Tárnok URH'
-        ws_tarnok_urh.slug = 'hun_tarnok_urh'
-        ws_tarnok_urh.latitude = '47.2284'
-        ws_tarnok_urh.longitude = '18.5264'
-        ws_tarnok_urh.location_name = 'TARNOK'
+        """
+        Antenna Hungária - Tárnok URH állomás
+        """
+        ws_tarnok_urh = Workstation(
+            name='Tárnok URH',
+            slug='hun_tarnok_urh',
+            latitude='47.2284',
+            longitude='18.5264',
+            location_name = 'TARNOK',
+            error_reporting_email='tarnok@ahrt.hu',
+            error_reporting_tel='06 23 365 405'
+        )
         db.session.add(ws_tarnok_urh)
-        self.app.logger.info('Create workstation "%s"' % ws_tarnok_urh.name)
+        self.app.logger.info('Created workstation "%s"' % ws_tarnok_urh.name)
         db.session.commit()
 
-        hun_tarnok_data = Workstation()
-        hun_tarnok_data.name = 'Tárnok adatgyujto'
-        hun_tarnok_data.slug = 'hun_tarnok_data'
-        hun_tarnok_data.latitude = '47.2284'
-        hun_tarnok_data.longitude = '18.5264'
-        hun_tarnok_data.location_name = 'TARNOK'
-        db.session.add(hun_tarnok_data)
-        self.app.logger.info('Create workstation "%s"' % hun_tarnok_data.name)
+        """
+        Antenna Hungária - Tárnok adagyűjtő ( STORAGE ) állomás
+        """
+        ws_tarnok_data = Workstation(
+            name='Tárnok STORAGE',
+            slug='hun_tarnok_data',
+            latitude='47.2284',
+            longitude='18.5264',
+            location_name = 'TARNOK',
+            error_reporting_email='tarnok@ahrt.hu',
+            error_reporting_tel='06 23 365 405'
+        )
+        db.session.add(ws_tarnok_data)
+        self.app.logger.info('Created workstation "%s"' % ws_tarnok_data.name)
         db.session.commit()
 
         hun_test_sc1 = Workstation()
@@ -124,7 +144,7 @@ class DbSeeder(Kernel):
         ant_rohde = Antenna()
         ant_rohde.name = 'Rohde & Schwarz HFH2-Z1'
         ant_rohde.k_factor = 20.9
-        ant_rohde.workstation = ws_tarnok
+        ant_rohde.workstation = ws_tarnok_khrh
         db.session.add(ant_rohde)
         db.session.commit()
 
@@ -145,7 +165,7 @@ class DbSeeder(Kernel):
         ant_noant = Antenna()
         ant_noant.name = 'No antenna at input'
         ant_noant.k_factor = 0
-        ant_noant.workstation = ws_tarnok
+        ant_noant.workstation = ws_tarnok_khrh
         db.session.add(ant_noant)
         db.session.commit()
 
@@ -230,7 +250,7 @@ class DbSeeder(Kernel):
         esmb_fft_mixer.k_factor = 5
         esmb_fft_mixer.slug = 'esmb_fft_mixer'
         esmb_fft_mixer.value = 5
-        esmb_fft_mixer.workstation = ws_tarnok
+        esmb_fft_mixer.workstation = ws_tarnok_khrh
         db.session.add(esmb_fft_mixer)
         db.session.commit()
 
@@ -239,7 +259,7 @@ class DbSeeder(Kernel):
         ek895_fft_mixer.k_factor = 0
         ek895_fft_mixer.slug = 'ek895_fft_mixer'
         ek895_fft_mixer.value = 0
-        ek895_fft_mixer.workstation = ws_tarnok
+        ek895_fft_mixer.workstation = ws_tarnok_khrh
         db.session.add(ek895_fft_mixer)
         db.session.commit()
 
@@ -248,7 +268,7 @@ class DbSeeder(Kernel):
         esmb_fft_freq_error.k_factor = 20
         esmb_fft_freq_error.slug = 'esmb_fft_freq_error'
         esmb_fft_freq_error.value = 0.27
-        esmb_fft_freq_error.workstation = ws_tarnok
+        esmb_fft_freq_error.workstation = ws_tarnok_khrh
         db.session.add(esmb_fft_freq_error)
         db.session.commit()
 
@@ -257,7 +277,7 @@ class DbSeeder(Kernel):
         ek895_fft_freq_error.k_factor = 18
         ek895_fft_freq_error.slug = 'ek895_fft_freq_error'
         ek895_fft_freq_error.value = 0.33
-        ek895_fft_freq_error.workstation = ws_tarnok
+        ek895_fft_freq_error.workstation = ws_tarnok_khrh
         db.session.add(ek895_fft_freq_error)
         db.session.commit()
 
@@ -266,7 +286,7 @@ class DbSeeder(Kernel):
         rotator_coeff.k_factor = 18
         rotator_coeff.slug = 'rotator_coeff'
         rotator_coeff.value = 1.208
-        rotator_coeff.workstation = ws_tarnok
+        rotator_coeff.workstation = ws_tarnok_khrh
         db.session.add(rotator_coeff)
         db.session.commit()
 
@@ -275,13 +295,13 @@ class DbSeeder(Kernel):
         rotator_start.k_factor = 18
         rotator_start.slug = 'rotator_start'
         rotator_start.value = 30
-        rotator_start.workstation = ws_tarnok
+        rotator_start.workstation = ws_tarnok_khrh
         db.session.add(rotator_start)
         db.session.commit()
 
         # Instruments - KHRH:
         inst_fft_i = Instrument(
-            workstation=ws_tarnok,
+            workstation=ws_tarnok_khrh,
             name="ADVANTEST R9211C FFT INSIDE",
             slug="r9211c_fft_inside",
             visa_addr="GPIB0::8::INSTR"
@@ -290,7 +310,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         inst_fft_o = Instrument(
-            workstation=ws_tarnok,
+            workstation=ws_tarnok_khrh,
             name="ADVANTEST R9211C FFT OUTSIDE",
             slug="r9211c_fft_outside",
             visa_addr="GPIB11::8::INSTR"
@@ -300,7 +320,7 @@ class DbSeeder(Kernel):
 
         
         inst_esmb = Instrument(
-            workstation=ws_tarnok,
+            workstation=ws_tarnok_khrh,
             name="R&S ESMB-3000",
             slug="esmb",
             visa_addr="TCPIP0::10.0.1.6::5555::SOCKET"
@@ -309,7 +329,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         inst_ek = Instrument(
-            workstation=ws_tarnok,
+            workstation=ws_tarnok_khrh,
             name="R&S EK-895",
             slug="ek",
             visa_addr="ASRL/dev/ttyS1::INSTR"
@@ -318,7 +338,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         inst_narda = Instrument(
-            workstation=ws_tarnok,
+            workstation=ws_tarnok_khrh,
             name="NRA 3000",
             slug="narda",
             visa_addr="TCPIP0::10.0.1.7::55555::SOCKET"
@@ -327,7 +347,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         inst_hp = Instrument(
-            workstation=ws_tarnok,
+            workstation=ws_tarnok_khrh,
             name="HP 8591E",
             slug="hp",
             visa_addr="GPIB10::18::INSTR"
@@ -336,7 +356,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         inst_gps = Instrument(
-            workstation=ws_tarnok,
+            workstation=ws_tarnok_khrh,
             name="Meinberg GPSNMEA",
             slug="gps",
             visa_addr="TCPIP0::10.0.2.18::1001::SOCKET"
@@ -405,7 +425,7 @@ class DbSeeder(Kernel):
         # equipments KHRH
 
         eq_narda = Equipment()
-        eq_narda.workstation_id = ws_tarnok.id
+        eq_narda.workstation_id = ws_tarnok_khrh.id
         eq_narda.slug = 'narda'
         eq_narda.que_id=1
         eq_narda.name = 'NRA-3000 Sávfoglaltság vizsgálat'
@@ -417,7 +437,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_occu_hp = Equipment()
-        eq_occu_hp.workstation_id = ws_tarnok.id
+        eq_occu_hp.workstation_id = ws_tarnok_khrh.id
         eq_occu_hp.slug = 'occupancy_hp'
         eq_occu_hp.que_id=2
         eq_occu_hp.name = 'HP-8591E Sávfoglaltság vizsgálat'
@@ -430,7 +450,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_field_strength_hp = Equipment()
-        eq_field_strength_hp.workstation_id = ws_tarnok.id
+        eq_field_strength_hp.workstation_id = ws_tarnok_khrh.id
         eq_field_strength_hp.slug = 'field_strength_hp'
         eq_field_strength_hp.que_id=2
         eq_field_strength_hp.name = 'HP-8591E Térerősség mérés'
@@ -443,7 +463,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_field_strength_esmb = Equipment()
-        eq_field_strength_esmb.workstation_id = ws_tarnok.id
+        eq_field_strength_esmb.workstation_id = ws_tarnok_khrh.id
         eq_field_strength_esmb.slug = 'field_strength_esmb'
         eq_field_strength_esmb.que_id=3
         eq_field_strength_esmb.name = 'ESMB Térerősség mérés'
@@ -456,7 +476,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_field_strength_ek = Equipment()
-        eq_field_strength_ek.workstation_id = ws_tarnok.id
+        eq_field_strength_ek.workstation_id = ws_tarnok_khrh.id
         eq_field_strength_ek.slug = 'field_strength_ek'
         eq_field_strength_ek.que_id=4
         eq_field_strength_ek.name = 'EK895 Jelszint mérés'
@@ -469,7 +489,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_field_strength_esmb_fft = Equipment()
-        eq_field_strength_esmb_fft.workstation_id = ws_tarnok.id
+        eq_field_strength_esmb_fft.workstation_id = ws_tarnok_khrh.id
         eq_field_strength_esmb_fft.slug = 'field_strength_esmb_fft'
         eq_field_strength_esmb_fft.que_id=3
         eq_field_strength_esmb_fft.name = 'ESMB-FFT Térerősség mérés'
@@ -482,7 +502,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_frequency_ek_fft = Equipment()
-        eq_frequency_ek_fft.workstation_id = ws_tarnok.id
+        eq_frequency_ek_fft.workstation_id = ws_tarnok_khrh.id
         eq_frequency_ek_fft.slug = 'frequency_ek_fft'
         eq_frequency_ek_fft.que_id=4
         eq_frequency_ek_fft.name = 'EK895-FFT Frekvencia mérés'
@@ -495,7 +515,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_esmb_fft_frequency_corr = Equipment()
-        eq_esmb_fft_frequency_corr.workstation_id = ws_tarnok.id
+        eq_esmb_fft_frequency_corr.workstation_id = ws_tarnok_khrh.id
         eq_esmb_fft_frequency_corr.slug = 'esmb_fft_frequency_corr'
         eq_esmb_fft_frequency_corr.que_id=3
         eq_esmb_fft_frequency_corr.name = 'ESMB-FFT Frekvencia kalibrálás'
@@ -508,7 +528,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_fft_frequency_corr = Equipment()
-        eq_fft_frequency_corr.workstation_id = ws_tarnok.id
+        eq_fft_frequency_corr.workstation_id = ws_tarnok_khrh.id
         eq_fft_frequency_corr.slug = 'fft_frequency_corr'  # TODO: --> ek_
         eq_fft_frequency_corr.que_id=4
         eq_fft_frequency_corr.name = 'EK895-FFT Frekvencia kalibrálás'
@@ -521,7 +541,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_gpsnmea = Equipment()
-        eq_gpsnmea.workstation_id = ws_tarnok.id
+        eq_gpsnmea.workstation_id = ws_tarnok_khrh.id
         eq_gpsnmea.slug = 'gps_request'
         eq_gpsnmea.que_id=5
         eq_gpsnmea.name = 'GPSNMEA állapot lekérdezés'

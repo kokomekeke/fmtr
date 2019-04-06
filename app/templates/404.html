@@ -1,17 +1,5 @@
-{% extends "layout.html" %}
+{% extends "base_error.html" %}
 
-{% block title %}404 - Oooops! {% endblock %}
-{% block body %}
-
-    <div style="margin:0px auto">
-      <h1 class="sgx-font darkred-color">404 <small> Ez az oldal nem található</small></h1>
-
-        <div></div>
-
-        <img src="{{ url_for('static',filename='images/panda.png') }}"/>
-
-        <a class="sgx-btn sgx-btn-blue" href="{{ url_for('home.index') }}">Vissza a műszerfalhoz</a>
-
-    </div>
-
-{% endblock %}
+{% block error_code %}404{% endblock %}
+{% block error_name %}Ez az oldal nem található{% endblock %}
+{% block error_content %}{% endblock %}

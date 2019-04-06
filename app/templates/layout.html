@@ -187,8 +187,6 @@
 				</div>
                 <div class="col-xs-2">
                     <fmeter-system-clock
-                        version="{{ fmeter_info.version }}"
-                        updatedOn="{{ fmeter_info.last_update }}"
                         date="{{ system_clock.date }}"
                         time="{{ system_clock.time }}">
                     </fmeter-system-clock>
@@ -224,9 +222,9 @@
     <a class="logo" href="https://sagaxcommunications.com" target="_blank">
         <img src="{{ url_for('static',filename='images/sgxcomm-logo-2.jpg') }}" height=32px/>
     </a>
-    <span class="pd-10"><strong>Verzió: </strong>{{ fmeter_info.version }}</span>
-    <span class="pd-10"><strong>Utolsó frissítés: </strong>{{ fmeter_info.last_update }}</span>
-    <span class="pd-10"><strong>Hibajelentés: </strong> {{ '__WS__TELEPHONE_NUM__' }} </span>
+    <span class="pd-10"><strong>Verzió: </strong>{{ base.version }}</span>
+    <span class="pd-10"><strong>Utolsó frissítés: </strong>{{ base.last_update }}</span>
+    <span class="pd-10"><strong>Hibajelentés: </strong> {{ base.error_reporting_tel }}  vagy {{ base.error_reporting_email }}</span>
 </footer>
 
 
@@ -238,16 +236,20 @@
 
 {% block modals %}{% endblock %}
 
-{# 
-    StdErr Widget is used to push backend errors to frontend 
-    # TODO: better ux for backend error
-#}
-<script type="text/javascript">
-    addEventListener('DOMConetentLoaded', function() {
-        const stdErrWidget = new StdErrWidget(socket);
-        stdErrWidget.init();
-    });
-</script>
+    <fmeter-std-err-popup>
+
+        <div slot="error_reporting_contact">
+            <span class="pd-10">
+                <strong>Hibajelentés: </strong>
+                {{ base.error_reporting_tel }}
+                vagy
+                {{ base.error_reporting_email }}
+            </span>
+        </div>
+
+    </fmeter-std-err-popup>
+
+{% block modals %}{% endblock %}
 
 </body>
 </html>

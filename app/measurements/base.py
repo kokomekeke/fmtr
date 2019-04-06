@@ -928,7 +928,7 @@ class MeasureService(LoggableMixin):
             kernel.app.logger.warning('An error occured in equipment %s, measure step skipped' % self.name)
             traceback.print_exc()
             kernel.app.logger.error(str(e))
-            socket.emit('std_err', dict(message=str(e)))
+            socket.emit('std_err', dict(message=str(e), traceback=traceback.format_exc()))
         finally:
             self.session.close()
             self.measure = None
