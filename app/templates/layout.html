@@ -214,6 +214,20 @@
 
 <div class="container content">
     {% block body %}{# Main content #}{% endblock %}
+    {% block modals %}
+    <fmeter-std-err-popup>
+
+        <div slot="error_reporting_contact">
+            <span class="pd-10">
+                <strong>Hibajelentés: </strong>
+                {{ base.error_reporting_tel }}
+                vagy
+                {{ base.error_reporting_email }}
+            </span>
+        </div>
+
+    </fmeter-std-err-popup>
+    {% endblock %}
 </div>
 
 
@@ -234,20 +248,7 @@
 
 {% block scripts %}{% endblock %}
 
-    <fmeter-std-err-popup>
 
-        <div slot="error_reporting_contact">
-            <span class="pd-10">
-                <strong>Hibajelentés: </strong>
-                {{ base.error_reporting_tel }}
-                vagy
-                {{ base.error_reporting_email }}
-            </span>
-        </div>
-
-    </fmeter-std-err-popup>
-
-{% block modals %}{% endblock %}
 
 </body>
 </html>
