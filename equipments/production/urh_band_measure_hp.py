@@ -383,7 +383,7 @@ class EquipmentURHBandMeasureHP(Equipment):
             self.ch_power_mw+=curr_power_mw
 
         #transform ch power to dBm
-        self.ch_power_mw=self.ch_power_mw/(float(right_freq)-float(left_freq))
+        self.ch_power_mw = self.ch_power_mw/len(obw)
         self.ch_power_dbm=10*math.log10(float(self.ch_power_mw))
 
 
