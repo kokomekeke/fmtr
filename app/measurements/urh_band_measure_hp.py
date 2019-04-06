@@ -45,6 +45,22 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
     adam_measure = None
 
     export_type = 'BANDSCAN'
+    export_header_labelmap = 'narda_export'
+    export_header_keys_blacklist = [
+        'period',
+        'interval',
+        'ref_level_f',
+        'vbw_f',
+        'vbw_mode_f'
+    ]
+    export_header_order_map = {
+        'export_type': 0,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'start_f': 4,
+        'stop_f': 5,
+    }
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -124,7 +140,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
     def optimize_data_for_chart(self, **kwargs):
         #print("optimizng data for charts in urh hp")
 
-
+        lo_freq=float(self.config['lo_freq_f'])
         # row = row.strip("\r\n\t")
         # data = row.split(',')
         data = kwargs['result']
@@ -146,40 +162,40 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         chart_data = []
         obw_data=[]
 
-
+        #TODO shift the frequency scale
         index = 0
         if data_len < self.data_target_len * 2:
             for v in data:
                 chart_data.append(dict(
-                    x=(start + (step * index)),
+                    x=(start + (step * index))+lo_freq,
                     y=self.do_calculation(v, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
                 ))
-                if float(start + (step * index * self.config['data_chunks_len']))>=left_freq and float(start + (step * index * self.config['data_chunks_len']))<=right_freq:
+                if float(start+lo_freq + (step * index * self.config['data_chunks_len']))>=left_freq and float(start+lo_freq + (step * index * self.config['data_chunks_len']))<=right_freq:
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=(start+lo_freq + (step * index * self.config['data_chunks_len'])),
                         y=self.max_limit
                     ))
                 else:
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=(start+lo_freq + (step * index * self.config['data_chunks_len'])),
                         y=self.min_limit
                     ))
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
                 chart_data.append(dict(
-                    x=(start + (step * index * self.config['data_chunks_len'])),
+                    x=(start+lo_freq + (step * index * self.config['data_chunks_len'])),
                     y=self.do_calculation(max([float(i) for i in chunk]), self.equipment_params['k_factor'],
                                           self.SHIFT_NUMBER)
                 ))
-                if float(start + (step * index * self.config['data_chunks_len']))>=left_freq and float(start + (step * index * self.config['data_chunks_len']))<=right_freq:
+                if float(start+lo_freq + (step * index * self.config['data_chunks_len']))>=left_freq and float(start+lo_freq + (step * index * self.config['data_chunks_len']))<=right_freq:
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=(start+lo_freq + (step * index * self.config['data_chunks_len'])),
                         y=self.max_limit
                     ))
                 else:
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=(start+lo_freq + (step * index * self.config['data_chunks_len'])),
                         y=self.min_limit
                     ))
                 index += 1
@@ -324,30 +340,18 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
     #
     #     socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
-
-        # Start frequency conversion to kHz
-        self._header_map_scale_divide(header_map, 'start_f', 1000)
-        # Stop frequency conversion to kHz
-        self._header_map_scale_divide(header_map, 'stop_f', 1000)
-
-        header_map['antenna']['value'] = antenna.name
-
-        # Update sweep_time from last result and conversion to second
-        header_map['sweep_time']['value'] = float(measure_run.results.order_by(desc(MeasureResult.created_at)).first().data['sweep_time'])
-        # header_map['sweep_time']['value'] = 183.2
-        self._header_map_scale_divide(header_map, 'sweep_time', 1, 3)
-
-        return header_map
-
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
-        data = measure_result.visualization_data
         data = measure_result.data
-        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
-            measure_result=measure_result,
-            k_factor=k_factor,
-            value=d) for d in data['result']]
+        return [datetime.fromtimestamp(data['time']).strftime('%H:%M:%S'),
+                data['result']]
+
+    def map_markers(self, index, marker):
+        return [
+            str(index),  # Index
+            str(self._convert_data(self.strip_unit(marker['title']) / 1000)),  # Frekvencia
+            str(self._convert_data(self.strip_unit(marker['label']))),  # Tererosseg
+            str(marker['text']),  # Comment
+        ]
 
     def generate_plot(self, measure_result: MeasureResult, ax):
         points = measure_result.visualization_data['chart']
