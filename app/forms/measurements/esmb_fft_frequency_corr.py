@@ -29,6 +29,7 @@ class FieldStrengthESMBFFTCorrFormFactory():
     def create_form(self, data=None):
         return FieldStrengthESMBFFTCorrForm(prefix=MEASUREMENT_SLUG, data=data)
 
+
 class FieldStrengthESMBFFTCorrForm(BaseMeasureForm):
     # mixer_factor = IntegerField(labels.get_label('mixer_factor'), validators=[DataRequired('Factor is required')], default=10)
 

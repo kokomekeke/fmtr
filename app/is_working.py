@@ -135,6 +135,9 @@ class IsWorking:
         if app:
             self.init_app(app)
 
+    def __str__(self):
+        return "<IsWorking>"
+
     def init_app(self, app):
         app.is_working = self  # Attach is_working instance to current_app context
         self.app = app  # App proxy to be used inside this class

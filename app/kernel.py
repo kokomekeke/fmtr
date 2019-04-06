@@ -457,8 +457,6 @@ class Kernel(Command, LoggableMixin):
         try:
 
             if name not in self.service_instances:
-                print('all service instances:'+str(self.service_instances))
-
                 self.service_instances[name] = self.services[name]()
 
             return self.service_instances[name]
@@ -625,9 +623,11 @@ class Server(Kernel, Command):
 
         is_working = IsWorking(app=self.app)
         self.app.logger.info('Initialized IsWorking')
+        self.register_service('is_working', is_working)
 
         system_clock = SystemClock(app=self.app)
         self.app.logger.info('Initialized SystemClock')
+        self.register_service('system_clock', system_clock)
 
         def signal_handler(signal, frame):
             import app
@@ -800,7 +800,6 @@ class Server(Kernel, Command):
         from app.measurements.field_strength_ek import MeasureServiceFieldStrengthEK
         from app.measurements.frequency_ek_fft import MeasureServiceFrequencyEKFFT
         from app.measurements.fft_frequency_corr import MeasureServiceFFTfrequencycorrection
-        from app.forms.measurements.urh_demodulation import URHDemodulationForm
         from app.measurements.esmb_urh import MeasureServiceEsmbURH
         from app.measurements.urh_demoduation import MeasureServiceURHDemodulation
         from app.measurements.adam_relay import MeasureServiceAdamRELAY
@@ -814,6 +813,31 @@ class Server(Kernel, Command):
         from app.measurements.field_strength_hp import MeasureServiceFieldStrengthHP
         from app.measurements.field_strength_esmb import MeasureServiceFieldStrengthESMB
         from app.measurements.field_strength_esmb_fft import MeasureServiceFieldStrengthESMBFFT
+
+        # These imports are necessary for MeasureForms to register, ! DO NOT DELETE !
+        from app.forms.measurements.urh_demodulation import URHDemodulationForm
+        from app.forms.measurements.adam_relay import AdamRELAYForm
+        from app.forms.measurements.antenna_rotator import AntennaROTATORForm
+        from app.forms.measurements.duodem import DuodemForm
+        from app.forms.measurements.esmb_fft_frequency_corr import FieldStrengthESMBFFTCorrForm
+        from app.forms.measurements.esmb_urh import EsmbURHForm
+        from app.forms.measurements.fft_frequency_corr import FftFrequencyCorrForm
+        from app.forms.measurements.field_strength_ek import FieldStrengthEKForm
+        from app.forms.measurements.field_strength_esmb import FieldStrengthESMBForm
+        from app.forms.measurements.field_strength_esmb_fft import FieldStrengthESMBFFTForm
+        from app.forms.measurements.field_strength_hp import FieldStrengthHPForm
+        from app.forms.measurements.frequency_ek_fft import FrequencyEKFFTForm
+        from app.forms.measurements.gps_request import GPSRequestForm
+        from app.forms.measurements.miki_selector import MikiSELECTORForm
+        from app.forms.measurements.narda import NardaForm
+        from app.forms.measurements.occupancy_hp import OccupancyHPForm
+        from app.forms.measurements.sat_tandberg import SATTandbergForm
+        from app.forms.measurements.urh_band_measure_hp import URHBandMeasureHPForm
+        from app.forms.measurements.urh_band_measure_hp_tandberg import URHBandMeasureHPTandbergForm
+        from app.forms.measurements.urh_demodulation import URHDemodulationForm
+
+
+
 
     def register_middlewares(self):
         self.app.logger.info("Registering the middlewares")
@@ -834,8 +858,7 @@ class Server(Kernel, Command):
         """
         self.app.wsgi_app = SQLTapMiddleware(self.app.wsgi_app)
 
-    @staticmethod
-    def print_startup_info():
+    def print_startup_info(self):
         import git
         repo = git.Repo()
         print("""
@@ -858,6 +881,10 @@ class Server(Kernel, Command):
             repo.head.object.hexsha[:7],
             "\n".join(["\t\t" + row for row in repo.head.object.message.strip().split("\n")])
         ))
+
+        print("Started services:\n")
+        for key, value in self.service_instances.items():
+            print("\t%s[ %s ]" % (str(key).ljust(35), str(value)))
 
     def shutdown(self):
         try:

@@ -31,6 +31,9 @@ class QueueHandler(LoggableMixin):
         self.emit_state_to_ui()
         self.logger.info("QueueHandler[%d] instance initialized" % self.que_id)
 
+    def __str__(self):
+        return "<QueueHandler[%d]>" % self.que_id
+
     @property
     def distinguised_name(self):
         """
