@@ -123,7 +123,79 @@ def effort_test_fft():
     print('Curr read:'+str(read_str))
 
 
+def effort_test_agilent(addr):
+
+    rm=visa.ResourceManager('@py')
+    #card = rm.open_resource('TCPIP::10.0.1.5::1234::SOCKET', read_termination='\n', write_termination='\n')
+
+    card = rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r',
+                                      read_termination='\n')
+
+    print('card query' + str(card.query('++addr')))
+    #call only the eth_gpib module
+    card.timeout=10000
+    card.write('++eos 2')
+    card.write('++eoi 1')
+    card.write('++read_tmo_ms 3000')
+
+    print('try to write instructions')
+    card.write('++eot_enable 0')
+    card.write('++mode 1')
+    card.write('++read eoi')
+    card.write('++addr '+str(addr))
+    time.sleep(0.5)
+
+    card.write('++auto 0')
+    card.write('*IDN?')
+    card.write('++read 10')
+    print('try to read response')
+
+    try:
+
+        read_str = str(card.read())
+
+
+        print('resp:'+str(read_str))
+
+
+        time.sleep(0.5)
+
+        card.write('++auto 0')
+        card.write('*IDN?')
+        card.write('++read eoi')
+
+        read_str = str(card.read())
+
+        print(str(time.time())+'resp:' + str(read_str))
+        # print('res from read:'+str(self.read_str))
+        print('SUCC on ADDR:'+str(addr))
+    except Exception as ex:
+        print('ERROR on addr:'+str(addr)+';'+str(ex))
+    card.close()
+
+def socket_request(addr):
+
+    rm=visa.ResourceManager('@py')
+    #card = rm.open_resource('TCPIP::10.0.1.5::1234::SOCKET', read_termination='\n', write_termination='\n')
+
+    card = rm.open_resource('TCPIP::10.0.1.6::5555::SOCKET', write_termination='\n',
+                                      read_termination='\n')
+
+    print('card query'+str(card.query('*IDN?')))
+
+def prologix_ver_req():
+    rm = visa.ResourceManager('@py')
+    # card = rm.open_resource('TCPIP::10.0.1.5::1234::SOCKET', read_termination='\n', write_termination='\n')
+
+    card = rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r',
+                            read_termination='\n')
+
+    print('card query' + str(card.query('++addr')))
+
+
+
 #while(1):
-for i in range(1,30, 1):
-    effort_test_hp(i)
+#for i in range(1,30, 1):
+#effort_test_agilent(20)
 #effort_test_fft()
+prologix_ver_req()

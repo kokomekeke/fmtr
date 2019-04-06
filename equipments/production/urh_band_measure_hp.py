@@ -13,7 +13,7 @@ class EquipmentURHBandMeasureHP(Equipment):
     obw_data = dict()
     def config(self, parameters):
 
-        print('hp actual parameters:' + str(parameters))
+        print('hp actual parameters for agilent:' + str(parameters))
 
         self.check_parameters(["start_f", "stop_f", "gpib_addr_f", "det_f", "rbw_f", "rbw_vbw_f", "ref_level_f",
                                "tracemode_f", "inp_att_f", "sweep_time", "no_val_f"], parameters)
@@ -74,7 +74,7 @@ class EquipmentURHBandMeasureHP(Equipment):
                                                             read_termination='\n')
         self.instance.timeout = 2000000
 
-        #print('query instance')
+        print('query instance0')
 
         '''
         ref_osc=(self.query_instance(':CAL:FREQ:REF?'))
@@ -88,7 +88,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.write_instance(':UNIT:POW DBM')
         self.write_instance('SENS:SWE:POIN ' + str(self.points_num))
 
-
+        print('query instance12')
         self.write_instance('SENS:SWE:POIN '+str(self.points_num))
 
         self.write_instance('CONF:SAN')  # configure as an spectrum analyzer
@@ -119,7 +119,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         #print('vid bw' + str(self.query_instance('BAND:VID?')))
 
         # TODO attenuator set to automatically so we need ommit this parameter
-
+        print('query instance13')
         if inp_att != "-1":
             #print('att set auto in hp urh')
             self.write_instance(':POW:ATT:AUTO ON')
@@ -139,6 +139,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.write_instance(':DISPlay:WINDow:TRACe:Y:RLEVel ' + str(reference_level))
 
         self.write_instance(':SENS:DET ' + det)
+        print('query instance1')
 
         print('det set:'+str(self.instance.query(':SENS:DET?')))
 
@@ -147,6 +148,7 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         #self.average_number=50
         #TODO allow to use srq
+        print('query instance2')
 
         self.write_instance(':INIT:CONT OFF')  # TODO we need restart the scanning
         #self.write_instance('*RST')
@@ -161,7 +163,11 @@ class EquipmentURHBandMeasureHP(Equipment):
         #self.write_instance(str(self.average)) #TODO set avg
         self.write_instance(':SENS:AVER:STAT OFF')
         self.write_instance(':AVER:CLE')
-        self.write_instance(':AVER:COUN '+str(self.average_number))
+
+        if int(self.average_number)>0:
+            self.write_instance(':AVER:COUN '+str(self.average_number))
+        else:
+            self.write_instance(':SENS:AVER:STAT OFF')
 
         #self.write_instance('*SRE')
 
@@ -249,6 +255,7 @@ class EquipmentURHBandMeasureHP(Equipment):
 
 
             st_num = float(self.instance.query(':SWE:TIME?'))
+            print('curr sw:'+str(st_num))
             if st_num=='':
                 self.measure(parameters, adam_measure)
             #avg_delay=(float(self.average_number)*float(st_num))+1
@@ -309,6 +316,8 @@ class EquipmentURHBandMeasureHP(Equipment):
                     self.miki_module.release_miki()
                     self.rotator_module.release_rotator()
                 print('hp meas end')
+                self.write_instance(':INIT:CONT ON')
+                #print('HP count:'+str(self.write_instance(':INIT:CONT?')))
                 '''
                 self.write_instance(':INIT:CONT OFF')
                 time.sleep(1)
