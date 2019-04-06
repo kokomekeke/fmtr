@@ -17,9 +17,10 @@ import '@polymer/paper-item/paper-item-body.js';
 import '@polymer/iron-icon/iron-icon.js';
 
 import '../common/icons.js';
-import { killQueueJob } from '../common/api.js'
+import { killQueueJob,
+         pauseOrResumeSchedulesInQueue } from '../common/api.js'
 import { sharedStyles } from "../common/shared-styles.js";
-
+import { successNotification } from "../common/notifications";
 
 class FmeterQueueWidget extends PolymerElement {
     static get properties() {
@@ -145,8 +146,8 @@ class FmeterQueueWidget extends PolymerElement {
             }
             .flat-table td {
                 color: #000000;
-                padding: 0.7em 1em 0.7em 1.15em;
-                font-size: 11px;
+                padding: 0.5em 0.5em 0.5em 0.5em;
+                font-size: 13px;
             }
             .flat-table tr {
                 -webkit-transition: background 0.3s, box-shadow 0.3s;
@@ -155,13 +156,38 @@ class FmeterQueueWidget extends PolymerElement {
             }
 
             .stp-btn {
-                padding: 2px;
+                padding: 0px;
                 font-size: 12px;
             }
+            
+            paper-icon-button {
+                padding-top: 0;
+                padding-bottom: 0;
+                height: 20px;
+            }
+            
+                        
+            .icons {
+                float: right;
+            }
+
         </style>
          <div hidden$="[[isHidden]]">
             <div class="queue-widget slim-card">
-                <div class="card-header">Mérési sor <small>( [[queueId]] )</small></div>
+                <div class="card-header">Mérési sor <small>( [[queueId]] )</small>
+                    <span class="icons">
+                        <paper-icon-button icon="fmeter-icons:play-circle-filled"
+                                           cmd="resume"
+                                           on-click="handleSchedulePauseResume"
+                                           title="Időzített mérések engedélyezése"
+                        ></paper-icon-button>
+                        <paper-icon-button icon="fmeter-icons:pause-circle-filled"
+                                           cmd="pause"
+                                           on-click="handleSchedulePauseResume"
+                                           title="Időzített mérések letiltása"
+                        ></paper-icon-button>
+                    </span>
+                </div>
                 <table class="flat-table flat-table-1">
                     <thead>
                     <th>Eszköz</th>
@@ -183,10 +209,12 @@ class FmeterQueueWidget extends PolymerElement {
                                 <iron-icon class="spinner running-color" icon="fmeter-icons:settings"></iron-icon>
                             </td>
                             <td>[[runningJob.schedule.creator.username]]</td>
-                            <td>
-                                <paper-button on-tap="handleJobKill" id="[[runningJob.schedule_id]]" class="stp-btn">
-                                    Leállít
-                                </paper-button>
+                            <td>                                
+                                <paper-icon-button icon="fmeter-icons:close"
+                                                   on-tap="handleJobKill"
+                                                   id="[[runningJob.schedule_id]]"
+                                                   title="Leállít"
+                                ></paper-icon-button>
                             </td>
                         </tr>
 
@@ -204,21 +232,17 @@ class FmeterQueueWidget extends PolymerElement {
                             </td>
                             <td>[[job.schedule.creator.username]]</td>
                             <td>
-                                <paper-button on-tap="handleJobKill" id="[[job.schedule_id]]" class="stp-btn">
-                                    Leállít
-                                </paper-button>
+                                <paper-icon-button icon="fmeter-icons:close"
+                                                   on-tap="handleJobKill"
+                                                   id="[[job.schedule_id]]"
+                                                   title="Leállít"
+                                ></paper-icon-button>
                             </td>
                         </tr>
                     </template>
                     </tbody>
                 </table>
             </div>
-            <paper-dialog id="modal" modal>
-              <h3>[[dialogMessage]]</h3>
-              <div class="buttons">
-                <paper-button class="bg-red" raised dialog-confirm autofocus>bezárás</paper-button>
-              </div>
-            </paper-dialog>
         </div>
     `;
     }
@@ -255,13 +279,27 @@ class FmeterQueueWidget extends PolymerElement {
 
         killQueueJob(queueId, scheduleId).then((response) => {
 
-            this.set('dialogMessage', response.data.message);
-            this.$.modal.open();
+            successNotification(response.data.message);
 
         }).catch((error) => {
 
             console.log(error);
 
+        });
+
+    }
+
+    handleSchedulePauseResume(event) {
+        const queueId = this.get('queueId');
+        console.log(event.target);
+        const cmd = event.target.getAttribute('cmd');
+
+        pauseOrResumeSchedulesInQueue(queueId, cmd).then(response => {
+
+            successNotification(response.data.message);
+
+        }).catch(error => {
+            console.log(error)
         });
 
     }

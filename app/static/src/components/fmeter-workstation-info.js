@@ -90,6 +90,7 @@ class FmeterWorkstationInfo extends LitElement {
       
       ul {
         list-style-type: none;
+        padding-inline-start: 10px;
       }
      
     `;

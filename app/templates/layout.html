@@ -13,6 +13,10 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap-datetimepicker.min.css') }}"/>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}"/>
 
+    {# Noty notification lib ( https://ned.im/noty ) #}
+    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/noty/lib/noty.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/noty/lib/themes/semanticui.css') }}">
+
     {# 3rd Party JavaScript #}
     <script 
             type="text/javascript"
@@ -59,12 +63,17 @@
             src="{{ url_for('static', filename='node_modules/axios/dist/axios.min.js') }}">
     </script>
 
-    {# HammerJS drag & drop lib, dep of ChartJS Zoom ( https://hammerjs.github.io ) #}
+    {# Noty notification lib ( https://ned.im/noty ) #}
+    <script
+            type="text/javascript"
+            src="{{ url_for('static', filename='node_modules/noty/lib/noty.min.js') }}">
+    </script>
+
+    {# HammerJS gesture lib, dep of ChartJS Zoom ( https://hammerjs.github.io ) #}
     <script
             type="text/javascript"
             src="{{ url_for('static', filename='node_modules/hammerjs/hammer.min.js') }}">
     </script>
-
 
     {# ChartJS zoom plugin ( https://github.com/chartjs/chartjs-plugin-zoom ) #}
     <script
@@ -91,6 +100,8 @@
     <script type="module" src="{{ url_for('static', filename='dist/fmeter-system-clock.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='dist/fmeter-status-nav-bar.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='dist/fmeter-std-err-popup.js') }}"></script>
+
+
     {% block head_scripts %}{# JavaScript code injected here on subpages #}{% endblock %}
 
 
@@ -223,6 +234,7 @@
 
 {% block scripts %}{% endblock %}
 
+{% block modals %}{% endblock %}
 
     <fmeter-std-err-popup>
 
