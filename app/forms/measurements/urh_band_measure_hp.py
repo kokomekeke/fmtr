@@ -55,7 +55,7 @@ class URHBandMeasureHPForm(BaseMeasureForm):
 
     rbw_f = SelectField(labels.get_label('rbw_f'), validators=[DataRequired('RBW is required.')], default=1000,
                         choices=[
-                            ('1000', '1 kHz'), ('3000', '3 kHz'), ('10000', '10 kHz'), ('30000', '30 kHz'),
+                            ('1', '1 Hz'), ('3', '3 Hz'), ('10', '10 Hz'),('30', '3 Hz'), ('100', '100 Hz'), ('300', '300 Hz'),('1000', '1 kHz'), ('3000', '3 kHz'), ('10000', '10 kHz'), ('30000', '30 kHz'),
                             ('100000', '100 kHz'), ('300000', '300 kHz'), ('1000000', '1 MHz'), ('3000000', '3 MHz')
                         ])
 
@@ -236,6 +236,13 @@ class URHBandMeasureHPForm(BaseMeasureForm):
 
         ], coerce=str)
 
+    lo_freq_f = IntegerField(
+        label=labels.get_label('lo_freq_f'),
+        validators=[
+            # DataRequired(message='%s megadása szükséges' % labels.get_label('set_pos_f')),
+            NumberRange(min=0, max=3000000000, message='Frekvencia értéke 0 és 3 GHz között kell legyen.')
+        ],
+        default=0)
 
     set_pos_f = IntegerField(
         label=labels.get_label('set_pos_f'),

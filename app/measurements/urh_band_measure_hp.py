@@ -124,7 +124,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
     def optimize_data_for_chart(self, **kwargs):
         #print("optimizng data for charts in urh hp")
 
-
+        lo_freq=float(self.config['lo_freq_f'])
         # row = row.strip("\r\n\t")
         # data = row.split(',')
         data = kwargs['result']
@@ -146,40 +146,40 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         chart_data = []
         obw_data=[]
 
-
+        #TODO shift the frequency scale
         index = 0
         if data_len < self.data_target_len * 2:
             for v in data:
                 chart_data.append(dict(
-                    x=(start + (step * index)),
+                    x=(start + (step * index))+lo_freq,
                     y=self.do_calculation(v, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
                 ))
-                if float(start + (step * index * self.config['data_chunks_len']))>=left_freq and float(start + (step * index * self.config['data_chunks_len']))<=right_freq:
+                if float(start+lo_freq + (step * index * self.config['data_chunks_len']))>=left_freq and float(start+lo_freq + (step * index * self.config['data_chunks_len']))<=right_freq:
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=(start+lo_freq + (step * index * self.config['data_chunks_len'])),
                         y=self.max_limit
                     ))
                 else:
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=(start+lo_freq + (step * index * self.config['data_chunks_len'])),
                         y=self.min_limit
                     ))
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
                 chart_data.append(dict(
-                    x=(start + (step * index * self.config['data_chunks_len'])),
+                    x=(start+lo_freq + (step * index * self.config['data_chunks_len'])),
                     y=self.do_calculation(max([float(i) for i in chunk]), self.equipment_params['k_factor'],
                                           self.SHIFT_NUMBER)
                 ))
-                if float(start + (step * index * self.config['data_chunks_len']))>=left_freq and float(start + (step * index * self.config['data_chunks_len']))<=right_freq:
+                if float(start+lo_freq + (step * index * self.config['data_chunks_len']))>=left_freq and float(start+lo_freq + (step * index * self.config['data_chunks_len']))<=right_freq:
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=(start+lo_freq + (step * index * self.config['data_chunks_len'])),
                         y=self.max_limit
                     ))
                 else:
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=(start+lo_freq + (step * index * self.config['data_chunks_len'])),
                         y=self.min_limit
                     ))
                 index += 1
