@@ -311,7 +311,7 @@ class MeasureService(LoggableMixin):
         self.terminated = False
 
     def __str__(self):
-        return "<MeasureService - %s>" % self.name
+        return "<MeasureService[%s]>" % self.name
 
     def resolve_minor_configurations(self, run: MeasureRun) -> None:
         """

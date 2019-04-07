@@ -1,26 +1,17 @@
-import signal
-import sys
 import logging
 import os
-import flask_script
+from flask_script import Manager
 from flask_migrate import MigrateCommand
 
 import app
 from app.exceptions import ApplicationException
 
-# coloredlogs.install(
-#     level=logging.DEBUG,
-#     fmt='[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s'
-# )
 
-manager = flask_script.Manager(app.flask_app)
+manager = Manager(app.flask_app)
 manager.add_command("runserver", app.server)
 manager.add_command("shell", app.shell)
 manager.add_command("dbseed", app.dbseed)
 manager.add_command("db", MigrateCommand)
-
-
-
 
 
 if __name__ == "__main__":

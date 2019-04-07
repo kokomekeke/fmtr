@@ -602,6 +602,12 @@ class Server(Kernel, Command):
         """
         Handling DISABLED modules based on config
         """
+        if not self.app.config['DISABLE_MEASURE']:
+            self.app.logger.info('Initialize queues')
+            self.init_queues()
+        else:
+            self.app.logger.warning('Measurement is DISABLED, none of the measurement functionality working')
+
         if not self.app.config['DISABLE_SCHEDULER']:
             # To avoid duplicated APScheduler
             if not self.app.debug or not self.app.config['USE_RELOADER'] or os.environ.get('WERKZEUG_RUN_MAIN') == 'true':
@@ -609,12 +615,6 @@ class Server(Kernel, Command):
                 self.run_scheduler()
         else:
             self.app.logger.warning('Scheduler is DISABLED, none of the schedule functionality working')
-
-        if not self.app.config['DISABLE_MEASURE']:
-            self.app.logger.info('Initialize queues')
-            self.init_queues()
-        else:
-            self.app.logger.warning('Measurement is DISABLED, none of the measurement functionality working')
 
         if self.app.config['DISABLE_UI_EDIT']:
             self.app.logger.warning('User-interface edit mode is disabled, none of the edit functionality working')
