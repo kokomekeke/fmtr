@@ -927,7 +927,7 @@ class ResourceManager(Thread):
                     try:
 
                         self.card.timeout = self.timeout
-                        print('number 2 card tmo wrt:' + str(self.timeout))
+                        #print('number 2 card tmo wrt:' + str(self.timeout))
 
                         self.write_with_check('++mode 1')
                         self.write_with_check('++eot_enable 1')
@@ -1147,7 +1147,7 @@ class ResourceManager(Thread):
 
 
 
-                        print('res from read in hp:' + str(self.read_str))
+                        #print('res from read in hp:' + str(self.read_str))
 
                         time.sleep(0.5)
                     except Exception as ex_qr:
@@ -1177,9 +1177,9 @@ class ResourceManager(Thread):
                     # print('RELEASE gpib 2 in QUERY:' + str(lock2))
 
                 if int(self.board_no) == 20:
-                    print('qry function in usb:' + str(string_qr))
+                    #print('qry function in usb:' + str(string_qr))
                     # for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
-                    print('curr lock in usb gpib:' + str(lock3))
+                    #print('curr lock in usb gpib:' + str(lock3))
 
                     event_usb_gpib.wait()
                     event_usb_gpib.clear()
@@ -1268,7 +1268,7 @@ class ResourceManager(Thread):
                             write_termination='\n',
                             read_termination='\n')
 
-                        print('number 2 card tmo:' + str(self.timeout))
+                        #print('number 2 card tmo:' + str(self.timeout))
 
                         self.card.timeout = self.timeout
 
@@ -1365,7 +1365,7 @@ class ResourceManager(Thread):
                     except:
                         app.kernel().app.logger.warning('PCI GPIB Not available xisted card:')
                     event3.set()
-                    print('READ res in pci:' + str(self.read_str))
+                    #print('READ res in pci:' + str(self.read_str))
 
             if self.board_type == 'serial':
                 # print('trying to read from simply socket:')
@@ -1393,7 +1393,7 @@ class ResourceManager(Thread):
                     if ser_wr_status[
                         1] != constants_visa.StatusCode.success or self.read_str == '' or self.read_str == '\r':
                         # it happens when at least 1 gpib inst is connected to the gpib-pci card
-                        print('resp from read, exc when resp null')
+                        #print('resp from read, exc when resp null')
                         # todo call 3 times the serial interface
                         if self.serial_cntr > int(4):
                             try:

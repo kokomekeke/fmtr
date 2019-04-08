@@ -210,4 +210,4 @@ def prologix_ver_req():
 #effort_test_agilent(20)
 #effort_test_fft()
 #effort_test_agilent(20)
-#prologix_ver_req()
+prologix_ver_req()

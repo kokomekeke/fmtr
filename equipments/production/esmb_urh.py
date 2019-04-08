@@ -61,9 +61,9 @@ class EquipmentEsmbURH(Equipment):
 
         #print('esmb id:'+str(self.query_instance('*IDN?')))
 
-        print('addressing end')
+        print('act esmb config addressing end')
 
-        time.sleep(float(parameters['meas_time_f']))
+        time.sleep(float(parameters['meas_time_f'])/1000) #transform to sec
 
         time.sleep(0.5)
 
