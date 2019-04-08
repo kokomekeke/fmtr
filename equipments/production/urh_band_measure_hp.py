@@ -74,7 +74,6 @@ class EquipmentURHBandMeasureHP(Equipment):
                                                             read_termination='\n')
         self.instance.timeout = 2000000
 
-        print('query instance0')
 
         '''
         ref_osc=(self.query_instance(':CAL:FREQ:REF?'))
@@ -119,7 +118,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         #print('vid bw' + str(self.query_instance('BAND:VID?')))
 
         # TODO attenuator set to automatically so we need ommit this parameter
-        print('query instance13')
+
         if inp_att != "-1":
             #print('att set auto in hp urh')
             self.write_instance(':POW:ATT:AUTO ON')
@@ -148,7 +147,7 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         #self.average_number=50
         #TODO allow to use srq
-        print('query instance2')
+
 
         self.write_instance(':INIT:CONT OFF')  # TODO we need restart the scanning
         #self.write_instance('*RST')

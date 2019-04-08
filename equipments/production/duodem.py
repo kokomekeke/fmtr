@@ -131,12 +131,12 @@ class EquipmentDuodem(Equipment):
 
         self.esmb_module = esmb_urh.EquipmentEsmbURH()
         self.esmb_module.config(parameters)
-        time.sleep(2)
+        time.sleep(0.5)
 
         # miki_module=miki_selector.EquipmentMikiSELECTOR()
         # miki_module.config(parameters)
 
-        time.sleep(float(parameters['meas_time_f']))
+        time.sleep(float(parameters['meas_time_f'])/1000) #transform to sec
 
         '''
         if rot_req==True:

@@ -190,12 +190,24 @@ def prologix_ver_req():
     card = rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r',
                             read_termination='\n')
 
+    print('card query' + str(card.query('++ver')))
     print('card query' + str(card.query('++addr')))
+    print('card query' + str(card.query('++srq')))
 
+
+    card.write('++addr 20')
+    card.write('++auto 0')
+    card.write('*IDN?')
+    print('IDN:'+str(card.query('++read eoi')))
+    #time.sleep(1)
+    #read_str = str(card.read())
+
+    #print('resp:' + str(read_str))
 
 
 #while(1):
 #for i in range(1,30, 1):
 #effort_test_agilent(20)
 #effort_test_fft()
+#effort_test_agilent(20)
 prologix_ver_req()
