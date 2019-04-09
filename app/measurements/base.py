@@ -310,6 +310,9 @@ class MeasureService(LoggableMixin):
 
         self.terminated = False
 
+    def __str__(self):
+        return "<MeasureService[%s]>" % self.name
+
     def resolve_minor_configurations(self, run: MeasureRun) -> None:
         """
         Egyeb a meres konfiguracio feloldasahoz szukseges lepesek, peldaul seged meres konfiguracio asszociacioja
@@ -550,6 +553,7 @@ class MeasureService(LoggableMixin):
                     sch_diff = diff_time
                     time_norm = start_time
                     run_type = str(measure_keys[i].run_type)
+
 
                 # print('measure sch id:' + str(self.measure_schedule.id))
                 self.logger.info('sch difference' + str(diff_time))

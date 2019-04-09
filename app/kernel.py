@@ -457,8 +457,6 @@ class Kernel(Command, LoggableMixin):
         try:
 
             if name not in self.service_instances:
-                print('all service instances:'+str(self.service_instances))
-
                 self.service_instances[name] = self.services[name]()
 
             return self.service_instances[name]
@@ -589,6 +587,9 @@ class Server(Kernel, Command):
         self.app.logger.info('Initialize socket communication')
         self.init_socket_communication()
 
+        self.app.logger.info('Importing measure services')
+        self.import_measurement_services()
+
         self.app.logger.info('Registering blueprints')
         self.register_blueprints()
 
@@ -601,6 +602,12 @@ class Server(Kernel, Command):
         """
         Handling DISABLED modules based on config
         """
+        if not self.app.config['DISABLE_MEASURE']:
+            self.app.logger.info('Initialize queues')
+            self.init_queues()
+        else:
+            self.app.logger.warning('Measurement is DISABLED, none of the measurement functionality working')
+
         if not self.app.config['DISABLE_SCHEDULER']:
             # To avoid duplicated APScheduler
             if not self.app.debug or not self.app.config['USE_RELOADER'] or os.environ.get('WERKZEUG_RUN_MAIN') == 'true':
@@ -609,12 +616,6 @@ class Server(Kernel, Command):
         else:
             self.app.logger.warning('Scheduler is DISABLED, none of the schedule functionality working')
 
-        if not self.app.config['DISABLE_MEASURE']:
-            self.app.logger.info('Initialize queues')
-            self.init_queues()
-        else:
-            self.app.logger.warning('Measurement is DISABLED, none of the measurement functionality working')
-
         if self.app.config['DISABLE_UI_EDIT']:
             self.app.logger.warning('User-interface edit mode is disabled, none of the edit functionality working')
         else:
@@ -622,9 +623,11 @@ class Server(Kernel, Command):
 
         is_working = IsWorking(app=self.app)
         self.app.logger.info('Initialized IsWorking')
+        self.register_service('is_working', is_working)
 
         system_clock = SystemClock(app=self.app)
         self.app.logger.info('Initialized SystemClock')
+        self.register_service('system_clock', system_clock)
 
         def signal_handler(signal, frame):
             import app
@@ -748,32 +751,11 @@ class Server(Kernel, Command):
         current_app.logger.info("Set Matplotlib backend: %s" % matplotlib.get_backend())
 
         current_app.logger.info("Registering blueprints ...")
-
-        from app.controllers.measurements.narda import blueprint as narda_blueprint
-        from app.controllers.measurements.occupancy_hp import blueprint as occupancy_hp_blueprint
-        from app.controllers.measurements.field_strength_hp import blueprint as field_strength_hp_blueprint
-        from app.controllers.measurements.field_strength_ek import blueprint as field_strength_ek_blueprint
-        from app.controllers.measurements.field_strength_esmb import blueprint as field_strength_esmb_blueprint
-        from app.controllers.measurements.esmb_urh import blueprint as esmb_urh_blueprint
-        from app.controllers.measurements.antenna_rotator import blueprint as antenna_rotator_blueprint
-        from app.controllers.measurements.adam_relay import blueprint as adam_relay_blueprint
-        from app.controllers.measurements.miki_selector import blueprint as miki_selector_blueprint
-        from app.controllers.measurements.field_strength_esmb_fft import blueprint as field_strength_esmb_fft_blueprint
-        from app.controllers.measurements.frequency_ek_fft import blueprint as frequency_ek_fft_blueprint
-        from app.controllers.measurements.fft_frequency_corr import blueprint as fft_frequency_corr_blueprint
-        from app.controllers.measurements.esmb_fft_frequency_corr import blueprint as esmb_fft_frequency_corr_blueprint
-        from app.controllers.measurements.urh_demodulation import blueprint as urh_demodulation_blueprint
-        from app.controllers.measurements.gps_request import blueprint as gps_request_blueprint
-        from app.controllers.measurements.urh_band_measure_hp import blueprint as urh_band_measure_hp_blueprint
-        from app.controllers.measurements.urh_band_measure_hp_tandberg import blueprint as urh_band_measure_hp_tandberg_blueprint
-        from app.controllers.measurements.sat_tandberg import blueprint as sat_tandberg_blueprint
-        from app.controllers.measurements.duodem import blueprint as duodem_blueprint
         from app.controllers.workstation_settings.antenna import blueprint as ws_antenna_blueprint
         from app.controllers.workstation_settings.globalvar import blueprint as ws_globals_blueprint
         from app.controllers.workstation_settings.equipment import blueprint as ws_equipment_blueprint
         from app.controllers.workstation_settings.user import blueprint as ws_user_blueprint
         from app.controllers.measurements.measurements import blueprint as measurements_blueprint
-
         from app.controllers.home import blueprint as home_blueprint
         from app.controllers.auth import blueprint as auth_blueprint
         from app.controllers.schedule import blueprint as schedule_blueprint
@@ -781,36 +763,81 @@ class Server(Kernel, Command):
         from app.controllers.eventlog import blueprint as eventlog_blueprint
         from app.controllers.map_tiles import blueprint as map_tiles_blueprint
 
-        self.app.register_blueprint(measurements_blueprint)
-        self.app.register_blueprint(narda_blueprint)
-        self.app.register_blueprint(occupancy_hp_blueprint)
-        self.app.register_blueprint(field_strength_hp_blueprint)
-        self.app.register_blueprint(antenna_rotator_blueprint)
-        self.app.register_blueprint(field_strength_ek_blueprint)
-        self.app.register_blueprint(field_strength_esmb_blueprint)
-        self.app.register_blueprint(adam_relay_blueprint)
-        self.app.register_blueprint(urh_demodulation_blueprint)
-        self.app.register_blueprint(esmb_urh_blueprint)
-        self.app.register_blueprint(miki_selector_blueprint)
-        self.app.register_blueprint(field_strength_esmb_fft_blueprint)
-        self.app.register_blueprint(frequency_ek_fft_blueprint)
-        self.app.register_blueprint(fft_frequency_corr_blueprint)
-        self.app.register_blueprint(esmb_fft_frequency_corr_blueprint)
-        self.app.register_blueprint(duodem_blueprint)
-        self.app.register_blueprint(gps_request_blueprint)
-        self.app.register_blueprint(urh_band_measure_hp_blueprint)
-        self.app.register_blueprint(urh_band_measure_hp_tandberg_blueprint)
-        self.app.register_blueprint(sat_tandberg_blueprint)
-        self.app.register_blueprint(ws_antenna_blueprint)
-        self.app.register_blueprint(ws_globals_blueprint)
-        self.app.register_blueprint(ws_equipment_blueprint)
-        self.app.register_blueprint(ws_user_blueprint)
-        self.app.register_blueprint(map_tiles_blueprint)
-        self.app.register_blueprint(home_blueprint)
-        self.app.register_blueprint(schedule_blueprint)
-        self.app.register_blueprint(data_blueprint)
-        self.app.register_blueprint(eventlog_blueprint)
-        self.app.register_blueprint(auth_blueprint)
+        blueprints = [
+            measurements_blueprint,
+            ws_antenna_blueprint,
+            ws_globals_blueprint,
+            ws_equipment_blueprint,
+            map_tiles_blueprint,
+            home_blueprint,
+            schedule_blueprint,
+            data_blueprint,
+            eventlog_blueprint,
+            auth_blueprint,
+            ws_user_blueprint
+        ]
+
+        for blueprint in blueprints:
+            self.app.register_blueprint(blueprint)
+
+    @staticmethod
+    def import_measurement_services():
+        # FIXME: MeasureService registration
+        # I know this looks weird...
+        # These imports are necessary for MeasureServices to register, ! DO NOT DELETE !
+        from app.measurements.narda import MeasureServiceNarda
+        from app.measurements.gps_request import MeasureServiceGPSRequest
+        from app.measurements.adam_relay import MeasureServiceAdamRELAY
+        from app.measurements.antenna_rotator import MeasureServiceAntennaROTATOR
+        from app.measurements.duodem import MeasureServiceDuodem
+        from app.measurements.sat_tandberg import MeasureServiceSATTandberg
+        from app.measurements.esmb_urh import MeasureServiceEsmbURH
+        from app.measurements.field_strength_esmb import MeasureServiceFieldStrengthESMB
+        from app.measurements.esmb_fft_frequency_corr import MeasureServiceESMBFFTfrequencycorrection
+        from app.measurements.field_strength_esmb_fft import MeasureServiceFieldStrengthESMBFFT
+        from app.measurements.field_strength_esmb import MeasureServiceFieldStrengthESMB
+        from app.measurements.field_strength_ek import MeasureServiceFieldStrengthEK
+        from app.measurements.field_strength_ek import MeasureServiceFieldStrengthEK
+        from app.measurements.frequency_ek_fft import MeasureServiceFrequencyEKFFT
+        from app.measurements.fft_frequency_corr import MeasureServiceFFTfrequencycorrection
+        from app.measurements.esmb_urh import MeasureServiceEsmbURH
+        from app.measurements.urh_demoduation import MeasureServiceURHDemodulation
+        from app.measurements.adam_relay import MeasureServiceAdamRELAY
+        from app.measurements.miki_selector import MeasureServiceMikiSELECTOR
+        from app.measurements.urh_band_measure_hp import MeasureURHBandMeasureServiceHP
+        from app.measurements.occupancy_hp import MeasureServiceOccupancyHP
+        from app.measurements.sat_tandberg import MeasureServiceSATTandberg
+        from app.measurements.urh_band_measure_hp_tandberg import MeasureURHBandMeasureServiceHPTandberg
+        from app.measurements.field_strength_ek import MeasureServiceFieldStrengthEK
+        from app.measurements.frequency_ek_fft import MeasureServiceFrequencyEKFFT
+        from app.measurements.field_strength_hp import MeasureServiceFieldStrengthHP
+        from app.measurements.field_strength_esmb import MeasureServiceFieldStrengthESMB
+        from app.measurements.field_strength_esmb_fft import MeasureServiceFieldStrengthESMBFFT
+
+        # These imports are necessary for MeasureForms to register, ! DO NOT DELETE !
+        from app.forms.measurements.urh_demodulation import URHDemodulationForm
+        from app.forms.measurements.adam_relay import AdamRELAYForm
+        from app.forms.measurements.antenna_rotator import AntennaROTATORForm
+        from app.forms.measurements.duodem import DuodemForm
+        from app.forms.measurements.esmb_fft_frequency_corr import FieldStrengthESMBFFTCorrForm
+        from app.forms.measurements.esmb_urh import EsmbURHForm
+        from app.forms.measurements.fft_frequency_corr import FftFrequencyCorrForm
+        from app.forms.measurements.field_strength_ek import FieldStrengthEKForm
+        from app.forms.measurements.field_strength_esmb import FieldStrengthESMBForm
+        from app.forms.measurements.field_strength_esmb_fft import FieldStrengthESMBFFTForm
+        from app.forms.measurements.field_strength_hp import FieldStrengthHPForm
+        from app.forms.measurements.frequency_ek_fft import FrequencyEKFFTForm
+        from app.forms.measurements.gps_request import GPSRequestForm
+        from app.forms.measurements.miki_selector import MikiSELECTORForm
+        from app.forms.measurements.narda import NardaForm
+        from app.forms.measurements.occupancy_hp import OccupancyHPForm
+        from app.forms.measurements.sat_tandberg import SATTandbergForm
+        from app.forms.measurements.urh_band_measure_hp import URHBandMeasureHPForm
+        from app.forms.measurements.urh_band_measure_hp_tandberg import URHBandMeasureHPTandbergForm
+        from app.forms.measurements.urh_demodulation import URHDemodulationForm
+
+
+
 
     def register_middlewares(self):
         self.app.logger.info("Registering the middlewares")
@@ -831,8 +858,7 @@ class Server(Kernel, Command):
         """
         self.app.wsgi_app = SQLTapMiddleware(self.app.wsgi_app)
 
-    @staticmethod
-    def print_startup_info():
+    def print_startup_info(self):
         import git
         repo = git.Repo()
         print("""
@@ -855,6 +881,10 @@ class Server(Kernel, Command):
             repo.head.object.hexsha[:7],
             "\n".join(["\t\t" + row for row in repo.head.object.message.strip().split("\n")])
         ))
+
+        print("Started services:\n")
+        for key, value in self.service_instances.items():
+            print("\t%s[ %s ]" % (str(key).ljust(35), str(value)))
 
     def shutdown(self):
         try:

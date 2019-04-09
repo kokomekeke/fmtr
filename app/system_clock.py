@@ -20,6 +20,9 @@ class SystemClock:
 
         self.start_thread()
 
+    def __str__(self):
+        return "<SystemClock>"
+
     @property
     def utc(self) -> dict:
         return dict(date=datetime.now().strftime("%Y-%m-%d"),

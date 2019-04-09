@@ -27,14 +27,12 @@ labels = TypeLabelMap(MEASUREMENT_SLUG)
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class EsmbURHFormFactory():
     def create_form(self, data=None):
-        print("creating esmb urh form")
         return EsmbURHForm(data=data)
 
 
 class EsmbURHForm(BaseMeasureForm):
     miki_id = IntegerField()
     rotator_id = IntegerField()
-    print("create only esmb form")
     det_f = SelectField(
         labels.get_label('det_f'),
         validators=[DataRequired('Detector is required.')],
@@ -69,7 +67,6 @@ class EsmbURHForm(BaseMeasureForm):
         get_pk=lambda x: x.id,
         get_label=lambda x: x.name,
         default=2)  # TODO: check when dbseed is changed
-
 
     frequency_f = IntegerField(
         labels.get_label('frequency_f'),
