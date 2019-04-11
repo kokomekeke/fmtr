@@ -313,6 +313,7 @@ class EquipmentURHBandMeasureHP(Equipment):
                 if self.miki_req == True:
                     #print('RELEASE miki')
                     self.miki_module.release_miki()
+                if self.rotator_module ==True:
                     self.rotator_module.release_rotator()
                 print('hp meas end')
                 self.write_instance(':INIT:CONT ON')

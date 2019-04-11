@@ -44,7 +44,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
 
     adam_measure = None
 
-    export_type = 'BANDSCAN'
+    export_type = 'OBW'
     export_header_labelmap = 'narda_export'
     export_header_keys_blacklist = [
         'period',
