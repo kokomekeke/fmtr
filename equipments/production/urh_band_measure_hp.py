@@ -56,18 +56,18 @@ class EquipmentURHBandMeasureHP(Equipment):
         reference_level = str(parameters['ref_level_f'])
         det = str(parameters['det_f'])
 
-        #TODO mgirate to free use rot_req and and miki_req
+
         if self.rot_req==True:
             self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
             self.rotator_module.setting_calibrated(parameters)
 
         if self.miki_req==True:
             print('miki req:'+str(self.miki_req))
-            self.miki_module = miki_selector.EquipmentMikiSELECTOR() #TODO need addr
+            self.miki_module = miki_selector.EquipmentMikiSELECTOR()
             self.miki_module.config(parameters)
 
 
-        adam_module=adam_relay.EquipmentAdamRELAY() #TODO need addr
+        adam_module=adam_relay.EquipmentAdamRELAY()
         adam_module.config(parameters)
 
         self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
@@ -312,8 +312,10 @@ class EquipmentURHBandMeasureHP(Equipment):
                 #when the measure finished set back the default cnfg
                 if self.miki_req == True:
                     #print('RELEASE miki')
+                    self.miki_module = miki_selector.EquipmentMikiSELECTOR()
                     self.miki_module.release_miki()
-                if self.rotator_module ==True:
+                if self.rot_req==True:
+                    self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                     self.rotator_module.release_rotator()
                 print('hp meas end')
                 self.write_instance(':INIT:CONT ON')
