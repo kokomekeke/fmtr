@@ -274,69 +274,50 @@ const base_initiable = {
 
 
 const sat_tandberg_initiable = {
+
     initChart(element, options) {
-//        console.debug('sat_tandberg_initiable init chart');
-//        let ctx = this.getCanvasContext(element);
-//
-//
-//        options.options.tooltips.callbacks = {
-//
-//            title: function (tooltipItems, data) {
-//                return (tooltipItems[0].xLabel);
-//            },
-//            label: function (tooltipItem, data) {
-//                current_line_index = tooltipItem.datasetIndex; //only those measurement required this which has more than 1 data
-//                max_curve_num = 4; //each measure define the max markerable
-//                interpolation_choose = 0;
-//                let label = data.datasets[tooltipItem.datasetIndex].label;
-//                //let value = data.datasets[tooltipItem.datasetIndex].data[tooltipItem.index];
-//                return [label + ':' + tooltipItem.yLabel];
-//            }
-//
-//        };
-//
-//
-//        options.data.datasets[0].type = 'line';
-//        general_chartable.setXAxisAsTime(options.options);
-//
-//        options.data.datasets[0].type = 'line';
-//        options.data.datasets[0].yAxisID = 'left_axis';
-//
-//
-//        options.data.datasets =
-//            options.data.datasets.concat(
-//                [
-//                    {
-//                        yAxisID: "right_axis",
-//                        type: 'line',
-//                        borderColor: "purple",
-//                        label: 'CN',
-//                        fill: false,
-//                        radius: 0,
-//                        data: [],
-//                        xValueType: "dateTime"
-//                    }
-//                ]);
-//
-//
-//        options.options.scales.yAxes = [{
-//            id: "left_axis",
-//            scaleLabel: {
-//                display: true,
-//                labelString: 'Bemeneti jelszint [dBm]'
-//            },
-//            position: 'left'
-//
-//        }, {
-//            id: "right_axis",
-//            scaleLabel: {
-//                display: true,
-//                labelString: 'CN,CN-margin, BER [dB]'
-//            },
-//            position: 'right'
-//        }];
-//        delete options.options.type;
-//        this.chart = this.createChart(ctx, options);
+        console.debug('sat_tandberg_initiable init chart');
+        let ctx = this.getCanvasContext(element);
+
+        options.data.datasets = [
+            {
+                label: '',
+                type: 'line',
+                fill: false,
+                lineTension: 0,
+                pointRadius: 0,
+                pointBorderWidth: 0,
+                borderWidth: 1,
+                pointBorderColor: 'transparent',
+                pointBackgroundColor: 'transparent',
+                borderColor: 'rgba(0, 76, 153, 0.9)',
+            }
+        ];
+
+
+        options.options.scales = {
+            yAxes: [{
+                scaleLabel: {
+                    display: true,
+                    labelString: 'Bemeneti szint [ dBm ]',
+                },
+            }],
+            xAxes: [{
+                type: "time",
+                ticks: {
+                    autoSkip: true,
+                    maxTicksLimit: 20
+                },
+                time: {
+                    displayFormats: {
+                        second: "HH:mm:ss"
+                    },
+                    unit: "second"
+                }
+            }]
+        };
+
+        this.chart = this.createChart(ctx, options);
 
         return this.chart;
     }

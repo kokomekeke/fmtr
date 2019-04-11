@@ -437,11 +437,6 @@ body {
   background-color: #f8f8f8;
 }
 
-.fix_measure_index_view_margin {
-    margin-left: -15px;
-    margin-right: -10px;
-}
-
 .navbar-sgx {
   border-color: #050457;
 }
