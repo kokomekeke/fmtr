@@ -3,6 +3,7 @@ from app.common import Alert
 from app.measurements.base import *
 from app.models import Antenna
 from app.models import Equipment as Equipment_db
+from app.label_map import TypeLabelMap
 
 
 @kernel.service_decorator('esmb_urh')
@@ -24,7 +25,31 @@ class MeasureServiceEsmbURH(MeasureService):
         'rot_req_f',
     ]
 
-    export_type = 'BANDSCAN'
+    export_type = 'Field strength'
+
+    export_header_labelmap = 'esmb_urh_export'
+    # Exported parameter order override
+    export_header_order_map = {
+        'export_type': 0,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'antenna': 4,
+        'frequency_f': 5,
+        'det_f': 6,
+        'interval': 7,
+        'period': 8,
+        'dem_f': 9,
+        'bw_f': 10,
+        'divider_f': 11,
+        'meas_time_f': 12,
+        'level_units': 13,
+        'offs_unit': 14,
+        'band_unit': 15
+
+    }
+
+
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -182,8 +207,27 @@ class MeasureServiceEsmbURH(MeasureService):
             **base_kwargs
         )
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun,
+                               antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
+                                                    antenna=antenna)
+        print('esmb header map:' + str(header_map))
+        try:
+            header_map['antenna']['value'] = antenna.name
+            # Set mapping to detector value
+            mapper = TypeLabelMap('det_f')
+            detector_value = mapper.get_label(header_map['det_f']['value'], header_map['det_f']['value'])
+            header_map['det_f']['value'] = detector_value
+            #header_map['interval']['value'] = str(header_map['interval']['value']) + " s"
+            header_map['frequency_f']['value'] = str(header_map['frequency_f']['value']) + " Hz"
+            header_map['period']['value'] = str(header_map['period']['value']) + " s"
+            header_map['meas_time_f']['value'] = str(header_map['meas_time_f']['value']) + " ms"
+            header_map['level_units']['value'] = "dBuV" #TODO all unit in urh "dBuV"
+            #header_map['offs_unit']['value'] ="Hz"
+            #header_map['band_unit']['value'] ="Hz"
+
+        except BaseException:
+            traceback.print_exc()
 
         return header_map
 
@@ -191,8 +235,14 @@ class MeasureServiceEsmbURH(MeasureService):
         data = measure_result.data
         return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
             measure_result=measure_result,
-            k_factor=0,
-            value=data['result'])]
+            k_factor=k_factor,
+            value=data['result'])]+[self._calculate_actual_value(
+            measure_result=measure_result,
+            k_factor=k_factor,
+            value=data['offset_freq'])]+[self._calculate_actual_value(
+            measure_result=measure_result,
+            k_factor=k_factor,
+            value=data['bandw'])]
     #
     # def optimize_data_for_chart(self, row):
     #     print("optimizing data for chart in esmb")

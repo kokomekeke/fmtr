@@ -487,6 +487,23 @@ labels = {
         'divider_f': 'Bemeneti osztó',
         'meas_time_f': 'Detektor időállandó',
         'PAV': 'AVG',
+        'level_units': 'LevelUnits'
+    },
+
+    'esmb_urh_export': {
+        'antenna': 'Antenna',
+        'frequency_f': 'Vételi frekvencia',
+        'det_f': 'Detektor',
+        'interval': 'Mérés hossza',
+        'period': 'Mintavételi idő',
+        'dem_f': 'Demodulátor mód',
+        'bw_f': 'Sávszélesség',
+        'divider_f': 'Bemeneti osztó',
+        'meas_time_f': 'Detektor időállandó',
+        'PAV': 'AVG',
+        'level_units': 'LevelUnits',
+        'offs_unit':'OFFset frek',
+        'band_unit':'Sávszél. unit'
     },
     'fft_spectrum': {
         'antenna': 'Antenna típus',

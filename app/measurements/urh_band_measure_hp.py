@@ -342,6 +342,8 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
+        data_str=''.join(data['result'])
+        #print('CURR data res:'+str(data_str))
         return [datetime.fromtimestamp(data['time']).strftime('%H:%M:%S'),
                 data['result']]
 
@@ -360,3 +362,27 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         y_values = [self.get_representable_value(p['y'], measure_result.created_at) for p in points]
 
         ax.plot(x_values, y_values)
+
+    def save_result(self, data, chart_data, additional_calculation):
+        self.logger.info("%s saving results for run[%s]" % (self.name, self.measure_run_id))
+
+        # FIXME: miért nem az entitás property-ja kodolja?
+        measure_result = MeasureResult(
+            created_at=datetime.now(),
+            chart_data=jsonpickle.encode(chart_data),
+            additional_calculation=additional_calculation,
+            measure_run_id=self.measure_run_id,
+        )
+
+        # Processing raw data before commit to DB.
+        data['result'] = ",".join([self._calculate_actual_value(
+                                    k_factor=0,
+                                    measure_result=measure_result,
+                                    value=d) for d in data['result']])
+
+        measure_result.results = jsonpickle.encode(data)
+
+        db_session.add(measure_result)
+        db_session.commit()
+
+        return measure_result

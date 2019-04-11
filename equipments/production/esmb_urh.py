@@ -13,6 +13,8 @@ class EquipmentEsmbURH(Equipment):
     att_stat=0
     real_frequency=0
 
+
+
     def config(self, parameters):
         print('act emsb conf params'+str(parameters))
         '''
