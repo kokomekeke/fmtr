@@ -28,6 +28,18 @@ class MeasureServiceSATTandberg(MeasureService):
 
     ]
 
+    export_type = 'SAT Tandberg'
+
+    export_header_labelmap = 'sat_tandberg_export'
+    # Exported parameter order override
+    export_header_order_map = {
+        'export_type': 0,
+        'location_name': 1,
+        'latitude': 2,
+        'lnd_freq':3,
+
+    }
+
     alerts = [
         Alert(
             name='chart.y',
@@ -282,8 +294,11 @@ class MeasureServiceSATTandberg(MeasureService):
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
     '''
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun,
+                               antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
+                                                    antenna=antenna)
+        print('esmb header map:' + str(header_map))
 
 
         return header_map
@@ -292,5 +307,14 @@ class MeasureServiceSATTandberg(MeasureService):
         data = measure_result.data
         return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
             measure_result=measure_result,
-
-            value=d) for d in data['result']]
+            k_factor=k_factor,
+            value=data['result']['signal_level'])] + [self._calculate_actual_value(
+            measure_result=measure_result,
+            k_factor=k_factor,
+            value=data['result']['cn_ratio'])] + [self._calculate_actual_value(
+            measure_result=measure_result,
+            k_factor=k_factor,
+            value=data['result']['ebn_margin'])]+ [self._calculate_actual_value(
+            measure_result=measure_result,
+            k_factor=k_factor,
+            value=data['result']['ber'])]
