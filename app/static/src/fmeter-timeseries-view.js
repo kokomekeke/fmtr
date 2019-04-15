@@ -121,7 +121,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
                             style="width:100%; font-size: 14px;"
                             value="{{measureDataToDraw::change}}">
                       <option value="result">Result</option>
-                      <option value="offset_freq">Offset frekvencia</option>
+                      <option value="offset_freq">Offszet frekvencia</option>
                       <option value="bandw">Sávszélesség</option>
                     </select>
                      <!-- FIXME: Temp solution -->
