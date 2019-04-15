@@ -115,6 +115,15 @@ class FmeterTimeseriesView extends ChartContextMixin(
                       <option value="esmb_level">ESMB szint</option>
                       <option value="calc_over">Csúcslöket túllépési arány</option>
                     </select>
+                    
+                    <select hidden="[[!isEsmbUrh]]"
+                            id="typeSelect"
+                            style="width:100%; font-size: 14px;"
+                            value="{{measureDataToDraw::change}}">
+                      <option value="result">Result</option>
+                      <option value="offset_freq">Offset frekvencia</option>
+                      <option value="bandw">Sávszélesség</option>
+                    </select>
                      <!-- FIXME: Temp solution -->
                 
                     <fmeter-datetime-picker
@@ -139,9 +148,16 @@ class FmeterTimeseriesView extends ChartContextMixin(
 
   static get properties() {
                 return {
+                    // FIXME: Temp solution
                     isDuodem: {
                         type: Boolean,
                         computed: 'computeIsDuodem()'
+                    },
+
+                    // FIXME: Temp solution
+                    isEsmbUrh: {
+                        type: Boolean,
+                        computed: 'computeIsEsmbUrh()'
                     },
 
                     equipmentSlug: {
@@ -245,8 +261,14 @@ class FmeterTimeseriesView extends ChartContextMixin(
 
             }
 
+            // FIXME: Temp solution
             computeIsDuodem() {
                 return this.get('equipmentSlug') === 'duodem' ;
+            }
+
+            // FIXME: Temp solution
+            computeIsEsmbUrh() {
+                return this.get('equipmentSlug') === 'esmb_urh' ;
             }
 
             observeDatasets(datasets) {
