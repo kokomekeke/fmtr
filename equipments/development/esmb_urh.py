@@ -6,14 +6,14 @@ import random
 class EquipmentEsmbURH(Equipment):
 
     def config(self, parameters):
-        self.check_parameters(["frequency_f", "ip_addr_f", "port_f", "det_f", "meas_time_f", "bw_f", "dem_f",
+        self.check_parameters(["frequency_f", "ip_addr_esmb_f", "port_esmb_f", "det_f", "meas_time_f", "bw_f", "dem_f",
                                "divider_f"], parameters)
         time.sleep(1)
 
     def measure(self, parameters):
-        self.check_parameters(["ip_addr_f", "port_f", "interval", "period"], parameters)
+        self.check_parameters(["ip_addr_esmb_f", "port_esmb_f", "interval", "period"], parameters)
 
-        ipaddr = str(parameters["ip_addr_f"])
+        ipaddr = str(parameters["ip_addr_esmb_f"])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
