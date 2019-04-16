@@ -60,9 +60,6 @@ class FmeterTimeseriesView extends ChartContextMixin(
             }
          </style>
          
-         <script type="text/javascript" src="../node_modules/chart.js/dist/Chart.bundle.js"></script>
-         <script type="text/javascript" src="../node_modules/chartjs-plugin-datalabels/dist/chartjs-plugin-datalabels.js"></script>
-         
          <iron-ajax
                 id="timeseriesAjax"
                 method="POST"
@@ -120,8 +117,8 @@ class FmeterTimeseriesView extends ChartContextMixin(
                             id="typeSelect"
                             style="width:100%; font-size: 14px;"
                             value="{{measureDataToDraw::change}}">
-                      <option value="result">Result</option>
-                      <option value="offset_freq">Offszet frekvencia</option>
+                      <option value="result">Eredmény</option>
+                      <option value="offset_freq">Frekvencia eltérés</option>
                       <option value="bandw">Sávszélesség</option>
                     </select>
                      <!-- FIXME: Temp solution -->
