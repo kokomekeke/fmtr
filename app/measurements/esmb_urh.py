@@ -150,14 +150,15 @@ class MeasureServiceEsmbURH(MeasureService):
 
 
         calculation = dict(
-            lev=level,
+
+            result=level,
             bandw=bandw,
             offset_freq=offset_freq
 
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-            .physical_value('lev').set_value_from_owner().set_unit(unit='dBuV').append() \
+            .physical_value('result').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('bandw').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('offset_freq').set_value_from_owner().set_unit(unit='Hz').append()
 
