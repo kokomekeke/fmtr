@@ -119,7 +119,7 @@ class EquipmentAntennaROTATOR(Equipment):
             "set_pos_f"
         ], parameters)
         '''
-        self.delay_non_blocking(2, 'CONFIG')
+        self.delay_non_blocking(2, 'Forgassa 0-ra!')
 
         port = str(parameters['port_rotator_f'])
         set_pos = float(parameters['set_pos_f'])
@@ -207,18 +207,22 @@ class EquipmentAntennaROTATOR(Equipment):
         start_time=time.time()
         begin_pos = (self.query_instance('C'))
         begin_formatted = int(begin_pos.split("=")[1])
-        self.delay_non_blocking(int(interval), "Forgassa 0-ra!")
+        self.delay_non_blocking(int(interval), "Forgassa 360-ra!")
         time.sleep(interval)
         end_pos = (self.query_instance('C'))
         end_formatted = int(end_pos.split("=")[1])
 
-        rotator_coeff=(end_formatted-begin_formatted)/360
+        rotator_coeff=1/((end_formatted-begin_formatted)/360)
+
+        print('begin pos:'+str(begin_pos))
+        print('rot coeff:'+str(rotator_coeff))
         #rotator_coeff=1.208
 
         self.delay_non_blocking(int(0), "Kalibráció kész")
 
         yield dict(time=start_time, result=str(rotator_coeff), rotator_coeff=rotator_coeff, rotator_start=begin_formatted)
 
+        event_rotator.set()
 
     def release_rotator(self):
         #release rotator from lock

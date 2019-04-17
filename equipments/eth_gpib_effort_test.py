@@ -197,12 +197,22 @@ def prologix_ver_req():
 
     card.write('++addr 20')
     card.write('++auto 0')
-    card.write('*IDN?')
-    print('IDN:'+str(card.query('++read eoi')))
-    #time.sleep(1)
-    #read_str = str(card.read())
 
-    #print('resp:' + str(read_str))
+    '''
+    self.write_instance('SENS:SWE:POIN ' + str(self.points_num))
+
+        print('query instance12')
+        self.write_instance('SENS:SWE:POIN '+str(self.points_num))
+    '''
+    card.write('SENS:SWE:POIN 3001')
+    time.sleep(4)
+
+    card.write(':TRAC:DATA? TRACE1')
+    resp=card.query('++read eoi')
+    print('IDN:'+str(resp))
+    print('LEN of data'+str(len(resp.split(','))))
+
+
 
 
 #while(1):

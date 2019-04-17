@@ -1190,6 +1190,7 @@ class ResourceManager(Thread):
 
                         self.card.timeout = self.timeout
 
+
                         self.write_with_check('++mode 1')
                         self.write_with_check('++eot_enable 1')
                         self.write_with_check('++eot_char 10')
@@ -1206,14 +1207,19 @@ class ResourceManager(Thread):
 
                         # print('open res gpib 11 addr:'+str(self.addressing))
                         self.write_with_check(self.addressing)
-                        time.sleep(1)
+                        #time.sleep(1)
+                        print('query in usb gpib:'+str(string_qr))
 
                         self.write_with_check('++auto 0')
                         self.write_with_check(string_qr)
-                        time.sleep(1)
+                        #time.sleep(1)
                         #print('before read try to decode pck')
                         self.write_with_check('++read eoi')
+                        #self.write_with_check('++auto 1')
                         self.read_str = self.card.read()
+                        #self.read_str=self.card.query('++read eoi')
+
+                        print('resp in usb gpib:' + str(self.read_str))
 
                         #print('after read try to decode pck:'+str(self.read_str[0]))
 
