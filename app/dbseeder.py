@@ -605,7 +605,7 @@ class DbSeeder(Kernel):
         eq_urh_hp.workstation_id = ws_tarnok_urh.id
         eq_urh_hp.slug = 'urh_band_measure_hp'
         eq_urh_hp.que_id = 1
-        eq_urh_hp.name = 'HP-4402B spektrum vizsgálat'
+        eq_urh_hp.name = 'AGILENT'
         eq_urh_hp.visa_addr = 'GPIB20::20::INSTR'
         eq_urh_hp.port = None
         eq_urh_hp.antennas.append(ant_rohde_at_tarnok_urh)
