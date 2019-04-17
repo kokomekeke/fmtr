@@ -311,8 +311,15 @@ Object.assign(MikiSelectorMeasureResult.prototype, miki_selector_initiable);
 class EsmbUrhMeasureResult extends BaseMeasureResult {
     initVariables(element) {
         super.initVariables(element);
-        this.default_options.data.datasets[0].label = 'Field strength';
+        this.default_options.data.datasets[0].label = 'Jelszint';
 
+    }
+    postProcessData(ts, data) {
+        console.debug('GpsRequestMeasureResult.postProcessData', data);
+        this.chart.options.title.text = this.title_text + '  Idő: ' + ts;
+        this.chart.data.datasets[0].data = data.data;
+        this.chart.data.datasets[0].label = 'Jelszint [dBuV]';
+        this.setXAxisAsTime(this.chart.options);
     }
 }
 
@@ -326,15 +333,7 @@ class FieldStrengthEsmbMeasureResult extends BaseMeasureResult {
 
     }
 
-    postProcessData(ts, data) {
-        console.debug('FieldStrengthEsmbMeasureResult.postProcessData', data);
-        this.chart.data.labels = data.labels;
 
-        this.chart.options.scales.yAxes[0].ticks.min = data.min;
-        this.chart.options.scales.yAxes[0].ticks.max = data.max;
-
-        this.chart.data.datasets[0].data = data.data;
-    }
 }
 
 Object.assign(FieldStrengthEsmbMeasureResult.prototype, general_chartable);
