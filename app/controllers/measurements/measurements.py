@@ -80,7 +80,8 @@ measurement_slug_timeseries_data = dict(
     field_strength_hp="median",
     narda="sweep_time",
     duodem="max_index",
-    urh_band_measure_hp="obw_val"
+    urh_band_measure_hp="obw_val",
+    esmb_urh='result',
 )
 
 
