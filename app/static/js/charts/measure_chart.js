@@ -369,7 +369,7 @@ const urh_band_measure_hp_initiable = {
         max_curve_num = 1; //each measure define the max markerable
         interpolation_choose = 1;
         options.data.datasets[0].type = 'line';
-        options.data.datasets[0].label = 'dBuV';
+        //options.data.datasets[0].label = 'dBuV';
 
 
 
@@ -412,7 +412,19 @@ const urh_band_measure_hp_initiable = {
 
         delete options.options.type;
         this.chart = this.createChart(ctx, options);
-        return this.chart;
+         options.options.scales.yAxes = [
+
+            {
+
+                scaleLabel: {
+                    display: true,
+                    labelString: 'Jelszint [dBuV]'
+                },
+
+
+            }];
+        //return this.chart;
+        return general_chartable.initChart(element, options);
     }
 };
 
@@ -584,8 +596,6 @@ const esmb_urh_initiable = {
         };
         general_chartable.setXAxisAsTime(options.options);
         this.chart = this.createChart(ctx, options);
-
-
 
 
         options.options.scales.yAxes = [

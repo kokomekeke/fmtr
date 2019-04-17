@@ -268,7 +268,6 @@ class UrhDemodulationMeasureResult extends BaseMeasureResult {
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
-
     }
 }
 
