@@ -196,6 +196,7 @@ class EquipmentDuodem(Equipment):
         duodem_functions.if2_restart(port)
         time.sleep(2)
         duodem_functions.cont_if2_measure(port)
+        #duodem_functions.triggered_if2_measure(100, 120,port)
 
         # TODO these functions are query functions, we do not registered it, because we need to read the response immediately
         my_duodem.on("speakEvent", spect.speak)  # not need to wait for interrupt
@@ -281,6 +282,8 @@ class EquipmentDuodem(Equipment):
                 if duod.saying != None:
 
                     app.kernel().service('duodem').cnt = counter
+                    print('duod.mpx_fast_avg:'+str(duod.mpx_fast_avg))
+                    print('duod.mpx_itu_avg:' + str(duod.mpx_itu_avg))
                     yield dict(
                         time=act_time,
                         result=duod.inputval,
@@ -309,6 +312,7 @@ class EquipmentDuodem(Equipment):
                     current_kernel.app.logger.info('narda setup spect: wrong frame from phy')
 
                 self.ready.clear()
+                #duodem_functions.triggered_if2_measure(100, 120, port)
                 duodem_functions.cont_if2_measure(port)
                 thread_obj.validator = True
                 # TODO deactivate timer

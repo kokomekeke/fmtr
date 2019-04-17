@@ -214,8 +214,8 @@ class EquipmentAntennaROTATOR(Equipment):
 
         rotator_coeff=1/((end_formatted-begin_formatted)/360)
 
-        print('begin pos:'+str(begin_pos))
-        print('rot coeff:'+str(rotator_coeff))
+        #print('begin pos:'+str(begin_pos))
+        #print('rot coeff:'+str(rotator_coeff))
         #rotator_coeff=1.208
 
         self.delay_non_blocking(int(0), "Kalibráció kész")
