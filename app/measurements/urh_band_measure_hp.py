@@ -151,8 +151,8 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         self.config['no_val_f'] = data_len = int(len(data))
         self.calculate_chunk_len(data_len)
 
-        start = int(self.config['start_f'])
-        step = int(self.config['step'])
+        start = float(self.config['start_f'])
+        step = float(self.config['step'])
 
         current_adam_ant_addr = self.adam_measure.measure_results
         print('current left freq:'+str(left_freq))
@@ -199,6 +199,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
                         y=self.min_limit
                     ))
                 index += 1
+
 
         return dict(chart=chart_data, chart_obw=obw_data)
 
