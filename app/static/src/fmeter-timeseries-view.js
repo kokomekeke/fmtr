@@ -232,11 +232,23 @@ class FmeterTimeseriesView extends ChartContextMixin(
                 this.set('timeseriesParams.begin', moment().format('YYYY-MM-DD 00:00:00'));
                 this.set('timeseriesParams.end', moment().add(1, "days").format('YYYY-MM-DD 00:00:00'));
                 this.set('timeseriesParams.keys', [this.get("measureDataToDraw")]);
-                let scales = {
+
+
+                /* Configure Chart */
+                this.set('options.tooltips.callbacks', {
+                    title: function (tooltipItems, data) {
+                        return `${tooltipItems[0].xLabel}`;
+                    },
+                    label: function (tooltipItem, data) {
+                        return `${tooltipItem.yLabel.toFixed(2)}`;
+                    }
+                });
+
+                this.set('options.scales', {
                     yAxes: [{
                         scaleLabel: {
                             display: true,
-                            labelString: this.get("additionalCalculationLabels." + this.get("measureDataToDraw")) + " (" + this.get("measureUnitName") + ")",
+                            // labelString: this.get("additionalCalculationLabels." + this.get("measureDataToDraw")) + " (" + this.get("measureUnitName") + ")",
                         },
                     }],
                     xAxes: [{
@@ -252,11 +264,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
                             unit: "second"
                         }
                     }]
-                };
-
-                this.set('options.scales', scales);
-
-
+                });
 
             }
 
