@@ -234,7 +234,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
                 horizontal_title='Frekvencia',
                 vertical_title='Jelszint',
                 horizontal_unit='Hz',
-                vertical_unit='dBm',
+                vertical_unit='dBuV',
             )
         ]
 

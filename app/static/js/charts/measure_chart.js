@@ -369,7 +369,7 @@ const urh_band_measure_hp_initiable = {
         max_curve_num = 1; //each measure define the max markerable
         interpolation_choose = 1;
         options.data.datasets[0].type = 'line';
-        options.data.datasets[0].label = 'dBuV';
+        //options.data.datasets[0].label = 'dBuV';
 
 
 
@@ -412,7 +412,19 @@ const urh_band_measure_hp_initiable = {
 
         delete options.options.type;
         this.chart = this.createChart(ctx, options);
-        return this.chart;
+         options.options.scales.yAxes = [
+
+            {
+
+                scaleLabel: {
+                    display: true,
+                    labelString: 'Jelszint [dBuV]'
+                },
+
+
+            }];
+        //return this.chart;
+        return general_chartable.initChart(element, options);
     }
 };
 
@@ -551,7 +563,7 @@ const miki_selector_initiable = {
         return this.chart;
     }
 };
-
+/*
 const esmb_urh_initiable = {
     initChart(element, options) {
         console.debug('esmb_urh_initiable init chart');
@@ -569,6 +581,47 @@ const esmb_urh_initiable = {
         return this.chart;
     }
 };
+*/
+const esmb_urh_initiable = {
+    initChart(element, options) {
+        console.debug('esmb_urh_initiable init chart');
+        let ctx = this.getCanvasContext(element);
+        current_line_index = 0; //only those measurement required this which has more than 1 data
+        max_curve_num = 1; //each measure define the max markerable
+        interpolation_choose = 0;
+        options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' dBuV/m';
+            }
+        };
+        general_chartable.setXAxisAsTime(options.options);
+        this.chart = this.createChart(ctx, options);
+
+
+        options.options.scales.yAxes = [
+
+            {
+
+                scaleLabel: {
+                    display: true,
+                    labelString: 'Jelszint [dBuV]'
+                },
+
+
+            }];
+
+        console.log('creat default chart');
+
+        delete options.options.type;
+
+
+        general_chartable.setXAxisAsTime(options.options);
+
+        return general_chartable.initChart(element, options);
+
+    }
+};
+
 
 const field_strength_ek_initiable = {
     initChart(element, options) {

@@ -64,19 +64,17 @@ class MeasureServiceEsmbURH(MeasureService):
 
     @property
     def horizontal_title(self):
-        return 'Idő'
+        return 'Idő [s]'
 
     @property
     def vertical_title(self):
-        return 'Vételi szint [dBuV]'
+        return 'Jelszint [dBuV]'
 
 
     def apply_horizontal_axis(self, figurine):
         figurine.autofmt_xdate()
 
-    @property
-    def vertical_title(self):
-        return ''
+
 
     def apply_vertical_axis(self, figurine):
         pass

@@ -18,12 +18,15 @@ const visualization = {
             yAxes: [{
                 scaleLabel: {
                     display: true,
-                    //labelString: 'Idő',
                     labelString: element.verticalTitle,
                 },
             }],
             xAxes: [{
                 type: "time",
+                scaleLabel: {
+                    display: true,
+                    labelString: element.horizontalTitle,
+                },
                 ticks: {
                     autoSkip: true,
                     maxTicksLimit: 20
