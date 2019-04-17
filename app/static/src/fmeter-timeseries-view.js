@@ -121,6 +121,14 @@ class FmeterTimeseriesView extends ChartContextMixin(
                       <option value="offset_freq">Frekvencia eltérés</option>
                       <option value="bandw">Sávszélesség</option>
                     </select>
+                    
+                    <select hidden="[[!isAgilent]]"
+                            id="typeSelect"
+                            style="width:100%; font-size: 14px;"
+                            value="{{measureDataToDraw::change}}">
+                      <option value="obw_val">Elfoglalt sávszélesség</option>
+                      <option value="ch_power">Csatorna teljesítmény</option>
+                    </select>
                      <!-- FIXME: Temp solution -->
                 
                     <fmeter-datetime-picker
@@ -155,6 +163,12 @@ class FmeterTimeseriesView extends ChartContextMixin(
                     isEsmbUrh: {
                         type: Boolean,
                         computed: 'computeIsEsmbUrh()'
+                    },
+
+                    // FIXME: Temp solution
+                    isAgilent: {
+                        type: Boolean,
+                        computed: 'computeIsAgilent()'
                     },
 
                     equipmentSlug: {
@@ -218,11 +232,23 @@ class FmeterTimeseriesView extends ChartContextMixin(
                 this.set('timeseriesParams.begin', moment().format('YYYY-MM-DD 00:00:00'));
                 this.set('timeseriesParams.end', moment().add(1, "days").format('YYYY-MM-DD 00:00:00'));
                 this.set('timeseriesParams.keys', [this.get("measureDataToDraw")]);
-                let scales = {
+
+
+                /* Configure Chart */
+                this.set('options.tooltips.callbacks', {
+                    title: function (tooltipItems, data) {
+                        return `${tooltipItems[0].xLabel}`;
+                    },
+                    label: function (tooltipItem, data) {
+                        return `${tooltipItem.yLabel.toFixed(2)}`;
+                    }
+                });
+
+                this.set('options.scales', {
                     yAxes: [{
                         scaleLabel: {
                             display: true,
-                            labelString: this.get("additionalCalculationLabels." + this.get("measureDataToDraw")) + " (" + this.get("measureUnitName") + ")",
+                            // labelString: this.get("additionalCalculationLabels." + this.get("measureDataToDraw")) + " (" + this.get("measureUnitName") + ")",
                         },
                     }],
                     xAxes: [{
@@ -238,11 +264,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
                             unit: "second"
                         }
                     }]
-                };
-
-                this.set('options.scales', scales);
-
-
+                });
 
             }
 
@@ -260,12 +282,17 @@ class FmeterTimeseriesView extends ChartContextMixin(
 
             // FIXME: Temp solution
             computeIsDuodem() {
-                return this.get('equipmentSlug') === 'duodem' ;
+                return this.get('equipmentSlug') === 'duodem';
             }
 
             // FIXME: Temp solution
             computeIsEsmbUrh() {
-                return this.get('equipmentSlug') === 'esmb_urh' ;
+                return this.get('equipmentSlug') === 'esmb_urh';
+            }
+
+            // FIXME: Temp solution
+            computeIsAgilent() {
+                return this.get('equipmentSlug') === 'urh_band_measure_hp';
             }
 
             observeDatasets(datasets) {
