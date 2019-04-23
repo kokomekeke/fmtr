@@ -117,7 +117,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
                             id="typeSelect"
                             style="width:100%; font-size: 14px;"
                             value="{{measureDataToDraw::change}}">
-                      <option value="result">Eredmény</option>
+                      <option value="result">Antenna jelszint</option>
                       <option value="offset_freq">Frekvencia eltérés</option>
                       <option value="bandw">Sávszélesség</option>
                     </select>
