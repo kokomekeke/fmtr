@@ -1477,43 +1477,38 @@ class ResourceManager(Thread):
 
             return self.read_str
 
-        def query_spec(self, string_qr):
-            #only for agilent
-            try:
-                rm = visa.ResourceManager('@py')
-                # card = rm.open_resource('TCPIP::10.0.1.5::1234::SOCKET', read_termination='\n', write_termination='\n')
+        def prologix_ver_req(self):
+            rm = visa.ResourceManager('@py')
+            # card = rm.open_resource('TCPIP::10.0.1.5::1234::SOCKET', read_termination='\n', write_termination='\n')
 
-                card = rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r',
-                                        read_termination='\n')
+            card = rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r',
+                                    read_termination='\n')
 
-                print('card query' + str(card.query('++ver')))
-                print('card query' + str(card.query('++addr')))
-                print('card query' + str(card.query('++srq')))
+            print('card query' + str(card.query('++ver')))
+            print('card query' + str(card.query('++addr')))
+            print('card query' + str(card.query('++srq')))
 
-                card.write('++addr 20')
-                card.write('++auto 0')
+            card.write('++addr 20')
+            card.write('++auto 0')
 
-                '''
-                self.write_instance('SENS:SWE:POIN ' + str(self.points_num))
-    
-                    print('query instance12')
-                    self.write_instance('SENS:SWE:POIN '+str(self.points_num))
-                '''
-                card.write('SENS:SWE:POIN 3001')
-                # time.sleep(4)
-                qr_begin = time.time()
+            '''
+            self.write_instance('SENS:SWE:POIN ' + str(self.points_num))
 
-                card.write(':TRAC:DATA? TRACE1')
-                resp = card.query('++read eoi')
-                qr_end = time.time()
-                print('IDN:' + str(resp))
-                print('LEN of data' + str(len(resp.split(','))))
-                print('QRY time:' + str(qr_end - qr_begin))
-            except Exception as Ex:
-                print('occured error in spec query:'+str(Ex))
-                self.query_spec(1)
+                print('query instance12')
+                self.write_instance('SENS:SWE:POIN '+str(self.points_num))
+            '''
+            card.write('SENS:SWE:POIN 3001')
+            time.sleep(4)
+            qr_begin = time.time()
 
-            return resp
+            card.write(':TRAC:DATA? TRACE1')
+            resp = card.query('++read eoi')
+            qr_end = time.time()
+            print('IDN:' + str(resp))
+            print('LEN of data' + str(len(resp.split(','))))
+            print('QRY time:' + str(qr_end - qr_begin))
+
+
 
 
         def read(self):

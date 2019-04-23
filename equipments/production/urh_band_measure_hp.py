@@ -7,6 +7,7 @@ from equipments.production import antenna_rotator, miki_selector, adam_relay
 from equipments.equipment_base import *
 import visa
 import math
+from equipments import eth_gpib_effort_test
 
 @kernel.service_decorator('urh_band_measure_hp_eq')
 class EquipmentURHBandMeasureHP(Equipment):
@@ -74,6 +75,9 @@ class EquipmentURHBandMeasureHP(Equipment):
                                                             read_termination='\n')
         self.instance.timeout = 1000000
 
+        eth_gpib_effort_test.prologix_ver_req()
+
+        time.sleep(10)
 
         '''
         ref_osc=(self.query_instance(':CAL:FREQ:REF?'))
