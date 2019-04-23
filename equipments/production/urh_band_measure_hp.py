@@ -72,7 +72,7 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
                                                             read_termination='\n')
-        self.instance.timeout = 2000000
+        self.instance.timeout = 1000000
 
 
         '''
@@ -287,7 +287,7 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             spect_array=self.parse_trace(result)
             #print('data spect res enum:' + str(len(self.values)))
-            #print('data spect res len:'+str(len(spect_array)))
+            print('data spect res len:'+str(len(spect_array)))
             for i, v in enumerate(spect_array):
                 v = float(v)
                 if self.values[i] is None:
@@ -455,3 +455,4 @@ class EquipmentURHBandMeasureHP(Equipment):
         return dict(swe_time=swe_time, swe_mode=swe_mode, aver_coun=aver_coun, aver_cle=aver_cle, aver_stat=aver_stat, count_stat=count_stat,
                     sel_det=sel_det, ref_lev=ref_lev, att_level=att_level, att_type=att_type, vbw=vbw,
                     rbw=rbw, stop_freq=stop_freq, start_freq=start_freq, points=points, power_type=power_type)
+

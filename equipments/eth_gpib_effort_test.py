@@ -205,12 +205,15 @@ def prologix_ver_req():
         self.write_instance('SENS:SWE:POIN '+str(self.points_num))
     '''
     card.write('SENS:SWE:POIN 3001')
-    time.sleep(4)
+    #time.sleep(4)
+    qr_begin = time.time()
 
     card.write(':TRAC:DATA? TRACE1')
     resp=card.query('++read eoi')
+    qr_end = time.time()
     print('IDN:'+str(resp))
     print('LEN of data'+str(len(resp.split(','))))
+    print('QRY time:'+str(qr_end-qr_begin))
 
 
 
