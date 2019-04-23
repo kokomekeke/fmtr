@@ -21,6 +21,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         start_freq = float(parameters['start_f'])
         stop_freq = float(parameters['stop_f'])
         self.gpib_addr=gpib_addr = str(parameters['gpib_addr_f'])
+        self.center_freq=start_freq+((stop_freq-start_freq)/2)
 
         print('curr gpib addr:'+str(gpib_addr))
         mode = (parameters['tracemode_f'])
@@ -400,6 +401,7 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         self.obw_data['right_freq'] = right_freq
         self.obw_data['band'] = right_freq - left_freq
+        self.obw_data['calc_cf']=((right_freq - left_freq)/2)+self.center_freq
         self.obw_data['ch_power']=self.ch_power_dbm
 
     def parse_trace(self, trac):
