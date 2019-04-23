@@ -153,8 +153,10 @@ class EquipmentSATTandberg(Equipment):
 
                 print('dicted in tandberg:'+str((datas)))
 
-                current_lock=datas['lock_state']
-                if int(current_lock)==2:
+                current_lock = datas['lock_state']
+                datas['ber'] = self.ber_conversion(int(datas['ber']))  # transform BER
+
+                if int(current_lock) == 2:
                     yield dict(time=start_time, result=datas)
                 else:
                     result = dict(signal_level=int(0),
@@ -170,4 +172,17 @@ class EquipmentSATTandberg(Equipment):
                 if sl > 0:
                     time.sleep(sl)
 
+    @staticmethod
+    def ber_conversion(input_ber, ber_start=10**-8, ber_step=10**-9):
+        """
+        Converts the BER in the following rules
+        Bit Error Rate of input signal (units =1E-9), 0.. 4294967295
+        BER interval 1E-8 -->
 
+        :param input_ber:
+        :param ber_start: lowest BER sensitivity
+        :param ber_step:
+        :return: converted ber value
+        """
+
+        return (ber_step * int(input_ber)) + ber_start
