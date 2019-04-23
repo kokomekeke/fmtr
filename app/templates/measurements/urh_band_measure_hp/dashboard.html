@@ -116,7 +116,10 @@
     <div class="row">
         {{ form.inp_att_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
             {{ form.inp_att_f(class='form-control input-sm') }}
+            <span class="input-group-addon">dB</span>
+            </div>
         </div>
     </div>
 </div>
