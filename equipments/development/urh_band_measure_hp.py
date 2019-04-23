@@ -133,3 +133,4 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.obw_data['right_freq'] = right_freq
         self.obw_data['band'] = right_freq - left_freq
         self.obw_data['ch_power'] = self.ch_power_dbm
+        self.obw_data['calc_cf'] =0
