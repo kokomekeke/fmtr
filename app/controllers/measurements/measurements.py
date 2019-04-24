@@ -147,9 +147,16 @@ def api_timeseries(measure_id):
     )
 
     def value(d):
+        if d is None:
+            return d
+
+        if d == 'None':
+            return None
+
         if measure_entity.equipment.slug == "gps_request":
             return 1 if d == "IGEN" else 0
-        return float(d.split(' ')[0])
+        else:
+            return float(d.split(' ')[0])
 
     datasets = [dict(
             label=LabelMap.get_label('additional_calculations', d),
@@ -164,7 +171,7 @@ def api_timeseries(measure_id):
             borderColor='rgba(0, 76, 153, 0.9)',
             data=[dict(
                 x=datetime.strftime(r.created_at, '%Y-%m-%d %H:%M:%S'),
-                y=value(r.additional_calculation_map[d])
+                y=value(r.additional_calculation_map.get(d, None))
             ) for r in q]
         ) for d in dataset_name]
 

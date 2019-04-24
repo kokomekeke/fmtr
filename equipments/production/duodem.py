@@ -288,37 +288,13 @@ class EquipmentDuodem(Equipment):
                     app.kernel().service('duodem').cnt = counter
                     #print('duod.mpx_fast_avg:'+str(duod.mpx_fast_avg))
                     #print('duod.mpx_itu_avg:' + str(duod.mpx_itu_avg))
-                    if datetime.datetime.now().timestamp() - start < int(parameters['interval']):
+                    print('curr itu_calc_max' + str(itu_calc_max))
 
-                        index_calc_max.append(duod.max_index)
-                        itu_calc_max.append(duod.mpx_itu_avg)
 
-                        yield dict(
-                            time=act_time,
-                            result=duod.inputval,
-                            decoded_rds=str(duod.decoded_rds),
-                            decoded_ps=str(duod.decoded_ps),
-                            max_index=duod.max_index,
-                            pilot_index=duod.pilot_index,
-                            rds_index=duod.rds_index,
-                            mpx_fast_avg=duod.mpx_fast_avg,
-                            mpx_itu_avg=duod.mpx_itu_avg,
-                            last_max_index=duod.last_max_index,
-                            pi_bytes=str(duod.pi_bytes),
-                            start_for_chart=start,
-                            act_for_chart=act_time,
-                            esmb_level=esmb_val,
-                            esmb_freq=esmb_freq,
-                            att_stat=att_stat,
-                            real_frequency=real_frequency,
-                            calc_over=duod.calculated_overflow,
-                            offs_freq=offs_freq,
-                            itu_calc_max=None,
-                            index_calc_max=None,
-                        )
-                        counter += 1
-                    else:
-                        yield dict(
+                    index_calc_max.append(duod.max_index)
+                    itu_calc_max.append(duod.mpx_itu_avg)
+
+                    yield dict(
                             time=act_time,
                             result=duod.inputval,
                             decoded_rds=str(duod.decoded_rds),
@@ -341,6 +317,8 @@ class EquipmentDuodem(Equipment):
                             itu_calc_max=max(itu_calc_max),
                             index_calc_max=max(index_calc_max),
                         )
+                    counter += 1
+                    if datetime.datetime.now().timestamp() - start >= int(parameters['interval']):
                         break
 
                 else:
