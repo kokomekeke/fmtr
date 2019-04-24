@@ -155,6 +155,8 @@ class EquipmentSATTandberg(Equipment):
 
                 current_lock = datas['lock_state']
                 datas['ber'] = self.ber_conversion(int(datas['ber']))  # transform BER
+                datas['ebn_margin'] = self.margin_conversion(int(datas['ebn_margin']))  # transform BER
+                datas['cn_ratio'] = self.cnr_conversion(int(datas['cn_ratio']))  # transform BER
 
                 if int(current_lock) == 2:
                     yield dict(time=start_time, result=datas)
@@ -186,3 +188,15 @@ class EquipmentSATTandberg(Equipment):
         """
 
         return (ber_step * int(input_ber)) + ber_start
+
+    @staticmethod
+    def cnr_conversion(input_cnr):
+
+
+        return (input_cnr/100)
+
+    @staticmethod
+    def margin_conversion(inp_margin):
+
+
+        return (inp_margin/100)
