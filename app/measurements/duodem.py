@@ -549,17 +549,15 @@ class MeasureServiceDuodem(MeasureService):
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('last_max_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('max_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('mpx_fast_avg').set_value_from_owner().set_unit(unit='dBr').append() \
+            .physical_value('mpx_itu_avg').set_value_from_owner().set_unit(unit='dBr').append() \
+            .physical_value('calc_over').set_value_from_owner().set_unit(unit='E-6 Ratio').append() \
             .physical_value('pilot_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('rds_index').set_value_from_owner().set_unit(unit='kHz').append() \
-            .physical_value('mpx_fast_avg').set_value_from_owner().set_unit(unit='dBr').append() \
-            .physical_value('last_max_index').set_value_from_owner().set_unit(unit='kHz').append() \
-            .physical_value('mpx_itu_avg').set_value_from_owner().set_unit(unit='dBr').append() \
-            .physical_value('esmb_freq').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('esmb_lev').set_value_from_owner().set_unit(unit='dBuV').append() \
-            .physical_value('ps_bytes').set_value_from_owner().append() \
-            .physical_value('real_frequency').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('calc_over').set_value_from_owner().set_unit(unit='E-6 Ratio').append()
+            .physical_value('ps_bytes').set_value_from_owner().append()
+
         self.logger.warning('Output %s' % calculation_representation_builder)
 
         # print('represented build:'+str(calculation_representation_builder.build()))
