@@ -518,7 +518,7 @@ class MeasureServiceDuodem(MeasureService):
         mpx_itu_avg = kwargs['mpx_itu_avg']
         last_max_index = kwargs['last_max_index']
         pi_bytes = str(kwargs['pi_bytes'])
-        #esmb_lev = float(kwargs['esmb_level'])
+        esmb_lev = float(kwargs['esmb_level'])
         esmb_freq = float(kwargs['esmb_freq'])
         ps_bytes = str(kwargs['decoded_ps'])
         att_stat = str(kwargs['att_stat'])
@@ -531,9 +531,10 @@ class MeasureServiceDuodem(MeasureService):
 
         calculation = dict(
             lev=level,
-            #inputval=esmb_lev,
+            inputval=esmb_lev,
             decoded_rds=decoded_rds,
             decoded_ps=decoded_ps,
+            esmb_lev=esmb_lev,
             max_index=max_index,
             pilot_index=pilot_index,
             rds_index=rds_index,

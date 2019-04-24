@@ -8,12 +8,16 @@ from threading import *
 import time
 import visa
 import app
+import struct
 import socket
 from visa import constants as constants_visa
 from app.common import AddressPeel as peel
 # from threading import Thread
 # from threading import Lock
 # import multiprocessing
+#from equipments import eth_gpib_effort_test
+
+#eth_gpib_effort_test.prologix_ver_req()
 
 
 from app.exceptions import CommunicationError, OpenError
@@ -332,6 +336,7 @@ class ResourceManager(Thread):
             if int(board_no) == 20:
                 # TODO open the USB
                 gpib_addr_to_check = peel_proc.addr_peel()
+                '''
                 event_usb_gpib.wait()
                 event_usb_gpib.clear()
                 try:
@@ -347,6 +352,8 @@ class ResourceManager(Thread):
                     status = -1
 
                 event_usb_gpib.set()
+                '''
+                status=1
 
             if (int(board_no) <= 9 and int(board_no) >= 0):
                 # gpib_addr = peel_proc.addr_peel()
@@ -959,9 +966,9 @@ class ResourceManager(Thread):
                             self.card.close()
                             event1.set()
                             self.write(string_wr)
-
+                        '''
                         # TODO stb mask
-
+                        '''
                         i_stb=0
                         while i_stb<50:
                             self.card.write(self.addressing)
@@ -1114,7 +1121,7 @@ class ResourceManager(Thread):
 
                         self.card.timeout = self.timeout
 
-                        # self.card.timeout = 30000
+                        self.card.timeout = 30000
 
                         # todo turn off spoll
                         # print('QRY 2 begin')
@@ -1188,8 +1195,10 @@ class ResourceManager(Thread):
                         self.card = self.rm.open_resource(ResourceManager.usb_card_port, write_termination='\r',
                                                           read_termination='\n')
 
-                        self.card.timeout = self.timeout
 
+                        self.card.timeout =100000# self.timeout
+
+                        self.write_with_check(self.addressing)
                         self.write_with_check('++mode 1')
                         self.write_with_check('++eot_enable 1')
                         self.write_with_check('++eot_char 10')
@@ -1197,7 +1206,9 @@ class ResourceManager(Thread):
                         self.write_with_check('++eos 3')
                         self.write_with_check('++eoi 1')
 
-                        self.write_with_check('++read_tmo_ms 3000')
+                        #self.write_with_check('++read_tmo_ms 3000')
+
+
 
                         # self.card.write('++addr 8')
                         # self.card.write('++read 10')
@@ -1205,25 +1216,33 @@ class ResourceManager(Thread):
                         # TODO not need addr when you open the resource
 
                         # print('open res gpib 11 addr:'+str(self.addressing))
-                        self.write_with_check(self.addressing)
-                        time.sleep(1)
 
-                        self.write_with_check('++auto 0')
-                        self.write_with_check(string_qr)
-                        time.sleep(1)
+                        #time.sleep(1)
+                        print('query in usb gpib:'+str(string_qr))
+
+                        self.card.write('++auto 0')
+                        qr_begin=time.time()
+                        self.card.write(str(string_qr))
+                        #time.sleep(1)
                         #print('before read try to decode pck')
-                        self.write_with_check('++read eoi')
-                        self.read_str = self.card.read()
+                        #self.write_with_check('++auto 1')
+                        #self.read_str = self.card.read()
+                        #time.sleep(10)
+                        (self.card.write('++read eoi'))
+                        self.read_str = str(self.card.read())
+                        qr_end=time.time()
 
+                        print('QRY time:'+str(qr_end-qr_begin))
                         #print('after read try to decode pck:'+str(self.read_str[0]))
 
-                        #print('DATA from instr:'+str(self.read_str))
+                        print('DATA from instr:'+str(self.read_str))
 
                         time.sleep(0.5)
                     except Exception as ex_qr:
 
-
+                        print('get into ex in usb gpib:' + str(ex_qr))
                         if self.eth_gpib_usb_cntr>int(1):
+
 
                             try:
                                 self.card.close()
@@ -1232,11 +1251,13 @@ class ResourceManager(Thread):
                             event_usb_gpib.set()
                             raise CommunicationError
                         else:
+
                             time.sleep(15)
 
                             self.eth_gpib_usb_cntr = +1
 
                             event_usb_gpib.set()
+                            time.sleep(1)
                             self.query(string_qr)
 
                     event_usb_gpib.set()
@@ -1462,6 +1483,61 @@ class ResourceManager(Thread):
 
             return self.read_str
 
+        def agilent_binary(self):
+
+            peel_proc = peel(ResourceManager.usb_card_port)
+
+            card_addr = peel_proc.serial_addr_peel()
+            card = serial.Serial(card_addr)
+
+            card.timeout = 100000
+
+            wr_termination = '\n'
+
+            # print('card query' + str(card.query('++ver')))
+            # print('card query' + str(card.query('++addr')))
+            # print('card query' + str(card.query('++srq')))
+
+            card.write(bytes(('++addr 20' + wr_termination).encode()))
+            card.write(bytes(('++auto 0' + wr_termination).encode()))
+            card.write(bytes(('++read_tmo_ms 3000' + wr_termination).encode()))
+            card.write(bytes(('FORM:DATA REAL,32' + wr_termination).encode()))  # only for trace request
+
+            print('QRY start')
+            qr_begin = time.time()
+
+            card.write(bytes((':TRAC:DATA? TRACE1' + wr_termination).encode()))
+            card.write(bytes(('++read eoi' + wr_termination).encode()))
+
+            # resp = bytearray(card.readline())
+
+            # default variables
+            header_hash = card.read(1)
+            header_digit = card.read(1)
+            print('HEADER bytes:' + str(int(header_digit)))
+            data_bytes = card.read(int(header_digit))
+            print('DATA bytes:' + str(data_bytes))
+            resp = bytearray(card.read(int(data_bytes)))
+
+            ascii_resp = []
+
+            i = 0
+            # for i in range(start_i, len(resp)-2, 4):
+            while i < len(resp) - 1:
+                # rint('CURR start_i:'+str(i))
+                ascii_resp.append(str((struct.unpack('>f', bytes(resp[i:i + 4]))[0])))
+                i += 4
+
+            qr_end = time.time()
+
+            # TODO convert the spectrum into ASCII
+
+            result = str(','.join(ascii_resp))
+
+            return result
+
+
+
         def read(self):
 
             if self.board_type == 'gpib':
@@ -1626,6 +1702,8 @@ class ResourceManager(Thread):
             # self.tcp_lock.release()
 
             return self.read_str
+
+
 
         def wait_for_srq(self):
             # TODO this function observe the SRQ of the didecated instrument, and waiting till an event
@@ -2408,3 +2486,6 @@ class ResourceManager(Thread):
                 self.i_check+=1
 
             return status
+
+
+#ResourceManager.open_resource.query_spec(1,1)

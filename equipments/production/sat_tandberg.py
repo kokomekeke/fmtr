@@ -123,7 +123,7 @@ class EquipmentSATTandberg(Equipment):
                                ObjectType(ObjectIdentity(f)))
                     #print(g)
                     meas_result = (next(g))
-                    #print('current full:'+str(meas_result))
+                    print('current full:'+str(meas_result))
 
                     value = str(meas_result[3])
                     value_sp = value.split('payload')
@@ -151,7 +151,7 @@ class EquipmentSATTandberg(Equipment):
                     datas[oid[f]]=float(forwarded_data)
 
 
-                print('dicted in tandberg:'+str((datas)))
+                #print('dicted in tandberg:'+str((datas)))
 
                 current_lock = datas['lock_state']
                 datas['ber'] = self.ber_conversion(int(datas['ber']))  # transform BER
