@@ -423,7 +423,7 @@ labels = {
         'ps_bytes':'Műsorazonosító',
         'esmb_freq':'Offszet frekvencia',
         'lev':'Duodem szint',
-        'esmb_lev:':'Bemeneti esmb jelszint',
+        'esmb_lev:': 'Bemeneti esmb jelszint',
         'mpx_itu_avg':'Modulációs teljesítmény',
         'mpx_fast_avg':'Pillanatnyi MPX teljesítmény',
         'real_frequency':'ESMB vételi frekvencia',
@@ -441,7 +441,11 @@ labels = {
         'right_freq': 'OBW felső határ',
         'ch_power': 'Csatorna teljesítmény',
         'calc_cf': 'OBW számított középfrekvencia',
-        'obw_val': 'Csatorna sávszélesség'
+        'obw_val': 'Csatorna sávszélesség',
+
+        'result': 'Eredmény',
+        'offset_freq': 'Frekvencia eltérés'
+
 
 
     },

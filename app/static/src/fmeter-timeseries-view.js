@@ -127,6 +127,8 @@ class FmeterTimeseriesView extends ChartContextMixin(
                             style="width:100%; font-size: 14px;"
                             value="{{measureDataToDraw::change}}">
                       <option value="obw_val">Elfoglalt sávszélesség</option>
+                      <option value="left_freq">OBW alsó határ</option>
+                      <option value="right_freq">OBW felső határ</option>
                       <option value="ch_power">Csatorna teljesítmény</option>
                     </select>
                      <!-- FIXME: Temp solution -->
