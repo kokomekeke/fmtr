@@ -46,7 +46,9 @@ class EquipmentDuodem(Equipment):
                 att_stat=str(random.random()),
                 real_frequency=str(random.random()),
                 calc_over=str(random.random()),
-                offs_freq=str(random.random())
+                offs_freq=str(random.random()),
+                itu_calc_max = 0,
+                index_calc_max = 0
             )
             counter += 1
 
