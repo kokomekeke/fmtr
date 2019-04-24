@@ -397,7 +397,8 @@ class MeasureServiceDuodem(MeasureService):
 
         esmb_lev = float(kwargs['esmb_level'])
         offs_freq = float(kwargs['offs_freq'])
-
+        itu_calc_max= (kwargs['itu_calc_max'])
+        index_calc_max = (kwargs['index_calc_max'])
 
 
         chart = dict(
@@ -480,8 +481,11 @@ class MeasureServiceDuodem(MeasureService):
         #file_object.write('CURR index:'+str(data)+';check sum:'+str(check_sum)+'\n')
         #file_object.write(str(time.time())+str(index_values)+'\n')
         #file_object.close()
+        print('CURR mpx_itu_category:'+str(index_calc_max))
 
         return dict(
+            index_calc_max=index_calc_max,
+            itu_calc_max=itu_calc_max,
             chart=chart,
             chart_fast_avg=chart_fast_avg,
             chart_itu_avg=chart_itu_avg,
