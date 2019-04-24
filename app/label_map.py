@@ -588,7 +588,6 @@ class LabelMap:
         label_value_map = OrderedDict()
         if key_values is not None:
             for key, value in key_values.items():
-                print(key_values)
                 label_value_map[key] = {
                     'slug': key,
                     'label': LabelMap.get_label(type, key),
