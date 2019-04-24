@@ -13,8 +13,7 @@ class EquipmentMikiSELECTOR(Equipment):
 
     def config(self, parameters):
         print('CURR MIKI reserv:'+str(event_miki))
-
-        event_miki.wait(400)
+        event_miki.wait()
         event_miki.clear()
         print('GET into miki set:'+str(event_miki))
         #lock_miki.acquire() #TODO release at the end of the measure
@@ -52,15 +51,15 @@ class EquipmentMikiSELECTOR(Equipment):
 
         #time.sleep(2)
         self.write_instance('000')
-        time.sleep(0.3)
+        time.sleep(0.5)
         #self.write_instance(0x0d)
         #time.sleep(2)
         self.write_instance('200')
-        time.sleep(0.3)
+        time.sleep(0.5)
         #self.write_instance(0x0d)
         #time.sleep(2)
         self.write_instance('400')
-        time.sleep(0.3)
+        time.sleep(0.5)
         #self.write_instance(0x0d)
         #time.sleep(2)
         #self.write_instance('303\n')
@@ -109,6 +108,7 @@ class EquipmentMikiSELECTOR(Equipment):
 
 
     def release_miki(self):
+        #TODO when an error occured release the miki
         #lock_miki.release()
         #print('CURR miki released:'+str(event_miki))
         event_miki.set()
