@@ -106,6 +106,8 @@ class FmeterTimeseriesView extends ChartContextMixin(
                             style="width:100%; font-size: 14px;"
                             value="{{measureDataToDraw::change}}">
                       <option value="max_index">MAX index</option>
+                      <option value="itu_calc_max">ITU átlag maximum</option>
+                      <option value="index_calc_max">Csúcslöket maximum</option>
                       <option value="pilot_index">PILOT index</option>
                       <option value="rds_index">RDS index</option>
                       <option value="last_max_index">Löket csúcsérték</option>
