@@ -956,7 +956,7 @@ class ResourceManager(Thread):
                         # self.card.write('++auto 0')
 
                         wr_status = self.write_with_check(string_wr)
-
+                        '''
                         if (wr_status[1] != constants_visa.StatusCode.success and self.eth_gpib2_cntr < 3):
                             print('get into circulating')
                             time.sleep(15)
@@ -966,7 +966,7 @@ class ResourceManager(Thread):
                             self.card.close()
                             event1.set()
                             self.write(string_wr)
-
+                        '''
                         # TODO stb mask
                         '''
                         i_stb=0
