@@ -207,11 +207,11 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
 
         calculation = dict(
             sweep_time=kwargs['sweep_time'],
-            left_freq=round(kwargs['obw_data']['left_freq'], 0),
-            right_freq=round(kwargs['obw_data']['right_freq'], 0),
-            calc_cf=round(kwargs['obw_data']['calc_cf'], 0),
-            obw_val=round(kwargs['obw_data']['band'], 0),
-            ch_power=round(kwargs['obw_data']['ch_power'], 0),
+            left_freq=round(kwargs['obw_data']['left_freq'], 6),
+            right_freq=round(kwargs['obw_data']['right_freq'], 6),
+            calc_cf=round(kwargs['obw_data']['calc_cf'], 6),
+            obw_val=round(kwargs['obw_data']['band'], 6),
+            ch_power=round(kwargs['obw_data']['ch_power'], 6),
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation)\
