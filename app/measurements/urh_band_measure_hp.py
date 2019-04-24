@@ -13,6 +13,8 @@ from app.models import Equipment as Equipment_db
 class MeasureURHBandMeasureServiceHP(MeasureService):
     name = 'urh_band_measure_hp'
 
+    ADDITIONAL_CALCULATION_PRECISION = 0
+
     equipment_param_keys = [
         'start_f',
         'stop_f',
@@ -160,9 +162,9 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         print('current antenna:' + str(current_adam_ant_addr))
 
         chart_data = []
-        obw_data=[]
+        obw_data = []
 
-        #TODO shift the frequency scale
+        # TODO shift the frequency scale
         index = 0
         if data_len < self.data_target_len * 2:
             for v in data:
@@ -199,8 +201,6 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
                         y=self.min_limit
                     ))
                 index += 1
-
-
         return dict(chart=chart_data, chart_obw=obw_data)
 
     def get_additional_calculation(self, **kwargs):
@@ -218,8 +218,8 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
             .physical_value('sweep_time').set_value_from_owner().set_unit(unit='s').append() \
             .physical_value('left_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('right_freq').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('obw_val').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('calc_cf').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('obw_val').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('ch_power').set_value_from_owner().set_unit(unit='dBm').append()
 
         return calculation_representation_builder.build()
