@@ -434,7 +434,15 @@ labels = {
         'attenuator': 'Csillapító',
 
         # GPS
-        'locked': 'LOCK'
+        'locked': 'LOCK',
+
+        # URH HP
+        'left_freq': 'OBW alsó határ',
+        'right_freq': 'OBW felső határ',
+        'ch_power': 'Csatorna teljesítmény',
+        'calc_cf': 'OBW számított középfrekvencia',
+        'obw_val': 'Csatorna sávszélesség'
+
 
     },
     'variables': {
@@ -576,6 +584,7 @@ class LabelMap:
         label_value_map = OrderedDict()
         if key_values is not None:
             for key, value in key_values.items():
+                print(key_values)
                 label_value_map[key] = {
                     'slug': key,
                     'label': LabelMap.get_label(type, key),
