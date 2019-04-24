@@ -8,6 +8,7 @@ from equipments.equipment_base import *
 import visa
 import math
 from equipments import eth_gpib_effort_test
+import multiprocessing
 
 @kernel.service_decorator('urh_band_measure_hp_eq')
 class EquipmentURHBandMeasureHP(Equipment):
@@ -75,9 +76,13 @@ class EquipmentURHBandMeasureHP(Equipment):
                                                             read_termination='\n')
         self.instance.timeout = 1000000
 
-        eth_gpib_effort_test.prologix_ver_req()
+        #TODO try multiproc
+        self.process = multiprocessing.Process(target=eth_gpib_effort_test.prologix_ver_req())
+        # self.fh = self._open_file(self.working_directory, self.output_filename, mode=self.mode)
+        self.process.start()
 
-        time.sleep(10)
+
+        time.sleep(50)
 
         '''
         ref_osc=(self.query_instance(':CAL:FREQ:REF?'))

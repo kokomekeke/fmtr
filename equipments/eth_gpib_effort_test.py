@@ -190,7 +190,7 @@ def prologix_ver_req():
     card = rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r',
                             read_termination='\n')
 
-    card.timeout=1000000
+    card.timeout=100000
 
     print('card query' + str(card.query('++ver')))
     print('card query' + str(card.query('++addr')))
@@ -208,10 +208,11 @@ def prologix_ver_req():
     '''
     card.write('SENS:SWE:POIN 3001')
     time.sleep(4)
+    print('QRY start')
     qr_begin = time.time()
 
     card.write(':TRAC:DATA? TRACE1')
-    resp=card.query('++read eoi')
+    resp=card.query('++read 10')
     qr_end = time.time()
     print('IDN:'+str(resp))
     print('LEN of data'+str(len(resp.split(','))))
@@ -225,4 +226,4 @@ def prologix_ver_req():
 #effort_test_agilent(20)
 #effort_test_fft()
 #effort_test_agilent(20)
-prologix_ver_req()
+#prologix_ver_req()
