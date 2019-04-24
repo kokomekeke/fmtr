@@ -122,8 +122,8 @@ class MeasureServiceSATTandberg(MeasureService):
         data = kwargs['result']
         print('tandberg data:'+str(data))
         data_level = int(data['signal_level'])
-        data_cn = int(data['cn_ratio']) / 100
-        data_margin = int(data['ebn_margin']) / 100
+        data_cn = int(data['cn_ratio'])
+        data_margin = int(data['ebn_margin'])
         ber = float(data['ber'])
         print('curr ber:'+str(ber))
 

@@ -489,6 +489,7 @@ class ResourceManager(Thread):
         # read_str=None
         eth_gpib1_cntr = 0
         eth_gpib2_cntr = 0
+        agilent_cntr=0
 
         eth_gpib_usb_cntr = 0
 
@@ -1484,7 +1485,10 @@ class ResourceManager(Thread):
             return self.read_str
 
         def agilent_binary(self):
+            #TODO lock the adapter
 
+            event_usb_gpib.wait()
+            event_usb_gpib.clear()
             peel_proc = peel(ResourceManager.usb_card_port)
 
             card_addr = peel_proc.serial_addr_peel()
@@ -1494,45 +1498,75 @@ class ResourceManager(Thread):
 
             wr_termination = '\n'
 
-            # print('card query' + str(card.query('++ver')))
-            # print('card query' + str(card.query('++addr')))
-            # print('card query' + str(card.query('++srq')))
+            try:
 
-            card.write(bytes(('++addr 20' + wr_termination).encode()))
-            card.write(bytes(('++auto 0' + wr_termination).encode()))
-            card.write(bytes(('++read_tmo_ms 3000' + wr_termination).encode()))
-            card.write(bytes(('FORM:DATA REAL,32' + wr_termination).encode()))  # only for trace request
+                # print('card query' + str(card.query('++ver')))
+                # print('card query' + str(card.query('++addr')))
+                # print('card query' + str(card.query('++srq')))
 
-            print('QRY start')
-            qr_begin = time.time()
+                card.write(bytes(('++addr 20' + wr_termination).encode()))
+                card.write(bytes(('++auto 0' + wr_termination).encode()))
+                card.write(bytes(('++read_tmo_ms 3000' + wr_termination).encode()))
+                card.write(bytes(('FORM:DATA REAL,32' + wr_termination).encode()))  # only for trace request
 
-            card.write(bytes((':TRAC:DATA? TRACE1' + wr_termination).encode()))
-            card.write(bytes(('++read eoi' + wr_termination).encode()))
+                print('QRY start')
+                qr_begin = time.time()
 
-            # resp = bytearray(card.readline())
+                card.write(bytes((':TRAC:DATA? TRACE1' + wr_termination).encode()))
+                card.write(bytes(('++read eoi' + wr_termination).encode()))
 
-            # default variables
-            header_hash = card.read(1)
-            header_digit = card.read(1)
-            print('HEADER bytes:' + str(int(header_digit)))
-            data_bytes = card.read(int(header_digit))
-            print('DATA bytes:' + str(data_bytes))
-            resp = bytearray(card.read(int(data_bytes)))
+                # resp = bytearray(card.readline())
 
-            ascii_resp = []
+                # default variables
+                header_hash = card.read(1)
+                header_digit = card.read(1)
+                print('HEADER bytes:' + str(int(header_digit)))
+                data_bytes = card.read(int(header_digit))
+                print('DATA bytes:' + str(data_bytes))
+                resp = bytearray(card.read(int(data_bytes)))
 
-            i = 0
-            # for i in range(start_i, len(resp)-2, 4):
-            while i < len(resp) - 1:
-                # rint('CURR start_i:'+str(i))
-                ascii_resp.append(str((struct.unpack('>f', bytes(resp[i:i + 4]))[0])))
-                i += 4
+                ascii_resp = []
 
-            qr_end = time.time()
+                i = 0
+                # for i in range(start_i, len(resp)-2, 4):
+                while i < len(resp) - 1:
+                    # rint('CURR start_i:'+str(i))
+                    ascii_resp.append(str((struct.unpack('>f', bytes(resp[i:i + 4]))[0])))
+                    i += 4
 
-            # TODO convert the spectrum into ASCII
+                qr_end = time.time()
 
-            result = str(','.join(ascii_resp))
+                # TODO convert the spectrum into ASCII
+
+                result = str(','.join(ascii_resp))
+
+                event_usb_gpib.set()
+
+            except Exception as ex:
+                app.kernel().app.logger.warning('OCC error ETH GPIB HP true query:' + str(ex))
+                # lock2.release()
+
+                if self.agilent_cntr > int(3):
+                    try:
+                        card.close()
+                    except:
+                        app.kernel().app.logger.warning('Agilent no card')
+                        event_usb_gpib.set()
+
+                    raise CommunicationError
+                else:
+                    time.sleep(15)
+                    self.agilent_cntr = +1
+                    event_usb_gpib.set()
+                    self.agilent_binary()
+
+                # print('finish 2 board query:'+str(self.read_str))
+            try:
+                card.close()
+            except:
+                app.kernel().app.logger.warning('Agilent no card card:')
+                event_usb_gpib.set()
+                raise CommunicationError
 
             return result
 
