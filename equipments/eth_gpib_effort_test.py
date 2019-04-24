@@ -2,6 +2,9 @@
 #import eth_gpib
 import visa
 import time
+import serial
+import struct
+
 
 
 def effort_test_hp(addr):
@@ -187,22 +190,124 @@ def prologix_ver_req():
     rm = visa.ResourceManager('@py')
     # card = rm.open_resource('TCPIP::10.0.1.5::1234::SOCKET', read_termination='\n', write_termination='\n')
 
-    card = rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r',
-                            read_termination='\n')
+    #card = rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r',read_termination='\n')
 
-    print('card query' + str(card.query('++ver')))
-    print('card query' + str(card.query('++addr')))
-    print('card query' + str(card.query('++srq')))
+    card = serial.Serial(str('/dev/ttyUSB0'))
+
+    card.timeout=10000
+
+    wr_termination='\n\r'
+
+    #print('card query' + str(card.query('++ver')))
+    #print('card query' + str(card.query('++addr')))
+    #print('card query' + str(card.query('++srq')))
 
 
-    card.write('++addr 20')
-    card.write('++auto 0')
-    card.write('*IDN?')
-    print('IDN:'+str(card.query('++read eoi')))
-    #time.sleep(1)
-    #read_str = str(card.read())
+    card.write(bytes(('++addr 20'+wr_termination).encode()))
+    card.write(bytes(('++auto 1'+wr_termination).encode()))
+    card.write(bytes(('++read_tmo_ms 3000'+wr_termination).encode()))
+    card.write(bytes(('FORM:DATA INT,32'+wr_termination).encode()))  # only for trace request
 
-    #print('resp:' + str(read_str))
+    '''
+    self.write_instance('SENS:SWE:POIN ' + str(self.points_num))
+
+        print('query instance12')
+        self.write_instance('SENS:SWE:POIN '+str(self.points_num))
+    '''
+    card.write(bytes(('SENS:SWE:POIN 701'+wr_termination).encode()))
+    time.sleep(10)
+    print('QRY start')
+    qr_begin = time.time()
+
+    card.write(bytes((':TRAC:DATA? TRACE1'+wr_termination).encode()))
+    resp=card.write(bytes(('++read 10'+wr_termination).encode()))
+    resp=(card.readline()).hex()
+    qr_end = time.time()
+    print('IDN:'+str(resp))
+    print('LEN of data'+str(len(resp.split(','))))
+    print('QRY time:'+str(qr_end-qr_begin))
+
+
+def req_binary():
+    # TODO used only for binary spectrum request
+    rm = visa.ResourceManager('@py')
+
+    card = serial.Serial(str('/dev/ttyUSB0'))
+
+    card.timeout = 100000
+
+    wr_termination = '\n'
+
+    # print('card query' + str(card.query('++ver')))
+    # print('card query' + str(card.query('++addr')))
+    # print('card query' + str(card.query('++srq')))
+
+    card.write(bytes(('++addr 20' + wr_termination).encode()))
+    card.write(bytes(('++auto 0' + wr_termination).encode()))
+    card.write(bytes(('++read_tmo_ms 3000' + wr_termination).encode()))
+    card.write(bytes(('FORM:DATA REAL,32' + wr_termination).encode()))  # only for trace request
+
+    '''
+    self.write_instance('SENS:SWE:POIN ' + str(self.points_num))
+
+        print('query instance12')
+        self.write_instance('SENS:SWE:POIN '+str(self.points_num))
+    '''
+    card.write(bytes(('SENS:SWE:POIN 1001' + wr_termination).encode()))
+    time.sleep(10)
+    print('QRY start')
+    qr_begin = time.time()
+
+    card.write(bytes((':TRAC:DATA? TRACE1' + wr_termination).encode()))
+    card.write(bytes(('++read eoi' + wr_termination).encode()))
+
+    #resp = bytearray(card.readline())
+
+    #default variables
+    header_hash = card.read(1)
+    header_digit=card.read(1)
+    print('HEADER bytes:' + str(int(header_digit)))
+    data_bytes=card.read(int(header_digit))
+    print('DATA bytes:'+str(data_bytes))
+    resp = bytearray(card.read(int(data_bytes)))
+
+    print('CURR resp in hexa:' + str(resp))
+    print('CURR resp in hexa len:' + str(len(resp)))
+    print('CURR resp in hexa :' + str(len(resp.hex())))
+    resp_chunked=[]
+
+    #TODO del the header and LF
+
+    # order "resp" into array contain 4 bytes
+    ascii_resp = []
+
+    # CURR raw inputval:b'B\x86\x14\x7f'nformat
+    # convert hex-->int 32
+
+    i=0
+    #for i in range(start_i, len(resp)-2, 4):
+    while i<len(resp)-1:
+        #rint('CURR start_i:'+str(i))
+        ascii_resp.append(struct.unpack('>f', bytes(resp[i:i+4]))[0])
+        i+=4
+
+    qr_end = time.time()
+    print('ASCII resp:' + str(ascii_resp))
+
+    print('ASCII resp len:' + str(len(ascii_resp)))
+    print('IDN:' + str(resp))
+
+    print('QRY time:' + str(qr_end - qr_begin))
+    print('min:'+str(min(ascii_resp)))
+    print('max:' + str(max(ascii_resp)))
+
+
+
+    # TODO convert the spectrum into ASCII
+
+    return ascii_resp
+
+
 
 
 #while(1):
@@ -210,4 +315,5 @@ def prologix_ver_req():
 #effort_test_agilent(20)
 #effort_test_fft()
 #effort_test_agilent(20)
-prologix_ver_req()
+#prologix_ver_req()
+#req_binary()

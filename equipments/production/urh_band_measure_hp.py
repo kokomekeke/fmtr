@@ -7,6 +7,10 @@ from equipments.production import antenna_rotator, miki_selector, adam_relay
 from equipments.equipment_base import *
 import visa
 import math
+from equipments import eth_gpib_effort_test
+import multiprocessing
+import serial
+import struct
 
 @kernel.service_decorator('urh_band_measure_hp_eq')
 class EquipmentURHBandMeasureHP(Equipment):
@@ -73,7 +77,12 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
                                                             read_termination='\n')
-        self.instance.timeout = 2000000
+        self.instance.timeout = 1000000
+
+
+        #self.process = multiprocessing.Process(target=eth_gpib_effort_test.prologix_ver_req())
+
+        #self.process.start()
 
 
         '''
@@ -272,11 +281,8 @@ class EquipmentURHBandMeasureHP(Equipment):
 
 
             try:
-                #TODO get back the trace in binary
+                result=self.instance.agilent_binary()
 
-
-
-                result = self.instance.query(":TRAC:DATA? TRACE1")  # query the trace
             except visa.VisaIOError:
                 self.logger.warning('occured a tmo in hp urh req data')
 
@@ -288,7 +294,7 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             spect_array=self.parse_trace(result)
             #print('data spect res enum:' + str(len(self.values)))
-            #print('data spect res len:'+str(len(spect_array)))
+            print('data spect res len:'+str(len(spect_array)))
             for i, v in enumerate(spect_array):
                 v = float(v)
                 if self.values[i] is None:
@@ -457,3 +463,4 @@ class EquipmentURHBandMeasureHP(Equipment):
         return dict(swe_time=swe_time, swe_mode=swe_mode, aver_coun=aver_coun, aver_cle=aver_cle, aver_stat=aver_stat, count_stat=count_stat,
                     sel_det=sel_det, ref_lev=ref_lev, att_level=att_level, att_type=att_type, vbw=vbw,
                     rbw=rbw, stop_freq=stop_freq, start_freq=start_freq, points=points, power_type=power_type)
+

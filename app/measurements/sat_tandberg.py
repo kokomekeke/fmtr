@@ -125,6 +125,7 @@ class MeasureServiceSATTandberg(MeasureService):
         data_cn = int(data['cn_ratio']) / 100
         data_margin = int(data['ebn_margin']) / 100
         ber = float(data['ber'])
+        print('curr ber:'+str(ber))
 
         data_limit_min = self.min_limit
         data_limit_max = self.max_limit
