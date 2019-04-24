@@ -1550,7 +1550,7 @@ class ResourceManager(Thread):
                     try:
                         card.close()
                     except:
-                        app.kernel().app.logger.warning('ETH GPIB HP Not available xisted card:')
+                        app.kernel().app.logger.warning('Agilent no card')
                         event_usb_gpib.set()
 
                     raise CommunicationError
@@ -1564,8 +1564,9 @@ class ResourceManager(Thread):
             try:
                 card.close()
             except:
-                app.kernel().app.logger.warning('ETH GPIB HP Not available xisted card:')
+                app.kernel().app.logger.warning('Agilent no card card:')
                 event_usb_gpib.set()
+                raise CommunicationError
 
             return result
 
