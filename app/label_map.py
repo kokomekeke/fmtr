@@ -428,6 +428,8 @@ labels = {
         'mpx_fast_avg':'Pillanatnyi MPX teljesítmény',
         'real_frequency':'ESMB vételi frekvencia',
         'calc_over':'Túllépés arány',
+        'index_calc_max': 'Maximális löket',
+        'itu_calc_max': 'Maximális ITU átlag',
 
 
         # HP 8591

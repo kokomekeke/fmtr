@@ -528,6 +528,8 @@ class MeasureServiceDuodem(MeasureService):
         att_stat = str(kwargs['att_stat'])
         real_frequency = float(kwargs['real_frequency'])
         calc_over = float(kwargs['calc_over'])
+        itu_calc_max = kwargs['itu_calc_max']
+        index_calc_max = kwargs['index_calc_max']
 
         level=float(level)+float(att_stat)
         #print('//PI bytes:'+str(pi_bytes))
@@ -548,12 +550,15 @@ class MeasureServiceDuodem(MeasureService):
             mpx_itu_avg=mpx_itu_avg,
             esmb_freq=esmb_freq,
             real_frequency=real_frequency,
-            calc_over=calc_over
-
+            calc_over=calc_over,
+            index_calc_max=index_calc_max,
+            itu_calc_max=itu_calc_max,
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('last_max_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('index_calc_max').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('itu_calc_max').set_value_from_owner().set_unit(unit='dBr').append() \
             .physical_value('max_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('mpx_fast_avg').set_value_from_owner().set_unit(unit='dBr').append() \
             .physical_value('mpx_itu_avg').set_value_from_owner().set_unit(unit='dBr').append() \
@@ -608,7 +613,7 @@ class MeasureServiceDuodem(MeasureService):
     def map_live_data(self, **kwargs):
         values = [float(d['y']) for d in self.session.data['chart']]
         #TODO the limit accounts here, let consider only the "y" value
-        print('MIN val:'+str(max(values)))
+        #print('MIN val:'+str(max(values)))
 
         return dict(
             **kwargs,

@@ -73,12 +73,15 @@ class PhysicalValueBuilder(object):
 
     def build(self):
         """
-        eredmeny kijelzohoz megepti az erteket, ha szam, kerekit, rak hozzá mertekegyseget, ha string akkor
-        csak tovabb passzolja
+        Builds the result display
+            if value is str or none then just pass the values
+        :return: the builded PhysicalValue
         """
-
-        return self.key, (('%.' + str(self.precision) + 'f %s') % (
-            self.value, self.unit if self.unit is not None else '')) if not isinstance(self.value, str) else self.value
+        if self.value is None or isinstance(self.value, str):
+            return self.key, self.value
+        else:
+            return self.key, (('%.' + str(self.precision) + 'f %s') % (self.value,
+                                                                       self.unit if self.unit is not None else ''))
 
     def append(self):
         self.owner_builder.items.append(self.build())
