@@ -561,6 +561,8 @@ class EquipmentDuodem(Equipment):
 
             # amplifier=np.float32((amplifier))
 
+            print('CURR raw inputval:'+str(inputval))
+
             inputval = struct.unpack('>f', inputval)  # decode the ieee 754 32 bit floating number
             amplifier = struct.unpack('>f', amplifier)  # decode the ieee 754 32 bit floating number
             last_max_index = struct.unpack('>f', last_max_index)  # decode the ieee 754 32 bit floating number

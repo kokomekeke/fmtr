@@ -8,12 +8,16 @@ from threading import *
 import time
 import visa
 import app
+import struct
 import socket
 from visa import constants as constants_visa
 from app.common import AddressPeel as peel
 # from threading import Thread
 # from threading import Lock
 # import multiprocessing
+#from equipments import eth_gpib_effort_test
+
+#eth_gpib_effort_test.prologix_ver_req()
 
 
 from app.exceptions import CommunicationError, OpenError
@@ -1117,7 +1121,7 @@ class ResourceManager(Thread):
 
                         self.card.timeout = self.timeout
 
-                        # self.card.timeout = 30000
+                        self.card.timeout = 30000
 
                         # todo turn off spoll
                         # print('QRY 2 begin')
@@ -1224,7 +1228,8 @@ class ResourceManager(Thread):
                         #self.write_with_check('++auto 1')
                         #self.read_str = self.card.read()
                         #time.sleep(10)
-                        self.read_str=str(self.card.query('++read eoi'))
+                        (self.card.write('++read eoi'))
+                        self.read_str = str(self.card.read())
                         qr_end=time.time()
 
                         print('QRY time:'+str(qr_end-qr_begin))
@@ -1477,37 +1482,58 @@ class ResourceManager(Thread):
 
             return self.read_str
 
-        def prologix_ver_req(self):
-            rm = visa.ResourceManager('@py')
-            # card = rm.open_resource('TCPIP::10.0.1.5::1234::SOCKET', read_termination='\n', write_termination='\n')
+        def agilent_binary(self):
 
-            card = rm.open_resource('ASRL/dev/ttyUSB0::INSTR', write_termination='\r',
-                                    read_termination='\n')
+            peel_proc = peel(ResourceManager.usb_card_port)
 
-            print('card query' + str(card.query('++ver')))
-            print('card query' + str(card.query('++addr')))
-            print('card query' + str(card.query('++srq')))
+            card_addr = peel_proc.serial_addr_peel()
+            card = serial.Serial(card_addr)
 
-            card.write('++addr 20')
-            card.write('++auto 0')
+            card.timeout = 100000
 
-            '''
-            self.write_instance('SENS:SWE:POIN ' + str(self.points_num))
+            wr_termination = '\n'
 
-                print('query instance12')
-                self.write_instance('SENS:SWE:POIN '+str(self.points_num))
-            '''
-            card.write('SENS:SWE:POIN 3001')
-            time.sleep(4)
+            # print('card query' + str(card.query('++ver')))
+            # print('card query' + str(card.query('++addr')))
+            # print('card query' + str(card.query('++srq')))
+
+            card.write(bytes(('++addr 20' + wr_termination).encode()))
+            card.write(bytes(('++auto 0' + wr_termination).encode()))
+            card.write(bytes(('++read_tmo_ms 3000' + wr_termination).encode()))
+            card.write(bytes(('FORM:DATA REAL,32' + wr_termination).encode()))  # only for trace request
+
+            print('QRY start')
             qr_begin = time.time()
 
-            card.write(':TRAC:DATA? TRACE1')
-            resp = card.query('++read eoi')
-            qr_end = time.time()
-            print('IDN:' + str(resp))
-            print('LEN of data' + str(len(resp.split(','))))
-            print('QRY time:' + str(qr_end - qr_begin))
+            card.write(bytes((':TRAC:DATA? TRACE1' + wr_termination).encode()))
+            card.write(bytes(('++read eoi' + wr_termination).encode()))
 
+            # resp = bytearray(card.readline())
+
+            # default variables
+            header_hash = card.read(1)
+            header_digit = card.read(1)
+            print('HEADER bytes:' + str(int(header_digit)))
+            data_bytes = card.read(int(header_digit))
+            print('DATA bytes:' + str(data_bytes))
+            resp = bytearray(card.read(int(data_bytes)))
+
+            ascii_resp = []
+
+            i = 0
+            # for i in range(start_i, len(resp)-2, 4):
+            while i < len(resp) - 1:
+                # rint('CURR start_i:'+str(i))
+                ascii_resp.append(str((struct.unpack('>f', bytes(resp[i:i + 4]))[0])))
+                i += 4
+
+            qr_end = time.time()
+
+            # TODO convert the spectrum into ASCII
+
+            result = str(','.join(ascii_resp))
+
+            return result
 
 
 

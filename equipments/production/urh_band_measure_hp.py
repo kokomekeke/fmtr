@@ -9,6 +9,8 @@ import visa
 import math
 from equipments import eth_gpib_effort_test
 import multiprocessing
+import serial
+import struct
 
 @kernel.service_decorator('urh_band_measure_hp_eq')
 class EquipmentURHBandMeasureHP(Equipment):
@@ -76,13 +78,11 @@ class EquipmentURHBandMeasureHP(Equipment):
                                                             read_termination='\n')
         self.instance.timeout = 1000000
 
-        #TODO try multiproc
-        self.process = multiprocessing.Process(target=eth_gpib_effort_test.prologix_ver_req())
-        # self.fh = self._open_file(self.working_directory, self.output_filename, mode=self.mode)
-        self.process.start()
 
+        #self.process = multiprocessing.Process(target=eth_gpib_effort_test.prologix_ver_req())
 
-        time.sleep(50)
+        #self.process.start()
+
 
         '''
         ref_osc=(self.query_instance(':CAL:FREQ:REF?'))
@@ -280,11 +280,8 @@ class EquipmentURHBandMeasureHP(Equipment):
 
 
             try:
-                #TODO get back the trace in binary
+                result=self.instance.agilent_binary()
 
-
-
-                result = self.instance.query(":TRAC:DATA? TRACE1")  # query the trace
             except visa.VisaIOError:
                 self.logger.warning('occured a tmo in hp urh req data')
 
