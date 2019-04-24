@@ -3,6 +3,7 @@
 {% block head_scripts %}
 
 <script type="module" src="{{ url_for('static', filename='dist/fmeter-timeseries-view.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='dist/fmeter-datetime-range-slider.js') }}"></script>
 <script type="text/javascript"
         src="{{ url_for('static', filename='js/measurements/' + measure.equipment.slug + '.js') }}">
 </script>
@@ -19,6 +20,7 @@
             <h4>
                 {{ measure.name }}<small> {{ measure.equipment.name }}</small>
             </h4>
+
         </div>
 
 
@@ -30,6 +32,10 @@
                 measure-data-to-draw="{{ measureDataToDraw }}"
                 measure-unit-name="{{ measureUnitName }}"
         ></fmeter-timeseries-view>
+
+
+        <fmeter-datetime-range-slider
+        ></fmeter-datetime-range-slider>
     </div>
 
 {% endblock %}
