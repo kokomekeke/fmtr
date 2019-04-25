@@ -138,10 +138,10 @@ class FmeterMeasureDetailView extends PolymerElement {
                             </table>
                         </div>
                     </div>
-
-                    <div class="slim-card flex">
+                    
+                    <div hidden=[[parametersHidden]] class="slim-card flex">
                         <div class="card-header">
-                            Beállítások
+                            Paraméterek
                         </div>
                         <div class="flex">
                             <table class="table table-striped table-hover">
@@ -270,6 +270,13 @@ class FmeterMeasureDetailView extends PolymerElement {
 
     static get properties() {
         return {
+            equipmentSlug: {
+                type: String,
+            },
+            parametersHidden: {
+                type: Boolean,
+                computed: '_computeParametersHidden(equipmentSlug)'
+            },
             runId: {
                 type: String,
                 notify: true
@@ -415,6 +422,10 @@ class FmeterMeasureDetailView extends PolymerElement {
 
     }
 
+    _computeParametersHidden(equipmentSlug) {
+        return equipmentSlug === 'urh_band_measure_hp';
+    }
+
     changeView(event) {
         if (this.layout === 'tiles') {
             this.layout = 'index';
@@ -451,7 +462,18 @@ class FmeterMeasureDetailView extends PolymerElement {
     }
 
     observeMeasureResults(measureResults) {
+
         if (measureResults) {
+
+            if (this.get('equipmentSlug') === 'urh_band_measure_hp') {
+
+                this.set(
+                    'measureResults.additional_calculation',
+                    measureResults.additional_calculation.filter(item => item.slug !== 'sweep_time')
+                );
+
+            }
+
 
             let graphs = this.$.graphContent.assignedNodes().filter(this.graphFilter());
             graphs.forEach((node, index, array) => {
