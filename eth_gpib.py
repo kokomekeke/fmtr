@@ -5,7 +5,7 @@ import datetime
 import threading
 import serial
 from threading import *
-from threading import Lock
+from threading import Lock, BoundedSemaphore
 import time
 import visa
 import app
@@ -29,7 +29,7 @@ lock2 = threading.Lock()
 lock3 = threading.Lock()
 lock4 = threading.Lock()
 lock_tcp = threading.Lock()
-lock_usb_gpib = Lock()
+lock_usb_gpib = BoundedSemaphore(1)
 
 event2 = Event()  # for hp instrument gpib-eth adapter
 event2.set()
@@ -656,7 +656,11 @@ class ResourceManager(Thread):
                     # print('GPIB3 open resource:'+str(addr))
                     #TODO event_usb_gpib.wait()
                     #TODO event_usb_gpib.clear()
+
+                    print('WAIT in open:' + str(addr_peeled) + ';status:' + str(lock_usb_gpib))
                     lock_usb_gpib.acquire()
+                    print('OPEN with usb gpib on add lock:' + str(addr_peeled) + ';status:' + str(event_usb_gpib))
+
                     try:
                         self.card = self.rm.open_resource(ResourceManager.usb_card_port, write_termination='\r',
                                                           read_termination='\n')
@@ -694,6 +698,7 @@ class ResourceManager(Thread):
                     # time.sleep(1)
                     #TODO event_usb_gpib.set()
                     lock_usb_gpib.release()
+                    print('OPEN with usb gpib on add release:' + str(addr_peeled) + ';status:' + str(event_usb_gpib))
 
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
                     print('for pci-gpib cards')
@@ -1539,7 +1544,7 @@ class ResourceManager(Thread):
                     i += 4
 
 
-                if len(self.result)<80 and self.agilent_cntr > int(3):
+                if len(ascii_resp)<80 and self.agilent_cntr > int(3):
                     time.sleep(15)
                     self.agilent_cntr = +1
                     #TODO event_usb_gpib.set()
