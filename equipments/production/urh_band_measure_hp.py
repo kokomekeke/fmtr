@@ -241,12 +241,14 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.sums = [0] * self.no_val
         self.adam_measure = adam_measure
         self.obw = float(parameters['obw'])
+        interval=1
+        period=1
 
         self.check_parameters(["gpib_addr_f", "interval", "period"], parameters)
         #print('agilent inst is ready to measure'+str(adam_measure))
         gpib_addr = str(parameters["gpib_addr_f"])
-        interval = int(parameters["interval"])
-        period = int(parameters["period"])
+        #interval = int(parameters["interval"])
+        #period = int(parameters["period"])
 
         if self.instance is None:
             self.instance = self.resource_manager.open_resource(gpib_addr,
@@ -265,16 +267,14 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             st_num = float(self.instance.query(':SWE:TIME?'))
             print('curr sw:'+str(st_num))
-            if st_num=='':
-                self.measure(parameters, adam_measure)
-            #avg_delay=(float(self.average_number)*float(st_num))+1
-            #time.sleep(avg_delay)
+
+
+            avg_delay=(float(self.average_number)*float(st_num))
+            time.sleep(avg_delay)
 
             #print('hp occ current sleep:'+str(avg_delay))
 
             sweep_time = float(('%f' % st_num))
-            print('st' + str(sweep_time))
-
 
             #print('res bw' + str(self.query_instance('BAND:RES?')))
 
