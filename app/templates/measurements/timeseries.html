@@ -2,7 +2,7 @@
 
 {% block head_scripts %}
 
-<script type="module" src="{{ url_for('static', filename='dist/fmeter-timeseries-view.js') }}"></script>
+
     <script type="module" src="{{ url_for('static', filename='dist/fmeter-datetime-range-slider.js') }}"></script>
 <script type="text/javascript"
         src="{{ url_for('static', filename='js/measurements/' + measure.equipment.slug + '.js') }}">
@@ -14,7 +14,6 @@
 
 {% block body %}
 
-    <div>
         <div>
             <h3 class="sgx-title-uppercase">Idősor nézet</h3>
             <h4>
@@ -23,19 +22,38 @@
 
         </div>
 
-
-        <fmeter-timeseries-view
-                measure-id="{{ measure.id }}"
-                measure-name="{{ measure.name }}"
-                equipment-slug="{{ measure.equipment.slug }}"
-                additional-calculation-labels="{{additionalCalculationLabels}}"
-                measure-data-to-draw="{{ measureDataToDraw }}"
-                measure-unit-name="{{ measureUnitName }}"
-        ></fmeter-timeseries-view>
-
-
-        <fmeter-datetime-range-slider
+        {% if measure.equipment.slug == 'narda' %}
+            {# Use Waterfall display for Narda timeseries #}
+            {#
+            <script
+                type="module"
+                src="{{ url_for('static', filename='dist/fmeter-timeseries-waterfall-view.js') }}"
+            ></script>
+            <fmeter-timeseries-waterfall-view>
+            </fmeter-timeseries-waterfall-view>
+            #}
+                    <fmeter-datetime-range-slider
         ></fmeter-datetime-range-slider>
-    </div>
+            <script src="https://d3js.org/d3.v4.min.js"></script>
+            <script
+                type="module"
+                src="{{ url_for('static', filename='dist/fmeter-waterfall.js') }}"
+            ></script>
+            <fmeter-waterfall>
+            </fmeter-waterfall>
+        {% else %}
+            <script
+                type="module"
+                src="{{ url_for('static', filename='dist/fmeter-timeseries-view.js') }}"
+            ></script>
+            <fmeter-timeseries-view
+                    measure-id="{{ measure.id }}"
+                    measure-name="{{ measure.name }}"
+                    equipment-slug="{{ measure.equipment.slug }}"
+                    additional-calculation-labels="{{additionalCalculationLabels}}"
+                    measure-data-to-draw="{{ measureDataToDraw }}"
+                    measure-unit-name="{{ measureUnitName }}"
+            ></fmeter-timeseries-view>
+        {% endif %}
 
 {% endblock %}

@@ -21,6 +21,7 @@ import './fmeter-measure-item-view.js';
 import './fmeter-pagination.js';
 import './fmeter-marker-view.js';
 import './components/fmeter-datetime-picker.js';
+import './components/fmeter-datetime-range-slider.js';
 
 import './common/icons.js';
 import { sharedStyles } from "./common/shared-styles";
@@ -84,7 +85,14 @@ class FmeterTimeseriesView extends ChartContextMixin(
                 auto>
         </iron-ajax>
         -->
-
+        
+        <fmeter-datetime-range-slider
+            from="[[sliderRange.from]]"
+            to="[[sliderRnage.to]]"
+            selectedFrom="{{timeseriesParams.begin}}"
+            selectedTo="{{timeseriesParams.end}}"
+        ></fmeter-datetime-range-slider>
+        [[timeseriesParams.begin]]
         <div class="layout horizontal">
             <div class="flex">
                 <div class="slim-card">
@@ -210,6 +218,16 @@ class FmeterTimeseriesView extends ChartContextMixin(
                     measureUnitName: {
                         type: String,
                         notify: true
+                    },
+
+                    sliderRange: {
+                        type: Object,
+                        value: () => {
+                            return {
+                                from: moment().format('YYYY-MM-DD 00:00:00'),
+                                to: moment().add(1, "days").format('YYYY-MM-DD 00:00:00')
+                            };
+                        }
                     }
                 };
             }
@@ -231,6 +249,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
 
                 this.set('timeseriesParams.begin', moment().format('YYYY-MM-DD 00:00:00'));
                 this.set('timeseriesParams.end', moment().add(1, "days").format('YYYY-MM-DD 00:00:00'));
+
                 this.set('timeseriesParams.keys', [this.get("measureDataToDraw")]);
 
 
@@ -315,6 +334,9 @@ class FmeterTimeseriesView extends ChartContextMixin(
 
                         this.set('options.scales.xAxes.0.ticks.min', this.timeseriesParams.begin);
                         this.set('options.scales.xAxes.0.ticks.max', this.timeseriesParams.end);
+
+                        this.set('sliderRange.from', this.get('timeseriesParams.begin'));
+                         this.set('sliderRange.to', this.get('timeseriesParams.end'));
 
                         this.set('data.labels', []);
                     },
