@@ -4,26 +4,26 @@ import { afterNextRender } from "@polymer/polymer/lib/utils/render-status";
 class FmeterDatetimeRangeSlider extends LitElement {
     static get properties() {
         return {
-            min: { type: Number },
-            max: { type: Number },
-            from: { type: Number },
-            to: { type: Number }
+            from: { type: String},
+            to: { type: String},
+            selectedFrom: { type: String, reflect: true },
+            selectedTo: { type: String, reflect: true },
+            showTooltip: { type: Number }
         };
     }
 
     constructor() {
         super();
-
-        afterNextRender(this, () => {
-           this.slider();
-        });
-
         /* Default values */
-        this.min = 1524508456;
-        this.max = 1556044458;
-        this.from = this.min;
-        this.to = this.max;
+        // this.min = moment(this.from).valueOf();
+        // this.max = moment(this.to).valueOf();
+        this.showTooltip = false;
     }
+
+      attributeChangedCallback(name, oldval, newval) {
+    console.log('attribute change: ', newval);
+    super.attributeChangedCallback(name, oldval, newval);
+  }
 
     render() {
         return html`
@@ -34,18 +34,23 @@ class FmeterDatetimeRangeSlider extends LitElement {
             />
             
             <div class="content">
-  
-              <div class="month-slider-wrapper">
+                ${this.from}${this.min}<br>
+                ${this.to}${this.max}
+              <div class="slider-wrapper">
                 <header>
                   <ul class="shortcuts">
-                    <li data-min-range="31">30 nap</li>
-                    <li data-min-range="6">30 perc</li>
-                    <li data-min-range="3">10 perc</li>
-                    <li class="active" data-min-range="1">5 perc</li>
+                    <li data-min-range="86400000">24 óra</li>
+                    <li data-min-range="43200000">12 óra</li>
+                    <li data-min-range="21600000">6 óra</li>
+                    <li data-min-range="10800000">3 óra</li>
+                    <li data-min-range="3600000">1 óra</li>
+                    <li data-min-range="1800000">30 perc</li>
+                    <li data-min-range="600000">10 perc</li>
+                    <li class="active" data-min-range="300000">5 perc</li>
                   </ul>
                   <!--<h3>Date range:</h3>-->
                 </header>
-                <div id="month-slider" class="slider"></div>
+                <div id="slider-div" class="slider"></div>
               </div>
               
               <div class="sample-submit-data">
@@ -68,75 +73,78 @@ class FmeterDatetimeRangeSlider extends LitElement {
     static get styles() {
         return css`
             
-            .content {
-              width: 600px;
-              margin: 100px auto;
-            }
-            
-            .month-slider-wrapper {
+
+            .slider-wrapper {
               padding: 0 30px;
-              border: 1px solid #eee;
+              border: 1px solid transparent;
             }
-            .month-slider-wrapper .shortcuts {
+            .slider-wrapper .shortcuts {
               font-size: 0.8em;
               float: right;
               list-style: none;
               margin: -12px -25px 0 0;
               padding: 0;
             }
-            .month-slider-wrapper .shortcuts li {
+            .slider-wrapper .shortcuts li {
               float: left;
               padding: 10px;
-              border: 1px solid #5bbce4;
+              border: 1px solid #050457;
               border-right: none;
               margin: 0;
             }
-            .month-slider-wrapper .shortcuts li:nth-child(1) {
+            .slider-wrapper .shortcuts li:nth-child(1) {
               border-radius: 5px 0 0 5px;
             }
-            .month-slider-wrapper .shortcuts li:nth-child(4) {
-              border-right: 1px solid #5bbce4;
+            .slider-wrapper .shortcuts li:nth-child(8) {
+              border-right: 1px solid #050457;
               border-radius: 0 5px 5px 0;
             }
-            .month-slider-wrapper .shortcuts li:hover {
+            .slider-wrapper .shortcuts li:hover {
               cursor: pointer;
-              background-color: #b3e0f2;
+              color: white;
+              background-color: #337ab7;
             }
-            .month-slider-wrapper .shortcuts li.active {
+            .slider-wrapper .shortcuts li.active {
               background-color: #050457;
               color: white;
             }
-            .month-slider-wrapper .noUi-connect {
+            .slider-wrapper .noUi-connect {
               background-color: #050457;
-              border: 2px solid #5bbce4;
+              /* border: 2px solid #337ab7; */
               box-shadow: none;
             }
-            .month-slider-wrapper .noUi-tooltip {
+            .slider-wrapper .noUi-tooltip {
               white-space: nowrap;
             }
-            .month-slider-wrapper .noUi-pips {
-              top: 40%;
+            .slider-wrapper .noUi-pips {
+              top: 200%;
             }
-            .month-slider-wrapper .noUi-pips .noUi-marker {
+            .slider-wrapper .noUi-pips .noUi-marker {
               display: none;
             }
-            .month-slider-wrapper .noUi-pips .noUi-value {
-              font-size: 0.8em;
+            .slider-wrapper .noUi-pips .noUi-value {
+              font-size: 0.9em;
+              color: black;
+              margin-left: -35px;
+              -webkit-transform: rotate(290deg);
+              -moz-transform: rotate(290deg);
+              -o-transform: rotate(290deg);
+              writing-mode: lr-tb;
             }
-            .month-slider-wrapper .noUi-handle {
+            .slider-wrapper .noUi-handle {
               font-size: 0.8em;
               background-color: #050457;
               box-shadow: none;
-              border: 2px solid #5bbce4;
+              border: 2px solid #337ab7;
               border-radius: 15px;
               width: 30px;
               height: 30px;
             }
-            .month-slider-wrapper .noUi-handle:before, .month-slider-wrapper .noUi-handle:after {
+            .slider-wrapper .noUi-handle:before, .slider-wrapper .noUi-handle:after {
               display: none;
             }
-            .month-slider-wrapper .noUi-handle[data-handle="1"] .noUi-tooltip {
-              bottom: -225%;
+            .slider-wrapper .noUi-handle[data-handle="1"] .noUi-tooltip {
+              bottom: -180%;
             }
             
             .slider {
@@ -161,13 +169,13 @@ class FmeterDatetimeRangeSlider extends LitElement {
           return ((year % 4 == 0) && (year % 100 != 0)) || (year % 400 == 0);
         }
 
-        var totalMonthsShown = 12;
+        let totalMonthsShown = 12;
 
         var today = new Date();
         var todayMonthIndex = today.getMonth();
         var todayYear = today.getFullYear();
 
-        var monthSlider = this.shadowRoot.getElementById('month-slider');
+        var monthSlider = this.shadowRoot.getElementById('slider-div');
 
         const months = [
             'Jan', 'Feb', 'Mar', 'Apr', 'May', 'June', 'July', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
@@ -216,26 +224,35 @@ class FmeterDatetimeRangeSlider extends LitElement {
         let range = {
           'min': this.min,
           'max': this.max
-        }
+        };
 
         console.log(this.min);
 
         noUiSlider.create(monthSlider, {
-            start: [range.min, range.max-100],
+            start: [range.max-300000, range.max],
+            behaviour: "tap-drag",
             step: 10000,
             range: range,
-          tooltips: true,
-          connect: true,
-          animate: true,
+            tooltips: this.showTooltip,
+            connect: true,
+            animate: true,
             animationDuration: 600,
-            /*
-          pips: {
-                mode: 'steps',
-            // Force major pips for value.
-            filter: function() {
-              return 1;
+            pips: {
+                mode: 'positions',
+                values: [10, 20, 30, 40, 50, 60, 70, 80, 90],
+                density: 5,
+                format: {
+                    to: function (value) {
+                        return `<small>${moment(value).format('YYYY-MM-DD')}</small>
+                                <br>
+                                <strong>${moment(value).format('HH:mm:ss')}</strong>`;
+                    },
+                    from: function (value) {
+                        return value;
+                    }
+                }
             }
-            }*/
+
         });
 
         // Remove the shortcut active class when manually setting a range.
@@ -244,7 +261,7 @@ class FmeterDatetimeRangeSlider extends LitElement {
         });
 
 
-        monthSlider.noUiSlider.on('update', function (values, handle) {
+        monthSlider.noUiSlider.on('update', (values, handle) => {
             const prefixes = ['Ettől', 'Eddig'];
             const monthIndex = parseInt(values[handle]);
 
@@ -260,7 +277,7 @@ class FmeterDatetimeRangeSlider extends LitElement {
           // Set the tooltip values.
           $(self.query('.noUi-handle[data-handle="' + handle + '"]'))
               .find('.noUi-tooltip')
-              .html(prefixes[handle] + '<br /><strong>' + moment.unix(monthIndex).format('YYYY-MM-DD HH:mm:ss') + '</strong>');
+              .html(prefixes[handle] + '<br /><strong>' + moment(monthIndex).format('YYYY-MM-DD HH:mm:ss') + '</strong>');
 
           // Update the pips values.
           $(self.query('.noUi-pips .noUi-value')).each(function() {
@@ -271,20 +288,22 @@ class FmeterDatetimeRangeSlider extends LitElement {
           // Update the input elements.
           var minValueIndex = parseInt(values[0]);
           var maxValueIndex = parseInt(values[1]);
+
+          this.selectedFrom = moment(minValueIndex).format('YYYY-MM-DD HH:mm:ss');
+          this.selectedTo = moment(maxValueIndex).format('YYYY-MM-DD HH:mm:ss');
+
           $(self.query('input[name="month-range-min"]')).val(minValueIndex);
           $(self.query('input[name="month-range-max"]')).val(maxValueIndex);
 
         });
 
-        $(self.query('.month-slider-wrapper .shortcuts li')).mousedown(function() {
-          var monthPeriod = $(this).attr('data-min-range');
+        const _this = this;
+        $(self.query('.slider-wrapper .shortcuts li')).mousedown(function () {
 
-          var newValues = [
-            (totalMonthsShown - monthPeriod),
-            (totalMonthsShown -1)
-            ];
+          let monthPeriod = $(this).attr('data-min-range');
 
-          monthSlider.noUiSlider.set(newValues);
+
+          monthSlider.noUiSlider.set([_this.max - monthPeriod, _this.max]);
 
           $(self.query('.shortcuts li')).removeClass('active');
           $(this).addClass('active');
@@ -294,7 +313,12 @@ class FmeterDatetimeRangeSlider extends LitElement {
     }
 
     firstUpdated(_changedProperties) {
+        this.min = moment(this.from).valueOf();
+        this.max = moment(this.to).valueOf();
 
+        afterNextRender(this, () => {
+           this.slider();
+        });
     }
 
 }
