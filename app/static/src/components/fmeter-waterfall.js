@@ -1,5 +1,4 @@
 import {LitElement, html, css} from 'lit-element';
-import {Waterfall, getData, initDisplay} from "./wf.js";
 import {sharedStyles} from "../common/shared-styles.js";
 
 class FmeterWaterfall extends LitElement {

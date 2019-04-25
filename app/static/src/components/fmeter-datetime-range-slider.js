@@ -4,8 +4,8 @@ import { afterNextRender } from "@polymer/polymer/lib/utils/render-status";
 class FmeterDatetimeRangeSlider extends LitElement {
     static get properties() {
         return {
-            from: { type: String},
-            to: { type: String},
+            from: { type: String, converter: (value) => moment(value).valueOf() },
+            to: { type: String, converter: (value) => moment(value).valueOf() },
             selectedFrom: { type: String, reflect: true },
             selectedTo: { type: String, reflect: true },
             showTooltip: { type: Number }
@@ -34,8 +34,8 @@ class FmeterDatetimeRangeSlider extends LitElement {
             />
             
             <div class="content">
-                ${this.from}${this.min}<br>
-                ${this.to}${this.max}
+                ${this.selectedFrom} - ${this.from}<br>
+                ${this.selectedTo} - ${this.to}
               <div class="slider-wrapper">
                 <header>
                   <ul class="shortcuts">
@@ -163,76 +163,33 @@ class FmeterDatetimeRangeSlider extends LitElement {
     }
 
     slider() {
-        const self = this;
-
-        function leapYear(year) {
-          return ((year % 4 == 0) && (year % 100 != 0)) || (year % 400 == 0);
-        }
+        const _this = this;
 
         let totalMonthsShown = 12;
 
-        var today = new Date();
-        var todayMonthIndex = today.getMonth();
-        var todayYear = today.getFullYear();
-
-        var monthSlider = this.shadowRoot.getElementById('slider-div');
-
-        const months = [
-            'Jan', 'Feb', 'Mar', 'Apr', 'May', 'June', 'July', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-        ];
-
-        const daysInMonths = [31,28,31,30,31,30,31,31,30,31,30,31];
-
-        var monthLabels = [];
-        var monthYearLabels = [];
-        var monthData = [];
-        var lastDaysData = [];
-
-        // Start iterator variables with today's year and month.
-        var thisYear = todayYear;
-        var thisMonth = todayMonthIndex;
-
-        // Iterate backwards through all the months to display setting
-        // the values of items on the scale
-        for (let i = (totalMonthsShown - 1); i >= 0; i--) {
-
-          monthYearLabels[i] = months[thisMonth] + ' ' + thisYear;
-          monthLabels[i] = months[thisMonth];
-          monthData[i] = thisYear + '-' + (thisMonth + 1);
-
-          // February then ensure leap days are considered.
-          if (thisMonth == 1 && leapYear(thisYear)) {
-            lastDaysData[i] = 29;
-          }
-          else {
-            lastDaysData[i] = daysInMonths[thisMonth];
-          }
-
-          // When month reaches January then decrement the year
-          // and set the month to December for the next iteration.
-          // For all other months then the only the month is decremented.
-          if (thisMonth == 0) {
-            thisMonth = 11;
-            thisYear--;
-          }
-          else {
-            thisMonth--;
-          }
-
-        }
+        let sliderElement = this.shadowRoot.getElementById('slider-div');
+        this.sliderElement = sliderElement;
 
         let range = {
           'min': this.min,
           'max': this.max
         };
 
-        console.log(this.min);
+        // Create the slider
+        noUiSlider.create(this.sliderElement, {
 
-        noUiSlider.create(monthSlider, {
-            start: [range.max-300000, range.max],
+            start: [
+                this.max-300000,
+                this.max
+            ],
+
+            range: {
+              'min': this.min,
+              'max': this.max
+            },
+
             behaviour: "tap-drag",
             step: 10000,
-            range: range,
             tooltips: this.showTooltip,
             connect: true,
             animate: true,
@@ -256,56 +213,41 @@ class FmeterDatetimeRangeSlider extends LitElement {
         });
 
         // Remove the shortcut active class when manually setting a range.
-        monthSlider.noUiSlider.on('start', function() {
-          $(self.query('.shortcuts li')).removeClass('active');
+        this.sliderElement.noUiSlider.on('start', function() {
+          $(_this.query('.shortcuts li')).removeClass('active');
         });
 
 
-        monthSlider.noUiSlider.on('update', (values, handle) => {
+        this.sliderElement.noUiSlider.on('update', (values, handle) => {
             const prefixes = ['Ettől', 'Eddig'];
-            const monthIndex = parseInt(values[handle]);
-
-
-
-          if (handle == 0) {
-            var day = 1;
-          }
-          else if (handle == 1) {
-            var day = lastDaysData[monthIndex];
-          }
+            const index = parseInt(values[handle]);
 
           // Set the tooltip values.
-          $(self.query('.noUi-handle[data-handle="' + handle + '"]'))
+          $(_this.query('.noUi-handle[data-handle="' + handle + '"]'))
               .find('.noUi-tooltip')
-              .html(prefixes[handle] + '<br /><strong>' + moment(monthIndex).format('YYYY-MM-DD HH:mm:ss') + '</strong>');
+              .html(prefixes[handle] + '<br /><strong>' + moment(index).format('YYYY-MM-DD HH:mm:ss') + '</strong>');
 
           // Update the pips values.
-          $(self.query('.noUi-pips .noUi-value')).each(function() {
+            /*
+          $(_this.query('.noUi-pips .noUi-value')).each(function() {
             let index = $(this).html();
             $(this).html(monthLabels[index]);
-          });
+          });*/
 
           // Update the input elements.
-          var minValueIndex = parseInt(values[0]);
-          var maxValueIndex = parseInt(values[1]);
-
-          this.selectedFrom = moment(minValueIndex).format('YYYY-MM-DD HH:mm:ss');
-          this.selectedTo = moment(maxValueIndex).format('YYYY-MM-DD HH:mm:ss');
-
-          $(self.query('input[name="month-range-min"]')).val(minValueIndex);
-          $(self.query('input[name="month-range-max"]')).val(maxValueIndex);
+          this.selectedFrom = moment(parseInt(values[0])).format('YYYY-MM-DD HH:mm:ss');
+          this.selectedTo = moment(parseInt(values[1])).format('YYYY-MM-DD HH:mm:ss');
 
         });
 
-        const _this = this;
-        $(self.query('.slider-wrapper .shortcuts li')).mousedown(function () {
+        $(_this.query('.slider-wrapper .shortcuts li')).mousedown(function () {
 
           let monthPeriod = $(this).attr('data-min-range');
 
 
-          monthSlider.noUiSlider.set([_this.max - monthPeriod, _this.max]);
+          _this.sliderElement.noUiSlider.set([_this.max - monthPeriod, _this.max]);
 
-          $(self.query('.shortcuts li')).removeClass('active');
+          $(_this.query('.shortcuts li')).removeClass('active');
           $(this).addClass('active');
 
         });
@@ -318,6 +260,15 @@ class FmeterDatetimeRangeSlider extends LitElement {
 
         afterNextRender(this, () => {
            this.slider();
+        });
+    }
+
+    updated(_changedProperties) {
+        // this.min = moment(this.from).valueOf();
+        // this.max = moment(this.to).valueOf();
+        this.shadowRoot.getElementById('slider-div').noUiSlider.updateOptions('range', {
+            min: moment(this.from).valueOf(),
+            max: moment(this.to).valueOf()
         });
     }
 

@@ -88,7 +88,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
         
         <fmeter-datetime-range-slider
             from="[[sliderRange.from]]"
-            to="[[sliderRnage.to]]"
+            to="[[sliderRange.to]]"
             selectedFrom="{{timeseriesParams.begin}}"
             selectedTo="{{timeseriesParams.end}}"
         ></fmeter-datetime-range-slider>
@@ -336,7 +336,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
                         this.set('options.scales.xAxes.0.ticks.max', this.timeseriesParams.end);
 
                         this.set('sliderRange.from', this.get('timeseriesParams.begin'));
-                         this.set('sliderRange.to', this.get('timeseriesParams.end'));
+                        this.set('sliderRange.to', this.get('timeseriesParams.end'));
 
                         this.set('data.labels', []);
                     },
