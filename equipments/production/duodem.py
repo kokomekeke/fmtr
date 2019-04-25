@@ -194,7 +194,7 @@ class EquipmentDuodem(Equipment):
         thread.start()
         # duodem_functions.hw_reset(port)
         # time.sleep(10)
-        print('thread end prog cont running')
+        #print('thread end prog cont running')
         # subprocess.Popen(self.esmb_module.duod_meas(parameters), 1)
         duodem_functions.if2_restart(port)
         time.sleep(2)
@@ -288,7 +288,7 @@ class EquipmentDuodem(Equipment):
                     app.kernel().service('duodem').cnt = counter
                     #print('duod.mpx_fast_avg:'+str(duod.mpx_fast_avg))
                     #print('duod.mpx_itu_avg:' + str(duod.mpx_itu_avg))
-                    print('curr itu_calc_max' + str(itu_calc_max))
+                    #print('curr itu_calc_max' + str(itu_calc_max))
 
 
                     index_calc_max.append(duod.max_index)
@@ -579,7 +579,7 @@ class EquipmentDuodem(Equipment):
 
             # amplifier=np.float32((amplifier))
 
-            print('CURR raw inputval:'+str(inputval))
+            #print('CURR raw inputval:'+str(inputval))
 
             inputval = struct.unpack('>f', inputval)  # decode the ieee 754 32 bit floating number
             amplifier = struct.unpack('>f', amplifier)  # decode the ieee 754 32 bit floating number
@@ -595,14 +595,14 @@ class EquipmentDuodem(Equipment):
             index_over_rate = struct.unpack('>f', index_over_rate)  # decode the ieee 754 32 bit floating number
             no_indexs_over_limit = struct.unpack('>f',
                                                  no_indexs_over_limit)  # decode the ieee 754 32 bit floating number
-            print('required for over calc:' + str(index_over_rate) + 'no ver:' + str(no_indexs_over_limit))
+            #print('required for over calc:' + str(index_over_rate) + 'no ver:' + str(no_indexs_over_limit))
 
             if float(no_indexs_over_limit[0]) > 0:
                 calculated_overflow = float(no_indexs_over_limit[0]) / (float(index_over_rate[0]) * 38400) * 1000000
             else:
                 calculated_overflow = 0
 
-            print('calculated overflow:' + str(calculated_overflow))
+            #print('calculated overflow:' + str(calculated_overflow))
             # print('window indices:'+str(window_index))
 
             result = 'Input level:' + str(inputval) + 'dBuV,' + 'Amplifier value:' + str(

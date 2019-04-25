@@ -12,12 +12,12 @@ class EquipmentMikiSELECTOR(Equipment):
         super().__init__()
 
     def config(self, parameters):
-        print('CURR MIKI reserv:'+str(event_miki))
-        event_miki.wait()
+        #print('CURR MIKI reserv:'+str(event_miki))
+        event_miki.wait() #TODO!!!!
         event_miki.clear()
         print('GET into miki set:'+str(event_miki))
         #lock_miki.acquire() #TODO release at the end of the measure
-        super().config(parameters)
+        #super().config(parameters)
         '''
         self.check_parameters([
 
@@ -41,6 +41,7 @@ class EquipmentMikiSELECTOR(Equipment):
 
         inst_addr_first = str(parameters['inst_addr_first_f'])
 
+        print('miki addr before:' + str(ip_addr))
 
         self.instance = self.resource_manager.open_resource(ip_addr, read_termination='\n',
                                                             write_termination='\n')
@@ -110,5 +111,6 @@ class EquipmentMikiSELECTOR(Equipment):
     def release_miki(self):
         #TODO when an error occured release the miki
         #lock_miki.release()
-        #print('CURR miki released:'+str(event_miki))
+
         event_miki.set()
+        print('CURR miki released:' + str(event_miki))

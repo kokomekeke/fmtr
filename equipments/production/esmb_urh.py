@@ -3,6 +3,7 @@ import time
 from equipments.production import esmb_urh, antenna_rotator, miki_selector
 import visa
 import datetime
+from app.exceptions import CommunicationError, OpenError
 
 
 @kernel.service_decorator('esmb_urh_eq')
@@ -16,7 +17,7 @@ class EquipmentEsmbURH(Equipment):
 
 
     def config(self, parameters):
-        print('act emsb conf params'+str(parameters))
+        #print('act emsb conf params'+str(parameters))
         '''
         self.check_parameters([
             "frequency_f",
@@ -38,36 +39,47 @@ class EquipmentEsmbURH(Equipment):
         det = str(parameters['det_f'])
         self.rot_req = (parameters['rot_req_f'])
 
-        self.miki_module = miki_selector.EquipmentMikiSELECTOR()
-        self.miki_module.config(parameters)
+        try:
 
-        if self.rot_req==True:
-            self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
-            self.rotator_module.setting_calibrated(parameters)
-        #valid wait till rotator is active
+            self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+            self.miki_module.config(parameters)
 
-        self.instance = self.resource_manager.open_resource(ip_addr,
-                                                            write_termination='\n', read_termination='\n')
+            if self.rot_req==True:
+                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+                self.rotator_module.setting_calibrated(parameters)
+            #valid wait till rotator is active
 
-        self.instance.timeout = 10
-        print('begin esmb-urh measurement addressing' + str(ip_addr))
-        self.write_instance('FREQ ' + str(frequency) + ' HZ')
-        self.write_instance('BAND ' + str(bw) + ' Hz')
-        self.write_instance('INP:ATT:MODE AUTO')
-        self.write_instance('MEAS:TIME ' + str(meas_time) + ' ms')
-        self.write_instance('DET ' + det)
-        self.write_instance('DEM ' + dem)
-        self.write_instance('*TRG')
-        self.write_instance('INP:ATT:AUTO ON')
+            self.instance = self.resource_manager.open_resource(ip_addr,
+                                                                write_termination='\n', read_termination='\n')
+
+            self.instance.timeout = 10
+            print('begin esmb-urh measurement addressing' + str(ip_addr))
+            self.write_instance('FREQ ' + str(frequency) + ' HZ')
+            self.write_instance('BAND ' + str(bw) + ' Hz')
+            self.write_instance('INP:ATT:MODE AUTO')
+            self.write_instance('MEAS:TIME ' + str(meas_time) + ' ms')
+            self.write_instance('DET ' + det)
+            self.write_instance('DEM ' + dem)
+            self.write_instance('*TRG')
+            self.write_instance('INP:ATT:AUTO ON')
 
 
-        #print('esmb id:'+str(self.query_instance('*IDN?')))
+            #print('esmb id:'+str(self.query_instance('*IDN?')))
 
-        print('act esmb config addressing end')
+            print('act esmb config addressing end')
 
-        time.sleep(float(parameters['meas_time_f'])/1000) #transform to sec
+            time.sleep(float(parameters['meas_time_f'])/1000) #transform to sec
 
-        time.sleep(0.5)
+            time.sleep(0.5)
+        except (OpenError, CommunicationError):
+            #release miki and rotator
+
+            self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+            self.miki_module.release_miki()
+            if self.rot_req == True:
+                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+                self.rotator_module.release_rotator()
+            raise
 
     def duod_meas(self, parameters):
         ip_addr = str(parameters['ip_addr_esmb_f'])
@@ -75,63 +87,75 @@ class EquipmentEsmbURH(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-        if self.instance is None:
-            self.instance = self.resource_manager.open_resource(ip_addr,
-                                                                write_termination='\n', read_termination='\n')
 
-            # choose the required measure mode
+        try:
 
-        self.write_instance("SENS:FUNC 'FREQuency:OFFSet'")
-        self.write_instance("SENS:FUNC 'BAND'")
+            if self.instance is None:
+                self.instance = self.resource_manager.open_resource(ip_addr,
+                                                                    write_termination='\n', read_termination='\n')
 
-        #print('Curr inteval for esmb:'+str(interval)+'period:'+str(period))
-        start = time.time()
-        while datetime.datetime.now().timestamp() - start < int(parameters['interval']):
-        #for x in range(0, int(interval / period)):
-            start_time = time.time()
+                # choose the required measure mode
 
-            try:
-                measurement_all = self.query_instance('SENS:DATA?')
-            except visa.VisaIOError:
-                # TODO end from the function
-                print('TMO exception occured')
-                return 0
+            self.write_instance("SENS:FUNC 'FREQuency:OFFSet'")
+            self.write_instance("SENS:FUNC 'BAND'")
 
-            splitted_measurement_data = measurement_all.split(',')
+            #print('Curr inteval for esmb:'+str(interval)+'period:'+str(period))
+            start = time.time()
+            while datetime.datetime.now().timestamp() - start < int(parameters['interval']):
+            #for x in range(0, int(interval / period)):
+                start_time = time.time()
 
-            #print("ESMB-DUODEM data result:" + str(measurement_all))
+                try:
+                    measurement_all = self.query_instance('SENS:DATA?')
+                except visa.VisaIOError:
+                    # TODO end from the function
+                    print('TMO exception occured')
+                    return 0
 
-            self.measurement = splitted_measurement_data[0]
-            self.offset_freq = float(splitted_measurement_data[1])
-            self.bandw = float(splitted_measurement_data[2])
+                splitted_measurement_data = measurement_all.split(',')
 
-            # if float(measurement) >= 85:
-            #   self.write_instance('INP:ATT:AUTO OFF')
-            # else:
-            # else:
-            self.write_instance('INP:ATT:AUTO ON')
+                #print("ESMB-DUODEM data result:" + str(measurement_all))
 
-            att = int(self.query_instance('INPut:ATTenuation:STATe?'))
-            if att == 1:
-                # TODO: akkor itt most ez is egy globális változóba íródjon?
-                self.att_stat = 30  # this variable is a global variable, we need to store it for the later reuse
-            else:
-                self.att_stat = 0
+                self.measurement = splitted_measurement_data[0]
+                self.offset_freq = float(splitted_measurement_data[1])
+                self.bandw = float(splitted_measurement_data[2])
+
+                # if float(measurement) >= 85:
+                #   self.write_instance('INP:ATT:AUTO OFF')
+                # else:
+                # else:
+                self.write_instance('INP:ATT:AUTO ON')
+
+                att = int(self.query_instance('INPut:ATTenuation:STATe?'))
+                if att == 1:
+                    # TODO: akkor itt most ez is egy globális változóba íródjon?
+                    self.att_stat = 30  # this variable is a global variable, we need to store it for the later reuse
+                else:
+                    self.att_stat = 0
 
 
-            self.measurement = splitted_measurement_data[0]
-            self.offset_freq = float(splitted_measurement_data[1])
-            self.bandw = float(splitted_measurement_data[2])
-            self.real_frequency=float(float(parameters['frequency_f']))+ float(self.offset_freq)
-            #self.att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
+                self.measurement = splitted_measurement_data[0]
+                self.offset_freq = float(splitted_measurement_data[1])
+                self.bandw = float(splitted_measurement_data[2])
+                self.real_frequency=float(float(parameters['frequency_f']))+ float(self.offset_freq)
+                #self.att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
 
-        self.miki_module.release_miki()
+            self.miki_module.release_miki()
 
-        if self.rot_req==True:
-            self.rotator_module.release_rotator()
-        #print('end duodem')
-        #self.write_instance('INP:ATT:AUTO ON')
-        #print('ESMB duod meas end')
+            if self.rot_req==True:
+                self.rotator_module.release_rotator()
+            #print('end duodem')
+            #self.write_instance('INP:ATT:AUTO ON')
+            #print('ESMB duod meas end')
+        except (OpenError, CommunicationError):
+            #release miki and rotator
+
+            self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+            self.miki_module.release_miki()
+            if self.rot_req == True:
+                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+                self.rotator_module.release_rotator()
+            raise
 
 
     def measure(self, parameters):
@@ -149,66 +173,77 @@ class EquipmentEsmbURH(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-        if self.instance is None:
-            self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
-                                                                write_termination='\n', read_termination='\n')
+        try:
 
-            # choose the required measure mode
+            if self.instance is None:
+                self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
+                                                                    write_termination='\n', read_termination='\n')
 
-        self.instance.timeout=10
+                # choose the required measure mode
 
-        self.write_instance("SENS:FUNC 'FREQuency:OFFSet'")
-        self.write_instance("SENS:FUNC 'BAND'")
-        #print('esmb id:'+str(self.instance.query('*IDN?')))
+            self.instance.timeout=10
 
-        print('meas conf end esmb_urh')
-        for x in range(0, int(interval / period)):
-            start_time = time.time()
+            self.write_instance("SENS:FUNC 'FREQuency:OFFSet'")
+            self.write_instance("SENS:FUNC 'BAND'")
+            #print('esmb id:'+str(self.instance.query('*IDN?')))
 
-            try:
-                measurement_all = self.query_instance('SENS:DATA?')
-            except visa.VisaIOError:
-                # TODO end from the function
-                print('TMO exception occured')
-                return 0
+            print('meas conf end esmb_urh')
+            for x in range(0, int(interval / period)):
+                start_time = time.time()
 
-            splitted_measurement_data = measurement_all.split(',')
+                try:
+                    measurement_all = self.query_instance('SENS:DATA?')
+                except visa.VisaIOError:
+                    # TODO end from the function
+                    print('TMO exception occured')
+                    return 0
 
-            print("data result:" + str(measurement_all))
+                splitted_measurement_data = measurement_all.split(',')
 
-            self.measurement = splitted_measurement_data[0]
-            self.offset_freq = float(splitted_measurement_data[1])
-            self.bandw = float(splitted_measurement_data[2])
+                print("data result:" + str(measurement_all))
 
-            # if float(measurement) >= 85:
-            #   self.write_instance('INP:ATT:AUTO OFF')
-            # else:
-            # else:
-            self.write_instance('INP:ATT:AUTO ON')
+                self.measurement = splitted_measurement_data[0]
+                self.offset_freq = float(splitted_measurement_data[1])
+                self.bandw = float(splitted_measurement_data[2])
 
-
-            att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
-            if att_stat == 1:
-                # TODO: akkor itt most ez is egy globális változóba íródjon?
-                amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
-            else:
-                amp_k_fact = 0
-
-            yield dict(
-                time=start_time,
-                result=self.measurement,
-                amp_k_fact=amp_k_fact,
-                offset_freq=self.offset_freq,
-                bandw=self.bandw)
+                # if float(measurement) >= 85:
+                #   self.write_instance('INP:ATT:AUTO OFF')
+                # else:
+                # else:
+                self.write_instance('INP:ATT:AUTO ON')
 
 
-            end_time = time.time()
-            sl = period - (end_time - start_time)
-            if sl > 0:
-                time.sleep(sl)
+                att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
+                if att_stat == 1:
+                    # TODO: akkor itt most ez is egy globális változóba íródjon?
+                    amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
+                else:
+                    amp_k_fact = 0
 
-        self.miki_module.release_miki()
+                yield dict(
+                    time=start_time,
+                    result=self.measurement,
+                    amp_k_fact=amp_k_fact,
+                    offset_freq=self.offset_freq,
+                    bandw=self.bandw)
 
-        if self.rot_req == True:
-            self.rotator_module.release_rotator()
+
+                end_time = time.time()
+                sl = period - (end_time - start_time)
+                if sl > 0:
+                    time.sleep(sl)
+
+            self.miki_module.release_miki()
+
+            if self.rot_req == True:
+                self.rotator_module.release_rotator()
+        except (OpenError, CommunicationError):
+            #release miki and rotator
+
+            self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+            self.miki_module.release_miki()
+            if self.rot_req == True:
+                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+                self.rotator_module.release_rotator()
+            raise
 
