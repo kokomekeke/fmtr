@@ -8,6 +8,7 @@ from app.label_map import TypeLabelMap
 @kernel.service_decorator('duodem')
 class MeasureServiceDuodem(MeasureService):
     print("duodem measure")
+    ADDITIONAL_CALCULATION_PRECISION = 3
     SHIFT_NUMBER = 0
     name = 'duodem'
     measure_results = []
@@ -515,7 +516,7 @@ class MeasureServiceDuodem(MeasureService):
         level = kwargs['result']
         decoded_rds = kwargs['decoded_rds']
         decoded_ps = kwargs['decoded_ps']
-        max_index = kwargs['max_index']
+        max_index = round(float(kwargs['max_index']), 3)
         pilot_index = kwargs['pilot_index']
         rds_index = kwargs['rds_index']
         mpx_fast_avg = kwargs['mpx_fast_avg']
@@ -544,24 +545,25 @@ class MeasureServiceDuodem(MeasureService):
             max_index=max_index,
             pilot_index=pilot_index,
             rds_index=rds_index,
-            mpx_fast_avg=mpx_fast_avg,
+            # mpx_fast_avg=mpx_fast_avg,
             ps_bytes=ps_bytes,
-            last_max_index=last_max_index,
-            mpx_itu_avg=mpx_itu_avg,
+            # last_max_index=last_max_index,
+            # mpx_itu_avg=mpx_itu_avg,
             esmb_freq=esmb_freq,
             real_frequency=real_frequency,
             calc_over=calc_over,
-            index_calc_max=index_calc_max,
+            # index_calc_max=index_calc_max,
             itu_calc_max=itu_calc_max,
         )
 
+        # .physical_value('index_calc_max').set_value_from_owner().set_unit(unit='kHz').append() \
+        # .physical_value('mpx_fast_avg').set_value_from_owner().set_unit(unit='dBr').append() \
+        # .physical_value('mpx_itu_avg').set_value_from_owner().set_unit(unit='dBr').append() \
+        # .physical_value('last_max_index').set_value_from_owner().set_unit(unit='kHz').append() \
+
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-            .physical_value('last_max_index').set_value_from_owner().set_unit(unit='kHz').append() \
-            .physical_value('index_calc_max').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('itu_calc_max').set_value_from_owner().set_unit(unit='dBr').append() \
             .physical_value('max_index').set_value_from_owner().set_unit(unit='kHz').append() \
-            .physical_value('mpx_fast_avg').set_value_from_owner().set_unit(unit='dBr').append() \
-            .physical_value('mpx_itu_avg').set_value_from_owner().set_unit(unit='dBr').append() \
             .physical_value('calc_over').set_value_from_owner().set_unit(unit='E-6 Ratio').append() \
             .physical_value('pilot_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('rds_index').set_value_from_owner().set_unit(unit='kHz').append() \
