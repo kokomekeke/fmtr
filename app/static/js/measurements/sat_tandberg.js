@@ -12,7 +12,18 @@ const visualization = {
             }
         });
 
-        let yAxesBer = [{
+        
+        const yAxesDefault = [{
+
+                scaleLabel: {
+                    display: true,
+                    //labelString: 'Idő',
+                    labelString: element.verticalTitle,
+                },
+
+        }];
+
+        const yAxesBer = [{
                 type: 'logarithmic',
                 ticks: {
                     autoSkip: true,
@@ -28,15 +39,7 @@ const visualization = {
 
         /* Chart scale configuration */
         element.set('options.scales', {
-            yAxes: element.get('visualizationId') === 'chart4' ? yAxesBer:[{
-
-                scaleLabel: {
-                    display: true,
-                    //labelString: 'Idő',
-                    labelString: element.verticalTitle,
-                },
-
-            }],
+            yAxes: element.get('visualizationId') === 'chart4' ? yAxesBer:yAxesDefault,
             xAxes: [{
                 type: "time",
                 ticks: {
