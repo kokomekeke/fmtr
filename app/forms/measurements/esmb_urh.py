@@ -106,9 +106,9 @@ class EsmbURHForm(BaseMeasureForm):
     divider_f = SelectField(
         labels.get_label('divider_f'),
         validators=[DataRequired('Divider mode is required.')], choices=[
-            ('LOW NOISE', 'LOW NOISE'),
-            ('NORMAL', 'NORMAL'),
-            ('LOW DISTORSION', 'LOW DISTORSION')
+            ('LOWN', 'LOW NOISE'),
+            ('NORM', 'NORMAL'),
+            ('LOWD', 'LOWD')
         ], default='NORMAL')
 
     meas_time_f = IntegerField(

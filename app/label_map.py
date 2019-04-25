@@ -410,6 +410,7 @@ labels = {
         'range_cn': 'Range',
         'ebn_margin': 'Jel/Zaj viszony tartalék',
         'ber': 'BER',
+
         # Duodem
         'inputval': 'ESMB jelszint',
         'last_max_index': 'Csúcslöket érték',
@@ -429,7 +430,7 @@ labels = {
         'real_frequency':'ESMB vételi frekvencia',
         'calc_over':'Túllépés arány',
         'index_calc_max': 'Maximális löket',
-        'itu_calc_max': 'Maximális ITU átlag',
+        'itu_calc_max': 'Modulációs teljesítmény maximum',
 
 
         # HP 8591

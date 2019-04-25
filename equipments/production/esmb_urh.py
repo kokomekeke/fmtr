@@ -37,6 +37,7 @@ class EquipmentEsmbURH(Equipment):
         bw = float(parameters['bw_f'])
         dem = str(parameters['dem_f'])
         det = str(parameters['det_f'])
+        divider_f = str(parameters['divider_f'])
         self.rot_req = (parameters['rot_req_f'])
 
         try:
@@ -49,19 +50,22 @@ class EquipmentEsmbURH(Equipment):
                 self.rotator_module.setting_calibrated(parameters)
             #valid wait till rotator is active
 
+
             self.instance = self.resource_manager.open_resource(ip_addr,
                                                                 write_termination='\n', read_termination='\n')
+
 
             self.instance.timeout = 10
             print('begin esmb-urh measurement addressing' + str(ip_addr))
             self.write_instance('FREQ ' + str(frequency) + ' HZ')
             self.write_instance('BAND ' + str(bw) + ' Hz')
-            self.write_instance('INP:ATT:MODE AUTO')
+            self.write_instance('INP:ATT:MODE '+str(divider_f))
             self.write_instance('MEAS:TIME ' + str(meas_time) + ' ms')
             self.write_instance('DET ' + det)
             self.write_instance('DEM ' + dem)
             self.write_instance('*TRG')
             self.write_instance('INP:ATT:AUTO ON')
+
 
 
             #print('esmb id:'+str(self.query_instance('*IDN?')))
