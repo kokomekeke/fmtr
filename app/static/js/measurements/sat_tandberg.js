@@ -12,14 +12,30 @@ const visualization = {
             }
         });
 
-        /* Chart scale configuration */
-        element.set('options.scales', {
-            yAxes: [{
+        let yAxesBer = [{
+                type: 'logarithmic',
+                ticks: {
+                    autoSkip: true,
+                    min: 1e-9,
+                    max: 1e-3
+                },
                 scaleLabel: {
                     display: true,
                     //labelString: 'Idő',
                     labelString: element.verticalTitle,
                 },
+        }];
+
+        /* Chart scale configuration */
+        element.set('options.scales', {
+            yAxes: element.get('visualizationId') === 'chart4' ? yAxesBer:[{
+
+                scaleLabel: {
+                    display: true,
+                    //labelString: 'Idő',
+                    labelString: element.verticalTitle,
+                },
+
             }],
             xAxes: [{
                 type: "time",
