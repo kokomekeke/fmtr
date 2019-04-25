@@ -102,7 +102,10 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             self.write_instance('CONF:SAN')  # configure as an spectrum analyzer
 
+
+            '''
             start_freq = start_freq / 1000  # start freq in kHz
+            
             if start_freq < 1000:
                 self.write_instance(':FREQ:STAR ' + str(start_freq) + ' KHz')
             else:
@@ -113,6 +116,10 @@ class EquipmentURHBandMeasureHP(Equipment):
                 self.write_instance(':FREQ:STOP ' + str(stop_freq) + ' KHz')
             else:
                 self.write_instance(':FREQ:STOP ' + str(stop_freq / 1000) + ' MHz')
+            '''
+            self.write_instance(':FREQ:STAR ' + str(int(start_freq)) + ' Hz')
+            self.write_instance(':FREQ:STOP ' + str(int(stop_freq)) + ' Hz')
+
 
             if resolution < 1000:
                 self.write_instance('BAND:RES ' + str(resolution) + ' Hz')
