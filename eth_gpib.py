@@ -40,6 +40,7 @@ event3.set()
 event_serial = Event()
 event_serial.set()
 event_usb_gpib = Event()
+event_usb_gpib.set()
 #event_usb_gpib.set() #TODO during intitialization set
 #event_serial = Event()
 event_serial_1 = Event()

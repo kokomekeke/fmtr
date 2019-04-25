@@ -1,7 +1,7 @@
 import logging
 import os
 import serial.tools.list_ports
-import eth_gpib
+
 
 
 
@@ -41,8 +41,6 @@ class Config(object):
 
     LOGGING_LEVEL = logging.WARNING
 
-    #INITIALIZE eth_gpib.py module events
-    eth_gpib.event_usb_gpib.set()
 
     VISA_BACKEND = '@py'
     SOCKET_HOST = '0.0.0.0'
