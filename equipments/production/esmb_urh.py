@@ -36,6 +36,7 @@ class EquipmentEsmbURH(Equipment):
         bw = float(parameters['bw_f'])
         dem = str(parameters['dem_f'])
         det = str(parameters['det_f'])
+        divider_f = str(parameters['divider_f'])
         self.rot_req = (parameters['rot_req_f'])
 
         self.miki_module = miki_selector.EquipmentMikiSELECTOR()
@@ -53,7 +54,7 @@ class EquipmentEsmbURH(Equipment):
         print('begin esmb-urh measurement addressing' + str(ip_addr))
         self.write_instance('FREQ ' + str(frequency) + ' HZ')
         self.write_instance('BAND ' + str(bw) + ' Hz')
-        self.write_instance('INP:ATT:MODE AUTO')
+        self.write_instance('INP:ATT:MODE '+str(divider_f))
         self.write_instance('MEAS:TIME ' + str(meas_time) + ' ms')
         self.write_instance('DET ' + det)
         self.write_instance('DEM ' + dem)

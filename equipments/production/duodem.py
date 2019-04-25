@@ -293,6 +293,12 @@ class EquipmentDuodem(Equipment):
 
                     index_calc_max.append(duod.max_index)
                     itu_calc_max.append(duod.mpx_itu_avg)
+                    itu_max=max(itu_calc_max)
+                    itu_min = min(itu_calc_max)
+                    if abs(itu_min)>abs(itu_max):
+                        signed_max=itu_min
+                    else:
+                        signed_max=itu_max
 
                     yield dict(
                             time=act_time,
@@ -314,7 +320,7 @@ class EquipmentDuodem(Equipment):
                             real_frequency=real_frequency,
                             calc_over=duod.calculated_overflow,
                             offs_freq=offs_freq,
-                            itu_calc_max=max(itu_calc_max),
+                            itu_calc_max=signed_max,
                             index_calc_max=max(index_calc_max),
                         )
                     counter += 1
