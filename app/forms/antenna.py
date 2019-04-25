@@ -5,11 +5,11 @@ from wtforms.validators import DataRequired, InputRequired
 
 
 from app.models import Equipment
-
+from app.models import db_session
 
 def equipments():
-    print("returning equipment lis for antenna")
     return db_session.query(Equipment).all()
+
 # def name_validator(form, field):
 #         print("MÁR LÉTEZŐK", app.kernel().service("db").session.query(Antenna.name).all())
 #
@@ -19,9 +19,6 @@ def equipments():
 
 
 class AntennaForm(FlaskForm):
-
-    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print("antenna form")
 
     name = StringField('Name', validators=[DataRequired('Name field is required')])
 
