@@ -103,22 +103,50 @@ class EquipmentURHBandMeasureHP(Equipment):
             self.write_instance('CONF:SAN')  # configure as an spectrum analyzer
 
 
-            '''
-            start_freq = start_freq / 1000  # start freq in kHz
-            
-            if start_freq < 1000:
-                self.write_instance(':FREQ:STAR ' + str(start_freq) + ' KHz')
-            else:
-                self.write_instance(':FREQ:STAR ' + str(start_freq / 1000) + ' MHz')
 
-            stop_freq = stop_freq / 1000  # stop freq in kHz
-            if stop_freq < 1000:
-                self.write_instance(':FREQ:STOP ' + str(stop_freq) + ' KHz')
-            else:
-                self.write_instance(':FREQ:STOP ' + str(stop_freq / 1000) + ' MHz')
-            '''
-            self.write_instance(':FREQ:STAR ' + str(int(start_freq)) + ' Hz')
-            self.write_instance(':FREQ:STOP ' + str(int(stop_freq)) + ' Hz')
+            #print('CURR agilent start freq:'+str(start_freq))
+            #print('CURR agilent stop freq:'+str(stop_freq))
+
+            self.write_instance(':FREQ:STAR 9 kHz')
+            time.sleep(1)
+            self.write_instance(':FREQ:STOP 1000 MHz')
+            time.sleep(1)
+
+            #prev_start=float(self.instance.query(':FREQ:STAR?'))
+            #prev_stop=float(self.instance.query(':FREQ:STOP?'))
+
+            i_fr_set=0
+            while i_fr_set<10:
+
+                '''
+                if prev_start>float(stop_freq):
+                    #outer lower
+                    self.write_instance(':FREQ:STAR ' + str(int(start_freq)) + ' Hz')
+                    time.sleep(1)
+                    self.write_instance(':FREQ:STOP ' + str(int(stop_freq)) + ' Hz')
+                else:
+                    #outer upper
+                    self.write_instance(':FREQ:STOP ' + str(int(stop_freq)) + ' Hz')
+                    time.sleep(1)
+                    self.write_instance(':FREQ:STAR ' + str(int(start_freq)) + ' Hz')
+                '''
+                self.write_instance(':FREQ:STAR ' + str(int(start_freq)) + ' Hz')
+                time.sleep(1)
+                self.write_instance(':FREQ:STOP ' + str(int(stop_freq)) + ' Hz')
+                time.sleep(1)
+                curr_start = float(self.instance.query(':FREQ:STAR?'))
+                curr_stop=float(self.instance.query(':FREQ:STOP?'))
+
+                #print('CURR agilent start freq set:' + str(self.instance.query(':FREQ:STAR?')))
+                #print('CURR agilent stop freq set:' + str(self.instance.query(':FREQ:STOP?')))
+                if curr_start==float(start_freq) and curr_stop==float(stop_freq):
+                    break
+                time.sleep(2)
+                i_fr_set+=1
+
+
+
+
 
 
             if resolution < 1000:
