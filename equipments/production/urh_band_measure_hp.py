@@ -52,6 +52,8 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.rot_pos= str(parameters['set_pos_f'])
         self.ant_addr=str(parameters['ant_addr_f'])
         self.ant_sel = str(parameters['antenna'])
+        self.span=stop_freq-start_freq
+
 
         #print('setted num of points:'+str(self.points_num))
 
@@ -114,38 +116,42 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             #prev_start=float(self.instance.query(':FREQ:STAR?'))
             #prev_stop=float(self.instance.query(':FREQ:STOP?'))
+            #TODO determine center fr and span!!!
 
+
+
+            '''
             i_fr_set=0
             while i_fr_set<10:
 
-                '''
-                if prev_start>float(stop_freq):
-                    #outer lower
-                    self.write_instance(':FREQ:STAR ' + str(int(start_freq)) + ' Hz')
-                    time.sleep(1)
-                    self.write_instance(':FREQ:STOP ' + str(int(stop_freq)) + ' Hz')
+
+                if start_freq < 1000000:
+                    start_freq = start_freq / 1000  # start freq in kHz
+                    self.write_instance(':FREQ:STAR ' + str(start_freq) + ' KHz')
                 else:
-                    #outer upper
-                    self.write_instance(':FREQ:STOP ' + str(int(stop_freq)) + ' Hz')
-                    time.sleep(1)
-                    self.write_instance(':FREQ:STAR ' + str(int(start_freq)) + ' Hz')
-                '''
-                self.write_instance(':FREQ:STAR ' + str(int(start_freq)) + ' Hz')
-                time.sleep(1)
-                self.write_instance(':FREQ:STOP ' + str(int(stop_freq)) + ' Hz')
-                time.sleep(1)
+                    start_freq = (start_freq / 1000)
+                    self.write_instance(':FREQ:STAR ' + str((start_freq / 1000000)) + ' MHz')
+
+
+                if stop_freq < 1000000:
+                    stop_freq = stop_freq / 1000  # stop freq in kHz
+                    self.write_instance(':FREQ:STOP ' + str(stop_freq) + ' KHz')
+                else:
+                    stop_freq = (stop_freq / 1000)  # stop freq in kHz
+                    self.write_instance(':FREQ:STOP ' + str((stop_freq / 1000000)) + ' MHz')
+
+                #self.write_instance(':FREQ:STAR ' + str(int(start_freq)) + ' Hz')
+                #self.write_instance(':FREQ:STOP ' + str(int(stop_freq)) + ' Hz')
                 curr_start = float(self.instance.query(':FREQ:STAR?'))
                 curr_stop=float(self.instance.query(':FREQ:STOP?'))
 
-                #print('CURR agilent start freq set:' + str(self.instance.query(':FREQ:STAR?')))
-                #print('CURR agilent stop freq set:' + str(self.instance.query(':FREQ:STOP?')))
+                print('CURR agilent start freq set:' + str(self.instance.query(':FREQ:STAR?')))
+                print('CURR agilent stop freq set:' + str(self.instance.query(':FREQ:STOP?')))
                 if curr_start==float(start_freq) and curr_stop==float(stop_freq):
                     break
                 time.sleep(2)
                 i_fr_set+=1
-
-
-
+            '''
 
 
 
@@ -218,6 +224,12 @@ class EquipmentURHBandMeasureHP(Equipment):
             self.write_instance('SWE:TIME:AUTO ON')
 
             #self.write_instance(':STAT:PRES')
+
+            self.write_instance(':FREQ:SPAN ' + str(int(self.span)) + ' Hz')
+            time.sleep(1)
+
+            self.write_instance(':FREQ:CENT ' + str(int(self.center_freq)) + ' Hz')
+            time.sleep(1)
 
             time.sleep(0.1)
             #self.write_instance(':INIT:CONT OFF')
