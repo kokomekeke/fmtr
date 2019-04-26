@@ -7,7 +7,7 @@ from equipments.production import antenna_rotator, miki_selector, adam_relay
 from equipments.equipment_base import *
 import visa
 import math
-from equipments import eth_gpib_effort_test
+from app.exceptions import CommunicationError, OpenError
 import multiprocessing
 import serial
 import struct
@@ -17,7 +17,7 @@ class EquipmentURHBandMeasureHP(Equipment):
     obw_data = dict()
     def config(self, parameters):
 
-        print('hp actual parameters for agilent:' + str(parameters))
+        #print('hp actual parameters for agilent:' + str(parameters))
 
         self.check_parameters(["start_f", "stop_f", "gpib_addr_f", "det_f", "rbw_f", "rbw_vbw_f", "ref_level_f",
                                "tracemode_f", "inp_att_f", "sweep_time", "no_val_f"], parameters)
@@ -27,7 +27,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.gpib_addr=gpib_addr = str(parameters['gpib_addr_f'])
         self.center_freq=start_freq+((stop_freq-start_freq)/2)
 
-        print('curr gpib addr:'+str(gpib_addr))
+        #print('curr gpib addr:'+str(gpib_addr))
         mode = (parameters['tracemode_f'])
         inp_att = str(parameters['inp_att_f'])
         self.rot_req = (parameters['rot_req_f'])
@@ -52,6 +52,8 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.rot_pos= str(parameters['set_pos_f'])
         self.ant_addr=str(parameters['ant_addr_f'])
         self.ant_sel = str(parameters['antenna'])
+        self.span=stop_freq-start_freq
+
 
         #print('setted num of points:'+str(self.points_num))
 
@@ -61,169 +63,224 @@ class EquipmentURHBandMeasureHP(Equipment):
         reference_level = str(parameters['ref_level_f'])
         det = str(parameters['det_f'])
 
+        try:
 
-        if self.rot_req==True:
-            self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
-            self.rotator_module.setting_calibrated(parameters)
+            if self.rot_req==True:
+                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+                self.rotator_module.setting_calibrated(parameters)
 
-        if self.miki_req==True:
-            print('miki req:'+str(self.miki_req))
-            self.miki_module = miki_selector.EquipmentMikiSELECTOR()
-            self.miki_module.config(parameters)
-
-
-        adam_module=adam_relay.EquipmentAdamRELAY()
-        adam_module.config(parameters)
-
-        self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
-                                                            read_termination='\n')
-        self.instance.timeout = 1000000
+            if self.miki_req==True:
+                print('miki req:'+str(self.miki_req))
+                self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+                self.miki_module.config(parameters)
 
 
-        #self.process = multiprocessing.Process(target=eth_gpib_effort_test.prologix_ver_req())
 
-        #self.process.start()
+            adam_module=adam_relay.EquipmentAdamRELAY()
+            adam_module.config(parameters)
 
+            self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
+                                                                read_termination='\n')
+            self.instance.timeout = 1000000
+            #self.process = multiprocessing.Process(target=eth_gpib_effort_test.prologix_ver_req())
 
-        '''
-        ref_osc=(self.query_instance(':CAL:FREQ:REF?'))
-
-        print('curr reference osc:'+str(ref_osc))
-        if ref_osc=='EXT':
-            self.write_instance(':CAL:FREQ:REF INT')
-            print('set to internal')
-        '''
-
-        self.write_instance(':UNIT:POW DBM')
-        self.write_instance('SENS:SWE:POIN ' + str(self.points_num))
-
-        print('query instance12')
-        self.write_instance('SENS:SWE:POIN '+str(self.points_num))
-
-        self.write_instance('CONF:SAN')  # configure as an spectrum analyzer
-
-        start_freq = start_freq / 1000  # start freq in kHz
-        if start_freq < 1000:
-            self.write_instance(':FREQ:STAR ' + str(start_freq) + ' KHz')
-        else:
-            self.write_instance(':FREQ:STAR ' + str(start_freq / 1000) + ' MHz')
-
-        stop_freq = stop_freq / 1000  # stop freq in kHz
-        if stop_freq < 1000:
-            self.write_instance(':FREQ:STOP ' + str(stop_freq) + ' KHz')
-        else:
-            self.write_instance(':FREQ:STOP ' + str(stop_freq / 1000) + ' MHz')
-
-        if resolution < 1000:
-            self.write_instance('BAND:RES ' + str(resolution) + ' Hz')
-        else:
-            self.write_instance('BAND:RES ' + str(resolution / 1000) + ' KHz')
-
-        vbw = float(resolution) * float(vbw_rbw)
-
-        #print('vbw set:' + str(vbw_rbw))
-
-        self.write_instance('BAND:VID ' + str(vbw) + ' Hz')
-        #print('res bw' + str(self.query_instance('BAND:RES?')))
-        #print('vid bw' + str(self.query_instance('BAND:VID?')))
-
-        # TODO attenuator set to automatically so we need ommit this parameter
-
-        if inp_att != "-1":
-            #print('att set auto in hp urh')
-            self.write_instance(':POW:ATT:AUTO ON')
-        else:
-            self.write_instance(':POW:ATT:AUTO OFF')
-            self.write_instance(':POW:ATT ' + str(inp_att))
-
-        time.sleep(0.5)  # kell?
-
-        #buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
-
-        #print('eredmeny' + str(buff))
-        #print('data eredmeny:' + str(len(buff)))
-
-        # TODO reference level set automatically so we need ommit this parameter
-
-        self.write_instance(':DISPlay:WINDow:TRACe:Y:RLEVel ' + str(reference_level))
-
-        self.write_instance(':SENS:DET ' + det)
-        print('query instance1')
-
-        print('det set:'+str(self.instance.query(':SENS:DET?')))
+            #self.process.start()
 
 
-        self.write_instance('MODE ' + str(mode))
+            '''
+            ref_osc=(self.query_instance(':CAL:FREQ:REF?'))
+    
+            print('curr reference osc:'+str(ref_osc))
+            if ref_osc=='EXT':
+                self.write_instance(':CAL:FREQ:REF INT')
+                print('set to internal')
+            '''
 
-        #self.average_number=50
-        #TODO allow to use srq
+            self.write_instance(':UNIT:POW DBM')
+            self.write_instance('SENS:SWE:POIN ' + str(self.points_num))
 
 
-        self.write_instance(':INIT:CONT OFF')  # TODO we need restart the scanning
-        #self.write_instance('*RST')
-        #time.sleep(20)
-        self.write_instance('*ESE 1')
-        self.write_instance('*SRE 32')
+            self.write_instance('SENS:SWE:POIN '+str(self.points_num))
 
-        #self.instance.write('FORM:DATA INT,32')  # only for trace request
-        self.instance.write('FORM:DATA ASCII')  # only for trace request
+            self.write_instance('CONF:SAN')  # configure as an spectrum analyzer
 
-        #self.average=':SENS:AVER:COUN '+str(self.average_number)
-        #self.write_instance(str(self.average)) #TODO set avg
-        self.write_instance(':SENS:AVER:STAT OFF')
-        self.write_instance(':AVER:CLE')
 
-        if int(self.average_number)>0:
-            self.write_instance(':AVER:COUN '+str(self.average_number))
-        else:
+
+            #print('CURR agilent start freq:'+str(start_freq))
+            #print('CURR agilent stop freq:'+str(stop_freq))
+
+            self.write_instance(':FREQ:STAR 9 kHz')
+            time.sleep(1)
+            self.write_instance(':FREQ:STOP 1000 MHz')
+            time.sleep(1)
+
+            #prev_start=float(self.instance.query(':FREQ:STAR?'))
+            #prev_stop=float(self.instance.query(':FREQ:STOP?'))
+            #TODO determine center fr and span!!!
+
+
+
+            '''
+            i_fr_set=0
+            while i_fr_set<10:
+
+
+                if start_freq < 1000000:
+                    start_freq = start_freq / 1000  # start freq in kHz
+                    self.write_instance(':FREQ:STAR ' + str(start_freq) + ' KHz')
+                else:
+                    start_freq = (start_freq / 1000)
+                    self.write_instance(':FREQ:STAR ' + str((start_freq / 1000000)) + ' MHz')
+
+
+                if stop_freq < 1000000:
+                    stop_freq = stop_freq / 1000  # stop freq in kHz
+                    self.write_instance(':FREQ:STOP ' + str(stop_freq) + ' KHz')
+                else:
+                    stop_freq = (stop_freq / 1000)  # stop freq in kHz
+                    self.write_instance(':FREQ:STOP ' + str((stop_freq / 1000000)) + ' MHz')
+
+                #self.write_instance(':FREQ:STAR ' + str(int(start_freq)) + ' Hz')
+                #self.write_instance(':FREQ:STOP ' + str(int(stop_freq)) + ' Hz')
+                curr_start = float(self.instance.query(':FREQ:STAR?'))
+                curr_stop=float(self.instance.query(':FREQ:STOP?'))
+
+                print('CURR agilent start freq set:' + str(self.instance.query(':FREQ:STAR?')))
+                print('CURR agilent stop freq set:' + str(self.instance.query(':FREQ:STOP?')))
+                if curr_start==float(start_freq) and curr_stop==float(stop_freq):
+                    break
+                time.sleep(2)
+                i_fr_set+=1
+            '''
+
+
+
+            if resolution < 1000:
+                self.write_instance('BAND:RES ' + str(resolution) + ' Hz')
+            else:
+                self.write_instance('BAND:RES ' + str(resolution / 1000) + ' KHz')
+
+            vbw = float(resolution) * float(vbw_rbw)
+
+            #print('vbw set:' + str(vbw_rbw))
+
+            self.write_instance('BAND:VID ' + str(vbw) + ' Hz')
+            #print('res bw' + str(self.query_instance('BAND:RES?')))
+            #print('vid bw' + str(self.query_instance('BAND:VID?')))
+
+            # TODO attenuator set to automatically so we need ommit this parameter
+
+            if inp_att != "-1":
+                #print('att set auto in hp urh')
+                self.write_instance(':POW:ATT:AUTO ON')
+            else:
+                self.write_instance(':POW:ATT:AUTO OFF')
+                self.write_instance(':POW:ATT ' + str(inp_att))
+
+            time.sleep(0.5)  # kell?
+
+            #buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
+
+            #print('eredmeny' + str(buff))
+            #print('data eredmeny:' + str(len(buff)))
+
+            # TODO reference level set automatically so we need ommit this parameter
+
+            self.write_instance(':DISPlay:WINDow:TRACe:Y:RLEVel ' + str(reference_level))
+
+            self.write_instance(':SENS:DET ' + det)
+            print('query instance1')
+
+            print('det set:'+str(self.instance.query(':SENS:DET?')))
+
+
+            self.write_instance('MODE ' + str(mode))
+
+            #self.average_number=50
+            #TODO allow to use srq
+
+
+            self.write_instance(':INIT:CONT OFF')  # TODO we need restart the scanning
+            #self.write_instance('*RST')
+            #time.sleep(20)
+            self.write_instance('*ESE 1')
+            self.write_instance('*SRE 32')
+
+            #self.instance.write('FORM:DATA INT,32')  # only for trace request
+            self.instance.write('FORM:DATA ASCII')  # only for trace request
+
+            #self.average=':SENS:AVER:COUN '+str(self.average_number)
+            #self.write_instance(str(self.average)) #TODO set avg
             self.write_instance(':SENS:AVER:STAT OFF')
+            self.write_instance(':AVER:CLE')
 
-        #self.write_instance('*SRE')
+            if int(self.average_number)>0:
+                self.write_instance(':AVER:COUN '+str(self.average_number))
+            else:
+                self.write_instance(':SENS:AVER:STAT OFF')
 
-        self.write_instance('SWE:TIME:AUTO ON')
+            #self.write_instance('*SRE')
 
-        #self.write_instance(':STAT:PRES')
+            self.write_instance('SWE:TIME:AUTO ON')
 
-        time.sleep(0.1)
-        #self.write_instance(':INIT:CONT OFF')
-        #self.write_instance(':INIT:IMM')
-        time.sleep(0.1)
-        #self.write_instance('*OPC')
+            #self.write_instance(':STAT:PRES')
 
-        #reset opc reg
-        #self.write_instance('*OPC 0')
-        #print('opc read by cmd:' + str(self.query_instance('*OPC?')))
+            self.write_instance(':FREQ:SPAN ' + str(int(self.span)) + ' Hz')
+            time.sleep(1)
 
+            self.write_instance(':FREQ:CENT ' + str(int(self.center_freq)) + ' Hz')
+            time.sleep(1)
 
-        #buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
+            time.sleep(0.1)
+            #self.write_instance(':INIT:CONT OFF')
+            #self.write_instance(':INIT:IMM')
+            time.sleep(0.1)
+            #self.write_instance('*OPC')
 
-        #print('eredmeny' + str(buff))
-        #print('data eredmeny:' + str(len(buff)))
-        #print('points in urh hp:'+str(self.query_instance('SENS:SWE:POIN?')))
-        print('req swe time')
-        swe_time=self.query_instance(':SWEep:TIME?')
-        print('begin to wait on event with swe:'+str(swe_time))
-        #self.write_instance('STAT:PRES')
+            #reset opc reg
+            #self.write_instance('*OPC 0')
+            #print('opc read by cmd:' + str(self.query_instance('*OPC?')))
 
 
-        #print('stb read by cmd:'+str(self.query_instance('*STB?')))
-        #print('sre read by cmd:' + str(self.query_instance('*SRE?')))
-        #print('sre read by cmd:' + str(self.query_instance('*ESE?')))
-        #print('esr read by cmd:' + str(self.query_instance('*ESR?')))
-        #print('opc read by cmd:' + str(self.query_instance('*OPC?')))
-        bef_srq=time.time()
-        #TODO self.instance.wait_for_srq()
-        time.sleep(float(swe_time))
-        #WAIT till the end of sweep
-        aft_srq=time.time()
-        self.write_instance(':INIT:CONT ON')
+            #buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
 
-        #if aver>1 then on!!!
-        self.write_instance(':SENS:AVER:STAT ON')
+            #print('eredmeny' + str(buff))
+            #print('data eredmeny:' + str(len(buff)))
+            #print('points in urh hp:'+str(self.query_instance('SENS:SWE:POIN?')))
+            #print('req swe time')
+            swe_time=self.query_instance(':SWEep:TIME?')
+            #print('begin to wait on event with swe:'+str(swe_time))
+            #self.write_instance('STAT:PRES')
 
-        #print('SRQ finished in;'+str(aft_srq-bef_srq))
 
-        self.write_instance('INITiate:REST')
+            #print('stb read by cmd:'+str(self.query_instance('*STB?')))
+            #print('sre read by cmd:' + str(self.query_instance('*SRE?')))
+            #print('sre read by cmd:' + str(self.query_instance('*ESE?')))
+            #print('esr read by cmd:' + str(self.query_instance('*ESR?')))
+            #print('opc read by cmd:' + str(self.query_instance('*OPC?')))
+            bef_srq=time.time()
+            #TODO self.instance.wait_for_srq()
+            time.sleep(float(swe_time))
+            #WAIT till the end of sweep
+            aft_srq=time.time()
+            self.write_instance(':INIT:CONT ON')
+
+            #if aver>1 then on!!!
+            self.write_instance(':SENS:AVER:STAT ON')
+
+            #print('SRQ finished in;'+str(aft_srq-bef_srq))
+
+            self.write_instance('INITiate:REST')
+        except (OpenError, CommunicationError):
+            #release miki and rotator
+            if self.miki_req == True:
+                # print('RELEASE miki')
+                self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+                self.miki_module.release_miki()
+            if self.rot_req == True:
+                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+                self.rotator_module.release_rotator()
+            raise
 
     def measure_schedule(self, sch_star, sch_typ):
         #print('sch type in dev:' + str(sch_star))
@@ -250,97 +307,95 @@ class EquipmentURHBandMeasureHP(Equipment):
         #interval = int(parameters["interval"])
         #period = int(parameters["period"])
 
-        if self.instance is None:
-            self.instance = self.resource_manager.open_resource(gpib_addr,
-                                                                write_termination='\n', read_termination='\n')
+        try:
 
-        #print('agilent almost ready')
+            if self.instance is None:
+                self.instance = self.resource_manager.open_resource(gpib_addr,
+                                                                    write_termination='\n', read_termination='\n')
+
+            #print('agilent almost ready')
 
 
-        start_time = time.time()
-
-        for x in range(0, int(interval / period)):
             start_time = time.time()
-            #self.write_instance(':SENS:AVER:STAT OFF')
-            #self.write_instance(str(self.average))  # TODO set avg
+
+            for x in range(0, int(interval / period)):
+                start_time = time.time()
+                #self.write_instance(':SENS:AVER:STAT OFF')
+                #self.write_instance(str(self.average))  # TODO set avg
+
+                sweep_time=st_num = float(self.instance.query(':SWE:TIME?'))
+                print('curr sw:'+str(st_num))
 
 
-            st_num = float(self.instance.query(':SWE:TIME?'))
-            print('curr sw:'+str(st_num))
+                avg_delay=(float(self.average_number)*float(st_num))
+                time.sleep(avg_delay)
 
 
-            avg_delay=(float(self.average_number)*float(st_num))
-            time.sleep(avg_delay)
-
-            #print('hp occ current sleep:'+str(avg_delay))
-
-            sweep_time = float(('%f' % st_num))
-
-            #print('res bw' + str(self.query_instance('BAND:RES?')))
+                #print('res bw' + str(self.query_instance('BAND:RES?')))
 
 
-
-            try:
                 result=self.instance.agilent_binary()
 
-            except visa.VisaIOError:
-                self.logger.warning('occured a tmo in hp urh req data')
 
-                return 0
+                spect_array=self.parse_trace(result)
+                #print('data spect res enum:' + str(len(self.values)))
+                print('data spect res len:'+str(len(spect_array)))
+                for i, v in enumerate(spect_array):
+                    v = float(v)
+                    if self.values[i] is None:
+                        self.values[i] = v
+                    else:
+                        self.values[i] = v
 
-            if result=='':
-                #do the measure from the begin
-                self.measure(parameters, adam_measure)
+                self.calculate_obw()
 
-            spect_array=self.parse_trace(result)
-            #print('data spect res enum:' + str(len(self.values)))
-            print('data spect res len:'+str(len(spect_array)))
-            for i, v in enumerate(spect_array):
-                v = float(v)
-                if self.values[i] is None:
-                    self.values[i] = v
-                else:
-                    self.values[i] = v
-            
-            self.calculate_obw()
+                #print('data res enum:' + str(self.obw_data))
+                yield dict(
+                    time=start_time,
+                    result=result.strip("\r\n\t").split(','),
+                    obw_data=self.obw_data,
+                    sweep_time=sweep_time)
 
-            #print('data res enum:' + str(self.obw_data))
-            yield dict(
-                time=start_time,
-                result=result.strip("\r\n\t").split(','),
-                obw_data=self.obw_data,
-                sweep_time=sweep_time)
-
-            end_time = time.time()
-            sl = period - (end_time - start_time)
-            if sl > 0:
-                time.sleep(sl)
-            if x==(interval/period)-1:
-                #when the measure finished set back the default cnfg
-                if self.miki_req == True:
-                    #print('RELEASE miki')
-                    self.miki_module = miki_selector.EquipmentMikiSELECTOR()
-                    self.miki_module.release_miki()
-                if self.rot_req==True:
-                    self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
-                    self.rotator_module.release_rotator()
-                print('hp meas end')
-                self.write_instance(':INIT:CONT ON')
-                #print('HP count:'+str(self.write_instance(':INIT:CONT?')))
-                '''
-                self.write_instance(':INIT:CONT OFF')
-                time.sleep(1)
-                self.write_instance(':INIT:CONT ON')  # TODO start the cnt scanning
-                self.write_instance(':FREQ:STAR 87 MHz')
-                self.write_instance(':FREQ:STAR 108 MHz')
-                
-                #self.config({'start_f': 87000000, 'stop_f': 108000000, 'rbw_f': '1000', 'det_f': 'PEAK', 'no_val_f': 401, 'interval': 20, 'period': 10, 'tracemode_f': 'WRIT', 'rbw_vbw_f': '3', 'ref_level_f': '-40', 'inp_att_f': '0', 'sweep_time': 100, 'gpib_addr_f': str(self.gpib_addr), 'k_factor': 0.0, 'ip_addr_adam_f': str(self.adam_addr), 'port_adam_f': None, 'gpib_addr_miki_f': str(self.miki_addr), 'port_rotator_f': str(self.yaesu_port),  'act_pos_f': str(self.yaesu_pos), 'ant_addr_f': str(self.ant_addr), 'ant_addr_first_f': str(self.ant_sel_first), 'antenna': str(self.ant_sel), 'auto_export': False, 'avg_number_f': 1, 'inst_addr_first_f': str(self.inst_sel_first), 'max_limit_f': 140, 'min_limit_f': 40, 'obw': '99.00', 'rot_req_f': str(self.rot_check), 'set_pos_f':str(self.rot_pos)})
-
-                if self.miki_req == True:
-                    print('RELEASE miki')
-                    self.miki_module.release_miki()
-                #returned_config=self.check_config() #check the demanded config, for each parameter
-                '''
+                end_time = time.time()
+                sl = period - (end_time - start_time)
+                if sl > 0:
+                    time.sleep(sl)
+                if x==(interval/period)-1:
+                    #when the measure finished set back the default cnfg
+                    if self.miki_req == True:
+                        #print('RELEASE miki')
+                        self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+                        self.miki_module.release_miki()
+                    if self.rot_req==True:
+                        self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+                        self.rotator_module.release_rotator()
+                    print('hp meas end')
+                    self.write_instance(':INIT:CONT ON')
+                    #print('HP count:'+str(self.write_instance(':INIT:CONT?')))
+                    '''
+                    self.write_instance(':INIT:CONT OFF')
+                    time.sleep(1)
+                    self.write_instance(':INIT:CONT ON')  # TODO start the cnt scanning
+                    self.write_instance(':FREQ:STAR 87 MHz')
+                    self.write_instance(':FREQ:STAR 108 MHz')
+                    
+                    #self.config({'start_f': 87000000, 'stop_f': 108000000, 'rbw_f': '1000', 'det_f': 'PEAK', 'no_val_f': 401, 'interval': 20, 'period': 10, 'tracemode_f': 'WRIT', 'rbw_vbw_f': '3', 'ref_level_f': '-40', 'inp_att_f': '0', 'sweep_time': 100, 'gpib_addr_f': str(self.gpib_addr), 'k_factor': 0.0, 'ip_addr_adam_f': str(self.adam_addr), 'port_adam_f': None, 'gpib_addr_miki_f': str(self.miki_addr), 'port_rotator_f': str(self.yaesu_port),  'act_pos_f': str(self.yaesu_pos), 'ant_addr_f': str(self.ant_addr), 'ant_addr_first_f': str(self.ant_sel_first), 'antenna': str(self.ant_sel), 'auto_export': False, 'avg_number_f': 1, 'inst_addr_first_f': str(self.inst_sel_first), 'max_limit_f': 140, 'min_limit_f': 40, 'obw': '99.00', 'rot_req_f': str(self.rot_check), 'set_pos_f':str(self.rot_pos)})
+    
+                    if self.miki_req == True:
+                        print('RELEASE miki')
+                        self.miki_module.release_miki()
+                    #returned_config=self.check_config() #check the demanded config, for each parameter
+                    '''
+        except (OpenError, CommunicationError):
+            #release miki and rotator
+            if self.miki_req == True:
+                # print('RELEASE miki')
+                self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+                self.miki_module.release_miki()
+            if self.rot_req == True:
+                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+                self.rotator_module.release_rotator()
+            raise
 
 
     def calculate_obw(self):

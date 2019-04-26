@@ -3,6 +3,8 @@ import os
 import serial.tools.list_ports
 
 
+
+
 class Config(object):
     NAME = "DEFAULT"
 
@@ -38,6 +40,7 @@ class Config(object):
     ]
 
     LOGGING_LEVEL = logging.WARNING
+
 
     VISA_BACKEND = '@py'
     SOCKET_HOST = '0.0.0.0'

@@ -164,7 +164,7 @@ def effort_test_agilent(addr):
         time.sleep(0.5)
 
         card.write('++auto 0')
-        card.write('*IDN?')
+        card.write('FREQ:STAR?')
         card.write('++read eoi')
 
         read_str = str(card.read())
@@ -314,6 +314,6 @@ def req_binary():
 #for i in range(1,30, 1):
 #effort_test_agilent(20)
 #effort_test_fft()
-#effort_test_agilent(20)
+effort_test_agilent(20)
 #prologix_ver_req()
 #req_binary()

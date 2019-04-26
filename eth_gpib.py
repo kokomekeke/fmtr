@@ -5,6 +5,7 @@ import datetime
 import threading
 import serial
 from threading import *
+from threading import Lock, BoundedSemaphore
 import time
 import visa
 import app
@@ -20,6 +21,7 @@ from app.common import AddressPeel as peel
 #eth_gpib_effort_test.prologix_ver_req()
 
 
+
 from app.exceptions import CommunicationError, OpenError
 
 lock1 = threading.Lock()
@@ -27,6 +29,8 @@ lock2 = threading.Lock()
 lock3 = threading.Lock()
 lock4 = threading.Lock()
 lock_tcp = threading.Lock()
+lock_usb_gpib = BoundedSemaphore(1)
+
 event2 = Event()  # for hp instrument gpib-eth adapter
 event2.set()
 event1 = Event()  # for fft instrument gpib-eth adapter
@@ -37,11 +41,12 @@ event_serial = Event()
 event_serial.set()
 event_usb_gpib = Event()
 event_usb_gpib.set()
+#event_usb_gpib.set() #TODO during intitialization set
 #event_serial = Event()
 event_serial_1 = Event()
-event_serial_1.set()
+event_serial_1.set()#TODO during intitialization set
 event_serial_2 = Event()
-event_serial_2.set()
+event_serial_2.set()#TODO during intitialization set
 
 # event_gpib_pci = Event()
 # event_gpib_pci.set()
@@ -497,6 +502,7 @@ class ResourceManager(Thread):
         pci_gpib_cntr = 0
         serial_cntr = 0
 
+
         def __init__(self, addr, read_termination, write_termination):
 
             # print('curr eth gpib addr:'+str(addr))
@@ -510,6 +516,15 @@ class ResourceManager(Thread):
             self.addr = addr
             self.tcp_lock = threading.Lock()
             self.write_lock = threading.Lock()
+            self.eth_gpib1_cntr = 0
+            self.eth_gpib2_cntr = 0
+            self.agilent_cntr = 0
+
+            self.eth_gpib_usb_cntr = 0
+
+            self.eth_gpib1_cntr_srq = 0
+            self.pci_gpib_cntr = 0
+            self.serial_cntr = 0
 
             if self.board_type == 'gpib':
 
@@ -640,8 +655,13 @@ class ResourceManager(Thread):
                     addr_peeled = peel_proc.addr_peel()
 
                     # print('GPIB3 open resource:'+str(addr))
-                    event_usb_gpib.wait()
-                    event_usb_gpib.clear()
+                    #TODO event_usb_gpib.wait()
+                    #TODO event_usb_gpib.clear()
+
+                    print('WAIT in open:' + str(addr_peeled) + ';status:' + str(lock_usb_gpib))
+                    lock_usb_gpib.acquire()
+                    print('OPEN with usb gpib on add lock:' + str(addr_peeled) + ';status:' + str(event_usb_gpib))
+
                     try:
                         self.card = self.rm.open_resource(ResourceManager.usb_card_port, write_termination='\r',
                                                           read_termination='\n')
@@ -672,11 +692,14 @@ class ResourceManager(Thread):
                         print('last status:' + str(self.rm.visalib.last_status))
                         app.kernel().app.logger.warning('USB GPIB open resource exception occured:' + str(ex))
 
-                        event_usb_gpib.set()
+                        #TODO event_usb_gpib.set()
+                        lock_usb_gpib.release()
                         raise OpenError
 
                     # time.sleep(1)
-                    event_usb_gpib.set()
+                    #TODO event_usb_gpib.set()
+                    lock_usb_gpib.release()
+                    print('OPEN with usb gpib on add release:' + str(addr_peeled) + ';status:' + str(event_usb_gpib))
 
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
                     print('for pci-gpib cards')
@@ -929,8 +952,12 @@ class ResourceManager(Thread):
 
                 if int(self.board_no) == 20:
                     # for URH ws, usb-gpib
-                    event_usb_gpib.wait()
-                    event_usb_gpib.clear()
+                    #TODO event_usb_gpib.wait()
+                    #TODO event_usb_gpib.clear()
+                    print('WAIT in write:' + str(self.addressing) + ';status:'+str(lock_usb_gpib))
+                    lock_usb_gpib.acquire()
+                    print('WRITE with usb gpib on add lock:'+str(self.addressing)+';status:'+str(event_usb_gpib))
+
 
                     try:
 
@@ -957,39 +984,18 @@ class ResourceManager(Thread):
                         # self.card.write('++auto 0')
 
                         wr_status = self.write_with_check(string_wr)
-                        '''
-                        if (wr_status[1] != constants_visa.StatusCode.success and self.eth_gpib2_cntr < 3):
-                            print('get into circulating')
-                            time.sleep(15)
-
-                            self.eth_gpib2_cntr += 1
-                            # todo release lock and close socket before calling
-                            self.card.close()
-                            event1.set()
-                            self.write(string_wr)
-                        '''
-                        # TODO stb mask
-                        '''
-                        i_stb=0
-                        while i_stb<50:
-                            self.card.write(self.addressing)
-                            self.card.write('++spoll ' + str(8))
-                            self.stb = self.card.query('++status')
-
-                            print('FFT STB:'+str(self.stb))
-                            time.sleep(1)
-                            i_stb+=1
-                        # self.card.write('++auto 1')
-                        '''
-
 
                     except Exception as ex_wr:
                         app.kernel().app.logger.warning('NO OPEN USB GPIB resource:' + str(ex_wr))
-                        event_usb_gpib.set()
+                        #TODO event_usb_gpib.set()
+                        lock_usb_gpib.release()
                         raise CommunicationError
 
                     time.sleep(0.5)
-                    event_usb_gpib.set()
+                    #TODO event_usb_gpib.set()
+                    lock_usb_gpib.release()
+
+                    print('WRITE with usb gpib on add release:' + str(self.addressing) + ';status:' + str(event_usb_gpib))
 
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
                     wr_status = -1
@@ -1189,8 +1195,10 @@ class ResourceManager(Thread):
                     # for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
                     #print('curr lock in usb gpib:' + str(lock3))
 
-                    event_usb_gpib.wait()
-                    event_usb_gpib.clear()
+                    #TODO event_usb_gpib.wait()
+                    #TODO event_usb_gpib.clear()
+                    lock_usb_gpib.acquire()
+                    print('query usb gpib on add:' + str(self.addressing) + ';status:' + str(event_usb_gpib))
                     try:
 
                         self.card = self.rm.open_resource(ResourceManager.usb_card_port, write_termination='\r',
@@ -1249,7 +1257,8 @@ class ResourceManager(Thread):
                                 self.card.close()
                             except:
                                 app.kernel().app.logger.warning('ETH GPIB USB Not available xisted card:')
-                            event_usb_gpib.set()
+                            #TODO event_usb_gpib.set()
+                            lock_usb_gpib.release()
                             raise CommunicationError
                         else:
 
@@ -1257,11 +1266,14 @@ class ResourceManager(Thread):
 
                             self.eth_gpib_usb_cntr = +1
 
-                            event_usb_gpib.set()
+                            #TODO event_usb_gpib.set()
+                            lock_usb_gpib.release()
                             time.sleep(1)
                             self.query(string_qr)
 
-                    event_usb_gpib.set()
+                    #TODO event_usb_gpib.set()
+                    lock_usb_gpib.release()
+                    print('QUERY with usb gpib on release:' + str(self.addressing) + ';status:' + str(event_usb_gpib))
 
                 if int(self.board_no) == 11:
                     # print('1 board query:' + str(string_qr))
@@ -1487,8 +1499,10 @@ class ResourceManager(Thread):
         def agilent_binary(self):
             #TODO lock the adapter
 
-            event_usb_gpib.wait()
-            event_usb_gpib.clear()
+            #TODO event_usb_gpib.wait()
+            #TODO event_usb_gpib.clear()
+            lock_usb_gpib.acquire()
+            print('BINARY with usb gpib on add lock:' + str(self.addressing) + ';status:' + str(event_usb_gpib))
             peel_proc = peel(ResourceManager.usb_card_port)
 
             card_addr = peel_proc.serial_addr_peel()
@@ -1500,11 +1514,7 @@ class ResourceManager(Thread):
 
             try:
 
-                # print('card query' + str(card.query('++ver')))
-                # print('card query' + str(card.query('++addr')))
-                # print('card query' + str(card.query('++srq')))
-
-                card.write(bytes(('++addr 20' + wr_termination).encode()))
+                card.write(bytes((str(self.addressing) + wr_termination).encode()))
                 card.write(bytes(('++auto 0' + wr_termination).encode()))
                 card.write(bytes(('++read_tmo_ms 3000' + wr_termination).encode()))
                 card.write(bytes(('FORM:DATA REAL,32' + wr_termination).encode()))  # only for trace request
@@ -1534,13 +1544,13 @@ class ResourceManager(Thread):
                     ascii_resp.append(str((struct.unpack('>f', bytes(resp[i:i + 4]))[0])))
                     i += 4
 
-                qr_end = time.time()
 
-                # TODO convert the spectrum into ASCII
-
-                result = str(','.join(ascii_resp))
-
-                event_usb_gpib.set()
+                if len(ascii_resp)<80 and self.agilent_cntr > int(3):
+                    time.sleep(15)
+                    self.agilent_cntr = +1
+                    #TODO event_usb_gpib.set()
+                    lock_usb_gpib.release()
+                    self.agilent_binary()
 
             except Exception as ex:
                 app.kernel().app.logger.warning('OCC error ETH GPIB HP true query:' + str(ex))
@@ -1551,24 +1561,32 @@ class ResourceManager(Thread):
                         card.close()
                     except:
                         app.kernel().app.logger.warning('Agilent no card')
-                        event_usb_gpib.set()
+                        #TODO event_usb_gpib.set()
+                        lock_usb_gpib.release()
 
                     raise CommunicationError
                 else:
-                    time.sleep(15)
+                    time.sleep(5)
                     self.agilent_cntr = +1
-                    event_usb_gpib.set()
+                    #TODO event_usb_gpib.set()
+                    lock_usb_gpib.release()
                     self.agilent_binary()
 
                 # print('finish 2 board query:'+str(self.read_str))
+
+            #TODO event_usb_gpib.set()
+            lock_usb_gpib.release()
+            print('BINARY with usb gpib on release:' + str(self.addressing) + ';status:' + str(event_usb_gpib))
+
+            card.close()
+
             try:
-                card.close()
-            except:
-                app.kernel().app.logger.warning('Agilent no card card:')
-                event_usb_gpib.set()
+                self.result = str(','.join(ascii_resp))
+            except UnboundLocalError:
                 raise CommunicationError
 
-            return result
+            return self.result
+
 
 
 
