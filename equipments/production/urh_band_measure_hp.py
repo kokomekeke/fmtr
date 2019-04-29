@@ -109,11 +109,12 @@ class EquipmentURHBandMeasureHP(Equipment):
             #print('CURR agilent start freq:'+str(start_freq))
             #print('CURR agilent stop freq:'+str(stop_freq))
 
+            '''
             self.write_instance(':FREQ:STAR 9 kHz')
             time.sleep(1)
             self.write_instance(':FREQ:STOP 1000 MHz')
             time.sleep(1)
-
+            '''
             #prev_start=float(self.instance.query(':FREQ:STAR?'))
             #prev_stop=float(self.instance.query(':FREQ:STOP?'))
             #TODO determine center fr and span!!!
@@ -189,9 +190,9 @@ class EquipmentURHBandMeasureHP(Equipment):
             self.write_instance(':DISPlay:WINDow:TRACe:Y:RLEVel ' + str(reference_level))
 
             self.write_instance(':SENS:DET ' + det)
-            print('query instance1')
+            #print('query instance1')
 
-            print('det set:'+str(self.instance.query(':SENS:DET?')))
+            #print('det set:'+str(self.instance.query(':SENS:DET?')))
 
 
             self.write_instance('MODE ' + str(mode))
@@ -248,7 +249,7 @@ class EquipmentURHBandMeasureHP(Equipment):
             #print('data eredmeny:' + str(len(buff)))
             #print('points in urh hp:'+str(self.query_instance('SENS:SWE:POIN?')))
             #print('req swe time')
-            swe_time=self.query_instance(':SWEep:TIME?')
+            swe_time=float(self.query_instance(':SWEep:TIME?'))
             #print('begin to wait on event with swe:'+str(swe_time))
             #self.write_instance('STAT:PRES')
 
