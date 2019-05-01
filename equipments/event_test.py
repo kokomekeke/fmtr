@@ -66,7 +66,7 @@ lock=multiprocessing.Lock() #lock proper
 #lock=threading.Lock() #not work proper
 
 def get_first_part(inp):
-
+    print('FIRST part get into fun' + str(inp))
     lock.acquire()
 
     #e.wait()
