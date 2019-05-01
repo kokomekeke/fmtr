@@ -15,7 +15,7 @@ from visa import constants as constants_visa
 from app.common import AddressPeel as peel
 # from threading import Thread
 # from threading import Lock
-# import multiprocessing
+import multiprocessing
 #from equipments import eth_gpib_effort_test
 
 #eth_gpib_effort_test.prologix_ver_req()
@@ -24,13 +24,21 @@ from app.common import AddressPeel as peel
 
 from app.exceptions import CommunicationError, OpenError
 
-lock1 = threading.Lock()
-lock2 = threading.Lock()
-lock3 = threading.Lock()
-lock4 = threading.Lock()
-lock_tcp = threading.Lock()
-lock_usb_gpib = BoundedSemaphore(1)
 
+lock1 = multiprocessing.Lock()
+lock2 = multiprocessing.Lock()
+lock3 = multiprocessing.Lock()
+lock4 = multiprocessing.Lock()
+lock_tcp = multiprocessing.Lock()
+lock_serial = multiprocessing.Lock()
+lock_serial_1 = multiprocessing.Lock()
+lock_serial_2 = multiprocessing.Lock()
+lock_usb_gpib = multiprocessing.Lock()
+
+#lock_usb_gpib = BoundedSemaphore(1)
+
+#TODO lock are not used, intead we use multiprocessing.lock
+'''
 event2 = Event()  # for hp instrument gpib-eth adapter
 event2.set()
 event1 = Event()  # for fft instrument gpib-eth adapter
@@ -50,14 +58,11 @@ event_serial_2.set()#TODO during intitialization set
 
 # event_gpib_pci = Event()
 # event_gpib_pci.set()
+'''
 
 read_termination = None
 write_termination = None
-
-
 # current_kernel = app_kernel()
-
-
 def gpib_status_request(rm, addr_to_check):
     print('curr addr to check:' + str(addr_to_check))
     # aval_resources = (rm.list_resources())
@@ -66,8 +71,12 @@ def gpib_status_request(rm, addr_to_check):
     # aval_resources=('GPIB0::8::INSTR', 'ASRL/dev/ttyS8::INSTR', 'ASRL/dev/ttyS7::INSTR', 'ASRL/dev/ttyS6::INSTR', 'ASRL/dev/ttyS5::INSTR', 'ASRL/dev/ttyS4::INSTR', 'ASRL/dev/ttyS1::INSTR', 'ASRL/dev/ttyS0::INSTR')
     # TODO raise a tmo exception
     # TODO start the counter in other thread
+
+    '''
     event3.wait()
     event3.clear()
+    '''
+    lock3.acquire()
 
     # print('curr addr to check:'+str(addr_to_check))
     gpib_instr = rm.open_resource(addr_to_check)
@@ -80,8 +89,9 @@ def gpib_status_request(rm, addr_to_check):
     except:
         status = -1
         print('curr status:' + str(status))
-    event3.set()
-
+    finally:
+        #event3.set()
+        lock3.release()
     gpib_instr.close()
 
     '''
@@ -268,10 +278,12 @@ class ResourceManager(Thread):
                 time.sleep(0.2)
                 gpib_addr_to_check = peel_proc.addr_peel()
 
-                # TODO wait for the other thread end
-                time_bef = time.time()
+                '''
                 event2.wait()
                 event2.clear()
+                '''
+                lock2.acquire()
+
                 time.sleep(0.2)
 
                 time_aft = time.time()
@@ -284,14 +296,6 @@ class ResourceManager(Thread):
 
                 try:
 
-                    # card_resource = rm.open_resource(
-                    #    'TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET',
-                    #    write_termination='\n', read_termination='\n')
-
-                    # card_resource.timeout = 30000
-                    # print('END stat req GPIB')
-                    # ResourceManager.prologix_inst_stat_first(gpib_addr_to_check, card_resource)
-
                     status = ResourceManager.prologix_inst_stat_first(gpib_addr_to_check,
                                                                       ResourceManager.first_card_addr,
                                                                       ResourceManager.first_card_port)
@@ -300,30 +304,22 @@ class ResourceManager(Thread):
                     print('EXCEption in gpib eth state req:' + str(ex))
                     status = -1
                     # card_resource.close()
-                    event2.set()
-                    # lock2.release()
-
-                # card_resource.close()
-                # lock2.release()
-                print('RELEASE gpib 2 in STATUS:' + str(lock2))
-                event2.set()
+                finally:
+                    print('RELEASE gpib 2 in STATUS:' + str(lock2))
+                    lock2.release()
 
             if int(board_no) == 11:
                 # TODO open the eth gpib adapter during lock the port
 
                 gpib_addr_to_check = peel_proc.addr_peel()
+
+                '''
                 event1.wait()
                 event1.clear()
+                '''
+                lock1.acquire()
+
                 try:
-
-                    # card_resource = rm.open_resource(
-                    #    'TCPIP::' + str(ResourceManager.second_card_addr) + '::' + str(
-                    #        ResourceManager.second_card_port) + '::SOCKET',
-                    #    write_termination='\n',
-                    #    read_termination='\n')
-
-                    # card_resource.timeout = 3000
-                    # status = ResourceManager.prologix_inst_stat_second(gpib_addr_to_check, card_resource)
 
                     status = ResourceManager.prologix_inst_stat_second(gpib_addr_to_check,
                                                                        ResourceManager.second_card_addr,
@@ -332,15 +328,16 @@ class ResourceManager(Thread):
                 except Exception as ex:
                     print('EXCEption in gpib eth state req:' + str(ex))
                     status = -1
-                    event1.set()
-                    # lock1.release()
 
-                event1.set()
-                # lock1.release()
+                finally:
+                    #event1.set()
+                    lock1.release()
 
             if int(board_no) == 20:
                 # TODO open the USB
                 gpib_addr_to_check = peel_proc.addr_peel()
+
+                lock_usb_gpib.acquire()
                 '''
                 event_usb_gpib.wait()
                 event_usb_gpib.clear()
@@ -358,6 +355,8 @@ class ResourceManager(Thread):
 
                 event_usb_gpib.set()
                 '''
+
+                lock_usb_gpib.release()
                 status=1
 
             if (int(board_no) <= 9 and int(board_no) >= 0):
@@ -399,8 +398,13 @@ class ResourceManager(Thread):
                 #event_serial = Event()
                 #event_serial.clear()
                 if addr_to_check=='/dev/ttyS0':
+
+                    '''
                     event_serial_1.wait()
                     event_serial_1.clear()
+                    '''
+                    lock_serial_1.acquire()
+
 
                     try:
                         '''
@@ -426,14 +430,16 @@ class ResourceManager(Thread):
                         status=-1
 
                         print('act pos not succ:' + str(ex))
-
-
-                    event_serial_1.set()
+                    finally:
+                        #event_serial_1.set()
+                        lock_serial_1.release()
 
                 elif addr_to_check=='/dev/ttyS7':
-                    #TODO for duodem
+                    '''
                     event_serial_2.wait()
                     event_serial_2.clear()
+                    '''
+                    lock_serial_2.acquire()
 
                     try:
                         card = serial.Serial(str(addr_to_check))
@@ -449,14 +455,18 @@ class ResourceManager(Thread):
                             status = -1
                     except:
                         status = -1
-                    event_serial_2.set()
-
+                    finally:
+                        #event_serial_2.set()
+                        lock_serial_2.release()
 
                 else:
-                    print('ek request:'+str(addr_to_check))
+                    #print('ek request:'+str(addr_to_check))
+                    lock_serial.acquire()
                     try:
+                        '''
                         event_serial.wait()
                         event_serial.clear()
+                        '''
 
                         #TODO request serial status
                         check_ser=serial.Serial(addr_to_check)
@@ -475,10 +485,10 @@ class ResourceManager(Thread):
                             status=-1
                     except:
                         status=-1
-                        event_serial.set()
-
-                    event_serial.set()
-
+                        #event_serial.set()
+                    finally:
+                        #event_serial.set()
+                        lock_serial.release()
 
         return status
 

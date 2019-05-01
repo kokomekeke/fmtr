@@ -6,6 +6,7 @@ import multiprocessing
 e = threading.Event()
 e.set()
 
+#ONLY for test purposes!
 
 '''
 def runner():
