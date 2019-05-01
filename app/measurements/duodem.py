@@ -482,7 +482,7 @@ class MeasureServiceDuodem(MeasureService):
         #file_object.write('CURR index:'+str(data)+';check sum:'+str(check_sum)+'\n')
         #file_object.write(str(time.time())+str(index_values)+'\n')
         #file_object.close()
-        print('CURR mpx_itu_category:'+str(index_calc_max))
+        #print('CURR mpx_itu_category:'+str(index_calc_max))
 
         return dict(
             index_calc_max=index_calc_max,
@@ -506,7 +506,7 @@ class MeasureServiceDuodem(MeasureService):
         )
 
     def get_labels_for_chart(self):
-        print("getting labels for chart in ant rot")
+        #print("getting labels for chart in ant rot")
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
@@ -592,7 +592,7 @@ class MeasureServiceDuodem(MeasureService):
         #super().map_chart_data(**kwargs)
 
         #print('final displaying histo:' + str(kwargs['chart_index_histo']))
-        print('CHART limit max:' + str(self.session.data))
+        #print('CHART limit max:' + str(self.session.data))
 
         return dict(
             **kwargs,

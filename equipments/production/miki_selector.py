@@ -13,7 +13,9 @@ class EquipmentMikiSELECTOR(Equipment):
 
     def config(self, parameters):
         #print('CURR MIKI reserv:'+str(event_miki))
-        event_miki.wait() #TODO!!!!
+
+        #TODO try to using semaphores for mutex
+        event_miki.wait()
         event_miki.clear()
         print('GET into miki set:'+str(event_miki))
         #lock_miki.acquire() #TODO release at the end of the measure
