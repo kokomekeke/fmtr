@@ -591,7 +591,7 @@ const esmb_urh_initiable = {
         interpolation_choose = 0;
         options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
-                return tooltipItem.yLabel + ' dBuV/m';
+                return tooltipItem.yLabel + ' dBuV';
             }
         };
         general_chartable.setXAxisAsTime(options.options);

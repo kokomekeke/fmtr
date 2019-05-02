@@ -8,7 +8,7 @@ const visualization = {
             },
             label: function (tooltipItem, data) {
                 let label = data.datasets[tooltipItem.datasetIndex].label;
-                return [label + ':' + tooltipItem.yLabel + ' dBuV/m'];
+                return [label + ':' + tooltipItem.yLabel + ' dBuV'];
             }
 
         };
@@ -47,7 +47,7 @@ const visualization = {
         console.debug('change chart[field_strength_esmb] data');
         let datasets = [
             {
-                label: 'Térerősség',
+                label: 'Jelszint',
                 type: 'line',
                 fill: false,
                 lineTension: 0,
@@ -95,7 +95,7 @@ const visualization = {
 class EsmbUrhMeasureHandler extends MeasureHandler {
     constructor(name, element, form_element, results_element, socket) {
         super(name, element, form_element, results_element, socket);
-        this.dataset_label = 'Térerősség [dBuV/m]';
+        this.dataset_label = 'Jelszint [dBuV]';
     }
 
     postProcessData(data) {
