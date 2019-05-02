@@ -200,9 +200,9 @@ class ResourceManager(Thread):
             stringdata = data.decode('utf-8')
             read_in_str = str(stringdata).strip('\n')
 
-            print('result rd string:' + str(read_in_str))
+            #print('result rd string:' + str(read_in_str))
             status_byte = int(read_in_str)
-            print('status bytes in second:' + str(status_byte) + 'GPIB addr:' + str(gpib_addr))
+            #print('status bytes in second:' + str(status_byte) + 'GPIB addr:' + str(gpib_addr))
             status = 1
             gpib_eth_card.close()
 
@@ -267,7 +267,7 @@ class ResourceManager(Thread):
                 # print('BOARD req addr:' + str(ResourceManager.first_card_addr))
                 # lock_gpib_eth_2.acquire()
 
-                print('ACQUIRE gpib 2 in STATUS:' + str(lock_gpib_eth_2))
+                #print('ACQUIRE gpib 2 in STATUS:' + str(lock_gpib_eth_2))
 
                 try:
 
@@ -280,7 +280,7 @@ class ResourceManager(Thread):
                     status = -1
                     # card_resource.close()
                 finally:
-                    print('RELEASE gpib 2 in STATUS:' + str(lock_gpib_eth_2))
+                    #print('RELEASE gpib 2 in STATUS:' + str(lock_gpib_eth_2))
                     lock_gpib_eth_2.release()
 
             if int(board_no) == 11:
@@ -301,7 +301,7 @@ class ResourceManager(Thread):
                                                                        ResourceManager.second_card_port)
 
                 except Exception as ex:
-                    print('EXCEption in gpib eth state req:' + str(ex))
+                    #print('EXCEption in gpib eth state req:' + str(ex))
                     status = -1
 
                 finally:
@@ -620,7 +620,7 @@ class ResourceManager(Thread):
 
                         time.sleep(0.5)
                     except Exception as ex:
-                        print('last status:' + str(self.rm.visalib.last_status))
+                        #print('last status:' + str(self.rm.visalib.last_status))
                         app.kernel().app.logger.warning('ETH GPIB FFT open resource exception occured:' + str(ex))
                         # lock_gpib_eth_1.release()
 
@@ -646,9 +646,9 @@ class ResourceManager(Thread):
                     #TODO event_usb_gpib.wait()
                     #TODO event_usb_gpib.clear()
 
-                    print('WAIT in open:' + str(addr_peeled) + ';status:' + str(lock_usb_gpib))
+                    #print('WAIT in open:' + str(addr_peeled) + ';status:' + str(lock_usb_gpib))
                     lock_usb_gpib.acquire()
-                    print('OPEN with usb gpib on add lock:' + str(addr_peeled) + ';status:' + str(lock_usb_gpib))
+                    #print('OPEN with usb gpib on add lock:' + str(addr_peeled) + ';status:' + str(lock_usb_gpib))
 
                     try:
                         self.card = self.rm.open_resource(ResourceManager.usb_card_port, write_termination='\r',
@@ -677,7 +677,7 @@ class ResourceManager(Thread):
                         # print('open res gpib 11 addr:'+str(self.addressing))
                         self.write_with_check(self.addressing)
                     except Exception as ex:
-                        print('last status:' + str(self.rm.visalib.last_status))
+                        #print('last status:' + str(self.rm.visalib.last_status))
                         app.kernel().app.logger.warning('USB GPIB open resource exception occured:' + str(ex))
 
                         #TODO event_usb_gpib.set()
@@ -687,7 +687,7 @@ class ResourceManager(Thread):
                     finally:
 
                         lock_usb_gpib.release()
-                        print('OPEN with usb gpib on add release:' + str(addr_peeled) + ';status:' + str(lock_usb_gpib))
+                        #print('OPEN with usb gpib on add release:' + str(addr_peeled) + ';status:' + str(lock_usb_gpib))
 
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
 
@@ -704,7 +704,7 @@ class ResourceManager(Thread):
 
                     except Exception as ex:
                         # this only handle when there is no connected inst to gpib-pci card
-                        print('last status:' + str(self.rm.visalib.last_status))
+                        #print('last status:' + str(self.rm.visalib.last_status))
                         app.kernel().app.logger.warning('PCI GPIB open resource exception occured:' + str(ex))
                         try:
                             self.card.close()
@@ -882,7 +882,7 @@ class ResourceManager(Thread):
                             read_termination='\n')
 
                         self.card.timeout = self.timeout
-                        print('number 2 card tmo wrt:' + str(self.timeout))
+                        #print('number 2 card tmo wrt:' + str(self.timeout))
 
                         self.write_with_check('++mode 1')
                         self.write_with_check('++eot_enable 1')
@@ -950,9 +950,9 @@ class ResourceManager(Thread):
                     # for URH ws, usb-gpib
                     #TODO event_usb_gpib.wait()
                     #TODO event_usb_gpib.clear()
-                    print('WAIT in write usb gpib:' + str(self.addressing) + ';status:'+str(lock_usb_gpib))
+                    #print('WAIT in write usb gpib:' + str(self.addressing) + ';status:'+str(lock_usb_gpib))
                     lock_usb_gpib.acquire()
-                    print('WRITE ACQUIRE ---- with usb gpib on add lock:'+str(self.addressing)+';status:'+str(lock_usb_gpib))
+                    #print('WRITE ACQUIRE ---- with usb gpib on add lock:'+str(self.addressing)+';status:'+str(lock_usb_gpib))
 
 
                     try:
@@ -990,7 +990,7 @@ class ResourceManager(Thread):
                     finally:
                         lock_usb_gpib.release()
 
-                    print('WRITE RELEASE ---- with usb gpib on add release:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
+                    #print('WRITE RELEASE ---- with usb gpib on add release:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
 
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
                     wr_status = -1
@@ -1205,9 +1205,9 @@ class ResourceManager(Thread):
 
                     #TODO event_usb_gpib.wait()
                     #TODO event_usb_gpib.clear()
-                    print('WAIT usb gpib IN QUERY:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
+                    #print('WAIT usb gpib IN QUERY:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
                     lock_usb_gpib.acquire()
-                    print('QUERY ACQUIRE --- usb gpib on add:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
+                    #print('QUERY ACQUIRE --- usb gpib on add:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
                     try:
 
                         self.card = self.rm.open_resource(ResourceManager.usb_card_port, write_termination='\r',
@@ -1236,7 +1236,7 @@ class ResourceManager(Thread):
                         # print('open res gpib 11 addr:'+str(self.addressing))
 
                         #time.sleep(1)
-                        print('query in usb gpib:'+str(string_qr))
+                        #print('query in usb gpib:'+str(string_qr))
 
                         self.card.write('++auto 0')
                         qr_begin=time.time()
@@ -1250,15 +1250,15 @@ class ResourceManager(Thread):
                         self.read_str = str(self.card.read())
                         qr_end=time.time()
 
-                        print('QRY time:'+str(qr_end-qr_begin))
+                        #print('QRY time:'+str(qr_end-qr_begin))
                         #print('after read try to decode pck:'+str(self.read_str[0]))
 
-                        print('DATA from instr:'+str(self.read_str))
+                        #print('DATA from instr:'+str(self.read_str))
 
                         time.sleep(0.5)
                     except Exception as ex_qr:
 
-                        print('get into ex in usb gpib:' + str(ex_qr))
+                        #print('get into ex in usb gpib:' + str(ex_qr))
                         if self.eth_gpib_usb_cntr>int(1):
 
 
@@ -1284,7 +1284,7 @@ class ResourceManager(Thread):
 
                         #TODO event_usb_gpib.set()
                         lock_usb_gpib.release()
-                        print('QUERY RELEASE --- with usb gpib on release:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
+                        #print('QUERY RELEASE --- with usb gpib on release:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
 
                 if int(self.board_no) == 11:
                     '''
@@ -1511,14 +1511,11 @@ class ResourceManager(Thread):
             return self.read_str
 
         def agilent_binary(self):
-            #TODO lock the adapter
 
-            #TODO event_usb_gpib.wait()
-            #TODO event_usb_gpib.clear()
-            print('BINARY with usb gpib on WAIT:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
+            #print('BINARY with usb gpib on WAIT:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
 
             lock_usb_gpib.acquire()
-            print('BINARY ACQUIRE -----with usb gpib on add lock:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
+            #print('BINARY ACQUIRE -----with usb gpib on add lock:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
             peel_proc = peel(ResourceManager.usb_card_port)
 
             card_addr = peel_proc.serial_addr_peel()
@@ -1535,13 +1532,13 @@ class ResourceManager(Thread):
                 card.write(bytes(('++read_tmo_ms 3000' + wr_termination).encode()))
                 card.write(bytes(('FORM:DATA REAL,32' + wr_termination).encode()))  # only for trace request
 
-                print('QRY start in binary')
+                #print('QRY start in binary')
                 qr_begin = time.time()
 
                 card.write(bytes((':TRAC:DATA? TRACE1' + wr_termination).encode()))
                 card.write(bytes(('++read eoi' + wr_termination).encode()))
 
-                print('SEND req commands in binary')
+                #print('SEND req commands in binary')
                 # resp = bytearray(card.readline())
 
                 # default variables
@@ -1593,7 +1590,7 @@ class ResourceManager(Thread):
 
             #TODO event_usb_gpib.set()
             lock_usb_gpib.release()
-            print('BINARY RELEASE --- with usb gpib on release:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
+            #print('BINARY RELEASE --- with usb gpib on release:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
 
             card.close()
 
