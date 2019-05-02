@@ -1,11 +1,10 @@
 from equipments.equipment_base import *
 import time
 from threading import *
-import multiprocessing
-#lock_miki=multiprocessing.Lock()
-lock_miki=multiprocessing.Lock()
-event_threading=threading.Event()
-event_threading.set()
+from threading import BoundedSemaphore
+lock_miki=BoundedSemaphore()
+#event_threading=threading.Event()
+#event_threading.set()
 
 @kernel.service_decorator('miki_selector_eq')
 class EquipmentMikiSELECTOR(Equipment):
@@ -16,9 +15,8 @@ class EquipmentMikiSELECTOR(Equipment):
         print('CURR MIKI reserv BEFORE LOCK:'+str(lock_miki))
 
         #TODO try to using semaphores for mutex
-        #lock_miki.acquire()
-        event_threading.wait()
-        event_threading.clear()
+        lock_miki.acquire()
+
         print('GET into miki set OVER LOCK:'+str(lock_miki))
 
         #super().config(parameters)
@@ -113,6 +111,6 @@ class EquipmentMikiSELECTOR(Equipment):
 
 
     def release_miki(self):
-        #lock_miki.release()
-        event_threading.set()
+        lock_miki.release()
+
         print('CURR miki released:' + str(lock_miki))
