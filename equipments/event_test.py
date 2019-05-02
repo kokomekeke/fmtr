@@ -67,33 +67,43 @@ lock=multiprocessing.RLock() #lock proper
 #lock=threading.Lock() #not work proper
 
 def get_first_part(inp):
-    print('FIRST part get into fun' + str(inp))
-    lock.acquire()
+    print('FIRST part get into fun' + str(e.isSet()))
+    #lock.acquire()
 
-    #e.wait()
-    #e.clear()
+    time_begin = time.time()
+    e.wait()
+    time_aft = time.time()
+    print('FIRST part get into fun AFT WAIT;' + str(e.isSet()) + 'SLEEP TIME:' + str(float(time_aft - time_begin)))
+
+    e.clear()
     try:
         data=123
         print('FIRST part before sleep'+str(inp))
         time.sleep(5)
         print('FIRST part after sleep'+str(inp))
     finally:
-        #e.set()
-        lock.release()
+        e.set()
+        #lock.release()
     return data
 
 def get_second_part(inp):
-    #e.wait()
-    #e.clear()
-    lock.acquire()
+    print('second part get into fun' + str(e.isSet()))
+    time_begin=time.time()
+    e.wait()
+    time_aft=time.time()
+    print('second part get into fun AFT WAIT;' + str(e.isSet())+'SLEEP TIME:'+str(float(time_aft-time_begin)))
+    e.clear()
+    #lock.acquire()
+
+
     try:
         data=456
         print('SECOND part before sleep'+str(inp))
         time.sleep(1)
         print('SECOND part after sleep'+str(inp))
     finally:
-        #e.set()
-        lock.release()
+        e.set()
+        #lock.release()
     return data
 
 
@@ -101,6 +111,8 @@ def get_second_part(inp):
 #first=get_first_part()
 #second=get_second_part()
 
+
+'''
 p1 = multiprocessing.Process(target = get_first_part, args=(1,))
 p2 = multiprocessing.Process(target = get_second_part, args=(2,))
 p3 = multiprocessing.Process(target = get_first_part, args=(3,))
@@ -110,6 +122,22 @@ p3.start()
 p1.join()
 #p2.join()
 p3.join()
+'''
+x = threading.Thread(target=get_first_part, args=(1,))
+y = threading.Thread(target=get_second_part, args=(2,))
+z = threading.Thread(target=get_first_part, args=(3,))
+a = threading.Thread(target=get_first_part, args=(4,))
+
+
+
+x.start()
+y.start()
+z.start()
+a.start()
+x.join()
+y.join()
+z.join()
+a.join()
 
 #print('FIRST part resp:'+str(first))
 #print('SECOND part resp'+str(second))
