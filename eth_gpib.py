@@ -15,7 +15,7 @@ from visa import constants as constants_visa
 from app.common import AddressPeel as peel
 # from threading import Thread
 # from threading import Lock
-import multiprocessing
+
 from threading import BoundedSemaphore
 
 #eth_gpib_effort_test.prologix_ver_req()
