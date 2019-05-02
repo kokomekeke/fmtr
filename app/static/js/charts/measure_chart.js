@@ -676,14 +676,6 @@ const duodem_initiable = {
         console.debug('duodem_initiable init chart');
 
 
-
-        options.options.tooltips.callbacks = {
-            label: function (tooltipItem, data) {
-                return tooltipItem.yLabel;
-            }
-        };
-
-
         options.options.tooltips.callbacks = {
             title: function (tooltipItems, data) {
                 return (tooltipItems[0].xLabel);
@@ -700,6 +692,8 @@ const duodem_initiable = {
         };
 
 
+
+
         options.options.scales.xAxes = [{
 
             scaleLabel: {
@@ -711,6 +705,7 @@ const duodem_initiable = {
 
         options.data.datasets[0].type = 'line';
         options.data.datasets[0].yAxisID = 'left_axis';
+        options.data.datasets[0].label = 'kHz';
 
 
         options.data.datasets =
@@ -765,7 +760,7 @@ const duodem_initiable = {
 
 
         general_chartable.setXAxisAsTime(options.options);
-
+       
         return general_chartable.initChart(element, options);
     }
 };
