@@ -1,10 +1,10 @@
 from equipments.equipment_base import *
 import time
 from threading import *
-lock_miki = threading.Lock()
-event_miki=Event()
-event_miki.set()
-
+from threading import BoundedSemaphore
+lock_miki=BoundedSemaphore()
+#event_threading=threading.Event()
+#event_threading.set()
 
 @kernel.service_decorator('miki_selector_eq')
 class EquipmentMikiSELECTOR(Equipment):
@@ -12,11 +12,13 @@ class EquipmentMikiSELECTOR(Equipment):
         super().__init__()
 
     def config(self, parameters):
-        #print('CURR MIKI reserv:'+str(event_miki))
-        event_miki.wait() #TODO!!!!
-        event_miki.clear()
-        print('GET into miki set:'+str(event_miki))
-        #lock_miki.acquire() #TODO release at the end of the measure
+        print('CURR MIKI reserv BEFORE LOCK:'+str(lock_miki))
+
+        #TODO try to using semaphores for mutex
+        lock_miki.acquire()
+
+        print('GET into miki set OVER LOCK:'+str(lock_miki))
+
         #super().config(parameters)
         '''
         self.check_parameters([
@@ -41,13 +43,12 @@ class EquipmentMikiSELECTOR(Equipment):
 
         inst_addr_first = str(parameters['inst_addr_first_f'])
 
-        print('miki addr before:' + str(ip_addr))
 
         self.instance = self.resource_manager.open_resource(ip_addr, read_termination='\n',
                                                             write_termination='\n')
         self.logger.debug('[%s] addressing %s' % (app.kernel().environment, str(ant_addr_first)))
 
-        print('miki addr:'+str(ip_addr))
+
         #delete all levels
 
         #time.sleep(2)
@@ -71,6 +72,7 @@ class EquipmentMikiSELECTOR(Equipment):
 
 
     def measure(self, parameters):
+        #newer use this function
 
         self.check_parameters([
             "gpib_addr_miki_f",
@@ -109,8 +111,6 @@ class EquipmentMikiSELECTOR(Equipment):
 
 
     def release_miki(self):
-        #TODO when an error occured release the miki
-        #lock_miki.release()
+        lock_miki.release()
 
-        event_miki.set()
-        print('CURR miki released:' + str(event_miki))
+        print('CURR miki released:' + str(lock_miki))
