@@ -37,6 +37,7 @@ class MeasureServiceSATTandberg(MeasureService):
         'location_name': 1,
         'latitude': 2,
         'lnd_freq':3,
+        'level_units': 4,
 
     }
 
@@ -299,8 +300,8 @@ class MeasureServiceSATTandberg(MeasureService):
                                antenna: Antenna):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
                                                     antenna=antenna)
-        print('esmb header map:' + str(header_map))
-
+        header_map['level_units'][
+            'value'] = "Időbélyeg, Jelszint [dBm], CNR [dB], EBN tartalék [dB], BER"  # TODO all unit in urh "dBuV"
 
         return header_map
 
