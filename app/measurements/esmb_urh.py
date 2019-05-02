@@ -221,7 +221,7 @@ class MeasureServiceEsmbURH(MeasureService):
             header_map['frequency_f']['value'] = str(header_map['frequency_f']['value']) + " Hz"
             header_map['period']['value'] = str(header_map['period']['value']) + " s"
             header_map['meas_time_f']['value'] = str(header_map['meas_time_f']['value']) + " ms"
-            header_map['level_units']['value'] = ", Jelszint [dBuV], Frekvencia eltérés [Hz], Sávszélesség [Hz]" #TODO all unit in urh "dBuV"
+            header_map['level_units']['value'] = "IdŐbéjeg, Jelszint [dBuV], Frekvencia eltérés [Hz], Sávszélesség [Hz]" #TODO all unit in urh "dBuV"
             #header_map['offs_unit']['value'] ="Hz"
             #header_map['band_unit']['value'] ="Hz"
 
