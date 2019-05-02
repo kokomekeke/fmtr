@@ -301,7 +301,7 @@ class MeasureServiceSATTandberg(MeasureService):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
                                                     antenna=antenna)
         header_map['level_units'][
-            'value'] = "IdŐbéjeg, Jelszint [dBm], CNR [dB], EBN tartalék [dB], BER"  # TODO all unit in urh "dBuV"
+            'value'] = "Időbéjeg, Jelszint [dBm], CNR [dB], EBN tartalék [dB], BER"  # TODO all unit in urh "dBuV"
 
         return header_map
 
