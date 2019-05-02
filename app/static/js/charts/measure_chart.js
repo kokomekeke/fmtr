@@ -760,7 +760,7 @@ const duodem_initiable = {
 
 
         general_chartable.setXAxisAsTime(options.options);
-       
+
         return general_chartable.initChart(element, options);
     }
 };
