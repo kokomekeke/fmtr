@@ -3,7 +3,9 @@ import time
 from threading import *
 import multiprocessing
 #lock_miki=multiprocessing.Lock()
-lock_miki=multiprocessing.RLock()
+lock_miki=multiprocessing.Lock()
+event_threading=threading.Event()
+event_threading.set()
 
 @kernel.service_decorator('miki_selector_eq')
 class EquipmentMikiSELECTOR(Equipment):
@@ -11,12 +13,14 @@ class EquipmentMikiSELECTOR(Equipment):
         super().__init__()
 
     def config(self, parameters):
-        print('CURR MIKI reserv:'+str(lock_miki))
+        print('CURR MIKI reserv BEFORE LOCK:'+str(lock_miki))
 
         #TODO try to using semaphores for mutex
-        lock_miki.acquire()
-        print('GET into miki set:'+str(lock_miki))
-        #lock_miki.acquire() #TODO release at the end of the measure
+        #lock_miki.acquire()
+        event_threading.wait()
+        event_threading.clear()
+        print('GET into miki set OVER LOCK:'+str(lock_miki))
+
         #super().config(parameters)
         '''
         self.check_parameters([
@@ -109,5 +113,6 @@ class EquipmentMikiSELECTOR(Equipment):
 
 
     def release_miki(self):
-        lock_miki.release()
+        #lock_miki.release()
+        event_threading.set()
         print('CURR miki released:' + str(lock_miki))
