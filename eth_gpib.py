@@ -16,8 +16,7 @@ from app.common import AddressPeel as peel
 # from threading import Thread
 # from threading import Lock
 import multiprocessing
-#from equipments import eth_gpib_effort_test
-import config
+from threading import BoundedSemaphore
 
 #eth_gpib_effort_test.prologix_ver_req()
 
@@ -25,37 +24,15 @@ import config
 
 from app.exceptions import CommunicationError, OpenError
 
-lock1 = multiprocessing.RLock()
-lock2 = multiprocessing.RLock()
-lock3 = multiprocessing.RLock()
-lock4 = multiprocessing.RLock()
-lock_tcp = multiprocessing.RLock()
-lock_serial = multiprocessing.RLock()
-lock_serial_1 = multiprocessing.RLock()
-lock_serial_2 = multiprocessing.RLock()
-lock_usb_gpib = multiprocessing.RLock()
-'''
-lock1 = config.Config.lock1
-lock2 = config.Config.lock2
-lock3 = config.Config.lock3
-lock4 = config.Config.lock4
-lock_tcp = config.Config.lock_tcp
-lock_serial = config.Config.lock_serial
-lock_serial_1 = config.Config.lock_serial_1
-lock_serial_2 = config.Config.lock_serial_2
-lock_usb_gpib =config.Config.lock_usb_gpib
-'''
-'''
-lock1 = threading.Lock()
-lock2 = threading.Lock()
-lock3 =threading.Lock()
-lock4 = threading.Lock()
-lock_tcp = threading.Lock()
-lock_serial = threading.Lock()
-lock_serial_1 = threading.Lock()
-lock_serial_2 = threading.Lock()
-lock_usb_gpib = threading.Lock()
-'''
+lock1 = BoundedSemaphore()
+lock2 = BoundedSemaphore()
+lock3 = BoundedSemaphore()
+lock4 =BoundedSemaphore()
+lock_tcp = BoundedSemaphore()
+lock_serial = BoundedSemaphore()
+lock_serial_1 = BoundedSemaphore()
+lock_serial_2 = BoundedSemaphore()
+lock_usb_gpib = BoundedSemaphore()
 #lock_usb_gpib = BoundedSemaphore(1)
 
 #TODO lock are not used, intead we use multiprocessing.lock
@@ -996,9 +973,9 @@ class ResourceManager(Thread):
                     # for URH ws, usb-gpib
                     #TODO event_usb_gpib.wait()
                     #TODO event_usb_gpib.clear()
-                    print('WAIT in write:' + str(self.addressing) + ';status:'+str(lock_usb_gpib))
+                    print('WAIT in write usb gpib:' + str(self.addressing) + ';status:'+str(lock_usb_gpib))
                     lock_usb_gpib.acquire()
-                    print('WRITE with usb gpib on add lock:'+str(self.addressing)+';status:'+str(lock_usb_gpib))
+                    print('WRITE ACQUIRE ---- with usb gpib on add lock:'+str(self.addressing)+';status:'+str(lock_usb_gpib))
 
 
                     try:
@@ -1036,7 +1013,7 @@ class ResourceManager(Thread):
                     finally:
                         lock_usb_gpib.release()
 
-                    print('WRITE with usb gpib on add release:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
+                    print('WRITE RELEASE ---- with usb gpib on add release:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
 
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
                     wr_status = -1
@@ -1251,8 +1228,9 @@ class ResourceManager(Thread):
 
                     #TODO event_usb_gpib.wait()
                     #TODO event_usb_gpib.clear()
+                    print('WAIT usb gpib IN QUERY:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
                     lock_usb_gpib.acquire()
-                    print('query usb gpib on add:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
+                    print('QUERY ACQUIRE --- usb gpib on add:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
                     try:
 
                         self.card = self.rm.open_resource(ResourceManager.usb_card_port, write_termination='\r',
@@ -1329,7 +1307,7 @@ class ResourceManager(Thread):
 
                         #TODO event_usb_gpib.set()
                         lock_usb_gpib.release()
-                        print('QUERY with usb gpib on release:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
+                        print('QUERY RELEASE --- with usb gpib on release:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
 
                 if int(self.board_no) == 11:
                     '''
@@ -1560,8 +1538,10 @@ class ResourceManager(Thread):
 
             #TODO event_usb_gpib.wait()
             #TODO event_usb_gpib.clear()
+            print('BINARY with usb gpib on WAIT:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
+
             lock_usb_gpib.acquire()
-            print('BINARY with usb gpib on add lock:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
+            print('BINARY ACQUIRE -----with usb gpib on add lock:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
             peel_proc = peel(ResourceManager.usb_card_port)
 
             card_addr = peel_proc.serial_addr_peel()
@@ -1636,7 +1616,7 @@ class ResourceManager(Thread):
 
             #TODO event_usb_gpib.set()
             lock_usb_gpib.release()
-            print('BINARY with usb gpib on release:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
+            print('BINARY RELEASE --- with usb gpib on release:' + str(self.addressing) + ';status:' + str(lock_usb_gpib))
 
             card.close()
 
