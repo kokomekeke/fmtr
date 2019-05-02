@@ -17,6 +17,7 @@ from app.common import AddressPeel as peel
 # from threading import Lock
 import multiprocessing
 #from equipments import eth_gpib_effort_test
+import config
 
 #eth_gpib_effort_test.prologix_ver_req()
 
@@ -24,17 +25,37 @@ import multiprocessing
 
 from app.exceptions import CommunicationError, OpenError
 
-
-lock1 = multiprocessing.Lock()
-lock2 = multiprocessing.Lock()
-lock3 = multiprocessing.Lock()
-lock4 = multiprocessing.Lock()
-lock_tcp = multiprocessing.Lock()
-lock_serial = multiprocessing.Lock()
-lock_serial_1 = multiprocessing.Lock()
-lock_serial_2 = multiprocessing.Lock()
-lock_usb_gpib = multiprocessing.Lock()
-
+lock1 = multiprocessing.RLock()
+lock2 = multiprocessing.RLock()
+lock3 = multiprocessing.RLock()
+lock4 = multiprocessing.RLock()
+lock_tcp = multiprocessing.RLock()
+lock_serial = multiprocessing.RLock()
+lock_serial_1 = multiprocessing.RLock()
+lock_serial_2 = multiprocessing.RLock()
+lock_usb_gpib = multiprocessing.RLock()
+'''
+lock1 = config.Config.lock1
+lock2 = config.Config.lock2
+lock3 = config.Config.lock3
+lock4 = config.Config.lock4
+lock_tcp = config.Config.lock_tcp
+lock_serial = config.Config.lock_serial
+lock_serial_1 = config.Config.lock_serial_1
+lock_serial_2 = config.Config.lock_serial_2
+lock_usb_gpib =config.Config.lock_usb_gpib
+'''
+'''
+lock1 = threading.Lock()
+lock2 = threading.Lock()
+lock3 =threading.Lock()
+lock4 = threading.Lock()
+lock_tcp = threading.Lock()
+lock_serial = threading.Lock()
+lock_serial_1 = threading.Lock()
+lock_serial_2 = threading.Lock()
+lock_usb_gpib = threading.Lock()
+'''
 #lock_usb_gpib = BoundedSemaphore(1)
 
 #TODO lock are not used, intead we use multiprocessing.lock
@@ -1557,12 +1578,13 @@ class ResourceManager(Thread):
                 card.write(bytes(('++read_tmo_ms 3000' + wr_termination).encode()))
                 card.write(bytes(('FORM:DATA REAL,32' + wr_termination).encode()))  # only for trace request
 
-                print('QRY start')
+                print('QRY start in binary')
                 qr_begin = time.time()
 
                 card.write(bytes((':TRAC:DATA? TRACE1' + wr_termination).encode()))
                 card.write(bytes(('++read eoi' + wr_termination).encode()))
 
+                print('SEND req commands in binary')
                 # resp = bytearray(card.readline())
 
                 # default variables

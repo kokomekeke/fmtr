@@ -62,7 +62,7 @@ class QLock:
     def locked(self):
         return self.count > 0
 
-lock=multiprocessing.Lock() #lock proper
+lock=multiprocessing.RLock() #lock proper
 
 #lock=threading.Lock() #not work proper
 

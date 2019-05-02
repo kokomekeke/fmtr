@@ -2,8 +2,8 @@ from equipments.equipment_base import *
 import time
 from threading import *
 import multiprocessing
-lock_miki=multiprocessing.Lock()
-
+#lock_miki=multiprocessing.Lock()
+lock_miki=multiprocessing.RLock()
 
 @kernel.service_decorator('miki_selector_eq')
 class EquipmentMikiSELECTOR(Equipment):
@@ -11,7 +11,7 @@ class EquipmentMikiSELECTOR(Equipment):
         super().__init__()
 
     def config(self, parameters):
-        #print('CURR MIKI reserv:'+str(event_miki))
+        print('CURR MIKI reserv:'+str(lock_miki))
 
         #TODO try to using semaphores for mutex
         lock_miki.acquire()
