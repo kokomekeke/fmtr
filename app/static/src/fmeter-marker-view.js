@@ -116,10 +116,6 @@ class FmeterMarkerView extends PolymerElement {
                 text-align: center;
                 vertical-align: middle;
             }
-            
-            .margin-top {
-                margin-top: 20px;
-            }
         </style>
         <iron-ajax
                 id="markerAjax"
@@ -197,10 +193,12 @@ class FmeterMarkerView extends PolymerElement {
                         </tbody>
                     </table>
                         
-                    <paper-button on-tap="_saveMarkers" class="bg-green hoverable float-right margin-top">
-                        <iron-icon icon="fmeter-icons:save"></iron-icon>
-                        Mentés
-                    </paper-button>
+                    <span slot="footer">
+                        <paper-button on-tap="_saveMarkers" class="bg-green hoverable float-right">
+                            <iron-icon icon="fmeter-icons:save"></iron-icon>
+                            Mentés
+                        </paper-button>
+                    </span>
                     
                 </span>
         </fmeter-modal>
