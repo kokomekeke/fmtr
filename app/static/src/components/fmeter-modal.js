@@ -54,6 +54,12 @@ class FmeterModal extends LitElement {
       .modal__close:focus {
         outline: 0;
       }
+      
+      .modal__close:hover {
+        color: red;
+        cursor: pointer;
+      }
+      
       .modal__header {
         /*border-bottom: 1px solid #e2e2e2;*/
       }
@@ -113,11 +119,11 @@ class FmeterModal extends LitElement {
 
       <!-- Sample Modal -->
       <div id="modal" class="modal ${this.visible ? 'modal-active' : ''}">
+          
+          <button class="modal__close" @click="${() => this.visible = false}">×</button>  
+      
           <div id="modalDialog" class="modal__dialog">
           
-          
-              <button class="modal__close" @click="${() => this.visible = false}">×</button>
-              
               <header class="modal__header">
                   <h3 class="modal__title"><slot name="title"><!--[ title ]--></slot></h3>
               </header>
