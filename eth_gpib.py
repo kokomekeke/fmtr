@@ -417,6 +417,7 @@ class ResourceManager(Thread):
                     lock_serial_2.acquire()
 
                     try:
+                        '''
                         card = serial.Serial(str(addr_to_check))
                         # card.bytesize = serial.SEVENBITS
                         # card.parity = serial.PARITY_ODD
@@ -428,6 +429,8 @@ class ResourceManager(Thread):
                             status = 1
                         else:
                             status = -1
+                        '''
+                        status=1
                     except:
                         status = -1
                     finally:
@@ -438,9 +441,6 @@ class ResourceManager(Thread):
                     #print('ek request:'+str(addr_to_check))
                     lock_serial.acquire()
                     try:
-                        '''
-                        event_serial.wait()
-                        event_serial.clear()
                         '''
 
                         #TODO request serial status
@@ -458,6 +458,9 @@ class ResourceManager(Thread):
                             status=1
                         else:
                             status=-1
+                            
+                        '''
+                        status=1
                     except:
                         status=-1
                         #event_serial.set()
