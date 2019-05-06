@@ -24,8 +24,8 @@ class FmeterWaterfall extends LitElement {
 
         // Store the parsed CSV data and URL
         this.data = null;
-        this.dataURL = 'https://raw.githubusercontent.com/ddcc/d3-waterfall/master/example/data.csv';
-
+        // this.dataURL = 'https://raw.githubusercontent.com/ddcc/d3-waterfall/master/example/data.csv';
+        this.dataURL = 'http://localhost:5000/api/timeseries-wf/3/';
         // Stored the parsed JSON data and URL
         this.annotations = null;
         this.annotationURL = 'https://raw.githubusercontent.com/ddcc/d3-waterfall/master/example/frequencies.json';
@@ -133,12 +133,26 @@ class FmeterWaterfall extends LitElement {
 
     getData() {
 
-        window.axios.get(this.dataURL).then(response => {
+        window.axios.post(this.dataURL, {
+            begin: '2019-05-04 00:00:00',
+            end: '2019-05-06 00:00:00'
+        }).then(response => {
 
+
+            console.log(response.data);
             this.parseCSVData(response.data);
             this.initDisplay();
 
         }).catch(error => console.log(error));
+
+        /*
+        window.axios.get(this.dataURL).then(response => {
+
+            // this.parseCSVData(response.data);
+            // this.initDisplay();
+
+        }).catch(error => console.log(error));
+        */
 
         /*
         let data = d3.request(w.dataURL).mimeType("text/plain");

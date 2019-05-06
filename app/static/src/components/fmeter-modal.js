@@ -66,7 +66,7 @@ class FmeterModal extends LitElement {
       }
       
       .modal__close:hover {
-        color: red;
+        color: #ff0000;
         cursor: pointer;
       }
       

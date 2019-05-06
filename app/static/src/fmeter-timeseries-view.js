@@ -87,12 +87,12 @@ class FmeterTimeseriesView extends ChartContextMixin(
         -->
         
         <fmeter-datetime-range-slider
-            from="[[sliderRange.from]]"
-            to="[[sliderRange.to]]"
-            selectedFrom="{{timeseriesParams.begin}}"
-            selectedTo="{{timeseriesParams.end}}"
+            min="[[sliderRange.from]]"
+            max="[[sliderRange.to]]"
+            from="{{timeseriesParams.begin}}"
+            to="{{timeseriesParams.end}}"
         ></fmeter-datetime-range-slider>
-        [[timeseriesParams.begin]]
+
         <div class="layout horizontal">
             <div class="flex">
                 <div class="slim-card">

@@ -4,26 +4,37 @@ import { afterNextRender } from "@polymer/polymer/lib/utils/render-status";
 class FmeterDatetimeRangeSlider extends LitElement {
     static get properties() {
         return {
-            from: { type: String, converter: (value) => moment(value).valueOf() },
-            to: { type: String, converter: (value) => moment(value).valueOf() },
-            selectedFrom: { type: String, reflect: true },
-            selectedTo: { type: String, reflect: true },
-            showTooltip: { type: Number }
+            min: { type: String },
+            max: { type: String },
+            from: { type: String, reflect: true },
+            to: { type: String, reflect: true },
+            showTooltip: { type: Boolean }
         };
     }
 
     constructor() {
         super();
+
         /* Default values */
-        // this.min = moment(this.from).valueOf();
-        // this.max = moment(this.to).valueOf();
+        // this.min = moment().valueOf();
+        // this.max = moment().endOf('day').valueOf();
         this.showTooltip = false;
     }
 
-      attributeChangedCallback(name, oldval, newval) {
-    console.log('attribute change: ', newval);
-    super.attributeChangedCallback(name, oldval, newval);
-  }
+    attributeChangedCallback(name, oldval, newval) {
+      // console.log(`SLIDER ATTRIBUTE CHANGED TO: ${name} - ${newval}`);
+      if (this.sliderElement) {
+          this.shadowRoot.getElementById('slider-div').noUiSlider.updateOptions({
+            range: {
+              min: this.convertedMin,
+              max: this.convertedMax
+            }
+          });
+      }
+
+      
+      super.attributeChangedCallback(name, oldval, newval);
+    }
 
     render() {
         return html`
@@ -34,8 +45,7 @@ class FmeterDatetimeRangeSlider extends LitElement {
             />
             
             <div class="content">
-                ${this.selectedFrom} - ${this.from}<br>
-                ${this.selectedTo} - ${this.to}
+
               <div class="slider-wrapper">
                 <header>
                   <ul class="shortcuts">
@@ -64,7 +74,8 @@ class FmeterDatetimeRangeSlider extends LitElement {
                   <input name="month-range-max" type="text" value="" />
                 </p>
               </div>
-              
+              ${this.from}<br>
+              ${this.to}
             </div>
             
         `;
@@ -72,8 +83,6 @@ class FmeterDatetimeRangeSlider extends LitElement {
 
     static get styles() {
         return css`
-            
-
             .slider-wrapper {
               padding: 0 30px;
               border: 1px solid transparent;
@@ -126,7 +135,7 @@ class FmeterDatetimeRangeSlider extends LitElement {
               font-size: 0.9em;
               color: black;
               margin-left: -35px;
-              -webkit-transform: rotate(290deg);
+              -webkit-transform: rotate(310deg);
               -moz-transform: rotate(290deg);
               -o-transform: rotate(290deg);
               writing-mode: lr-tb;
@@ -158,6 +167,18 @@ class FmeterDatetimeRangeSlider extends LitElement {
         `;
     }
 
+    get sliderElement () {
+        return this.shadowRoot.getElementById('slider-div');
+    }
+
+    get convertedMin () {
+        return moment(this.min).valueOf();
+    }
+
+    get convertedMax () {
+        return moment(this.max).valueOf();
+    }
+
     query(str) {
         return this.shadowRoot.querySelectorAll(str);
     }
@@ -165,27 +186,17 @@ class FmeterDatetimeRangeSlider extends LitElement {
     slider() {
         const _this = this;
 
-        let totalMonthsShown = 12;
-
-        let sliderElement = this.shadowRoot.getElementById('slider-div');
-        this.sliderElement = sliderElement;
-
-        let range = {
-          'min': this.min,
-          'max': this.max
-        };
-
         // Create the slider
         noUiSlider.create(this.sliderElement, {
 
             start: [
-                this.max-300000,
-                this.max
+                this.convertedMax-300000,
+                this.convertedMax
             ],
 
             range: {
-              'min': this.min,
-              'max': this.max
+              'min': this.convertedMin,
+              'max': this.convertedMax
             },
 
             behaviour: "tap-drag",
@@ -223,7 +234,7 @@ class FmeterDatetimeRangeSlider extends LitElement {
             const index = parseInt(values[handle]);
 
           // Set the tooltip values.
-          $(_this.query('.noUi-handle[data-handle="' + handle + '"]'))
+          $(this.query('.noUi-handle[data-handle="' + handle + '"]'))
               .find('.noUi-tooltip')
               .html(prefixes[handle] + '<br /><strong>' + moment(index).format('YYYY-MM-DD HH:mm:ss') + '</strong>');
 
@@ -235,17 +246,19 @@ class FmeterDatetimeRangeSlider extends LitElement {
           });*/
 
           // Update the input elements.
-          this.selectedFrom = moment(parseInt(values[0])).format('YYYY-MM-DD HH:mm:ss');
-          this.selectedTo = moment(parseInt(values[1])).format('YYYY-MM-DD HH:mm:ss');
+          this.from = moment(parseInt(values[0])).format('YYYY-MM-DD HH:mm:ss');
+          this.to = moment(parseInt(values[1])).format('YYYY-MM-DD HH:mm:ss');
 
+          this.dispatchEvent(new CustomEvent('from-changed'));
+          this.dispatchEvent(new CustomEvent('to-changed'));
         });
 
         $(_this.query('.slider-wrapper .shortcuts li')).mousedown(function () {
 
-          let monthPeriod = $(this).attr('data-min-range');
-
-
-          _this.sliderElement.noUiSlider.set([_this.max - monthPeriod, _this.max]);
+          _this.sliderElement.noUiSlider.set([
+              _this.convertedMax - $(this).attr('data-min-range'),
+              _this.convertedMax
+          ]);
 
           $(_this.query('.shortcuts li')).removeClass('active');
           $(this).addClass('active');
@@ -255,20 +268,10 @@ class FmeterDatetimeRangeSlider extends LitElement {
     }
 
     firstUpdated(_changedProperties) {
-        this.min = moment(this.from).valueOf();
-        this.max = moment(this.to).valueOf();
+        // alert(`this.min = ${this.min} \n this.max = ${this.max} \n\n ${this.min === this.max}`);
 
         afterNextRender(this, () => {
            this.slider();
-        });
-    }
-
-    updated(_changedProperties) {
-        // this.min = moment(this.from).valueOf();
-        // this.max = moment(this.to).valueOf();
-        this.shadowRoot.getElementById('slider-div').noUiSlider.updateOptions('range', {
-            min: moment(this.from).valueOf(),
-            max: moment(this.to).valueOf()
         });
     }
 

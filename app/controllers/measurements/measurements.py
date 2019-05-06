@@ -81,7 +81,7 @@ measurement_slug_timeseries_data = dict(
     narda="sweep_time",
     duodem="max_index",
     urh_band_measure_hp="obw_val",
-    esmb_urh='result',
+    esmb_urh='result'
 )
 
 
@@ -169,6 +169,58 @@ def api_timeseries(measure_id):
         ) for d in dataset_name]
 
     return jsonify(datasets)
+
+
+@blueprint.route("/api/timeseries-wf/<int:measure_id>/", methods=['POST'])
+def api_timeseries_wf(measure_id):
+    timeseries_params = request.get_json()
+    begin = datetime.strptime(timeseries_params['begin'], '%Y-%m-%d %H:%M:%S')
+    end = datetime.strptime(timeseries_params['end'], '%Y-%m-%d %H:%M:%S')
+    # dataset_name = timeseries_params['keys']
+    measure_entity = db_session.query(Measure).get(measure_id)  # type: Measure
+
+    q = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(*[
+        MeasureRun.measure_id == measure_entity.id,
+        MeasureRun.start_at >= begin,
+        MeasureRun.start_at <= end
+    ]).order_by(asc(MeasureResult.created_at))
+
+    app.kernel().app.logger.info(
+        'Filtered timeseries for measure[%s:%s] with %s results: %s',
+        measure_entity.equipment.slug,
+        measure_entity.name,
+        q.count(),
+        json.dumps(timeseries_params),
+
+    )
+
+    # print("------------------------")
+    # print(q.count())
+
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    import matplotlib.pyplot as plt, mpld3
+
+    array = []
+    for i in q.all():
+        array.append([int(b) for b in i.data['result'].split(",")])
+
+    # print(array)
+    # a = np.array(array)
+
+    plt.imshow(
+        np.array(array),
+        cmap='hot',
+        interpolation='nearest'
+    )
+    # plt.savefig('wf.png')
+
+    # html = mpld3.fig_to_html(plt)
+
+    mpld3.show()
+
+    return jsonify(dict(msg="ok", data=""))
 
 
 @blueprint.route("/<string:equipment_slug>/api/equipment/")
