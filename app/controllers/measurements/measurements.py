@@ -177,6 +177,7 @@ def api_timeseries(measure_id):
 @blueprint.route("/api/timeseries-wf/<int:measure_id>/", methods=['POST'])
 def api_timeseries_wf(measure_id):
     import numpy as np
+    import colorcet
     from bokeh.plotting import figure, show, output_file, ColumnDataSource
     from bokeh.models import HoverTool
     from bokeh.models import CustomJSHover, ColorBar
@@ -240,7 +241,7 @@ def api_timeseries_wf(measure_id):
     color_bar = ColorBar(color_mapper=LinearColorMapper(
                     low=FROM,
                     high=TO,
-                    palette="Plasma256"
+                    palette=colorcet.b_rainbow_bgyr_35_85_c73
                 ), width=16, location=(0, 0))
 
     p.add_layout(color_bar, 'right')
@@ -255,7 +256,7 @@ def api_timeseries_wf(measure_id):
             color_mapper=LinearColorMapper(
                 low=FROM,
                 high=TO,
-                palette="Plasma256"
+                palette=colorcet.b_rainbow_bgyr_35_85_c73
             )
         )
 
@@ -280,7 +281,7 @@ def api_timeseries_wf(measure_id):
             color_mapper=LinearColorMapper(
                 low=FROM,
                 high=TO,
-                palette="Plasma256"
+                palette=colorcet.b_rainbow_bgyr_35_85_c73
             )
         )
 
