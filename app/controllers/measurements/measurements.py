@@ -179,7 +179,7 @@ def api_timeseries_wf(measure_id):
     import numpy as np
     from bokeh.plotting import figure, show, output_file, ColumnDataSource
     from bokeh.models import HoverTool
-    from bokeh.models import CustomJSHover
+    from bokeh.models import CustomJSHover, ColorBar
     from bokeh.models.mappers import LinearColorMapper
 
     timeseries_params = request.get_json()
@@ -227,6 +227,19 @@ def api_timeseries_wf(measure_id):
     # Zero padding
     p.x_range.range_padding = p.y_range.range_padding = 0
 
+    y_to_datetime_mapping = CustomJSHover(code=f""" 
+            const datetimeLookup = {json.dumps(y_labels)};
+            return datetimeLookup[(special_vars.y | 0)];
+    """)
+
+    color_bar = ColorBar(color_mapper=LinearColorMapper(
+                    low=20,
+                    high=120,
+                    palette="Plasma256"
+                ), width=16, location=(0, 0))
+
+    p.add_layout(color_bar, 'right')
+
     if measure_entity.equipment.slug == 'urh_band_measure_hp':
         p.image(
             image=[d],
@@ -240,6 +253,18 @@ def api_timeseries_wf(measure_id):
                 palette="Plasma256"
             )
         )
+
+        p.add_tools(HoverTool(
+            tooltips=[
+                ("Pont index", "$x{int}"),
+                ("Időbélyeg", "@image{custom}"),  # TODO nincs oka hogy image-t hasznaljuk
+                ("Jelszint", "@image dBuV")
+            ],
+            formatters=dict(
+                image=y_to_datetime_mapping
+            )
+        ))
+
     else:
         p.image(
             image=[d],
@@ -253,21 +278,19 @@ def api_timeseries_wf(measure_id):
                 palette="Plasma256"
             )
         )
-    y_to_datetime_mapping = CustomJSHover(code=f""" 
-            const datetimeLookup = {json.dumps(y_labels)};
-            return datetimeLookup[(special_vars.y | 0)];
-    """)
 
-    p.add_tools(HoverTool(
-        tooltips=[
-            ("Pont index", "$x{int}"),
-            ("Időbélyeg", "@image{custom}"),  # TODO nincs oka hogy image-t hasznaljuk
-            ("Érték", "@image dBuV/m")
-        ],
-        formatters=dict(
-            image=y_to_datetime_mapping
-        )
-    ))
+        p.add_tools(HoverTool(
+            tooltips=[
+                ("Pont index", "$x{int}"),
+                ("Időbélyeg", "@image{custom}"),  # TODO nincs oka hogy image-t hasznaljuk
+                ("Jelszint", "@image dBuV/m")
+            ],
+            formatters=dict(
+                image=y_to_datetime_mapping
+            )
+        ))
+
+    p.xaxis.axis_label = "Frekvencia [ Hz ]"
 
     p.toolbar.logo = None
     # output_file("image.html", title="wf")
