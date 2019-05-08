@@ -257,7 +257,7 @@ def api_timeseries_wf(measure_id):
     # show(p)  # open a browser
 
     from bokeh.embed import json_item
-    return json.dumps(json_item(p))
+    return jsonify(json_item(p))
 
 @blueprint.route("/<string:equipment_slug>/api/equipment/")
 def api_equipment_detail(equipment_slug):

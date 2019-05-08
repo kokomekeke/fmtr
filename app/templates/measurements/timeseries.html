@@ -43,7 +43,7 @@
             </div>
             <script>
                 document.getElementById('btn').addEventListener('click', ()=> {
-                    window.axios.post('http://localhost:5000/api/timeseries-wf/{{ measure.id }}/', {
+                    window.axios.post('/api/timeseries-wf/{{ measure.id }}/', {
                         begin: document.getElementById('from').date,
                         end: document.getElementById('to').date
                     }).then(response => {
