@@ -729,7 +729,7 @@ class ResourceManager(Thread):
                 event_serial.clear()
                 '''
 
-                lock_serial.acquire()
+                #lock_serial.acquire()
 
                 try:
                     # if can not open it
@@ -755,13 +755,13 @@ class ResourceManager(Thread):
                     except:
                         app.kernel().app.logger.warning('SERIAL Not available existed card:' + str(ex))
                     #event_serial.set()
-                    lock_serial.release()
+                    #lock_serial.release()
                     raise OpenError
 
                 finally:
-
+                    self.card.close()
                     #event_serial.set()
-                    lock_serial.release()
+                    #lock_serial.release()
 
 
 
@@ -1059,7 +1059,7 @@ class ResourceManager(Thread):
                 event_serial.wait()
                 event_serial.clear()
                 '''
-                lock_serial.acquire()
+                #lock_serial.acquire()
 
                 try:
 
@@ -1091,11 +1091,11 @@ class ResourceManager(Thread):
                         self.card.close()
                     except:
                         app.kernel().app.logger.warning('SERIAL Not available xisted card:')
-                        lock_serial.release()
+                        #lock_serial.release()
                     raise CommunicationError
                 finally:
                     self.card.close()
-                    lock_serial.release()
+                    #lock_serial.release()
 
             if self.board_type == 'tcpip':
                 try:
@@ -1430,7 +1430,7 @@ class ResourceManager(Thread):
             if self.board_type == 'serial':
                 # print('trying to read from simply socket:')
 
-                lock_serial.acquire()
+                #lock_serial.acquire()
                 #event_serial.wait(100)
                 #event_serial.clear()
                 try:
@@ -1471,7 +1471,7 @@ class ResourceManager(Thread):
                             except:
                                 app.kernel().app.logger.warning('SERIAL Not available xisted card:')
                             #event_serial.set()
-                            lock_serial.release()
+                            #lock_serial.release()
                             self.serial_cntr += 1
                             self.query(str(string_qr))
 
@@ -1479,7 +1479,7 @@ class ResourceManager(Thread):
                 except Exception as ex_qr:
                     app.kernel().app.logger.warning('OCC error SERIAL query:' + str(ex_qr))
                     #event_serial.set()
-                    lock_serial.release()
+                    #lock_serial.release()
                     try:
                         self.card.close()
                     except:
@@ -1489,7 +1489,7 @@ class ResourceManager(Thread):
                 finally:
                     self.card.close()
                     #event_serial.set()
-                    lock_serial.release()
+                    #lock_serial.release()
                 '''
                 self.addr = peel_proc.serial_addr_peel()
                 print('ser addr:' + str(self.addr))

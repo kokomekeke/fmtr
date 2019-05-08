@@ -17,14 +17,7 @@ class EquipmentAntennaROTATOR(Equipment):
 
     def setting_calibrated(self, parameters):
         lock_rotator.acquire()
-
-        '''
-        print('config ant rot with this params:'+str(parameters))
-        self.check_parameters([
-            "port_rotator_f",
-            "set_pos_f"
-        ], parameters)
-        '''
+        #NORMAL ROTATION PROGRESS FOR MEASUREMENTS
 
         port = str(parameters['port_rotator_f'])
         set_pos = float(parameters['set_pos_f'])
@@ -101,7 +94,6 @@ class EquipmentAntennaROTATOR(Equipment):
             self.write_instance('S')
 
         #lock_rotator.release()
-
         print('rot conf process finished with position:'+str(act_pos))
 
     def config(self, parameters):

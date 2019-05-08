@@ -68,7 +68,7 @@ class EquipmentMikiSELECTOR(Equipment):
 
         self.write_instance(str(ant_addr_first) + str(inst_addr_first))
         #self.write_instance(0x0d)
-        #print('inst addr in miki: ' + str(ant_addr_first) + str(inst_addr_first))
+        print('inst addr in miki: ' + str(ant_addr_first) + str(inst_addr_first))
 
 
     def measure(self, parameters):

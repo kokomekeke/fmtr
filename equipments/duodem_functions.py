@@ -319,8 +319,8 @@ def nbfm_noise_dam_set(port, nbfm_noise_dam_f):
 
 
 
-print(temperature_request('/dev/ttyS7')) #operate
-#print(version_request('ttyS1')) #operate
+#print(temperature_request('/dev/ttyS7')) #operate
+#print(version_request('/dev/ttyS7')) #operate
 #print(port_request('ttyS1')) #operate
 #print(ch2_results('ttyS1')) #operate
 #cont_if2_measure('1')
