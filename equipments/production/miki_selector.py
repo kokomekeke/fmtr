@@ -52,8 +52,9 @@ class EquipmentMikiSELECTOR(Equipment):
         #delete all levels
 
         #time.sleep(2)
-        self.write_instance('000')
-        time.sleep(1)
+        self.write_instance('000\n200\n400\n')
+        time.sleep(2)
+        '''
         #self.write_instance(0x0d)
         #time.sleep(2)
         self.write_instance('200')
@@ -65,7 +66,7 @@ class EquipmentMikiSELECTOR(Equipment):
         #self.write_instance(0x0d)
         #time.sleep(2)
         #self.write_instance('303\n')
-
+        '''
         self.write_instance(str(ant_addr_first) + str(inst_addr_first))
         time.sleep(1)
         #self.write_instance(0x0d)
