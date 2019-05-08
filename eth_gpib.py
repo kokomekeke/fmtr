@@ -1044,7 +1044,7 @@ class ResourceManager(Thread):
                         self.card = self.rm.open_resource(ResourceManager.usb_card_port1, write_termination='\r',
                                                           read_termination='\n')
 
-                        print('try to write agilent on:' + str(ResourceManager.usb_card_port2))
+                        #print('try to write agilent on:' + str(ResourceManager.usb_card_port2))
 
                         self.card.timeout = self.timeout
                         #print('number 2 card tmo wrt:' + str(self.timeout))
@@ -1097,7 +1097,7 @@ class ResourceManager(Thread):
                         #todo RESOURCE IS NOT OPEN
                         self.card = self.rm.open_resource(ResourceManager.usb_card_port2, write_termination='\r',
                                                           read_termination='\n')
-                        print('try to write miki on:'+str(ResourceManager.usb_card_port2))
+                        #print('try to write miki on:'+str(ResourceManager.usb_card_port2))
 
                         self.card.timeout = self.timeout
                         #print('number 2 card tmo wrt:' + str(self.timeout))
