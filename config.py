@@ -56,10 +56,31 @@ class Config(object):
     ETH_GPIB1_RESOURCES = [6, 8]  # from the point of status request, put here the eq id
     com_ports = serial.tools.list_ports.comports()
 
+    usb_i=0
+    USB_ADAPTERS=[]
+    USB_GPIB_PORT1 = 'ASRL/dev/ttyUSB0'  # set by default
+    USB_GPIB_PORT2 = 'ASRL/dev/ttyUSB1'  # set by default
     for port, desc, hwid in sorted(com_ports):
-        USB_GPIB_PORT = 'ASRL/dev/ttyUSB0'  # set by default
-        if 'USB' in str(port):
+
+        if ('USB' in str(port)) :
+            port_usb1=port
             USB_GPIB_PORT = ('ASRL'+str(port))  # get usb-gpib port from os
+            print('CURR USB1 available:'+str(port)+str(usb_i))
+            USB_ADAPTERS.append(USB_GPIB_PORT)
+            usb_i+=1
+
+    try:
+        USB_GPIB_PORT1=USB_ADAPTERS[0]
+        USB_GPIB_PORT2 = USB_ADAPTERS[1]
+    except:
+        USB_GPIB_PORT1 = 'ASRL/dev/ttyUSB0'  # set by default
+        USB_GPIB_PORT2 = 'ASRL/dev/ttyUSB1'  # set by default
+
+
+
+
+    print('CURR avail com ports:'+str(len(com_ports)))
+
 
     RESOURCE_MANAGER = 'eth_gpib'
 

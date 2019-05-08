@@ -286,8 +286,8 @@ class EquipmentDuodem(Equipment):
                 if duod.saying != None:
 
                     app.kernel().service('duodem').cnt = counter
-                    print('duod.mpx_fast_avg:'+str(duod.mpx_fast_avg))
-                    print('duod.mpx_itu_avg:' + str(duod.mpx_itu_avg))
+                    #print('duod.mpx_fast_avg:'+str(duod.mpx_fast_avg))
+                    #print('duod.mpx_itu_avg:' + str(duod.mpx_itu_avg))
                     #print('curr itu_calc_max' + str(itu_calc_max))
 
 
