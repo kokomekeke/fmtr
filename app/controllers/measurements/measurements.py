@@ -219,7 +219,7 @@ def api_timeseries_wf(measure_id):
     array = []
     y_labels = []
     for i in q.all():
-        y_labels.append(datetime.utcfromtimestamp(i.data['time']).strftime('%Y-%m-%d %H:%M:%S'))
+        y_labels.append(datetime.fromtimestamp(i.data['time']).strftime('%Y-%m-%d %H:%M:%S'))
         array.append([int(b) for b in i.data['result'].split(",")])
 
     array.reverse()
