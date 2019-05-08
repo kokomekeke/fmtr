@@ -85,14 +85,14 @@ class FmeterTimeseriesView extends ChartContextMixin(
                 auto>
         </iron-ajax>
         -->
-        
+        <!--
         <fmeter-datetime-range-slider
             min="[[sliderRange.from]]"
             max="[[sliderRange.to]]"
             from="{{timeseriesParams.begin}}"
             to="{{timeseriesParams.end}}"
         ></fmeter-datetime-range-slider>
-
+        -->
         <div class="layout horizontal">
             <div class="flex">
                 <div class="slim-card">

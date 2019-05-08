@@ -290,8 +290,8 @@ def api_timeseries_wf(measure_id):
             )
         ))
 
-    p.xaxis.axis_label = "Frekvencia [ Hz ]"
-
+    # p.xaxis.axis_label = "Frekvencia [ Hz ]"
+    p.xaxis.axis_label = "Pontszám"
     p.toolbar.logo = None
     # output_file("image.html", title="wf")
     # show(p)  # open a browser
