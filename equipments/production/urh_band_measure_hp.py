@@ -161,11 +161,18 @@ class EquipmentURHBandMeasureHP(Equipment):
             else:
                 self.write_instance('BAND:RES ' + str(resolution / 1000) + ' KHz')
 
-            vbw = float(resolution) * float(vbw_rbw)
+            #vbw = float(resolution) * float(vbw_rbw)
 
             #print('vbw set:' + str(vbw_rbw))
+            if float(vbw_rbw)==-1:
+                #print('set VBW/RBW to auto')
+                self.write_instance('BAND:VID:RATIO:AUTO ON')
+            else:
+                self.write_instance('BAND:VID:RATIO:AUTO OFF')
 
-            self.write_instance('BAND:VID ' + str(vbw) + ' Hz')
+                self.write_instance('BAND:VID:RATIO '+str(vbw_rbw))
+
+            #self.write_instance('BAND:VID ' + str(vbw) + ' Hz')
             #print('res bw' + str(self.query_instance('BAND:RES?')))
             #print('vid bw' + str(self.query_instance('BAND:VID?')))
 

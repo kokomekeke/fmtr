@@ -3,8 +3,9 @@ import time
 from visa import constants
 from app.models import GlobalVar
 from threading import *
-event_rotator=Event()
-event_rotator.set()
+from threading import BoundedSemaphore
+lock_rotator=BoundedSemaphore()
+#TODO use semaphores!!!
 
 current_kernel = app.kernel()
 
@@ -15,18 +16,8 @@ class EquipmentAntennaROTATOR(Equipment):
 
 
     def setting_calibrated(self, parameters):
-        event_rotator.wait(400)
-        event_rotator.clear()
-        #it can be use only for general measurements
-        #calibration required before
-
-        '''
-        print('config ant rot with this params:'+str(parameters))
-        self.check_parameters([
-            "port_rotator_f",
-            "set_pos_f"
-        ], parameters)
-        '''
+        lock_rotator.acquire()
+        #NORMAL ROTATION PROGRESS FOR MEASUREMENTS
 
         port = str(parameters['port_rotator_f'])
         set_pos = float(parameters['set_pos_f'])
@@ -102,13 +93,11 @@ class EquipmentAntennaROTATOR(Equipment):
                 #print('act R:' + str(actual_rel))
             self.write_instance('S')
 
-        time.sleep(0.5)
-
+        #lock_rotator.release()
         print('rot conf process finished with position:'+str(act_pos))
 
     def config(self, parameters):
-        event_rotator.wait(400)
-        event_rotator.clear()
+        lock_rotator.acquire()
         #this function is corresponding to the configuration of calibration process
 
         print("yaesu conf routine")
@@ -141,6 +130,8 @@ class EquipmentAntennaROTATOR(Equipment):
 
         self.instance.parity = constants.Parity.none
 
+        lock_rotator.release()
+
 
         time.sleep(0.5)
 
@@ -155,7 +146,7 @@ class EquipmentAntennaROTATOR(Equipment):
         #3 after 2 sec unchanging the calibration will be finished
         #4 substitute the start pos from the end pos and get a ratio number
 
-
+        lock_rotator.acquire()
 
         self.check_parameters([
             "port_rotator_f",
@@ -222,9 +213,9 @@ class EquipmentAntennaROTATOR(Equipment):
 
         yield dict(time=start_time, result=str(rotator_coeff), rotator_coeff=rotator_coeff, rotator_start=begin_formatted)
 
-        event_rotator.set()
+        lock_rotator.release()
 
     def release_rotator(self):
         #release rotator from lock
-        event_rotator.set()
+        lock_rotator.release()
 

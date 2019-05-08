@@ -90,6 +90,12 @@ class EquipmentEsmbURH(Equipment):
         port = str(parameters['port_esmb_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
+        self.rot_req = (parameters['rot_req_f'])
+
+
+        if self.rot_req == True:
+            self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+            self.rotator_module.setting_calibrated(parameters)
 
 
         try:
@@ -148,9 +154,7 @@ class EquipmentEsmbURH(Equipment):
 
             if self.rot_req==True:
                 self.rotator_module.release_rotator()
-            #print('end duodem')
-            #self.write_instance('INP:ATT:AUTO ON')
-            #print('ESMB duod meas end')
+
         except (OpenError, CommunicationError):
             #release miki and rotator
 
@@ -238,7 +242,6 @@ class EquipmentEsmbURH(Equipment):
                     time.sleep(sl)
 
             self.miki_module.release_miki()
-
             if self.rot_req == True:
                 self.rotator_module.release_rotator()
         except (OpenError, CommunicationError):
