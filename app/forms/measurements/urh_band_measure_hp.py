@@ -53,20 +53,20 @@ class URHBandMeasureHPForm(BaseMeasureForm):
         GreaterThan('start_f', message='Stop frequency bust be larger than Start frequency.')
     ], default=90000000)
 
-    rbw_f = SelectField(labels.get_label('rbw_f'), validators=[DataRequired('RBW is required.')], default=1000,
+    rbw_f = SelectField(labels.get_label('rbw_f'), validators=[DataRequired('RBW is required.')], default=100,
                         choices=[
                             ('1', '1 Hz'), ('3', '3 Hz'), ('10', '10 Hz'),('30', '3 Hz'), ('100', '100 Hz'), ('300', '300 Hz'),('1000', '1 kHz'), ('3000', '3 kHz'), ('10000', '10 kHz'), ('30000', '30 kHz'),
                             ('100000', '100 kHz'), ('300000', '300 kHz'), ('1000000', '1 MHz'), ('3000000', '3 MHz')
                         ])
 
-    det_f = SelectField(labels.get_label('det_f'), validators=[DataRequired('Detector is required.')], default='PEAK',
+    det_f = SelectField(labels.get_label('det_f'), validators=[DataRequired('Detector is required.')], default='RMS',
                         choices=[ ('NEG', 'NEG'), ('POS', 'POS'), ('SAMP', 'SAMP'), ('AVER', 'AVER'),('RMS', 'RMS')
                         ])
 
     no_val_f = IntegerField(labels.get_label('no_val_f'), validators=[
         DataRequired('Number of values is required'),
         NumberRange(min=101, max=1001, message='Number of values must be between 101 and 1001'),
-    ], default=401)
+    ], default=501)
 
     avg_number_f = IntegerField(labels.get_label('avg_number_f'), validators=[
         DataRequired('Number of values is required'),
@@ -123,7 +123,7 @@ class URHBandMeasureHPForm(BaseMeasureForm):
             ('3', '3'),
             ('10', '10')
         ],
-        default='3')
+        default='-1')
 
     ref_level_f = SelectField(
         label=labels.get_label('ref_level_f'),
@@ -142,7 +142,7 @@ class URHBandMeasureHPForm(BaseMeasureForm):
             ('0', '107'),
             ('10', '117'),
             ('0', '127')
-        ], default='97')
+        ], default='-50')
 
     inp_att_f = SelectField(
         label=labels.get_label('inp_att_f'),
@@ -196,7 +196,7 @@ class URHBandMeasureHPForm(BaseMeasureForm):
 
     inst_addr_first_f = SelectField(
         labels.get_label('inst_addr_first_f'),
-        validators=[DataRequired('Equipment is required.')], default='0',
+        validators=[DataRequired('Equipment is required.')], default='5',
         choices=[
             ('0', '---'),
             ('1', '---'),
@@ -209,14 +209,14 @@ class URHBandMeasureHPForm(BaseMeasureForm):
 
     ant_addr_f = SelectField(
         labels.get_label('ant_addr_f'),
-        validators=[DataRequired('Antenna is required.')], default='5',
+        validators=[DataRequired('Antenna is required.')], default='6',
         choices=[
             ('1', 'SAT 1'),
             ('2', 'SAT 2'),
             ('3', 'SAT 3'),
             ('4', 'SAT 4'),
             ('5', 'MIKI ant. szelektor'),
-            ('6', '---')
+            ('6', 'RH')
 
         ], coerce=str)
 
@@ -259,7 +259,7 @@ class URHBandMeasureHPForm(BaseMeasureForm):
         validators=[
             Optional(strip_whitespace=True),
         ],
-        default=-20)
+        )
 
     max_limit_f = IntegerField(
         labels.get_label('max_limit_f'),
@@ -267,7 +267,7 @@ class URHBandMeasureHPForm(BaseMeasureForm):
             Optional(strip_whitespace=True),
             validate_max_limit_f,
         ],
-        default=140)
+        )
 
     obw = DecimalField(
         labels.get_label('obw'),
