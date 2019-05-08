@@ -24,25 +24,35 @@
 
         {% if measure.equipment.slug == 'narda' %}
             {# Use Waterfall display for Narda timeseries #}
-            {#
             <script
                 type="module"
-                src="{{ url_for('static', filename='dist/fmeter-timeseries-waterfall-view.js') }}"
+                src="{{ url_for('static', filename='dist/fmeter-datetime-picker.js') }}"
             ></script>
-            <fmeter-timeseries-waterfall-view>
-            </fmeter-timeseries-waterfall-view>
-            #}
-            {#
-                <fmeter-datetime-range-slider
-                ></fmeter-datetime-range-slider>
-            #}
-            <script src="https://d3js.org/d3.v4.min.js"></script>
-            <script
-                type="module"
-                src="{{ url_for('static', filename='dist/fmeter-waterfall.js') }}"
-            ></script>
-            <fmeter-waterfall>
-            </fmeter-waterfall>
+            <div class="card">
+            <fmeter-datetime-picker
+                    id="from"
+                    label="Ettől">
+            </fmeter-datetime-picker>
+            <fmeter-datetime-picker
+                    id="to"
+                    label="Eddig">
+            </fmeter-datetime-picker>
+            <button id="btn">Szűrés</button>
+            {{ bokeh_res|safe }}
+              <div id="yplot"></div>
+            </div>
+            <script>
+                document.getElementById('btn').addEventListener('click', ()=> {
+                    window.axios.post('http://localhost:5000/api/timeseries-wf/{{ measure.id }}/', {
+                        begin: document.getElementById('from').date,
+                        end: document.getElementById('to').date
+                    }).then(response => {
+                        console.log(response.data);
+                        document.getElementById('yplot').innerHTML = '';
+                        Bokeh.embed.embed_item(response.data, "yplot");
+                    }).catch(error => console.log(error));
+                });
+            </script>
         {% else %}
             <script
                 type="module"
