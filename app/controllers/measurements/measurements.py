@@ -180,7 +180,7 @@ def api_timeseries_wf(measure_id):
     from bokeh.plotting import figure, show, output_file, ColumnDataSource
     from bokeh.models import HoverTool
     from bokeh.models import CustomJSHover
-
+    from bokeh.models.mappers import LinearColorMapper
 
     timeseries_params = request.get_json()
     begin = datetime.strptime(timeseries_params['begin'], '%Y-%m-%d %H:%M:%S')
@@ -212,7 +212,7 @@ def api_timeseries_wf(measure_id):
     array.reverse()
     d = np.array(array)
 
-    p = figure(tools="pan,wheel_zoom,box_zoom,reset,crosshair")
+    p = figure(tools="pan,wheel_zoom,box_zoom,reset,crosshair,save")
 
     overrides = {}
     i = 0
@@ -227,15 +227,32 @@ def api_timeseries_wf(measure_id):
     # Zero padding
     p.x_range.range_padding = p.y_range.range_padding = 0
 
-    p.image(
-        image=[d],
-        x=0,
-        y=0,
-        dw=6001,
-        dh=len(array),
-        palette="Plasma256"
-    )
-
+    if measure_entity.equipment.slug == 'urh_band_measure_hp':
+        p.image(
+            image=[d],
+            x=0,
+            y=0,
+            dw=len(array[0]),
+            dh=len(array),
+            color_mapper=LinearColorMapper(
+                low=20,
+                high=120,
+                palette="Plasma256"
+            )
+        )
+    else:
+        p.image(
+            image=[d],
+            x=0,
+            y=0,
+            dw=6001,
+            dh=len(array),
+            color_mapper=LinearColorMapper(
+                low=20,
+                high=120,
+                palette="Plasma256"
+            )
+        )
     y_to_datetime_mapping = CustomJSHover(code=f""" 
             const datetimeLookup = {json.dumps(y_labels)};
             return datetimeLookup[(special_vars.y | 0)];
@@ -245,7 +262,7 @@ def api_timeseries_wf(measure_id):
         tooltips=[
             ("Pont index", "$x{int}"),
             ("Időbélyeg", "@image{custom}"),  # TODO nincs oka hogy image-t hasznaljuk
-            ("Érték", "@image")
+            ("Érték", "@image dBuV/m")
         ],
         formatters=dict(
             image=y_to_datetime_mapping
@@ -258,6 +275,7 @@ def api_timeseries_wf(measure_id):
 
     from bokeh.embed import json_item
     return jsonify(json_item(p))
+
 
 @blueprint.route("/<string:equipment_slug>/api/equipment/")
 def api_equipment_detail(equipment_slug):
