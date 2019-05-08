@@ -37,6 +37,8 @@
                     id="to"
                     label="Eddig">
             </fmeter-datetime-picker>
+            Min: <input value="40" id="from_num">
+            Max: <input value="120" id="to_num">
             <button id="btn">Szűrés</button>
             {{ bokeh_res|safe }}
               <div id="yplot"></div>
@@ -45,7 +47,9 @@
                 document.getElementById('btn').addEventListener('click', ()=> {
                     window.axios.post('/api/timeseries-wf/{{ measure.id }}/', {
                         begin: document.getElementById('from').date,
-                        end: document.getElementById('to').date
+                        end: document.getElementById('to').date,
+                        from: document.getElementById('from_num').value,
+                        to: document.getElementById('to_num').value
                     }).then(response => {
                         console.log(response.data);
                         document.getElementById('yplot').innerHTML = '';

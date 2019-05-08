@@ -185,6 +185,11 @@ def api_timeseries_wf(measure_id):
     timeseries_params = request.get_json()
     begin = datetime.strptime(timeseries_params['begin'], '%Y-%m-%d %H:%M:%S')
     end = datetime.strptime(timeseries_params['end'], '%Y-%m-%d %H:%M:%S')
+
+    FROM = int(timeseries_params['from'])
+    TO  = int(timeseries_params['to'])
+
+
     # dataset_name = timeseries_params['keys']
     measure_entity = db_session.query(Measure).get(measure_id)  # type: Measure
 
@@ -233,8 +238,8 @@ def api_timeseries_wf(measure_id):
     """)
 
     color_bar = ColorBar(color_mapper=LinearColorMapper(
-                    low=20,
-                    high=120,
+                    low=FROM,
+                    high=TO,
                     palette="Plasma256"
                 ), width=16, location=(0, 0))
 
@@ -248,8 +253,8 @@ def api_timeseries_wf(measure_id):
             dw=len(array[0]),
             dh=len(array),
             color_mapper=LinearColorMapper(
-                low=20,
-                high=120,
+                low=FROM,
+                high=TO,
                 palette="Plasma256"
             )
         )
@@ -273,8 +278,8 @@ def api_timeseries_wf(measure_id):
             dw=6001,
             dh=len(array),
             color_mapper=LinearColorMapper(
-                low=20,
-                high=120,
+                low=FROM,
+                high=TO,
                 palette="Plasma256"
             )
         )
