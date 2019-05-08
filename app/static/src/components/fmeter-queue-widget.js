@@ -53,9 +53,7 @@ class FmeterQueueWidget extends PolymerElement {
     }
 
     _computeIsHidden(pending, running, canHide) {
-        let isHidden = !running && pending.length === 0 && canHide;
-        console.log(isHidden);
-        return isHidden;
+        return !running && pending.length === 0 && canHide;
     }
 
     _queueIdObserver() {

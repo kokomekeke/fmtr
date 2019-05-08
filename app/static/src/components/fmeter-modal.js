@@ -6,7 +6,8 @@ import { LitElement, html, css } from 'lit-element';
 class FmeterModal extends LitElement {
   static get properties() {
     return {
-      visible: { type: Boolean }
+      visible: { type: Boolean },
+      closeLocation: { type: String }
     };
   }
 
@@ -40,6 +41,15 @@ class FmeterModal extends LitElement {
         border-radius: 4px;
         background-color: #fff;
       }
+      
+      .modal__dialog__outer {
+        position: relative;
+        /*max-width: 900px;*/
+        padding: 60px;
+        margin: auto;
+        background-color: transparent;
+      }
+      
       .modal__close {
         position: absolute;
         top: 20px;
@@ -54,6 +64,12 @@ class FmeterModal extends LitElement {
       .modal__close:focus {
         outline: 0;
       }
+      
+      .modal__close:hover {
+        color: #ff0000;
+        cursor: pointer;
+      }
+      
       .modal__header {
         /*border-bottom: 1px solid #e2e2e2;*/
       }
@@ -100,6 +116,12 @@ class FmeterModal extends LitElement {
     `;
   }
 
+  constructor() {
+    super();
+
+    this.closeLocation = 'outside-close';
+  }
+
   hide() {
     this.visible = false;
   }
@@ -113,13 +135,23 @@ class FmeterModal extends LitElement {
 
       <!-- Sample Modal -->
       <div id="modal" class="modal ${this.visible ? 'modal-active' : ''}">
-          <div id="modalDialog" class="modal__dialog">
           
-          
-              <button class="modal__close" @click="${() => this.visible = false}">×</button>
+            ${this.closeLocation === 'outside' ?
+              html`<button class="modal__close" @click="${() => this.visible = false}">×</button>`: html``
+            }
+            <div class="modal__dialog__outer">
+            
+              ${this.closeLocation === 'outside-close' ?
+                html`<button class="modal__close" @click="${() => this.visible = false}">×</button>`: html``
+              }
               
-              <header class="modal__header">
-                  <h3 class="modal__title"><slot name="title"><!--[ title ]--></slot></h3>
+              <div id="modalDialog" class="modal__dialog">
+              
+                  <header class="modal__header">
+                      <h3 class="modal__title"><slot name="title"><!--[ title ]--></slot></h3>            
+                    ${this.closeLocation === 'inside' ?
+                      html`<button class="modal__close" @click="${() => this.visible = false}">×</button>`: html``
+                    }
               </header>
               
               <div class="modal__content">
@@ -130,7 +162,9 @@ class FmeterModal extends LitElement {
                 <slot name="footer"><!--[ footer ]--></slot>
               </footer>
               
+            </div>
           </div>
+          
       </div>
       <!--
     

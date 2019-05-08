@@ -8,6 +8,8 @@ export default {
 			'src/components/fmeter-std-err-popup.js',
     			'src/components/fmeter-system-clock.js',
 				'src/components/fmeter-map-visualization.js',
+				'src/components/fmeter-waterfall.js',
+				'src/components/fmeter-datetime-range-slider.js',
 				'src/components/fmeter-modal.js',
 					'src/components/fmeter-logged-in-users.js',
 					'src/components/fmeter-queue-widget.js',

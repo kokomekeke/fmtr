@@ -81,7 +81,7 @@ measurement_slug_timeseries_data = dict(
     narda="sweep_time",
     duodem="max_index",
     urh_band_measure_hp="obw_val",
-    esmb_urh='result',
+    esmb_urh='result'
 )
 
 
@@ -108,12 +108,15 @@ def timeseries(measure_id):
     )
     measurement_unit = measurement_unit.split(" ")[-1] if measurement_unit else ""
 
+    from bokeh.resources import INLINE
+
     return render_template(
         'measurements/timeseries.html',
         measure=measure_entity,
         additionalCalculationLabels=json.dumps(LabelMap.get_labels("additional_calculations")),
         measureDataToDraw=measurement_slug_timeseries_data[measure_entity.equipment.slug],
-        measureUnitName=measurement_unit
+        measureUnitName=measurement_unit,
+        bokeh_res=INLINE.render()
     )
 
 
@@ -176,6 +179,138 @@ def api_timeseries(measure_id):
         ) for d in dataset_name]
 
     return jsonify(datasets)
+
+
+@blueprint.route("/api/timeseries-wf/<int:measure_id>/", methods=['POST'])
+def api_timeseries_wf(measure_id):
+    import numpy as np
+    import colorcet
+    from bokeh.plotting import figure, show, output_file, ColumnDataSource
+    from bokeh.models import HoverTool
+    from bokeh.models import CustomJSHover, ColorBar
+    from bokeh.models.mappers import LinearColorMapper
+
+    timeseries_params = request.get_json()
+    begin = datetime.strptime(timeseries_params['begin'], '%Y-%m-%d %H:%M:%S')
+    end = datetime.strptime(timeseries_params['end'], '%Y-%m-%d %H:%M:%S')
+
+    FROM = int(timeseries_params['from'])
+    TO  = int(timeseries_params['to'])
+
+
+    # dataset_name = timeseries_params['keys']
+    measure_entity = db_session.query(Measure).get(measure_id)  # type: Measure
+
+    q = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(*[
+        MeasureRun.measure_id == measure_entity.id,
+        MeasureRun.start_at >= begin,
+        MeasureRun.start_at <= end
+    ]).order_by(asc(MeasureResult.created_at))
+
+    app.kernel().app.logger.info(
+        'Filtered timeseries for measure[%s:%s] with %s results: %s',
+        measure_entity.equipment.slug,
+        measure_entity.name,
+        q.count(),
+        json.dumps(timeseries_params),
+
+    )
+
+    array = []
+    y_labels = []
+    for i in q.all():
+        y_labels.append(datetime.utcfromtimestamp(i.data['time']).strftime('%Y-%m-%d %H:%M:%S'))
+        array.append([int(b) for b in i.data['result'].split(",")])
+
+    array.reverse()
+    d = np.array(array)
+
+    p = figure(tools="pan,wheel_zoom,box_zoom,reset,crosshair,save")
+
+    overrides = {}
+    i = 0
+    y_labels.reverse()
+    for label in y_labels:
+        overrides[i] = label
+        i += 1
+
+    p.yaxis.major_label_overrides = overrides
+    p.sizing_mode = 'scale_width'
+
+    # Zero padding
+    p.x_range.range_padding = p.y_range.range_padding = 0
+
+    y_to_datetime_mapping = CustomJSHover(code=f""" 
+            const datetimeLookup = {json.dumps(y_labels)};
+            return datetimeLookup[(special_vars.y | 0)];
+    """)
+
+    color_bar = ColorBar(color_mapper=LinearColorMapper(
+                    low=FROM,
+                    high=TO,
+                    palette=colorcet.b_rainbow_bgyr_35_85_c73
+                ), width=16, location=(0, 0))
+
+    p.add_layout(color_bar, 'right')
+
+    if measure_entity.equipment.slug == 'urh_band_measure_hp':
+        p.image(
+            image=[d],
+            x=0,
+            y=0,
+            dw=len(array[0]),
+            dh=len(array),
+            color_mapper=LinearColorMapper(
+                low=FROM,
+                high=TO,
+                palette=colorcet.b_rainbow_bgyr_35_85_c73
+            )
+        )
+
+        p.add_tools(HoverTool(
+            tooltips=[
+                ("Pont index", "$x{int}"),
+                ("Időbélyeg", "@image{custom}"),  # TODO nincs oka hogy image-t hasznaljuk
+                ("Jelszint", "@image dBuV")
+            ],
+            formatters=dict(
+                image=y_to_datetime_mapping
+            )
+        ))
+
+    else:
+        p.image(
+            image=[d],
+            x=0,
+            y=0,
+            dw=6001,
+            dh=len(array),
+            color_mapper=LinearColorMapper(
+                low=FROM,
+                high=TO,
+                palette=colorcet.b_rainbow_bgyr_35_85_c73
+            )
+        )
+
+        p.add_tools(HoverTool(
+            tooltips=[
+                ("Pont index", "$x{int}"),
+                ("Időbélyeg", "@image{custom}"),  # TODO nincs oka hogy image-t hasznaljuk
+                ("Jelszint", "@image dBuV/m")
+            ],
+            formatters=dict(
+                image=y_to_datetime_mapping
+            )
+        ))
+
+    # p.xaxis.axis_label = "Frekvencia [ Hz ]"
+    p.xaxis.axis_label = "Pontszám"
+    p.toolbar.logo = None
+    # output_file("image.html", title="wf")
+    # show(p)  # open a browser
+
+    from bokeh.embed import json_item
+    return jsonify(json_item(p))
 
 
 @blueprint.route("/<string:equipment_slug>/api/equipment/")

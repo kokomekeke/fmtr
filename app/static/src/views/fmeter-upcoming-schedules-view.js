@@ -19,8 +19,9 @@ class FmeterUpcomingSchedulesView extends LitElement {
 
 
     getSchedules().then((response) => {
+
         this.schedules = response.data;
-        console.log(this.schedules);
+
     }).catch((error) => {
         console.error(error);
     })
@@ -128,6 +129,10 @@ class FmeterUpcomingSchedulesView extends LitElement {
           border: 0;
           border-top: 1px solid #eeeeee;
         }
+        
+        .hidden {
+          display: None;
+        }
        
     `;
   }
@@ -141,7 +146,7 @@ class FmeterUpcomingSchedulesView extends LitElement {
     return html`
 
       <div id="content">
-        <ul class="timeline">
+        <ul class="timeline ${this.schedules.length === 0 ? 'hidden':''}">
         
           ${this.schedules.map(schedule => html`
               

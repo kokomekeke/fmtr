@@ -26,6 +26,7 @@ import '@polymer/iron-icon/iron-icon.js';
 import './common/icons.js';
 import { sharedStyles } from "./common/shared-styles";
 import { downloadCanvas } from "./common/utils";
+import './components/fmeter-modal.js';
 
 class FmeterMarkerView extends PolymerElement {
 
@@ -92,6 +93,24 @@ class FmeterMarkerView extends PolymerElement {
                 color: #050457;
                 border-bottom: 2px solid #050457;
             }
+            
+            .table-marker tr:first-child th {
+                border-top: 0;
+            }
+            
+            .table-marker tr:last-child td {
+                border-bottom: 0;
+            }
+            
+            .table-marker tr td:first-child,
+            .table-marker tr th:first-child {
+                border-left: 0;
+            }
+            
+            .table-marker tr td:last-child,
+            .table-marker tr th:last-child {
+                border-right: 0;
+            }
 
             .center-in-cell {
                 text-align: center;
@@ -108,73 +127,81 @@ class FmeterMarkerView extends PolymerElement {
         </iron-ajax>
 
 
-        <paper-dialog id="markerAddConfirmModal" modal>
-            <h2>Marker hozzáadása</h2>
-            <div>
-                <!--<p>Biztosan hozzá szeretné adni a markert?</p>-->
+        <fmeter-modal id="markerAddConfirmModal">
+            <h2 slot="title">Marker hozzáadása</h2>
+            <span slot="content">
                 <div>
-                    <paper-input id="markerText" label="Cimke" value="{{selectedMarker.text}}"
-                                 type="text"></paper-input>
-                    <paper-input label="[[titleX]]" value="{{selectedMarker.title}}" type="text"></paper-input>
-                    <paper-input label="[[titleY]]" value="{{selectedMarker.label}}" type="text"></paper-input>
+                    <!--<p>Biztosan hozzá szeretné adni a markert?</p>-->
+                    <div>
+                        <paper-input id="markerText" label="Cimke" value="{{selectedMarker.text}}"
+                                     type="text"></paper-input>
+                        <paper-input label="[[titleX]]" value="{{selectedMarker.title}}" type="text"></paper-input>
+                        <paper-input label="[[titleY]]" value="{{selectedMarker.label}}" type="text"></paper-input>
+                    </div>
                 </div>
-            </div>
+    
+                <div class="buttons">
+                    <paper-button on-click="onDismissMarker">Elvetés</paper-button>
+                    <paper-button class="bg-green" raised on-click="onAddMarker">Hozzáadás</paper-button>
+                </div>
+            </span>
+            
+        </fmeter-modal>
 
-            <div class="buttons">
-                <paper-button raised dialog-dismiss autofocus>Elvetés</paper-button>
-                <paper-button class="bg-green" raised dialog-confirm on-tap="onAddMarker">Hozzáadás</paper-button>
-            </div>
-        </paper-dialog>
-
-        <paper-dialog id="markerDeleteModal">
-                <h2>Markerek szerkesztése</h2>
-                <table class="table-marker w100">
-                    <thead>
-                        <tr>
-                            <th>index</th>
-                            <th>Hely</th>
-                            <th>Érték</th>
-                            <th>Megjegyzés</th>
-                            <th>
-                                <paper-icon-button class="red-color float-right"
-                                                   on-tap="onDeleteAll"
-                                                   icon="fmeter-icons:delete">
-                                </paper-icon-button>
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <template is="dom-repeat" items="[[points]]">
-
+        <fmeter-modal id="markerDeleteModal">
+                <h2 slot="title">Markerek szerkesztése</h2>
+                <span slot="content">
+                    <table class="table-marker w100">
+                        <thead>
                             <tr>
-                                <td class="center-in-cell" style="width: 50px;">[[_plusOne(index)]]</td>
-                                <td class="center-in-cell" style="width: 220px;">[[item.title]]</td>
-                                <td class="center-in-cell" style="width: 220px;">[[item.label]]</td>
-                                <td class="pd-5">
-                                    <paper-input  no-label-float class="small-input" value="{{item.text}}">
-                                    </paper-input>
-                                </td>
-                                <td style="width: 10px;">
-                                    <div class="float-right">
-
-                                        <paper-icon-button slot="suffix"
-                                                           on-tap="onDelete"
-                                                           class="hoverable"
-                                                           icon="fmeter-icons:delete">
-                                        </paper-icon-button>
-                                    </div>
-                                </td>
+                                <th>index</th>
+                                <th>Hely</th>
+                                <th>Érték</th>
+                                <th>Megjegyzés</th>
+                                <th>
+                                    <paper-icon-button class="red-color float-right"
+                                                       on-tap="onDeleteAll"
+                                                       icon="fmeter-icons:delete">
+                                    </paper-icon-button>
+                                </th>
                             </tr>
-
-                        </template>
-                    </tbody>
-                </table>
-
-                <paper-button on-tap="_saveMarkers" class="bg-green hoverable float-right">
-                    <iron-icon icon="fmeter-icons:save"></iron-icon>
-                    Mentés
-                </paper-button>
-        </paper-dialog>
+                        </thead>
+                        <tbody>
+                            <template is="dom-repeat" items="[[points]]">
+    
+                                <tr>
+                                    <td class="center-in-cell" style="width: 50px;">[[_plusOne(index)]]</td>
+                                    <td class="center-in-cell" style="width: 220px;">[[item.title]]</td>
+                                    <td class="center-in-cell" style="width: 220px;">[[item.label]]</td>
+                                    <td class="pd-5">
+                                        <paper-input  no-label-float class="small-input" value="{{item.text}}">
+                                        </paper-input>
+                                    </td>
+                                    <td style="width: 10px;">
+                                        <div class="float-right">
+    
+                                            <paper-icon-button slot="suffix"
+                                                               on-tap="onDelete"
+                                                               class="hoverable"
+                                                               icon="fmeter-icons:delete">
+                                            </paper-icon-button>
+                                        </div>
+                                    </td>
+                                </tr>
+    
+                            </template>
+                        </tbody>
+                    </table>
+                        
+                    <span slot="footer">
+                        <paper-button on-tap="_saveMarkers" class="bg-green hoverable float-right">
+                            <iron-icon icon="fmeter-icons:save"></iron-icon>
+                            Mentés
+                        </paper-button>
+                    </span>
+                    
+                </span>
+        </fmeter-modal>
 
         <div>
             <paper-icon-button on-tap="downloadCanvasAsImage" class="hoverable float-right" icon="fmeter-icons:file-download">
@@ -486,6 +513,9 @@ class FmeterMarkerView extends PolymerElement {
         this._saveMarkers();
 
         this.render();
+
+        // Close the add modal
+        this.$.markerAddConfirmModal.hide();
     }
 
     onRemoveMarker() {
@@ -494,6 +524,10 @@ class FmeterMarkerView extends PolymerElement {
         this.render();
 
         this._saveMarkers();
+    }
+
+    onDismissMarker() {
+        this.$.markerAddConfirmModal.hide();
     }
 
     _saveMarkers() {
@@ -539,7 +573,7 @@ class FmeterMarkerView extends PolymerElement {
     }
 
     openMarkerDeleteModal() {
-        this.$.markerDeleteModal.open();
+        this.$.markerDeleteModal.show();
     }
 
     onDeleteAll() {
@@ -560,7 +594,7 @@ class FmeterMarkerView extends PolymerElement {
                 //TODO put set button int
                 console.debug('select point for marker', this.data, this);
                 this.set('selectedMarker', Object.assign({}, this.data));
-                this.$.markerAddConfirmModal.open();
+                this.$.markerAddConfirmModal.show();
             }
         } else {
             // start "drag and drop"

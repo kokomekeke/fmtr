@@ -10,6 +10,18 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/c3/c3.css') }}"/>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap-datetimepicker.min.css') }}"/>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}"/>
+    {#
+    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/jquery_easyui/themes/color.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/jquery_easyui/themes/icon.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/jquery_easyui/themes/black/easyui.css') }} " />
+    <script type="text/javascript" src="{{ url_for('static', filename='node_modules/jquery_easyui/jquery.easyui.min.js') }}"></script>
+    #}
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='node_modules/nouislider/distribute/nouislider.min.css') }}"
+    />
+
 
     {# Noty notification lib ( https://ned.im/noty ) #}
     <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/noty/lib/noty.css') }}">
@@ -75,6 +87,12 @@
             src="{{ url_for('static', filename='node_modules/chartjs-plugin-zoom/dist/chartjs-plugin-zoom.min.js') }}">
     </script>
 
+    {# NoUiSlider ( https://github.com/chartjs/chartjs-plugin-zoom ) #}
+    <script
+            type="text/javascript"
+            src="{{ url_for('static', filename='node_modules/nouislider/distribute/nouislider.min.js') }}">
+    </script>
+
     {# Leaflet map plugin ( https://leafletjs.com ) #}
     <script src="{{ url_for('static', filename='node_modules/leaflet/dist/leaflet.js') }}"></script>
 
@@ -92,6 +110,7 @@
     {# Global registered WebComponents #}
     <script type="module" src="{{ url_for('static', filename='dist/fmeter-logged-in-users.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='dist/fmeter-system-clock.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='dist/fmeter-modal.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='dist/fmeter-status-nav-bar.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='dist/fmeter-std-err-popup.js') }}"></script>
 
