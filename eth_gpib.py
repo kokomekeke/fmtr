@@ -24,6 +24,19 @@ from threading import BoundedSemaphore
 
 from app.exceptions import CommunicationError, OpenError
 
+#TODO temporary set Lock, locks does not influence
+lock_gpib_eth_1 =Lock()
+lock_gpib_eth_2 = Lock()
+lock_pci_gpib = Lock()
+lock_tcp = Lock()
+lock_serial = Lock()
+lock_serial_1 =Lock()
+lock_serial_2 = Lock()
+lock_usb_gpib1 = Lock()
+lock_usb_gpib2 = Lock()
+
+
+'''
 lock_gpib_eth_1 = BoundedSemaphore()
 lock_gpib_eth_2 = BoundedSemaphore()
 lock_pci_gpib = BoundedSemaphore()
@@ -33,7 +46,7 @@ lock_serial_1 = BoundedSemaphore()
 lock_serial_2 = BoundedSemaphore()
 lock_usb_gpib1 = BoundedSemaphore()
 lock_usb_gpib2 = BoundedSemaphore()
-#lock_usb_gpib1 = BoundedSemaphore(1)
+'''
 
 
 read_termination = None
