@@ -39,6 +39,9 @@
             </fmeter-datetime-picker>
             Min: <input value="40" id="from_num">
             Max: <input value="120" id="to_num">
+                <br>
+            Autóskála:
+                <input id="autoscale" type="checkbox" checked>
             <button id="btn">Szűrés</button>
             {{ bokeh_res|safe }}
               <div id="yplot"></div>
@@ -49,7 +52,8 @@
                         begin: document.getElementById('from').date,
                         end: document.getElementById('to').date,
                         from: document.getElementById('from_num').value,
-                        to: document.getElementById('to_num').value
+                        to: document.getElementById('to_num').value,
+                        autoscale: document.getElementById('autoscale').checked
                     }).then(response => {
                         console.log(response.data);
                         document.getElementById('yplot').innerHTML = '';
