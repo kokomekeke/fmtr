@@ -25,15 +25,15 @@ from threading import BoundedSemaphore
 from app.exceptions import CommunicationError, OpenError
 
 #TODO temporary set Lock, locks does not influence
-lock_gpib_eth_1 =Lock()
-lock_gpib_eth_2 = Lock()
-lock_pci_gpib = Lock()
-lock_tcp = Lock()
-lock_serial = Lock()
-lock_serial_1 =Lock()
-lock_serial_2 = Lock()
-lock_usb_gpib1 = Lock()
-lock_usb_gpib2 = Lock()
+lock_gpib_eth_1 =RLock()
+lock_gpib_eth_2 = RLock()
+lock_pci_gpib = RLock()
+lock_tcp = RLock()
+lock_serial = RLock()
+lock_serial_1 =RLock()
+lock_serial_2 = RLock()
+lock_usb_gpib1 = RLock()
+lock_usb_gpib2 = RLock()
 
 
 '''

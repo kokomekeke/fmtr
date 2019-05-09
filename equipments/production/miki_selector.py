@@ -53,7 +53,7 @@ class EquipmentMikiSELECTOR(Equipment):
 
         #time.sleep(2)
         self.write_instance('000\n200\n400\n'+str(ant_addr_first) + str(inst_addr_first)+'\n')
-        #time.sleep(2)
+        time.sleep(2)
         '''
         #self.write_instance(0x0d)
         #time.sleep(2)
@@ -67,7 +67,7 @@ class EquipmentMikiSELECTOR(Equipment):
         #time.sleep(2)
         #self.write_instance('303\n')
         '''
-        #self.write_instance(str(ant_addr_first) + str(inst_addr_first))
+        self.write_instance(str(ant_addr_first) + str(inst_addr_first)) #SEND THE ADDRESS AGAIN TO MIKI
         #time.sleep(1)
         #self.write_instance(0x0d)
         print('inst addr in miki: ' + str(ant_addr_first) + str(inst_addr_first))
