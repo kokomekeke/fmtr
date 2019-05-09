@@ -33,7 +33,10 @@ class FmeterWorkstationInfo extends LitElement {
         total: 0.0,
         percent: 0.0
       },
-      disks: []
+      disks: [],
+      db: {
+        pool_usage: ''
+      }
     };
 
 
@@ -151,6 +154,14 @@ class FmeterWorkstationInfo extends LitElement {
                                   <li><strong>Név: </strong>${this.ws.os.name}</li>
                                   <li><strong>UpTime: </strong>${this.ws.os.uptime}</li>
                                   <li><strong>Indítás: </strong>${this.ws.os.running_since}</li>
+                              </ul>
+                          </div>
+                      </div>
+                      <div class="pd-10">
+                         <label>Adatbázis</label>
+                          <div>
+                              <ul>
+                                  <li><strong>Kapcsolatok: </strong>${this.ws.db.pool_usage}</li>
                               </ul>
                           </div>
                       </div>
