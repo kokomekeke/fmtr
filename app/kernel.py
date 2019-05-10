@@ -81,12 +81,15 @@ class Kernel(Command, LoggableMixin):
         # Konfiguráció beállítása a config.py-ból
         self.app.logger.info('Initialize configuration variables')
         self.setup_configuration(**kwargs)
+
         # Indítási paraméterek leképezése és beállítása
         self.app.logger.info('Override configuration variables from startup parameters')
         self.override_configuration_from_startup_parameters(**kwargs)
+
         # Adatbázis szervíz inicializálása
         self.app.logger.info('Initialize database')
         self.init_persistence()
+
         if 'workstation' in kwargs:
             # Állomásvezérlő beállítás
             self.app.logger.info('Initialize workstation')

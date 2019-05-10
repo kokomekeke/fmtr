@@ -20,7 +20,9 @@ class DbHandler:
         return "<DbHandler>"
 
     def __getattr__(self, item):
-        self.app.logger.debug("getting attr in dbhandler: %s" % item)
+        self.app.logger.debug(
+            f"DbHandler serving db_session for {threading.current_thread().getName()} ( db_session.{item} )"
+        )
         thread_id = threading.get_ident()
 
         if thread_id not in self.dbs:
@@ -125,14 +127,24 @@ class DbHandler:
             )
 
     def close_all(self):
+        """
+        Closing all DB sessions ( used by shutdown hook in kernel )
+        :return:
+        """
+        self.app.logger.info("Closing DB sessions...")
         for thread_id in list(self.sessions):
             self.close_session(thread_id)
 
-    def query_property(self):
+    @staticmethod
+    def query_property():
         return Query()
 
     @property
     def pool_usage_info(self) -> str:
+        """
+        Pool usage information for the UI
+        :return:
+        """
         return f"{len(self.dbs)} / {self.thread_count}"
 
 

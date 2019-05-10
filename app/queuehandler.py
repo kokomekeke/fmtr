@@ -46,8 +46,8 @@ class QueueHandler(LoggableMixin):
         self.create_worker_thread()
 
     def create_worker_thread(self):
-        self.logger.info("Creating worker thread")
-        thread = threading.Thread(name='thread_worker_%d' % self.que_id, target=self.work)
+        self.logger.info(f"Creating worker thread for {self.__str__}")
+        thread = threading.Thread(name=f"Thread[ { str(self) } ]", target=self.work)
         thread.daemon = True
         thread.start()
 
@@ -143,7 +143,9 @@ class QueueHandler(LoggableMixin):
                 self.emit_state_to_ui()
                 play_alert("measure-sound.wav")
 
-                """ Measure Sandbox """
+                """
+                 Measure Sandbox
+                """
                 try:
 
                     self.measure.set_measure(schedule.measure)
@@ -160,14 +162,14 @@ class QueueHandler(LoggableMixin):
                     self.log_event(message='Mérési hiba: %s' % str(ex))
 
                 except OpenError as ex:
-                    self.logger.error('QUEUEHANDLER hiba:' + str(ex))
+                    self.logger.error('QueueHandler hiba:' + str(ex))
                     self.measure.set_working(False)
                     self.log_event(message=str(ex),
                                    equipment_id=equipment.id,
                                    measure_id=schedule.measure.id)
 
                 except CommunicationError as ex:
-                    self.logger.error('QUEUEHANDLER hiba:' + str(ex))
+                    self.logger.error('QueueHandler hiba:' + str(ex))
                     self.measure.set_working(False)
                     self.log_event(message=str(ex),
                                    equipment_id=equipment.id,

@@ -218,7 +218,7 @@ class FftMeasureExportMixin(object):
 
 
 class MeasureService(LoggableMixin):
-    # TODO: ezt használni minden mérésnél
+
     # A vizualizalt adatok idobelyegenek formatuma
     TIMESTAMP_FORMAT = '%Y-%m-%d %H:%M:%S'
 
@@ -257,6 +257,7 @@ class MeasureService(LoggableMixin):
     SHIFT_NUMBER = 107.0
     data_target_len = 500
     is_working = False
+    terminated = False  # Flag used for early exit of measure loop
     inst_alert = "Normal"
 
     # Kapcsolódó mérés nevek
@@ -292,7 +293,7 @@ class MeasureService(LoggableMixin):
     EXPORT_IMAGE_MARGIN_RGHT = 100
     EXPORT_IMAGE_MARGIN_BOTTOM = 100
 
-    # Ervenyben levo riasztasok
+    # Active alert container
     alerts = []
 
     def __init__(self, frontend_enabled=True, equipment_entity=None):
@@ -301,17 +302,14 @@ class MeasureService(LoggableMixin):
 
         self.frontend_enabled = frontend_enabled
 
-        self.logger.warning("Initializing measure definition '%s'", self.name)
+        self.logger.warning(f"MeasureService[ {self.name} ] instance created")
 
         if equipment_entity is None:
             self.equipment_db = db_session.query(EquipmentModel).filter_by(slug=self.name).one()
         else:
             self.equipment_db = equipment_entity
-        self.logger.info('Attach "%s" service to equipment[%s]' % (self.name, self.equipment_db.id))
 
-        self.logger.info("Load equipment %s from database" % self.name)
-
-        self.terminated = False
+        self.logger.info(f"Attach {self.name} service to equipment[{self.equipment_db.id}]")
 
     def __str__(self):
         return "<MeasureService[%s]>" % self.name
@@ -351,7 +349,7 @@ class MeasureService(LoggableMixin):
         return [{**{'name': k}, **v} for k, v in additional_calculation.items()]
 
     @property
-    def presentation(self):
+    def presentation(self) -> list:
         return [
             dict(
                 id='chart',
@@ -374,7 +372,7 @@ class MeasureService(LoggableMixin):
 
     def get_related_services(self):
         """
-        A méréshez kapcsolt egyéb mérések lekérése
+        Get related MeasureServices
         :return:
         """
         related_services = dict()
@@ -420,20 +418,19 @@ class MeasureService(LoggableMixin):
         return self.inst_alert
 
     def set_working(self, status):
+        self.logger.warning(f"MeasureService[ {self.name} ] set to: {status}")
 
-        self.logger.warning("now setting work status of: %s to :%s", self.name, status)
-        # print("set working start")
         self.is_working = self.equipment_db.is_working = status
-        # print("set working 1")
         self.equipment_db = db_session.merge(self.equipment_db)
-        # print("set working 2")
+
         db_session.commit()
-        # print("set working 3")
 
     def config_equipment(self, parameters):
-        self.logger.warning("Configure equipment in measure %s: %s" % (self.name, parameters))
+        self.logger.warning(f"MeasureService[ {self.name}] executing config with following parameters: {parameters}")
+
         if self.get_is_working():
-            raise MeasureException(message=('Equipment %s is busy.' % self.name))
+            raise MeasureException(message=f"MeasureService[ {self.name} ] is busy.")
+
         self.set_working(True)
         self.labels_for_chart = None
         self.update_measure_config(parameters)
@@ -476,10 +473,9 @@ class MeasureService(LoggableMixin):
         # start=str(sch.start_date)
 
         measure_keys = db_session.query(Schedule).filter_by(measure_id=self.measure.id).all()
-        self.logger.info('Measurement %s keys: %s' % (self.measure.name, measure_keys))
+        self.logger.info(f"Measurement {self.measure.name} keys: {measure_keys}")
 
         i = 0
-
         act = time.time()
 
         while True:
@@ -492,7 +488,7 @@ class MeasureService(LoggableMixin):
                 start_time = str(measure_keys[i].start_date)
                 start = calendar.timegm(time.strptime(start_time, '%Y-%m-%d  %H:%M:%S'))
                 start_relative = float(str(start))
-                self.logger.debug('relative start:' + str(start_relative))
+                self.logger.debug(f"Relative start: {start_relative}")
                 diff_time = act - start_relative
                 if i == 0:
                     sch_diff = diff_time
@@ -505,7 +501,6 @@ class MeasureService(LoggableMixin):
                     time_norm = str(measure_keys[i].start_date)
 
                 # print('measure sch id:' + str(self.measure_schedule.id))
-
 
             except IndexError as e:
                 self.logger.warning('Schedule loop %s broken' % i)
@@ -575,29 +570,13 @@ class MeasureService(LoggableMixin):
 
         return run_type
 
-    def get_config(self, measure_id):
+    def get_config(self, measure_id: int):
         """
         Get measurement configuration JSON from the database
         :param measure_id:
-        :return:
+        :return: measurement config
         """
         return db_session.query(MeasureModel).get(measure_id).configuration
-
-    # TODO: eltávolítás, get_config metódus használata
-    def get_esmb_config(self, esmb_id):
-        self.esmb_id = esmb_id
-        conf_row = MeasureModel.query.get((self.esmb_id))
-        conf_res = (conf_row.config)
-
-        return conf_res
-
-    # TODO: eltávolítás, get_config metódus használata
-    def get_ek_config(self, ek_id):
-        self.ek_id = ek_id
-        conf_row = MeasureModel.query.get((self.ek_id))
-        conf_res = (conf_row.config)
-
-        return conf_res
 
     def get_label_value_map(self):
         self.logger.debug("Getting label value map, in measurement %s" % self.name)
@@ -1175,11 +1154,12 @@ class MeasureService(LoggableMixin):
         except KeyError as e:
             return 'Hiányzó adat tulajdonság "%s"' % e
 
-    def _convert_timestamp(self, ts):
+    @staticmethod
+    def _convert_timestamp(ts):
         """
         Convert timestamp to time format
         :param ts:
-        :return:
+        :return: datetime string
         """
         return datetime.fromtimestamp(ts).strftime('%Y.%m.%d %H:%M:%S.%f')[:-4]
 
@@ -1310,7 +1290,6 @@ class MeasureService(LoggableMixin):
     def vertical_title(self):
         return ''
 
-
     @property
     def horizontal_unit(self):
         return ''
@@ -1396,17 +1375,29 @@ class MeasureService(LoggableMixin):
 
         ax.plot(x_values, y_values)
 
-    def process_alerts(self, context, alerts, data_attribute='data', equipment: EquipmentModel = None, measure=None,
-                       run=None, result=None):
+    def process_alerts(
+            self,
+            context,
+            alerts,
+            data_attribute='data',
+            equipment: EquipmentModel = None,
+            measure=None,
+            run=None,
+            result=None
+    ):
         """
         Riasztasok ervenyessegenek eldontese
         :param context: Aktualis meresi kontextus
         :param alerts: Riasztasok listaja
+        :param data_attribute:
+        :param equipment:
+        :param measure:
+        :param run:
+        :param result:
         :return:
         """
-        #print('GET into proc alert, curr alerts:'+str(alerts))
+
         for alert in alerts:
-            #print('CURR alert type:' + str(alert.wo_chart))
 
             try:
                 alert_status = alert.tolerance_decision(
@@ -1449,14 +1440,14 @@ class MeasureService(LoggableMixin):
 
                 minimum = alert.min_limit
 
-                if alert.has_min_limit(parameters=self.config) and alert.wo_chart!=True:
+                if alert.has_min_limit(parameters=self.config) and alert.wo_chart != True:
                     #TODO gáz van, valamikor none -al tér vissza
                     try:
                         if float(minimum) < float(context['min']):
                             context['min'] = minimum
                     except TypeError:
                         context['min']=0
-                    #print('CURR context:'+str(context))
+
                     context['data_limit_min'] = [
                         dict(
                             x=context[data_attribute][0]['x'],
@@ -1473,9 +1464,6 @@ class MeasureService(LoggableMixin):
                 self.logger.error(alert_key_error)
                 self.logger.error(context.keys())
                 traceback.print_exc()
-
-
-
 
     def after_measure(self, param):
         pass

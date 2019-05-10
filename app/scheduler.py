@@ -21,10 +21,12 @@ class Scheduler:
     run_type = Schedule.RUN_TYPE_SCHEDULED
 
     def __init__(self) -> None:
-        app.kernel().app.logger.info("initing the scheduler")
+        app.kernel().app.logger.info("Scheduler instance created")
         super().__init__()
+
+        # Load scheduler service
         self.bg_scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
-        self.errors = {}
+        self.errors = dict()
 
     def set_immediate_run_type(self):
         app.kernel().app.logger.info("setting immadete run type")
@@ -62,9 +64,10 @@ class Scheduler:
         self._make_job_from_schedule_and_queue(schedule_db=schedule_db)
 
     def reschedule(self, schedule_id):
-        """Reschedule an existing measurement job.
-
+        """
+        Reschedule an existing measurement job.
         It modifies only the job's trigger and the Schedule model.
+        :param schedule_id:
         """
         try:
             schedule_entity = db_session.query(Schedule).get(int(schedule_id))
@@ -213,10 +216,12 @@ class Scheduler:
         return run_times
 
     def validate_periodical_overlap(self):
-        app.kernel().app.logger.info("validating periodcal overlaps")
+        app.kernel().app.logger.info("validating periodical overlaps")
+
         # validating periodical schedule
         _start_date = self.schedule_data['start_date'].replace(tzinfo=pytz.UTC)
         _end_date = self.schedule_data['end_date'].replace(tzinfo=pytz.UTC)
+
         trigger = self.get_trigger(_start_date, _end_date)
         runtimes = self._get_periodical_run_times(_start_date, _end_date, trigger)
 
@@ -288,6 +293,7 @@ class Scheduler:
     def queue_job(*args):
         app.kernel().app.logger.warning('QUE job with sch id:'+str(args[0]))
         # TODO get the names from kwargs
+
         schedule_id = args[0]
         eq_name = args[1]
         measure_data = args[3]
@@ -319,13 +325,13 @@ class Scheduler:
     @staticmethod
     def dequeue_job(schedule_id):
         """
-        Removeing job from Queue
-        # TODO: Ezt egy legacy metódus szerintem ki lehet majd venni.
+        Removing job from Queue
+        TODO: Legacy method, igazábol a kilövésnek közvetlenül a QueueHandler-ben lenne a helye.
         :param schedule_id:
         :return:
         """
+        app.kernel().app.logger.warning(f"Dequeue job request with schedule id: {schedule_id}")
 
-        app.kernel().app.logger.warning('DEQUE job with sch id:'+str(schedule_id))
         schedule_db = db_session.query(Schedule).get(int(schedule_id))  # type: Schedule
 
         # TODO: Valami módon elérni, hogy késleltetve legyen megismételve az adatbázis query,
@@ -336,9 +342,9 @@ class Scheduler:
             return
 
         eq_name = schedule_db.equipment.slug
-        equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).first()
-
+        equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).one_or_none()
         que_id = str(equipment.que_id)
 
+        # Send job removal to QueueHandler instance
         queue_handler = app.kernel().service('queue_handler_' + str(que_id))  # type: QueueHandler
         queue_handler.remove_job(schedule_id=schedule_db.id)
