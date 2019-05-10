@@ -9,14 +9,19 @@ import unicodedata
 from flask import request
 from flask import url_for
 from flask import redirect
-from flask import app as flask_app
 from flask import current_app
 from flask_login import current_user
 from werkzeug.routing import BuildError
 
 from app.label_map import LabelMap, labels
-from app.models import Equipment, Role, db_session, Antenna, GlobalVar
-from app.is_working import IsWorking
+from app.models import (
+    Equipment,
+    Role,
+    db_session,
+    Antenna,
+    GlobalVar
+)
+
 import app
 
 kernel = app.kernel()
@@ -47,13 +52,14 @@ def _datetime(s, format='%Y-%m-%d %H:%M:%S'):
     else:
         return 'Végtelen'
 
+
 @kernel.app.template_filter('bool2text')
-def bool_to_text(bool):
-    return "On" if bool else "Off"
+def bool_to_text(boolean_value: bool) -> str:
+    return "On" if boolean_value else "Off"
 
 
 @kernel.app.template_filter('antenna')
-def antenna_filter(value):
+def antenna_filter(value) -> str:
     return db_session.query(Antenna).get(value).name
 
 
@@ -63,7 +69,7 @@ def antenna_filter(value):
 
 
 @kernel.app.template_filter('hertz')
-def hertz(value):
+def hertz(value) -> str:
     value = float(value)
     return ('%.' + str(MeasureService.EQUIPMENT_PARAMETER_DISPLAY_PRECISION) + 'f Hz') % value
 

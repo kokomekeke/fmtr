@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit-element';
 import { getSchedules } from '../common/api.js'
+import '../fmeter-pagination.js';
 
 class FmeterUpcomingSchedulesView extends LitElement {
   connectedCallback() {
@@ -147,20 +148,31 @@ class FmeterUpcomingSchedulesView extends LitElement {
 
       <div id="content">
         <ul class="timeline ${this.schedules.length === 0 ? 'hidden':''}">
-        
+          
+          <fmeter-pagination
+                    id="paginator"
+                    total="${this.schedules.length}"
+                    page="${0}"
+                    limit="${5}"
+                    size="0"
+                    class="layout self-end">
+            </fmeter-pagination>
+            
           ${this.schedules.map(schedule => html`
               
             <li class="event" data-date="${schedule.next_run_time}">
               <div class="member-infos">
-              
+                
+                ${JSON.stringify(schedule)}
+                
                 <h3 @click="${this.toggle}" class='member-title'>
                     ${schedule.measure_name} - ${schedule.equipment_name}
                 </h3>
-                
+                        
                 <div style="display: none">
                     <hr>
                     <ul>
-                        <li><strong>Indító: </strong>${schedule.creator.username}</li>
+                        <li><strong>Indító: </strong>${schedule.creator.username} (${schedule.created_at})</li>
                         <li><strong>Típus: </strong>${schedule.type_translated} ${schedule.type_meta_text}</li>
                     </ul>
                 </div>
