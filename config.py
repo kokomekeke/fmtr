@@ -3,9 +3,6 @@ import os
 import serial.tools.list_ports
 
 
-
-
-
 class Config(object):
     NAME = "DEFAULT"
 
@@ -135,6 +132,8 @@ class Config(object):
 
     # FIXME: Egyes funkciók duplikálva indulnak el
     USE_RELOADER = False
+
+    FMETER_SYSTEM_CLOCK_REFRESH_INTERVAL = 1
 
 
 class DevelopmentConfig(Config):

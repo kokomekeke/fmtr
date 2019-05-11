@@ -4,19 +4,23 @@ from datetime import datetime
 
 
 class SystemClock:
+    app = None
+    thread = None
+    refresh_interval = 0
+
     def __init__(self, app=None):
-        self.app = None
-        self.thread = None
-
-        self.refresh_interval = 1
-        self.start_thread()
-
         if app:
             self.init_app(app)
 
     def init_app(self, app):
+        if not hasattr(app, 'extensions'):
+            app.extensions = {}
+
+        app.extensions['system_clock'] = self
         app.system_clock = self  # Attach is_working instance to current_app context
         self.app = app  # App proxy to be used inside this class
+
+        self.refresh_interval = app.config.get('FMETER_SYSTEM_CLOCK_REFRESH_INTERVAL', 1)
 
         self.start_thread()
 
@@ -24,13 +28,13 @@ class SystemClock:
         return "<SystemClock>"
 
     @property
-    def utc(self) -> dict:
+    def current_datetime(self) -> dict:
         return dict(date=datetime.now().strftime("%Y-%m-%d"),
                     time=datetime.now().strftime("%H:%M:%S"))
 
     def start_thread(self):
         self.thread = Thread(target=self.worker,
-                             name="FMeter - SystemClock thread",
+                             name=f"Thread[ {str(self)} ]",
                              daemon=True)
         self.thread.start()
 
@@ -45,7 +49,7 @@ class SystemClock:
             Pushing SystemClock to Frontend over websocket.
             """
             try:
-                app.kernel().socketio.emit('system_clock', self.utc)
+                app.kernel().socketio.emit('system_clock', self.current_datetime)
             except BaseException as ex:
                 self.app.logger.error('Sending system_clock failed... %s' % str(ex))
 

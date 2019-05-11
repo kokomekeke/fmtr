@@ -219,7 +219,7 @@ def inject_now():
 
 @kernel.app.context_processor
 def inject_system_clock():
-    return dict(system_clock=current_app.system_clock.utc)
+    return dict(system_clock=current_app.extensions['system_clock'].current_datetime)
 
 
 @kernel.app.context_processor
