@@ -37,11 +37,11 @@ from app.models import MeasureRun
 from app.models import Schedule
 from app.models import db_session
 from app.pagination import Pagination
-from app.scheduler import Scheduler
+from app.schedule_manager import ScheduleManager
 from app.utils import __str2time
 from app.utils import _datetime
 from app.common import RuntimeMeasure
-from app.services import toggle_automatic_jobs_in_queue
+from app.service_requests import toggle_automatic_jobs_in_queue
 
 MINOR_MEASUREMENT_NAME = 'Segédmérés "%s" méréshez'
 
@@ -343,24 +343,24 @@ def api_queue_enable_disable_schedules(queue_id: int, cmd: str):
     """
     Endpoint to enable/disable all schedules in Queue
     :param queue_id:
-    :param cmd: Auto schedules of Queue enabled/disabled based on this flag, if true enabled if false disabled
+    :param cmd:
     :return:
     """
-    if cmd != 'pause' and cmd != 'resume':
-        return jsonify(dict(
-            message='pause or resume'
-        )), 422
+    # Return current state in GET requests
+    if request.method == 'GET':
+        return jsonify(automatic_jobs=current_kernel.service(f"queue_handler_{queue_id}").automatic_jobs)
+
+    # Handle invalid POST request
+    if cmd is None or '':
+        return jsonify(message="api cmd is either resume or pause")
 
     try:
-
-        toggle_automatic_jobs_in_queue(queue_id=queue_id, cmd=cmd)
-
+        state = toggle_automatic_jobs_in_queue(queue_id=queue_id, cmd=cmd)
+        msg = 'engedélyezve' if state else 'letiltva'
     except BaseException as e:
         return jsonify(dict(
             message=str(e)
         ))
-
-    msg = 'elindítva' if cmd == 'resume' else 'felfüggesztve'
 
     return jsonify(dict(
         message='Minden automatikus mérés %s a %d mérési sorban.' % (msg, queue_id)
@@ -753,7 +753,7 @@ def main_delete_measurement(equipment_slug, measure_id):
 
         # Futo jobok torlese a scheduler queue-kbol.
         # jobs = db_session.query(Schedule).join(Schedule.job).filter(Schedule.measure_id == measure_id).all()
-        # [Scheduler().dequeue_job(job.job_id) for job in jobs]
+        # [queue_handler.remove_job(job.job_id) for job in jobs]
 
         # A meres definicio torlese
 
@@ -993,7 +993,7 @@ def kill_measurement_job(que_id, schedule_id):
 
         return jsonify({
             'msg_class': "alert-success",
-            'message': 'Mérési feladat %s kilőve' % schedule_id
+            'message': f"Mérési feladat {schedule_id} kilőve"
         })
     except BaseException as e:
         return jsonify({
@@ -1013,8 +1013,7 @@ def main_apply_measurement_changes():
     equipment_slug = request.form['equipment_slug']
     equipment = db_session.query(Equipment).filter_by(slug=equipment_slug).one_or_none()
 
-
-    # Get the measurement service intance from kernel
+    # Get the measurement service instance from kernel
     measure_service = current_kernel.service(equipment_slug)  # type: Measure
 
     if measure_service.frontend_enabled and app.utils.try_url_for('measurements.' + equipment_slug + '.create_get'):
@@ -1168,7 +1167,7 @@ def main_schedule_measurement(equipment_slug):
 
             sched_forms = generate_scheduler_forms(measure_service=measure_service)
 
-            scheduler = Scheduler()
+            scheduler = ScheduleManager()
             scheduler.set_measure(measure)
             # scheduler.get_schedule(measure)
             scheduler.set_measure_time(measure.run_time)
@@ -1513,7 +1512,7 @@ def schedule_measurement(measurement_id):
     measure = db_session.query(Measure).get(measurement_id)
     measure_config = jsonpickle.decode(measure.config)
 
-    scheduler = Scheduler()
+    scheduler = ScheduleManager()
     scheduler.set_measure(measure)
     scheduler.set_measure_time(measure.run_time)
     scheduler.set_schedule_data(sched_form.data)
@@ -1538,7 +1537,7 @@ def schedule_measurement_now(measurement_id):
     # Check for equipment permission
     if app.all_schedule_permission.can() or app.EquipmentSchedulePermission(measure.equipment_id).can():
 
-        scheduler = Scheduler()
+        scheduler = ScheduleManager()
         scheduler.set_measure(measure)
         scheduler.set_measure_time(measure.run_time)
         scheduler.set_immediate_run_type()
@@ -1755,7 +1754,7 @@ def schedule_related_forms(measure_service, measure_entity: Measure, form, forms
 
             related_measurement_enitity = related_measurement_map[eq_name]
 
-            scheduler = Scheduler()
+            scheduler = ScheduleManager()
             scheduler.set_measure(related_measurement_enitity)
             scheduler.set_measure_time(
                 related_measurement_enitity.run_time)  # TODO mérés időtartamának számítása / becslése

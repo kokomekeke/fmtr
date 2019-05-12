@@ -21,7 +21,12 @@ from app.kernel import FmeterShell
 
 logger = logging.getLogger(__name__)
 
+
 def kernel():
+    """
+    Used for retrieving Kernel instance
+    :return: Kernel instance
+    """
     return kernel_registry.get_current_kernel()
 
 

@@ -457,7 +457,6 @@ class Kernel(Command, LoggableMixin):
             self.services[name] = service
 
     def service(self, name):
-        # TODO the "name" should be the actual queue like "queue_handler_2"
         try:
 
             if name not in self.service_instances:
@@ -633,6 +632,8 @@ class Server(Kernel, Command):
         self.app.logger.info('Initialized SystemClock')
         self.register_service('system_clock', system_clock)
 
+        self.resume_all_schedules()
+
         def signal_handler(signal, frame):
             import app
             kernel = app.kernel()
@@ -705,7 +706,7 @@ class Server(Kernel, Command):
     def init_queues(self):
         try:
             from app.models import Workstation, db_session
-            from app.queuehandler import QueueHandler
+            from app.queue_handler import QueueHandler
 
             """ Creating instances of QueueHandler, one per queue. """
             for queue_id in self.workstation.queue_ids:
@@ -715,7 +716,7 @@ class Server(Kernel, Command):
                 )
                 queue_handler.start_worker()
 
-                self.register_service('queue_handler_' + str(queue_id), queue_handler)
+                self.register_service(f"queue_handler_{queue_id}", queue_handler)
 
         except BaseException as ex:
             traceback.print_exc()
@@ -748,6 +749,21 @@ class Server(Kernel, Command):
         except BaseException as ex:
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='Scheduler initialization failed')
+
+    def resume_all_schedules(self):
+        """
+        Resume all automatic schedules on all queues at startup, then store state
+        in QueueHandler instances.
+
+        # TODO: Queue DB modell felvétele után nem szükséges
+        :return:
+        """
+        from app.service_requests import toggle_automatic_jobs_in_queue
+
+        for queue_id in self.workstation.queue_ids:
+            toggle_automatic_jobs_in_queue(queue_id=queue_id, cmd='resume')
+
+        self.app.logger.info('All automatic jobs are resumed')
 
     def register_blueprints(self):
         import matplotlib

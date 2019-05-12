@@ -26,7 +26,10 @@ class QueueHandler(LoggableMixin):
 
         """ These are set according to the current active job """
         self.running_job = None
-        self.measure = None
+        self.measure_service = None
+
+        # Enable all Automatic Jobs on server restart
+        self.automatic_jobs = True
 
         self.emit_state_to_ui()
         self.logger.info("QueueHandler[%d] instance initialized" % self.que_id)
@@ -136,7 +139,7 @@ class QueueHandler(LoggableMixin):
                 eq_name = str(equipment.slug)
 
                 """ Setting the active job and measure in this QueueHandler instance """
-                self.measure = kernel.service(eq_name)
+                self.measure_service = kernel.service(eq_name)
                 self.running_job = job
 
                 """ Update UI, play measure_start Audio alert """
@@ -146,11 +149,12 @@ class QueueHandler(LoggableMixin):
                 """
                  Measure Sandbox
                 """
+                self.logger.debug(f"{str(self)} starting in sandbox")
                 try:
 
-                    self.measure.set_measure(schedule.measure)
-                    self.measure.config_equipment(config=job['measure_data'])
-                    self.measure.do_measure(queue_handler=self)
+                    self.measure_service.set_measure(schedule.measure)
+                    self.measure_service.config_equipment(config=job['measure_data'])
+                    self.measure_service.do_measure(queue_handler=self)
 
                 except MeasureException as ex:
                     traceback.print_exc()
@@ -163,14 +167,14 @@ class QueueHandler(LoggableMixin):
 
                 except OpenError as ex:
                     self.logger.error('QueueHandler hiba:' + str(ex))
-                    self.measure.set_working(False)
+                    self.measure_service.set_working(False)
                     self.log_event(message=str(ex),
                                    equipment_id=equipment.id,
                                    measure_id=schedule.measure.id)
 
                 except CommunicationError as ex:
                     self.logger.error('QueueHandler hiba:' + str(ex))
-                    self.measure.set_working(False)
+                    self.measure_service.set_working(False)
                     self.log_event(message=str(ex),
                                    equipment_id=equipment.id,
                                    measure_id=schedule.measure.id)
@@ -178,7 +182,7 @@ class QueueHandler(LoggableMixin):
                 except BaseException as ex:
                     self.logger.error(str(ex))
                     traceback.print_exc()
-                    self.measure.set_working(False)
+                    self.measure_service.set_working(False)
                     self.log_event(message='Hiba mérés közben: %s' % str(ex))
 
                 finally:
@@ -200,7 +204,7 @@ class QueueHandler(LoggableMixin):
                 """
                 Running job removal
                 """
-                self.measure.close()
+                self.measure_service.close()
                 self.running_job = None
 
                 self.emit_state_to_ui()
@@ -245,6 +249,7 @@ class QueueHandler(LoggableMixin):
         try:
             self.socket.emit('process_queue_' + str(self.que_id), dict(
                 running_job=self.running_job,
+                automatic_jobs=self.automatic_jobs,
                 queue=queue_to_emit,
             ))
         except BaseException as ex:
