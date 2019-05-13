@@ -279,8 +279,10 @@ class EquipmentURHBandMeasureHP(Equipment):
             #print('SRQ finished in;'+str(aft_srq-bef_srq))
 
             self.write_instance('INITiate:REST')
-        except (OpenError, CommunicationError):
-            #release miki and rotator
+        except Exception as ex:
+            # except (OpenError, CommunicationError): #old version
+            # release miki and rotator
+            app.kernel().app.logger.warning("Exception occured in agilent config;" + str(ex))
             if self.miki_req == True:
                 # print('RELEASE miki')
                 self.miki_module = miki_selector.EquipmentMikiSELECTOR()
@@ -394,8 +396,10 @@ class EquipmentURHBandMeasureHP(Equipment):
                         self.miki_module.release_miki()
                     #returned_config=self.check_config() #check the demanded config, for each parameter
                     '''
-        except (OpenError, CommunicationError):
-            #release miki and rotator
+        except Exception as ex:
+            # except (OpenError, CommunicationError): #old version
+            # release miki and rotator
+            app.kernel().app.logger.warning("Exception occured in agilent measure;" + str(ex))
             if self.miki_req == True:
                 # print('RELEASE miki')
                 self.miki_module = miki_selector.EquipmentMikiSELECTOR()

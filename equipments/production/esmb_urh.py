@@ -76,8 +76,14 @@ class EquipmentEsmbURH(Equipment):
             time.sleep(0.5)
 
 
-        except (OpenError, CommunicationError):
-            #release miki and rotator
+
+        except Exception as ex:
+
+            # except (OpenError, CommunicationError): #old version
+
+            # release miki and rotator
+
+            app.kernel().app.logger.warning("Exception occured in esmb_urh configuration;" + str(ex))
 
             self.miki_module = miki_selector.EquipmentMikiSELECTOR()
             self.miki_module.release_miki()
@@ -156,8 +162,14 @@ class EquipmentEsmbURH(Equipment):
             if self.rot_req==True:
                 self.rotator_module.release_rotator()
 
-        except (OpenError, CommunicationError):
-            #release miki and rotator
+
+        except Exception as ex:
+
+            # except (OpenError, CommunicationError): #old version
+
+            # release miki and rotator
+
+            app.kernel().app.logger.warning("Exception occured in duodem esmb_urh;" + str(ex))
 
             self.miki_module = miki_selector.EquipmentMikiSELECTOR()
             self.miki_module.release_miki()
@@ -247,8 +259,11 @@ class EquipmentEsmbURH(Equipment):
             self.miki_module.release_miki()
             if self.rot_req == True:
                 self.rotator_module.release_rotator()
-        except (OpenError, CommunicationError):
+
+        except Exception as ex:
+        #except (OpenError, CommunicationError): #old version
             #release miki and rotator
+            app.kernel().app.logger.warning("Exception occured in esmb_urh;" + str(ex))
 
             self.miki_module = miki_selector.EquipmentMikiSELECTOR()
             self.miki_module.release_miki()
