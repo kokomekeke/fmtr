@@ -28,6 +28,7 @@ import './fmeter-measure-result-index-view.js';
 import './common/icons.js';
 import './fmeter-pagination.js';
 import { sharedStyles } from './common/shared-styles.js';
+import {successNotification} from "./common/notifications.js";
 
 
 class FmeterMeasureItemView extends PolymerElement {
@@ -543,6 +544,7 @@ class FmeterMeasureItemView extends PolymerElement {
         request.completes.then(function (req) {
                 // succesful request, argument is iron-request element
                 let response = req.response;
+                successNotification(response.message);
                 console.debug('measure deleted', response);
                 // self.updateStyles({
                 //     'background-color': 'grey',
