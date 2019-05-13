@@ -15,7 +15,7 @@ from app.common import AddressPeel
 
 try:
     db = app.kernel().service('db')  # type: SQLAlchemy
-    db_session = app.kernel().service('db_session')
+    db_session = app.kernel().service('db_session') # type: DbHandler
 except:
     db = SQLAlchemy(app.flask_app)
     session_factory = db.create_session(options={
@@ -324,6 +324,8 @@ class Measure(db.Model, ModelJsonable):
     # schedule = relationship("ScheduleMeasure", back_populates="measure")
     equipment = relationship("Equipment")
     schedules = relationship("Schedule", cascade="all,delete-orphan")
+
+    can_be_deleted = db.Column(Boolean(), default=False)
 
     # __table_args__ = (
     #     UniqueConstraint('name', 'equipment_id', name='_measurement_uc'),
