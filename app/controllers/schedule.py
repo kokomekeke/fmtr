@@ -26,7 +26,7 @@ from app.models import (
 
 import app
 from app.pagination import Pagination
-from app.schedule_manager import ScheduleManager
+from app.schedule_manager import Scheduler
 from app.forms.scheduler_form import SchedulerForm
 from app.forms.export_form import ExportForm
 from app.exporters.base_measurement import SingleMeasurementExporter
@@ -244,7 +244,7 @@ def edit(schedule_id):
     if not sched_form.validate():
         return jsonify({"errors": sched_form.errors})
 
-    scheduler = ScheduleManager()
+    scheduler = Scheduler()
     scheduler.set_schedule_data(sched_form.data)
     try:
         scheduler.reschedule(schedule_entity.job_id)

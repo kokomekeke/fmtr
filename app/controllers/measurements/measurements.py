@@ -37,7 +37,7 @@ from app.models import MeasureRun
 from app.models import Schedule
 from app.models import db_session
 from app.pagination import Pagination
-from app.schedule_manager import ScheduleManager
+from app.schedule_manager import Scheduler
 from app.utils import __str2time
 from app.utils import _datetime
 from app.common import RuntimeMeasure
@@ -1006,7 +1006,7 @@ def main_schedule_measurement(equipment_slug):
 
             sched_forms = generate_scheduler_forms(measure_service=measure_service)
 
-            scheduler = ScheduleManager()
+            scheduler = Scheduler()
             scheduler.set_measure(measure)
             # scheduler.get_schedule(measure)
             scheduler.set_measure_time(measure.run_time)
@@ -1351,7 +1351,7 @@ def schedule_measurement(measurement_id):
     measure = db_session.query(Measure).get(measurement_id)
     measure_config = jsonpickle.decode(measure.config)
 
-    scheduler = ScheduleManager()
+    scheduler = Scheduler()
     scheduler.set_measure(measure)
     scheduler.set_measure_time(measure.run_time)
     scheduler.set_schedule_data(sched_form.data)
@@ -1376,7 +1376,7 @@ def schedule_measurement_now(measurement_id):
     # Check for equipment permission
     if app.all_schedule_permission.can() or app.EquipmentSchedulePermission(measure.equipment_id).can():
 
-        scheduler = ScheduleManager()
+        scheduler = Scheduler()
         scheduler.set_measure(measure)
         scheduler.set_measure_time(measure.run_time)
         scheduler.set_immediate_run_type()
@@ -1593,7 +1593,7 @@ def schedule_related_forms(measure_service, measure_entity: Measure, form, forms
 
             related_measurement_enitity = related_measurement_map[eq_name]
 
-            scheduler = ScheduleManager()
+            scheduler = Scheduler()
             scheduler.set_measure(related_measurement_enitity)
             scheduler.set_measure_time(
                 related_measurement_enitity.run_time)  # TODO mérés időtartamának számítása / becslése

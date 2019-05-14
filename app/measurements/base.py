@@ -25,7 +25,7 @@ from app.models import Schedule
 from app.models import Workstation
 from app.models import EventLog
 from app.models import db_session
-from app.schedule_manager import ScheduleManager
+from app.schedule_manager import Scheduler
 from equipments.equipment_base import Equipment
 
 kernel = app.kernel()
@@ -948,7 +948,7 @@ class MeasureService(LoggableMixin):
             type='date'
         )
 
-        scheduler = ScheduleManager()
+        scheduler = Scheduler()
         scheduler.set_measure(measure_entity)
         scheduler.set_measure_time(measure_entity.run_time)
         scheduler.set_immediate_run_type()
@@ -959,7 +959,7 @@ class MeasureService(LoggableMixin):
                 rel_measure_entity = db_session.query(MeasureModel).get(
                     measure_entity.configuration[self.related_equipments[eq_name]])
 
-                rel_scheduler = ScheduleManager()
+                rel_scheduler = Scheduler()
                 rel_scheduler.set_measure(rel_measure_entity)
                 rel_scheduler.set_measure_time(
                     rel_measure_entity.run_time)  # TODO mérés időtartamának számítása / becslése

@@ -20,7 +20,7 @@ from app.models import (
 kernel = app.kernel()
 
 
-class ScheduleManager:
+class Scheduler:  # TODO: rename ScheduleManager or ScheduleFactory (breaks existing scheduled jobs)
     """
     Scheduler is responsible for interfacing with the APScheduler ( self.bg_scheduler )
     """
