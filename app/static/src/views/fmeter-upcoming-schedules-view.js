@@ -140,7 +140,8 @@ class FmeterUpcomingSchedulesView extends LitElement {
 
   toggle(event) {
       // TODO: Avoid using jQuery
-      $(event.target).next().slideToggle();
+      event.target.nextElementSibling.classList.toggle('hidden')
+      // $(event.target).next().slideToggle();
   }
 
   render(){
@@ -152,24 +153,22 @@ class FmeterUpcomingSchedulesView extends LitElement {
           <fmeter-pagination
                     id="paginator"
                     total="${this.schedules.length}"
-                    page="${0}"
+                    page=""
                     limit="${5}"
                     size="0"
                     class="layout self-end">
-            </fmeter-pagination>
+          </fmeter-pagination>
             
           ${this.schedules.map(schedule => html`
               
             <li class="event" data-date="${schedule.next_run_time}">
               <div class="member-infos">
                 
-                ${JSON.stringify(schedule)}
-                
                 <h3 @click="${this.toggle}" class='member-title'>
                     ${schedule.measure_name} - ${schedule.equipment_name}
                 </h3>
                         
-                <div style="display: none">
+                <div class="hidden">
                     <hr>
                     <ul>
                         <li><strong>Indító: </strong>${schedule.creator.username} (${schedule.created_at})</li>
