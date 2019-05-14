@@ -125,7 +125,8 @@ class Config(object):
     DISABLE_UI_EDIT = False
 
     # A torleshez hasznalt worker szalak szama
-    DELETE_WORKERS = 10
+    FMETER_DELETE_WORKERS = 10
+    FMETER_CHECK_INTERVAL = 10
 
     # Meresi sor torlodast meghatarozo kuszobe
     MEASURE_QUEUE_OVERFLOW = 20

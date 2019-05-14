@@ -3,10 +3,10 @@ from threading import Thread
 from datetime import datetime
 
 
-class SystemClock:
+class SystemClockService:
     app = None
     thread = None
-    refresh_interval = 0
+    REFRESH_INTERVAL = 1
 
     def __init__(self, app=None):
         if app:
@@ -16,16 +16,16 @@ class SystemClock:
         if not hasattr(app, 'extensions'):
             app.extensions = {}
 
-        app.extensions['system_clock'] = self
-        app.system_clock = self  # Attach is_working instance to current_app context
+        app.extensions['system_clock_service'] = self
+        app.system_clock_service = self  # Attach is_working instance to current_app context
         self.app = app  # App proxy to be used inside this class
 
-        self.refresh_interval = app.config.get('FMETER_SYSTEM_CLOCK_REFRESH_INTERVAL', 1)
+        self.REFRESH_INTERVAL = app.config.get('FMETER_SYSTEM_CLOCK_REFRESH_INTERVAL') or self.REFRESH_INTERVAL
 
         self.start_thread()
 
     def __str__(self):
-        return "<SystemClock>"
+        return "<SystemClockService>"
 
     @property
     def current_datetime(self) -> dict:
@@ -53,4 +53,4 @@ class SystemClock:
             except BaseException as ex:
                 self.app.logger.error('Sending system_clock failed... %s' % str(ex))
 
-            time.sleep(self.refresh_interval)
+            time.sleep(self.REFRESH_INTERVAL)

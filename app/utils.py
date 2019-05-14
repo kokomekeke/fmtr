@@ -219,7 +219,7 @@ def inject_now():
 
 @kernel.app.context_processor
 def inject_system_clock():
-    return dict(system_clock=current_app.extensions['system_clock'].current_datetime)
+    return dict(system_clock=current_app.extensions['system_clock_service'].current_datetime)
 
 
 @kernel.app.context_processor
@@ -254,14 +254,14 @@ def inject_base():
 
 @kernel.app.context_processor
 def inject_equipment_states():
-    return dict(equipment_states=json.dumps(current_app.is_working.dao.equipments))
+    return dict(equipment_states=json.dumps(current_app.is_working_service.dao.equipments))
 
 
 @kernel.app.context_processor
 def inject_is_working():
-    return dict(is_working=dict(instruments=json.dumps(current_app.is_working.dao.instruments),
-                                devices=json.dumps(current_app.is_working.dao.devices),
-                                logged_in_users=json.dumps(current_app.is_working.dao.logged_in_users)))
+    return dict(is_working=dict(instruments=json.dumps(current_app.is_working_service.dao.instruments),
+                                devices=json.dumps(current_app.is_working_service.dao.devices),
+                                logged_in_users=json.dumps(current_app.is_working_service.dao.logged_in_users)))
 
 
 @kernel.app.context_processor

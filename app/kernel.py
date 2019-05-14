@@ -43,8 +43,10 @@ from pytz import utc
 from app.exceptions import ApplicationException
 from app.middlewares import MethodMiddleware
 from app.controllers.error import register_error_views
-from app.is_working import IsWorking
-from app.system_clock import SystemClock
+from app.services import IsWorkingService
+from app.services import SystemClockService
+from app.services import CleanupService
+from app.services import AutoExportService
 
 
 class Kernel(Command, LoggableMixin):
@@ -167,17 +169,15 @@ class Kernel(Command, LoggableMixin):
             ]
 
             if current_app.config['NAME'] not in force_logout_disabled:
+                from app.service_requests import new_event_log
                 session.clear()
 
-                from app.models import EventLog
                 for row in db_session.query(User):
                     if row.authenticated:
-                        db_session.add(EventLog(
-                            timestamp=datetime.now(),
-                            message="Kényszer kiléptetés: %s" % row.username,
-                            type_id=9
-                        ))
-                        db_session.commit()
+                        new_event_log(
+                            message=f"Szerver újraindítás során {row.username } felhasználó automatikusan kiléptetve.",
+                            type_slug='user_logged_out'
+                        )
                     row.authenticated = False
                 db_session.commit()
                 current_app.logger.info("Users logged out...")
@@ -624,13 +624,23 @@ class Server(Kernel, Command):
         else:
             self.app.logger.info('User-interface edit mode is enabled')
 
-        is_working = IsWorking(app=self.app)
-        self.app.logger.info('Initialized IsWorking')
-        self.register_service('is_working', is_working)
+        # Create service instances:
 
-        system_clock = SystemClock(app=self.app)
+        is_working_service = IsWorkingService(app=self.app)
+        self.app.logger.info('Initialized IsWorking')
+        self.register_service('is_working_service', is_working_service)
+
+        system_clock_service = SystemClockService(app=self.app)
         self.app.logger.info('Initialized SystemClock')
-        self.register_service('system_clock', system_clock)
+        self.register_service('system_clock_service', system_clock_service)
+
+        cleanup_service = CleanupService(app=self.app)
+        self.app.logger.info('Initialized CleanupService')
+        self.register_service('cleanup_service', cleanup_service)
+
+        auto_export_service = AutoExportService(app=self.app)
+        self.app.logger.info('Initialized AutoExportService')
+        self.register_service('auto_export_service', auto_export_service)
 
         self.resume_all_schedules()
 
@@ -855,9 +865,6 @@ class Server(Kernel, Command):
         from app.forms.measurements.urh_band_measure_hp import URHBandMeasureHPForm
         from app.forms.measurements.urh_band_measure_hp_tandberg import URHBandMeasureHPTandbergForm
         from app.forms.measurements.urh_demodulation import URHDemodulationForm
-
-
-
 
     def register_middlewares(self):
         self.app.logger.info("Registering the middlewares")
