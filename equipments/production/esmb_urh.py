@@ -73,8 +73,9 @@ class EquipmentEsmbURH(Equipment):
             print('act esmb config addressing end')
 
             time.sleep(float(parameters['meas_time_f'])/1000) #transform to sec
-
             time.sleep(0.5)
+
+
         except (OpenError, CommunicationError):
             #release miki and rotator
 
@@ -181,6 +182,8 @@ class EquipmentEsmbURH(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
+        print('TRY to begin MEASURE in ESMB-URH')
+
         try:
 
             if self.instance is None:
@@ -193,7 +196,7 @@ class EquipmentEsmbURH(Equipment):
 
             self.write_instance("SENS:FUNC 'FREQuency:OFFSet'")
             self.write_instance("SENS:FUNC 'BAND'")
-            #print('esmb id:'+str(self.instance.query('*IDN?')))
+            print('esmb id:'+str(self.instance.query('*IDN?')))
 
             print('meas conf end esmb_urh')
             for x in range(0, int(interval / period)):

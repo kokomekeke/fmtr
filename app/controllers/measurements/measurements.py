@@ -194,9 +194,6 @@ def api_timeseries_wf(measure_id):
     begin = datetime.strptime(timeseries_params['begin'], '%Y-%m-%d %H:%M:%S')
     end = datetime.strptime(timeseries_params['end'], '%Y-%m-%d %H:%M:%S')
 
-    FROM = int(timeseries_params['from'])
-    TO  = int(timeseries_params['to'])
-
 
     # dataset_name = timeseries_params['keys']
     measure_entity = db_session.query(Measure).get(measure_id)  # type: Measure
@@ -224,6 +221,14 @@ def api_timeseries_wf(measure_id):
 
     array.reverse()
     d = np.array(array)
+
+
+    if timeseries_params['autoscale']:
+        FROM = min(map(min, array))
+        TO = max(map(max, array))
+    else:
+        FROM = int(timeseries_params['from'])
+        TO = int(timeseries_params['to'])
 
     p = figure(tools="pan,wheel_zoom,box_zoom,reset,crosshair,save")
 
@@ -258,7 +263,7 @@ def api_timeseries_wf(measure_id):
             image=[d],
             x=0,
             y=0,
-            dw=len(array[0]),
+            dw=max([len(l) for l in array]),
             dh=len(array),
             color_mapper=LinearColorMapper(
                 low=FROM,
