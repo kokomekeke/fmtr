@@ -25,7 +25,7 @@ from app.models import Schedule
 from app.models import Workstation
 from app.models import EventLog
 from app.models import db_session
-from app.scheduler import Scheduler
+from app.schedule_manager import ScheduleManager
 from equipments.equipment_base import Equipment
 
 kernel = app.kernel()
@@ -302,7 +302,7 @@ class MeasureService(LoggableMixin):
 
         self.frontend_enabled = frontend_enabled
 
-        self.logger.warning(f"MeasureService[ {self.name} ] instance created")
+        self.logger.warning(f"{self} instance created")
 
         if equipment_entity is None:
             self.equipment_db = db_session.query(EquipmentModel).filter_by(slug=self.name).one()
@@ -418,7 +418,7 @@ class MeasureService(LoggableMixin):
         return self.inst_alert
 
     def set_working(self, status):
-        self.logger.warning(f"MeasureService[ {self.name} ] set to: {status}")
+        self.logger.warning(f"{self} set to: {status}")
 
         self.is_working = self.equipment_db.is_working = status
         self.equipment_db = db_session.merge(self.equipment_db)
@@ -426,10 +426,10 @@ class MeasureService(LoggableMixin):
         db_session.commit()
 
     def config_equipment(self, parameters):
-        self.logger.warning(f"MeasureService[ {self.name}] executing config with following parameters: {parameters}")
+        self.logger.warning(f"{self} executing config with following parameters: {parameters}")
 
         if self.get_is_working():
-            raise MeasureException(message=f"MeasureService[ {self.name} ] is busy.")
+            raise MeasureException(message=f"{self} is busy.")
 
         self.set_working(True)
         self.labels_for_chart = None
@@ -596,13 +596,12 @@ class MeasureService(LoggableMixin):
             else:
                 self.config['data_chunks_len'] = ceil(data_len / self.data_target_len)
 
-        self.logger.warning(
-            "Calculating chunk length in measurement %s: config.data_chunks_len=%s, data_target_len=%s, config.step=%s" % (
-                self.name,
-                self.config['data_chunks_len'],
-                self.data_target_len,
-                self.config['step']
-            ))
+        self.logger.debug(f"""
+         {str(self)} calculated chunk:
+          - chunks length:      {self.config['data_chunks_len']}
+          - data target length: {self.data_target_len}
+          - step:               {self.config['step']}
+        """)
 
     def get_labels_for_chart(self):
         self.logger.debug("Getting labels for charts in measurement %s" % self.name)
@@ -738,8 +737,8 @@ class MeasureService(LoggableMixin):
         for key in self.measure.configuration:
             measure_config[key] = self.measure.configuration[key]
 
-        self.logger.warning("Updating measure config in measurement[%s] with %s -> %s = %s" % (
-            self.name,
+        self.logger.warning("%s updating measure config with %s -> %s = %s" % (
+            str(self),
             json.dumps(self.measure.configuration, indent=4, sort_keys=True),
             json.dumps(config, indent=4, sort_keys=True),
             json.dumps(measure_config, indent=4, sort_keys=True)
@@ -944,13 +943,12 @@ class MeasureService(LoggableMixin):
         if app.kernel().app.config['DISABLE_SCHEDULER'] == True or app.kernel().app.config['DISABLE_MEASURE'] == True:
             raise DisableFunctionException()
 
-        schedule_data = {
-            # FIXME: Ez meg megint itt mi? Format és parse ugyanarra?
-            'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'), '%Y-%m-%d %H:%M:%S'),
-            'type': 'date'
-        }
+        schedule_data = dict(
+            run_date=datetime.now(),
+            type='date'
+        )
 
-        scheduler = Scheduler()
+        scheduler = ScheduleManager()
         scheduler.set_measure(measure_entity)
         scheduler.set_measure_time(measure_entity.run_time)
         scheduler.set_immediate_run_type()
@@ -961,7 +959,7 @@ class MeasureService(LoggableMixin):
                 rel_measure_entity = db_session.query(MeasureModel).get(
                     measure_entity.configuration[self.related_equipments[eq_name]])
 
-                rel_scheduler = Scheduler()
+                rel_scheduler = ScheduleManager()
                 rel_scheduler.set_measure(rel_measure_entity)
                 rel_scheduler.set_measure_time(
                     rel_measure_entity.run_time)  # TODO mérés időtartamának számítása / becslése
