@@ -37,7 +37,7 @@ from app.models import MeasureRun
 from app.models import Schedule
 from app.models import db_session
 from app.pagination import Pagination
-from app.schedule_manager import Scheduler
+from app.scheduler import Scheduler
 from app.utils import __str2time
 from app.utils import _datetime
 from app.common import RuntimeMeasure

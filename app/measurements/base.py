@@ -25,7 +25,7 @@ from app.models import Schedule
 from app.models import Workstation
 from app.models import EventLog
 from app.models import db_session
-from app.schedule_manager import Scheduler
+from app.scheduler import Scheduler
 from equipments.equipment_base import Equipment
 
 kernel = app.kernel()

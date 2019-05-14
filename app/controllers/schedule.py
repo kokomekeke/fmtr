@@ -26,7 +26,7 @@ from app.models import (
 
 import app
 from app.pagination import Pagination
-from app.schedule_manager import Scheduler
+from app.scheduler import Scheduler
 from app.forms.scheduler_form import SchedulerForm
 from app.forms.export_form import ExportForm
 from app.exporters.base_measurement import SingleMeasurementExporter
