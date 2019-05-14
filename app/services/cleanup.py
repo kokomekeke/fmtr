@@ -14,6 +14,7 @@ class CleanupService:
     logger = None
     queue = None
     thread = None
+    pool = None
 
     DELETE_WORKERS = 5  # Num of eventlet workers used
     CHECK_INTERVAL = 30  # Searching interval (seconds) for marked measurements
@@ -37,6 +38,8 @@ class CleanupService:
         # Set config values
         self.DELETE_WORKERS = self.app.config.get('FMETER_DELETE_WORKERS') or self.DELETE_WORKERS
         self.CHECK_INTERVAL = self.app.config.get('FMETER_CHECK_INTERVAL') or self.CHECK_INTERVAL
+
+        self.pool = eventlet.GreenPool(size=self.DELETE_WORKERS)
 
         # Setup thread
         self.thread = self.create_worker_thread()
@@ -82,14 +85,19 @@ class CleanupService:
                 begin_ts = datetime.now()
 
                 runs = db_session.query(MeasureRun).filter(MeasureRun.measure_id == measure_id)
-                number_of_runs = runs.count()
 
-                pool = eventlet.GreenPool(size=self.DELETE_WORKERS)
                 i = 0
                 for run in runs:
-                    pool.spawn(self.delete_results, run.id, number_of_runs, i)
+
+                    # TODO: Éles környezetben kiprobalni hogy kell-e
+                    while self.pool.free() <= 0:
+                        time.sleep(1)  # Release GIL to let other threads work
+
+                    self.pool.spawn(self.delete_results, run.id)
+
                     i += 1
-                pool.waitall()
+
+                self.pool.waitall()
 
                 measure = MeasureFactory.delete(measure_id)
                 end_ts = datetime.now()
@@ -103,7 +111,7 @@ class CleanupService:
                 ))
 
                 new_event_log(
-                    message=f"{measure.name} törölve, ({time_took} másodperc)"
+                    message=f"{measure.name} törölve, ( {i} db - {time_took} másodperc )"
                 )
 
             except BaseException as e:
@@ -124,6 +132,7 @@ class CleanupService:
             )
 
             try:
+
                 # Delete results
                 results_to_delete = db_session.query(MeasureResult).filter_by(measure_run_id=run_id)
                 results_to_delete.delete()
