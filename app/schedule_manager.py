@@ -1,16 +1,29 @@
-from apscheduler.jobstores.base import JobLookupError
-import datetime
-from datetime import timedelta
-import pytz
+import app
 import jsonpickle
+import datetime
+import pytz
+
+from datetime import timedelta
+
+from apscheduler.jobstores.base import JobLookupError
 from apscheduler.triggers.interval import IntervalTrigger
 from apscheduler.triggers.date import DateTrigger
-import app
-from app.models import Schedule, db_session, Measure, Equipment
 from flask_login import current_user
 
+from app.models import (
+    Schedule,
+    db_session,
+    Measure,
+    Equipment
+)
 
-class Scheduler:
+kernel = app.kernel()
+
+
+class ScheduleManager:
+    """
+    Scheduler is responsible for interfacing with the APScheduler ( self.bg_scheduler )
+    """
     measure = None
     measure_configuration = None
     measure_time = 0
@@ -21,28 +34,29 @@ class Scheduler:
     run_type = Schedule.RUN_TYPE_SCHEDULED
 
     def __init__(self) -> None:
-        app.kernel().app.logger.info("Scheduler instance created")
-        super().__init__()
-
-        # Load scheduler service
-        self.bg_scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
         self.errors = dict()
 
+        # Load service instances
+        self.bg_scheduler = kernel.service('scheduler')  # type: BackgroundScheduler
+        self.logger = kernel.app.logger
+
+        self.logger.debug("Scheduler instance created")
+
     def set_immediate_run_type(self):
-        app.kernel().app.logger.info("setting immadete run type")
+        self.logger.debug("setting immadete run type")
         self.run_type = Schedule.RUN_TYPE_IMMEDIATE
 
     def set_measure(self, measure: Measure):
-        app.kernel().app.logger.info("setting measure")
+        self.logger.debug("setting measure")
         self.measure_configuration = measure.configuration
         self.measure = measure
 
     def set_measure_time(self, measure_time):
-        app.kernel().app.logger.info("setting measure time")
+        self.logger.debug("setting measure time")
         self.measure_time = measure_time
 
     def set_schedule_data(self, schedule_data):
-        app.kernel().app.logger.info("setting shcedule data")
+        self.logger.debug("setting schedule data")
         self.schedule_data = schedule_data
 
     def schedule(self):
@@ -50,17 +64,20 @@ class Scheduler:
         Schedule a new measurement job.
         """
         schedule_db = Schedule()
+
         self.__configure_sched_model_common(schedule_db)
+
         schedule_db.measure_id = self.measure.id
         schedule_db.equipment_id = self.measure.equipment_id
         schedule_db.measure_time = self.measure_time
         schedule_db.run_type = self.run_type
         schedule_db.creator = current_user.id
         schedule_db.status = True
+
         db_session.add(schedule_db)
         db_session.commit()
-        app.kernel().socketio.send({'change': True})
 
+        kernel.socketio.send(dict(change=True))
         self._make_job_from_schedule_and_queue(schedule_db=schedule_db)
 
     def reschedule(self, schedule_id):
@@ -80,39 +97,67 @@ class Scheduler:
                 self.bg_scheduler.reschedule_job(schedule_entity.id, trigger)
 
         except JobLookupError as e:
-            app.kernel().app.logger.warning('Schedule[%s] not executed yet: %s' % (schedule_id, str(e)))
+            self.logger.warning(f"Schedule[{schedule_id}] not executed yet: {str(e)}")
 
     def get_trigger(self, start_date, end_date=None):
-
-        app.kernel().app.logger.info("getting triggers in scheduler calss")
+        """
+        Trigger factory function
+        :param start_date:
+        :param end_date:
+        :return: the generated trigger
+        """
         trigger = None
+
         if self.schedule_data['type'] == 'interval':
+            """
+            Interval trigger
+            """
+
             args = {
                 'start_date': start_date,
                 'end_date': end_date,
                 self.schedule_data['period_unit']: self.schedule_data['period_value']
             }
-            app.kernel().app.logger.warning('Interval trigger generated: %s' % args)
+            self.logger.warning(f"Interval trigger generated: {args}")
             trigger = IntervalTrigger(**args)
         elif self.schedule_data['type'] == Schedule.TYPE_INFINITE:
+            """
+            Infinite trigger
+            """
+
             args = {
                 'start_date': start_date,
                 self.schedule_data['period_unit']: self.schedule_data['period_value']
             }
-            app.kernel().app.logger.warning('Inifinite trigger generated: %s' % args)
+            self.logger.warning(f"Infinite trigger generated: {args}")
             trigger = IntervalTrigger(**args)
 
         elif self.schedule_data['type'] == 'date':
-            args = {'run_date': start_date}
+            """
+            Date trigger
+            """
 
-            app.kernel().app.logger.warning('Date trigger generated: %s' % args)
+            args = dict(
+                run_date=start_date
+            )
+
+            self.logger.warning(f"Date trigger generated: {args}")
             trigger = DateTrigger(**args)
 
         return trigger
 
     def _make_job_from_schedule_and_queue(self, schedule_db):
 
+        job_parameters = dict(
+            schedule_id=schedule_db.id,
+            equipment_name=self.measure.equipment.slug,
+            measure_name=self.measure.name,
+            measure_data=self.measure_configuration,
+            run_type=self.run_type
+        )
+
         if self.run_type == Schedule.RUN_TYPE_SCHEDULED:
+
             trigger = self.get_trigger(
                 schedule_db.start_date,
                 schedule_db.end_date)
@@ -122,28 +167,17 @@ class Scheduler:
                 coalesce=True,
                 trigger=trigger,
                 id=str(schedule_db.id),
-                args=[
-                    schedule_db.id,
-                    self.measure.equipment.slug,
-                    self.measure.name,
-                    self.measure_configuration,
-                    self.run_type,
-
-                ]
+                kwargs=job_parameters
             )
+
             schedule_db.job_id = job.id
             db_session.commit()
-        else:
-            self.queue_job(
-                schedule_db.id,
-                self.measure.equipment.slug,
-                self.measure.name,
-                self.measure_configuration,
-                self.run_type,
-            )
+
+        else:  # Immediate schedule goes directly into QueueHandler
+            self.queue_job(**job_parameters)
 
     def validate_schedule_period_in_measure_time(self):
-        app.kernel().app.logger.info("validating schedule periond,in measure time")
+        self.logger.debug("Schdeuler: validating schedule period")
         if self.schedule_data['type'] == 'interval':
             delta = {
                 self.schedule_data['period_unit']: float(self.schedule_data['period_value'])
@@ -154,7 +188,7 @@ class Scheduler:
                     str(self.measure_time) + ' seconds.']
 
     def validate_exact_date_overlap(self):
-        app.kernel().app.logger.info("validatin if the exact dates overlap")
+        self.logger.info("Schdeuler: validating exact date overlap")
         # validating exact date schedule
         current_job_start = pytz.utc.localize(self.schedule_data['run_date'])
         current_job_end = current_job_start + timedelta(seconds=self.measure_time)
@@ -174,9 +208,13 @@ class Scheduler:
                 # ha nincs job és mégis beleesik a start-end datebe, akkor jelenleg fut
                 run_start = schedule.start_date.replace(tzinfo=pytz.UTC)
                 run_end = run_start + timedelta(seconds=schedule.measure_time)
-                if (current_job_start <= run_start <= current_job_end) \
-                        or (current_job_start <= run_end <= current_job_end):
+
+                if any([
+                    current_job_start <= run_start <= current_job_end,
+                    current_job_start <= run_end <= current_job_end
+                ]):
                     pass
+                    # TODO: Kell ez a feature?
                     # self.errors['sched_date_run_date'].append('<b>Schedule overlap detected.</b> '
                     #                                           'Another measure is running from ' +
                     #                                           run_start.strftime('%Y-%m-%d %H:%M:%S') +
@@ -206,9 +244,11 @@ class Scheduler:
             del self.errors['sched_date_run_date']
 
     def _get_periodical_run_times(self, start_date, end_date, trigger):
-        app.kernel().app.logger.info("getting periodical run times")
+        app.kernel().app.logger.debug("getting periodical run times")
+
         run_times = []
         next_run_time = start_date
+
         while next_run_time and next_run_time <= end_date:
             run_times.append(next_run_time)
             next_run_time = trigger.get_next_fire_time(next_run_time, end_date)
@@ -216,7 +256,7 @@ class Scheduler:
         return run_times
 
     def validate_periodical_overlap(self):
-        app.kernel().app.logger.info("validating periodical overlaps")
+        self.logger.info("validating periodical overlaps")
 
         # validating periodical schedule
         _start_date = self.schedule_data['start_date'].replace(tzinfo=pytz.UTC)
@@ -290,61 +330,31 @@ class Scheduler:
         schedule.type = self.schedule_data['type']
 
     @staticmethod
-    def queue_job(*args):
-        app.kernel().app.logger.warning('QUE job with sch id:'+str(args[0]))
-        # TODO get the names from kwargs
+    def queue_job(schedule_id, equipment_name, measure_name, measure_data, run_type):
+        """
+        Proxy function to QueueHandler
 
-        schedule_id = args[0]
-        eq_name = args[1]
-        measure_data = args[3]
-        run_type = args[4]
-        measure_name = args[2]
+        TODO:
+            rename fnc to " insert_into_queue_handler "
+            ( all schedules need to be rescheduled when job target function renamed )
 
+        :param schedule_id:
+        :param measure_name:
+        :param equipment_name:
+        :param measure_data:
+        :param run_type:
+        :return:
+        """
         with app.kernel().app.app_context():
-            equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).first()
+            equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_name).one_or_none()
             que_id = str(equipment.que_id)
 
-        app.kernel().app.logger.info(
-            "Scheduler queueing job for schedule[%s], measure '%s' on equipment '%s' with que id '%s'" % (
-                schedule_id,
-                measure_name,
-                eq_name,
-                que_id
-            ))
-        
-        queue_handler = app.kernel().service('queue_handler_' + str(que_id))  # type: QueueHandler
-
-        queue_handler.add_job(
+        kernel.app.logger.warning(f"Inserting into Queue[{que_id}] job of Schedule[{schedule_id}]")
+        kernel.service(f"queue_handler_{que_id}").add_job(
             schedule_id=schedule_id,
             measure_name=measure_name,
             measure_data=measure_data,
             run_type=run_type,
-            eq_name=eq_name
+            eq_name=equipment_name
         )
 
-    @staticmethod
-    def dequeue_job(schedule_id):
-        """
-        Removing job from Queue
-        TODO: Legacy method, igazábol a kilövésnek közvetlenül a QueueHandler-ben lenne a helye.
-        :param schedule_id:
-        :return:
-        """
-        app.kernel().app.logger.warning(f"Dequeue job request with schedule id: {schedule_id}")
-
-        schedule_db = db_session.query(Schedule).get(int(schedule_id))  # type: Schedule
-
-        # TODO: Valami módon elérni, hogy késleltetve legyen megismételve az adatbázis query,
-        #  hogy ne legyen NoneType vagy a felhasználónak valami barátit visszajelezni
-
-        # Amikor gyorsan nyomjuk a gombot és nincs benne még a db-ben akkor NoneType error elkerülésére
-        if schedule_db is None:
-            return
-
-        eq_name = schedule_db.equipment.slug
-        equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).one_or_none()
-        que_id = str(equipment.que_id)
-
-        # Send job removal to QueueHandler instance
-        queue_handler = app.kernel().service('queue_handler_' + str(que_id))  # type: QueueHandler
-        queue_handler.remove_job(schedule_id=schedule_db.id)
