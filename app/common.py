@@ -221,7 +221,8 @@ class Alert(LoggableMixin):
         else:
             alert_status = self.TOLERANCE_DECISION_TYPE_NORMAL
 
-        self.logger.warning("%s actual alert" % (alert_status))
+        if alert_status is not self.TOLERANCE_DECISION_TYPE_NORMAL:
+            self.logger.warning(f"Recorded normal {alert_status}")
 
         self.status = alert_status
 
@@ -293,7 +294,8 @@ class ArrayAlert(Alert):
         else:
             alert_status = self.TOLERANCE_DECISION_TYPE_NORMAL
 
-        self.logger.warning("%s actual alert" % (alert_status))
+        if alert_status is not self.TOLERANCE_DECISION_TYPE_NORMAL:
+            self.logger.warning(f"{alert_status} actual alert")
 
         self.status = alert_status
 
