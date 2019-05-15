@@ -7,7 +7,8 @@ class FmeterModal extends LitElement {
   static get properties() {
     return {
       visible: { type: Boolean },
-      closeLocation: { type: String }
+      closeLocation: { type: String },
+      slotPadding: { type: Number }
     };
   }
 
@@ -35,8 +36,8 @@ class FmeterModal extends LitElement {
       }
       .modal__dialog {
         position: relative;
-        /*max-width: 900px;*/
-        padding: 20px;
+        /* max-width: 900px; */
+        /* padding: 20px; */
         margin: auto;
         border-radius: 4px;
         background-color: #fff;
@@ -74,17 +75,19 @@ class FmeterModal extends LitElement {
         /*border-bottom: 1px solid #e2e2e2;*/
       }
       .modal__title {
-        margin: 0 0 15px;
+        padding: 10px;
+        color: rgb(5, 4, 87);
+        text-transform: uppercase;
+        font-weight: 300;
       }
       .modal__content {
-        padding: 10px 0;
         font-size: 13px;
         line-height: 1.6;
         color: #555;
       }
       .modal__footer {
         padding-top: 20px;
-        /*border-top: 1px solid #e2e2e2;*/
+        /* border-top: 1px solid #e2e2e2; */
         text-align: right;
       }
       .modal--fullscreen .modal__dialog {
@@ -113,6 +116,7 @@ class FmeterModal extends LitElement {
           opacity: 1;
         }
       }
+      
     `;
   }
 
@@ -120,6 +124,7 @@ class FmeterModal extends LitElement {
     super();
 
     this.closeLocation = 'outside-close';
+    this.slotPadding = 20;
   }
 
   hide() {
@@ -145,7 +150,7 @@ class FmeterModal extends LitElement {
                 html`<button class="modal__close" @click="${() => this.visible = false}">×</button>`: html``
               }
               
-              <div id="modalDialog" class="modal__dialog">
+              <div id="modalDialog" class="modal__dialog" style="padding: ${this.slotPadding}px">
               
                   <header class="modal__header">
                       <h3 class="modal__title"><slot name="title"><!--[ title ]--></slot></h3>            

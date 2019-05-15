@@ -1,5 +1,3 @@
-from threading import Thread
-
 from apscheduler.jobstores.base import JobLookupError
 
 import os.path
@@ -15,11 +13,17 @@ from flask import jsonify
 from datetime import datetime
 from datetime import timedelta
 from datetime import time as datetime_time
-from flask_login import login_required
 from sqlalchemy import func, desc
 from app.label_map import LabelMap
-from app.models import ScheduledJob, Measure, MeasureRun, MeasureResult, db_session
-from app.utils import redirect_url
+
+from app.models import (
+    ScheduledJob,
+    Measure,
+    MeasureRun,
+    MeasureResult,
+    db_session
+)
+
 import app
 from app.pagination import Pagination
 from app.scheduler import Scheduler
@@ -27,17 +31,21 @@ from app.forms.scheduler_form import SchedulerForm
 from app.forms.export_form import ExportForm
 from app.exporters.base_measurement import SingleMeasurementExporter
 from flask_sqlalchemy import event
+from sqlalchemy import asc
 from app.models import Schedule
 from app.utils import __str2time
+
+from app.exceptions import ApplicationException
 
 PER_PAGE = 20
 
 blueprint = Blueprint(
     'schedule',
     __name__,
-    template_folder='../templates',
-
+    template_folder='../templates'
 )
+
+kernel = app.kernel()
 
 
 @blueprint.route('/api/schedules')
@@ -53,6 +61,50 @@ def schedules_api():
     schedules = Schedule.filtered_schedules_table_data(from_time, to_time)
 
     return jsonify([schedule.to_json() for schedule in schedules])
+
+
+@blueprint.route("/api/schedules2", defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
+def api_schedule_index(measure_id, page, per_page, from_str, to_str):
+    page = int(request.args.get('page') or page)
+    per_page = int(request.args.get('per_page') or per_page)
+    from_str = request.args.get('from_str')
+    to_str = request.args.get('to_str')
+
+    try:
+        from_time = __str2time(from_str, time_format='%Y-%m-%d %H:%M:%S')
+        to_time = __str2time(to_str, time_format='%Y-%m-%d %H:%M:%S')
+        # from_time = datetime.strptime(from_str, '%Y-%m-%d %H:%M:%S')
+        # to_time = datetime.strptime(to_str, '%Y-%m-%d %H:%M:%S')
+
+        app.kernel().app.logger.info(
+            'api-request schedule-index for "%s": begin=%s, end=%s, per-page=%s, page=%s ...' % (
+                measure_id,
+                from_time,
+                to_time,
+                per_page,
+                page
+            )
+        )
+
+        schedule_query = db_session.query(Schedule).filter(
+            Schedule.measure_id == measure_id,
+            Schedule.run_type != Schedule.RUN_TYPE_IMMEDIATE,
+        ).order_by(asc(Schedule.created_at))
+
+        pagination = Pagination(total_count=schedule_query.count(), page=page, per_page=per_page)
+        schedules = schedule_query.paginate(pagination.page, pagination.per_page, False).items
+
+        app.kernel().app.logger.info('api-request schedule-index of "%s" fetched %s/%s schedules' % (
+            measure_id,
+            len(schedules),
+            schedule_query.count()
+        ))
+
+    except BaseException as e:
+        return jsonify(dict(
+            message=str(e)
+        ))
+    return jsonify([m.to_json() for m in schedules])
 
 
 @event.listens_for(Schedule, 'after_update')
@@ -154,26 +206,33 @@ def show(id):
 def delete(id):
     try:
         schedule = db_session.query(Schedule).get(int(id))
-
-        scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
-
         job_id = schedule.job_id
-        app.kernel().app.logger.info('controller delete schedule[%s]' % id)
-        db_session.delete(schedule)
-        db_session.commit()
+        schedule_id = schedule.id
 
-        if job_id is not None:
-            scheduler.remove_job(job_id)
+        try:
+
+            scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
+
+            if job_id is not None:
+                scheduler.remove_job(job_id)
+
+        except ApplicationException:
+            kernel.app.logger.error('Scheduler is not in kernel, Maybe scheduler is disabled?')
+
+        finally:
+            db_session.delete(schedule)
+            db_session.commit()
+            kernel.app.logger.info(f'Deleted <Schedule[{schedule_id}]> from DB.')
 
     # FIXME: ez itt nagyon fura... usernek azt mondjuk minden ok, egyebkent meg JobLookUp error.
     except JobLookupError as e:
-        app.kernel().app.logger.warning('Job[%s] lookup failed on delete of schedule[%s]' % (job_id, schedule.id))
-    # flash('Schedule was deleted successfully', 'success')
+        kernel.app.logger.error(f"Job[{job_id}] lookup failed on delete of schedule[{schedule_id}]")
 
-    # return redirect(redirect_url())
-    return jsonify(dict(message='Mérési ütemezés %s sikeresen törölve.' % (
-        id
-    )))
+    return jsonify(
+        dict(
+            message=f"Mérési ütemezés {schedule_id} sikeresen törölve."
+        )
+    )
 
 
 @blueprint.route("/schedule/<schedule_id>", methods=['POST'])

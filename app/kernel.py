@@ -43,8 +43,10 @@ from pytz import utc
 from app.exceptions import ApplicationException
 from app.middlewares import MethodMiddleware
 from app.controllers.error import register_error_views
-from app.is_working import IsWorking
-from app.system_clock import SystemClock
+from app.services import IsWorkingService
+from app.services import SystemClockService
+from app.services import CleanupService
+from app.services import AutoExportService
 
 
 class Kernel(Command, LoggableMixin):
@@ -81,12 +83,15 @@ class Kernel(Command, LoggableMixin):
         # Konfiguráció beállítása a config.py-ból
         self.app.logger.info('Initialize configuration variables')
         self.setup_configuration(**kwargs)
+
         # Indítási paraméterek leképezése és beállítása
         self.app.logger.info('Override configuration variables from startup parameters')
         self.override_configuration_from_startup_parameters(**kwargs)
+
         # Adatbázis szervíz inicializálása
         self.app.logger.info('Initialize database')
         self.init_persistence()
+
         if 'workstation' in kwargs:
             # Állomásvezérlő beállítás
             self.app.logger.info('Initialize workstation')
@@ -164,17 +169,15 @@ class Kernel(Command, LoggableMixin):
             ]
 
             if current_app.config['NAME'] not in force_logout_disabled:
+                from app.service_requests import new_event_log
                 session.clear()
 
-                from app.models import EventLog
                 for row in db_session.query(User):
                     if row.authenticated:
-                        db_session.add(EventLog(
-                            timestamp=datetime.now(),
-                            message="Kényszer kiléptetés: %s" % row.username,
-                            type_id=9
-                        ))
-                        db_session.commit()
+                        new_event_log(
+                            message=f"Szerver újraindítás során {row.username } felhasználó automatikusan kiléptetve.",
+                            type_slug='user_logged_out'
+                        )
                     row.authenticated = False
                 db_session.commit()
                 current_app.logger.info("Users logged out...")
@@ -454,7 +457,6 @@ class Kernel(Command, LoggableMixin):
             self.services[name] = service
 
     def service(self, name):
-        # TODO the "name" should be the actual queue like "queue_handler_2"
         try:
 
             if name not in self.service_instances:
@@ -622,13 +624,25 @@ class Server(Kernel, Command):
         else:
             self.app.logger.info('User-interface edit mode is enabled')
 
-        is_working = IsWorking(app=self.app)
-        self.app.logger.info('Initialized IsWorking')
-        self.register_service('is_working', is_working)
+        # Create service instances:
 
-        system_clock = SystemClock(app=self.app)
+        is_working_service = IsWorkingService(app=self.app)
+        self.app.logger.info('Initialized IsWorking')
+        self.register_service('is_working_service', is_working_service)
+
+        system_clock_service = SystemClockService(app=self.app)
         self.app.logger.info('Initialized SystemClock')
-        self.register_service('system_clock', system_clock)
+        self.register_service('system_clock_service', system_clock_service)
+
+        cleanup_service = CleanupService(app=self.app)
+        self.app.logger.info('Initialized CleanupService')
+        self.register_service('cleanup_service', cleanup_service)
+
+        auto_export_service = AutoExportService(app=self.app)
+        self.app.logger.info('Initialized AutoExportService')
+        self.register_service('auto_export_service', auto_export_service)
+
+        self.resume_all_schedules()
 
         def signal_handler(signal, frame):
             import app
@@ -702,7 +716,7 @@ class Server(Kernel, Command):
     def init_queues(self):
         try:
             from app.models import Workstation, db_session
-            from app.queuehandler import QueueHandler
+            from app.queue_handler import QueueHandler
 
             """ Creating instances of QueueHandler, one per queue. """
             for queue_id in self.workstation.queue_ids:
@@ -712,7 +726,7 @@ class Server(Kernel, Command):
                 )
                 queue_handler.start_worker()
 
-                self.register_service('queue_handler_' + str(queue_id), queue_handler)
+                self.register_service(f"queue_handler_{queue_id}", queue_handler)
 
         except BaseException as ex:
             traceback.print_exc()
@@ -745,6 +759,21 @@ class Server(Kernel, Command):
         except BaseException as ex:
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='Scheduler initialization failed')
+
+    def resume_all_schedules(self):
+        """
+        Resume all automatic schedules on all queues at startup, then store state
+        in QueueHandler instances.
+
+        # TODO: Queue DB modell felvétele után nem szükséges
+        :return:
+        """
+        from app.service_requests import toggle_automatic_jobs_in_queue
+
+        for queue_id in self.workstation.queue_ids:
+            toggle_automatic_jobs_in_queue(queue_id=queue_id, cmd='resume')
+
+        self.app.logger.info('All automatic jobs are resumed')
 
     def register_blueprints(self):
         import matplotlib
@@ -836,9 +865,6 @@ class Server(Kernel, Command):
         from app.forms.measurements.urh_band_measure_hp import URHBandMeasureHPForm
         from app.forms.measurements.urh_band_measure_hp_tandberg import URHBandMeasureHPTandbergForm
         from app.forms.measurements.urh_demodulation import URHDemodulationForm
-
-
-
 
     def register_middlewares(self):
         self.app.logger.info("Registering the middlewares")

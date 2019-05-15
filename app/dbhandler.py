@@ -19,25 +19,19 @@ class DbHandler:
     def __str__(self):
         return "<DbHandler>"
 
+    @property
+    def db_service(self):
+        return app.kernel().service('db')  # type: SQLAlchemy
+
     def __getattr__(self, item):
-        self.app.logger.debug("getting attr in dbhandler: %s" % item)
+        self.app.logger.debug(
+            f"DbHandler serving db_session for {threading.current_thread().getName()} ( db_session.{item} )"
+        )
         thread_id = threading.get_ident()
 
-        if thread_id not in self.dbs:
-            db = app.kernel().service('db')
-            connection = db.engine.connect()
-            # options = dict(bind=connection, binds={})
-            # session = db.create_scoped_session(options=options)
-            # db.session = session
-
-            self.dbs[thread_id] = connection
+        if thread_id not in self.dbs:  # Creating new session if previous one is not available
+            self.dbs[thread_id] = self.db_service.engine.connect()
             self.sessions[thread_id] = self.make_new_session()
-            # if threading.current_thread().getName() == 'MainThread':
-            #     self.dbs[thread_id] = app.kernel().service('db')
-            # else:
-            #     self.dbs[thread_id] = SQLAlchemy(self.app)
-            # # self.dbs[thread_id] = app.kernel().service('db')
-            # self.sessions[thread_id] = self.make_new_session()
 
         def handle(*args, **kwargs):
             func = getattr(self.sessions[thread_id], item)
@@ -50,23 +44,18 @@ class DbHandler:
             return getattr(self.sessions[thread_id], item)
 
     def make_new_session(self):
-        db = app.kernel().service('db')
         thread_id = threading.get_ident()
         connection = self.dbs[thread_id]
         options = dict(bind=connection, binds={})
-        session = db.create_scoped_session(options=options)
+        session = self.db_service.create_scoped_session(options=options)
 
         self.app.logger.debug(f"""
-        
-            Opening db session
-                thread[
-                    id={threading.get_ident()},
-                    name={threading.current_thread().getName()},
-                    session={str(session)} 
-                ]
-            
-                DbHandler pool state: {len(self.dbs)} / {self.thread_count}
-                
+            [o] OPENED db_session in DbHandler:
+             - thread id       {threading.get_ident()},
+             - thread name     {threading.current_thread().getName()},
+             - session object  {str(session)}
+             
+            Pool state: {len(self.dbs)} / {self.thread_count}
         """)
 
         return session
@@ -74,50 +63,40 @@ class DbHandler:
     def act_sess(self):
         thread_id = threading.get_ident()
         if thread_id not in self.dbs:
-            # self.dbs[thread_id] = app.kernel().service('db')
 
-            db = app.kernel().service('db')
-            connection = db.engine.connect()
-            # options = dict(bind=connection, binds={})
-            # session = db.create_scoped_session(options=options)
-            # db.session = session
-
-            self.dbs[thread_id] = connection
-
+            self.dbs[thread_id] = self.db_service.engine.connect()
             self.sessions[thread_id] = self.make_new_session()
-
-            # self.app.logger.warning("Accessing from worker thread %s" % threading.current_thread().getName())
-            # if threading.current_thread().getName() == 'MainThread':
-            #     self.dbs[thread_id] = app.kernel().service('db')
-            # else:
-            #     self.dbs[thread_id] = SQLAlchemy(self.app)
-            # self.sessions[thread_id] = self.make_new_session()
-            # self.app.logger.info("Get acting session %s" % self.sessions[thread_id])
 
         return self.sessions[thread_id]
 
-    def close_session(self, thread_id = threading.get_ident()):
+    def close_session(self, thread_id=threading.get_ident()):
+        """
+        Closing a DB session
+        :param thread_id:
+        :return:
+        """
         try:
-            current_session = self.sessions[thread_id]
-            current_session.close()
+            session_to_close = self.sessions[thread_id]
+            session_to_close.close()
             del self.sessions[thread_id]
 
             self.dbs[thread_id].close()
-
             del self.dbs[thread_id]
 
-            self.app.logger.debug("Close session for thread id=%s, name=%s, session=%s (%s/%s)" % (
-                threading.get_ident(),
-                threading.current_thread().getName(),
-                str(current_session),
-                len(self.dbs),
-                self.thread_count
-            ))
+            self.app.logger.debug(f"""
+                [x] CLOSED db_session in DbHandler:
+                 - thread id        {threading.get_ident()}
+                 - thread name      {threading.current_thread().getName()}
+                 - session object   {str(session_to_close)} 
+            
+                Pool state: {len(self.dbs)} / {self.thread_count}
+            """)
+
         except KeyError:
             thread_keys = list(self.dbs.keys())
             self.app.logger.error(
                 f"""
-                    DB Session is not in dbhandler
+                    Failed to remove db_session! Thread id {thread_id} is not in DbHandler
                     DbHandler - thread[{ threading.get_ident() } - { threading.current_thread().getName() }]:
                         number of keys: {len(thread_keys)}
                         list of current thread keys: {thread_keys}
@@ -125,14 +104,24 @@ class DbHandler:
             )
 
     def close_all(self):
+        """
+        Closing all DB sessions ( used by shutdown hook in kernel )
+        :return:
+        """
+        self.app.logger.info("Closing DB sessions...")
         for thread_id in list(self.sessions):
             self.close_session(thread_id)
 
-    def query_property(self):
+    @staticmethod
+    def query_property():
         return Query()
 
     @property
     def pool_usage_info(self) -> str:
+        """
+        Pool usage information for the UI
+        :return:
+        """
         return f"{len(self.dbs)} / {self.thread_count}"
 
 

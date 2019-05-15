@@ -41,7 +41,7 @@ from app.scheduler import Scheduler
 from app.utils import __str2time
 from app.utils import _datetime
 from app.common import RuntimeMeasure
-from app.services import toggle_automatic_jobs_in_queue
+from app.service_requests import toggle_automatic_jobs_in_queue
 
 MINOR_MEASUREMENT_NAME = 'Segédmérés "%s" méréshez'
 
@@ -348,24 +348,24 @@ def api_queue_enable_disable_schedules(queue_id: int, cmd: str):
     """
     Endpoint to enable/disable all schedules in Queue
     :param queue_id:
-    :param cmd: Auto schedules of Queue enabled/disabled based on this flag, if true enabled if false disabled
+    :param cmd:
     :return:
     """
-    if cmd != 'pause' and cmd != 'resume':
-        return jsonify(dict(
-            message='pause or resume'
-        )), 422
+    # Return current state in GET requests
+    if request.method == 'GET':
+        return jsonify(automatic_jobs=current_kernel.service(f"queue_handler_{queue_id}").automatic_jobs)
+
+    # Handle invalid POST request
+    if cmd is None or '':
+        return jsonify(message="api cmd is either resume or pause")
 
     try:
-
-        toggle_automatic_jobs_in_queue(queue_id=queue_id, cmd=cmd)
-
+        state = toggle_automatic_jobs_in_queue(queue_id=queue_id, cmd=cmd)
+        msg = 'engedélyezve' if state else 'letiltva'
     except BaseException as e:
         return jsonify(dict(
             message=str(e)
         ))
-
-    msg = 'elindítva' if cmd == 'resume' else 'felfüggesztve'
 
     return jsonify(dict(
         message='Minden automatikus mérés %s a %d mérési sorban.' % (msg, queue_id)
@@ -832,7 +832,7 @@ def kill_measurement_job(que_id, schedule_id):
 
         return jsonify({
             'msg_class': "alert-success",
-            'message': 'Mérési feladat %s kilőve' % schedule_id
+            'message': f"Mérési feladat {schedule_id} kilőve"
         })
     except BaseException as e:
         return jsonify({
@@ -852,8 +852,7 @@ def main_apply_measurement_changes():
     equipment_slug = request.form['equipment_slug']
     equipment = db_session.query(Equipment).filter_by(slug=equipment_slug).one_or_none()
 
-
-    # Get the measurement service intance from kernel
+    # Get the measurement service instance from kernel
     measure_service = current_kernel.service(equipment_slug)  # type: Measure
 
     if measure_service.frontend_enabled and app.utils.try_url_for('measurements.' + equipment_slug + '.create_get'):

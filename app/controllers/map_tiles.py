@@ -1,9 +1,13 @@
-from flask import g, abort, Blueprint, current_app
 import os
 import sqlite3
 
-
 from io import BytesIO
+
+from flask import g
+from flask import abort
+from flask import Blueprint
+from flask import current_app
+
 
 
 blueprint = Blueprint(
@@ -16,13 +20,13 @@ blueprint = Blueprint(
 
 @blueprint.before_request
 def before_request():
-    """Ensure database is connected for each request """
-    g.db = sqlite3.connect('base.mbtiles')
+    """ Ensure database is connected for each request """
+    g.db = sqlite3.connect(os.path.join('app', 'media', 'map.mbtiles'))
 
 
 @blueprint.teardown_request
 def teardown_request(exception):
-    """Cleanup database afterwards """
+    """ Cleanup database afterwards """
     if hasattr(g, 'db'):
         g.db.close()
 

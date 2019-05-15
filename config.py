@@ -3,9 +3,6 @@ import os
 import serial.tools.list_ports
 
 
-
-
-
 class Config(object):
     NAME = "DEFAULT"
 
@@ -128,13 +125,16 @@ class Config(object):
     DISABLE_UI_EDIT = False
 
     # A torleshez hasznalt worker szalak szama
-    DELETE_WORKERS = 10
+    FMETER_DELETE_WORKERS = 5
+    FMETER_CHECK_INTERVAL = 30
 
     # Meresi sor torlodast meghatarozo kuszobe
     MEASURE_QUEUE_OVERFLOW = 20
 
     # FIXME: Egyes funkciók duplikálva indulnak el
     USE_RELOADER = False
+
+    FMETER_SYSTEM_CLOCK_REFRESH_INTERVAL = 1
 
 
 class DevelopmentConfig(Config):
