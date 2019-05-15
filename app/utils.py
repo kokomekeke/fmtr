@@ -9,14 +9,19 @@ import unicodedata
 from flask import request
 from flask import url_for
 from flask import redirect
-from flask import app as flask_app
 from flask import current_app
 from flask_login import current_user
 from werkzeug.routing import BuildError
 
 from app.label_map import LabelMap, labels
-from app.models import Equipment, Role, db_session, Antenna, GlobalVar
-from app.is_working import IsWorking
+from app.models import (
+    Equipment,
+    Role,
+    db_session,
+    Antenna,
+    GlobalVar
+)
+
 import app
 
 kernel = app.kernel()
@@ -47,13 +52,14 @@ def _datetime(s, format='%Y-%m-%d %H:%M:%S'):
     else:
         return 'Végtelen'
 
+
 @kernel.app.template_filter('bool2text')
-def bool_to_text(bool):
-    return "On" if bool else "Off"
+def bool_to_text(boolean_value: bool) -> str:
+    return "On" if boolean_value else "Off"
 
 
 @kernel.app.template_filter('antenna')
-def antenna_filter(value):
+def antenna_filter(value) -> str:
     return db_session.query(Antenna).get(value).name
 
 
@@ -63,7 +69,7 @@ def antenna_filter(value):
 
 
 @kernel.app.template_filter('hertz')
-def hertz(value):
+def hertz(value) -> str:
     value = float(value)
     return ('%.' + str(MeasureService.EQUIPMENT_PARAMETER_DISPLAY_PRECISION) + 'f Hz') % value
 
@@ -213,7 +219,7 @@ def inject_now():
 
 @kernel.app.context_processor
 def inject_system_clock():
-    return dict(system_clock=current_app.system_clock.utc)
+    return dict(system_clock=current_app.extensions['system_clock_service'].current_datetime)
 
 
 @kernel.app.context_processor
@@ -248,14 +254,14 @@ def inject_base():
 
 @kernel.app.context_processor
 def inject_equipment_states():
-    return dict(equipment_states=json.dumps(current_app.is_working.dao.equipments))
+    return dict(equipment_states=json.dumps(current_app.is_working_service.dao.equipments))
 
 
 @kernel.app.context_processor
 def inject_is_working():
-    return dict(is_working=dict(instruments=json.dumps(current_app.is_working.dao.instruments),
-                                devices=json.dumps(current_app.is_working.dao.devices),
-                                logged_in_users=json.dumps(current_app.is_working.dao.logged_in_users)))
+    return dict(is_working=dict(instruments=json.dumps(current_app.is_working_service.dao.instruments),
+                                devices=json.dumps(current_app.is_working_service.dao.devices),
+                                logged_in_users=json.dumps(current_app.is_working_service.dao.logged_in_users)))
 
 
 @kernel.app.context_processor

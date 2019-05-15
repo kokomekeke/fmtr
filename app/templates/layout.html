@@ -113,6 +113,7 @@
     <script type="module" src="{{ url_for('static', filename='dist/fmeter-modal.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='dist/fmeter-status-nav-bar.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='dist/fmeter-std-err-popup.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='dist/fmeter-settings-view.js') }}"></script>
 
 
     {% block head_scripts %}{# JavaScript code injected here on subpages #}{% endblock %}
@@ -120,7 +121,7 @@
 
     {#
         Window level variable to hide or show componets based on enviroment 
-            #TODO: Conside using some sort of state managment 
+            # TODO: Conside using some sort of state managment
     #}
     <script>
         window.storage = {% if storage %}true{% else %}false{% endif %};
@@ -169,16 +170,31 @@
 						<li>
 							<a href="{{ url_for('eventlog.index') }}">Eseménynapló</a>
 						</li>
+
+                        {#  In progress
+                        <li>
+                            <a onclick="document.getElementById('settings-modal').show()"
+                               class="dropdown-toggle"
+                               data-toggle="dropdown"
+                            >Beállítások</a>
+                        </li>
+
+                        <fmeter-modal id="settings-modal">
+                            <span slot="title">Beállítások</span>
+                            <fmeter-settings-view slot="content">
+                            </fmeter-settings-view>
+                        </fmeter-modal>
+                        #}
+
                         <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown">Beállítások</a>
                             <ul class="dropdown-menu">
                                 <li><a href="{{ url_for('workstation_settings.antenna.index') }}">Antennák</a>
                                 <li><a href="{{ url_for('workstation_settings.equipment.index') }}">Műszerek</a>
                                 <li><a href="{{ url_for('workstation_settings.globalvar.index') }}">Változók</a>
                                 <li><a href="{{ url_for('workstation_settings.user.index') }}">Felhasználó</a>
-
                             </ul>
                         </li>
-						
+                    
                         {% if current_user.is_authenticated %}
                         <li>
                             <a href="{{ url_for('auth.logout') }}">

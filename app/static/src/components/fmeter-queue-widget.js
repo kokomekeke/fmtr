@@ -12,12 +12,14 @@ import { PolymerElement, html } from '@polymer/polymer';
 import '@polymer/paper-item/paper-item.js';
 import '@polymer/paper-item/paper-icon-item.js'
 import '@polymer/paper-icon-button/paper-icon-button.js'
+import '@polymer/paper-toggle-button/paper-toggle-button.js';
 import '@polymer/paper-dialog/paper-dialog.js'
 import '@polymer/paper-item/paper-item-body.js';
 import '@polymer/iron-icon/iron-icon.js';
 
 import '../common/icons.js';
 import { killQueueJob,
+         getQueueAutomaticJobsState,
          pauseOrResumeSchedulesInQueue } from '../common/api.js'
 import { sharedStyles } from "../common/shared-styles.js";
 import { successNotification } from "../common/notifications";
@@ -48,6 +50,10 @@ class FmeterQueueWidget extends PolymerElement {
             isHidden: {
                 type: Boolean,
                 computed: '_computeIsHidden(pendingJobs, runningJob, canHide)'
+            },
+            automaticJobs: {
+                type: Boolean,
+                // value: true
             }
         }
     }
@@ -56,8 +62,20 @@ class FmeterQueueWidget extends PolymerElement {
         return !running && pending.length === 0 && canHide;
     }
 
+    _computeAutomaticJobs(queueId) {
+        getQueueAutomaticJobsState(queueId).then()
+    }
+
+
     _queueIdObserver() {
-        console.debug(`QueueId set to ${this.get('queueId')}, starting socket communication`)
+        console.debug(`QueueId set to ${this.get('queueId')}, starting socket communication`);
+
+        getQueueAutomaticJobsState(this.get('queueId')).then(response => {
+
+            this.set('automaticJobs', response.data.automatic_jobs);
+
+        }).catch(error => console.error(error));
+
         this.initSocketConnection();
     }
 
@@ -164,6 +182,11 @@ class FmeterQueueWidget extends PolymerElement {
                 height: 20px;
             }
             
+             paper-toggle-button.green {
+              --paper-toggle-button-checked-bar-color:  var(--paper-green-500);
+              --paper-toggle-button-checked-button-color:  var(--paper-green-500);
+              --paper-toggle-button-checked-ink-color: var(--paper-green-500);
+            }
                         
             .icons {
                 float: right;
@@ -174,6 +197,14 @@ class FmeterQueueWidget extends PolymerElement {
             <div class="queue-widget slim-card">
                 <div class="card-header">Mérési sor <small>( [[queueId]] )</small>
                     <span class="icons">
+                        <paper-toggle-button
+                            title="Időzített mérések"
+                            on-click="handleToggle"
+                            class="green"
+                            checked="{{automaticJobs}}">
+                        </paper-toggle-button>
+                            
+                        <!--
                         <paper-icon-button icon="fmeter-icons:play-circle-filled"
                                            cmd="resume"
                                            on-click="handleSchedulePauseResume"
@@ -184,6 +215,7 @@ class FmeterQueueWidget extends PolymerElement {
                                            on-click="handleSchedulePauseResume"
                                            title="Időzített mérések letiltása"
                         ></paper-icon-button>
+                        -->
                     </span>
                 </div>
                 <table class="flat-table flat-table-1">
@@ -261,6 +293,13 @@ class FmeterQueueWidget extends PolymerElement {
                 this.set('pendingJobs', []);
             }
 
+            if (data.automatic_jobs !== undefined) {
+                console.log(data.automatic_jobs);
+                this.set('automaticJobs', data.automatic_jobs);
+            } else {
+                // this.set('automaticJobs', true);
+            }
+
         });
 
     }
@@ -287,10 +326,9 @@ class FmeterQueueWidget extends PolymerElement {
 
     }
 
-    handleSchedulePauseResume(event) {
+    handleToggle() {
         const queueId = this.get('queueId');
-        console.log(event.target);
-        const cmd = event.target.getAttribute('cmd');
+        const cmd = this.get('automaticJobs') ? 'resume':'pause';
 
         pauseOrResumeSchedulesInQueue(queueId, cmd).then(response => {
 
@@ -299,7 +337,6 @@ class FmeterQueueWidget extends PolymerElement {
         }).catch(error => {
             console.log(error)
         });
-
     }
 
 }

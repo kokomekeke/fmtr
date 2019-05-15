@@ -27,7 +27,7 @@ kernel = app.kernel()
 
 @blueprint.route("/api/audio-toggle/<slug>", methods=['GET'])
 def toggle_audio_view(slug):
-    current_app.is_working.toggle_audio(slug)
+    current_app.extensions['is_working_service'].toggle_audio(slug)
     return jsonify(dict(
         msg="Success"
     ))

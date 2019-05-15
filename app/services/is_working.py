@@ -118,32 +118,38 @@ class IsWorkingDataAccessObject:
                     instruments=self.instruments)
 
 
-class IsWorking:
+class IsWorkingService:
+    app = None
+    thread = None
+    pool = None
+    dao = None
+
+    stopwatch = 20  # Unit: Seconds
+
     REFRESH_INTERVAL = 1
     INSTRUMENT_REFRESH_INTERVAL = 20
 
     def __init__(self, app=None):
-        self.app = None
-        self.thread = None
-        self.pool = eventlet.GreenPool(size=10)
-
-        self.dao = IsWorkingDataAccessObject()
-
-        # Unit: Seconds
-        self.stopwatch = 20
-
         if app:
             self.init_app(app)
 
-    def __str__(self):
-        return "<IsWorking>"
-
     def init_app(self, app):
-        app.is_working = self  # Attach is_working instance to current_app context
+        if not hasattr(app, 'extensions'):
+            app.extensions = {}
+
+        app.extensions['is_working_service'] = self
+        app.is_working_service = self  # Attach is_working instance to current_app context
         self.app = app  # App proxy to be used inside this class
 
+        self.pool = eventlet.GreenPool(size=10)
+        self.dao = IsWorkingDataAccessObject()
+
         self.update()
-        self.start_thread()
+        self.thread = self.create_thread()
+        self.thread.start()
+
+    def __str__(self):
+        return "<IsWorkingService>"
 
     def update_logged_in_users(self):
         """
@@ -169,7 +175,7 @@ class IsWorking:
                 equipment['running_measure'] = running_job['measure_name'] if running_job and equipment['is_running'] else ""
 
         except BaseException as ex:
-            app.kernel().app.logger.error('Failed to update equipment states. %s' % str(ex))
+            self.app.logger.error('Failed to update equipment states. %s' % str(ex))
 
     def update_instruments(self):
         for instrument in self.dao.instruments:
@@ -188,7 +194,7 @@ class IsWorking:
             self.set_instrument_state(slug, state)
 
         except BaseException as ex:
-            app.kernel().app.logger.error('Failed to update instrument (%s) state. %s' % str(slug, ex))
+            self.app.logger.error('Failed to update instrument (%s) state. %s' % str(slug, ex))
 
     def update_devices(self):
         for device in self.dao.devices:
@@ -231,7 +237,6 @@ class IsWorking:
         Worker function runs the IsWorking loop
         :return:
         """
-        import app
         while True:
             try:
                 self.update()
@@ -250,22 +255,16 @@ class IsWorking:
 
             time.sleep(self.REFRESH_INTERVAL)
 
-    def start_thread(self):
+    def create_thread(self):
         """
         Starting the IsWorking on a Thread
         :return:
         """
-        try:
-            self.thread = threading.Thread(target=self.worker,
-                                           daemon=True,
-                                           name="Thread[ IsWorking ]")
-            self.thread.start()
-
-            self.app.logger.info('IsWorking started on thread: %s ' % self.thread.name)
-
-        except BaseException as ex:
-            self.app.logger.error(str(ex))
-            raise ApplicationException(cause=ex, message='Starting daemon thread IsWorking failed.')
+        return threading.Thread(
+            target=self.worker,
+            daemon=True,
+            name=f"Thread[ {self} ]"
+        )
 
     def set_instrument_state(self, slug, state):
         """
