@@ -65,15 +65,6 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         try:
 
-            if self.rot_req==True:
-                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
-                self.rotator_module.setting_calibrated(parameters)
-
-            if self.miki_req==True:
-                print('miki req:'+str(self.miki_req))
-                self.miki_module = miki_selector.EquipmentMikiSELECTOR()
-                self.miki_module.config(parameters)
-
 
 
             adam_module=adam_relay.EquipmentAdamRELAY()
@@ -274,20 +265,12 @@ class EquipmentURHBandMeasureHP(Equipment):
             self.write_instance(':INIT:CONT ON')
 
             #if aver>1 then on!!!
-            self.write_instance(':SENS:AVER:STAT ON')
 
-            #print('SRQ finished in;'+str(aft_srq-bef_srq))
+        #except Exception as ex:
+        except (OpenError, CommunicationError): #old version
+            # release miki and rotator
+            app.kernel().app.logger.warning("Exception occured in agilent config;")
 
-            self.write_instance('INITiate:REST')
-        except (OpenError, CommunicationError):
-            #release miki and rotator
-            if self.miki_req == True:
-                # print('RELEASE miki')
-                self.miki_module = miki_selector.EquipmentMikiSELECTOR()
-                self.miki_module.release_miki()
-            if self.rot_req == True:
-                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
-                self.rotator_module.release_rotator()
             raise
 
     def measure_schedule(self, sch_star, sch_typ):
@@ -321,10 +304,23 @@ class EquipmentURHBandMeasureHP(Equipment):
                 self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                     write_termination='\n', read_termination='\n')
 
-            #print('agilent almost ready')
+            #CONFIGURE MIKI AND ROTATOR
+            if self.rot_req==True:
+                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+                self.rotator_module.setting_calibrated(parameters)
+
+            if self.miki_req==True:
+                print('miki req:'+str(self.miki_req))
+                self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+                self.miki_module.config(parameters)
 
 
-            start_time = time.time()
+            self.write_instance(':SENS:AVER:STAT ON')
+
+            # print('SRQ finished in;'+str(aft_srq-bef_srq))
+
+            self.write_instance('INITiate:REST') #CLEAR THE TRACE
+
 
             for x in range(0, int(interval / period)):
                 start_time = time.time()
@@ -394,16 +390,21 @@ class EquipmentURHBandMeasureHP(Equipment):
                         self.miki_module.release_miki()
                     #returned_config=self.check_config() #check the demanded config, for each parameter
                     '''
-        except (OpenError, CommunicationError):
-            #release miki and rotator
+        #except Exception as ex:
+        except (OpenError, CommunicationError): #old version
+            # release miki and rotator
+            app.kernel().app.logger.warning("Exception occured in agilent measure;")
+
+            raise
+
+        finally:
             if self.miki_req == True:
                 # print('RELEASE miki')
-                self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+                #self.miki_module = miki_selector.EquipmentMikiSELECTOR()
                 self.miki_module.release_miki()
             if self.rot_req == True:
-                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+                #self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                 self.rotator_module.release_rotator()
-            raise
 
 
     def calculate_obw(self):
