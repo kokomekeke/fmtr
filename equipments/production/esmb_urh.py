@@ -17,6 +17,7 @@ class EquipmentEsmbURH(Equipment):
 
 
     def config(self, parameters):
+        #THIS FUN ONLY SET THE ESMB RECEIVER
         #print('act emsb conf params'+str(parameters))
         '''
         self.check_parameters([
@@ -42,15 +43,8 @@ class EquipmentEsmbURH(Equipment):
 
         try:
 
-            self.miki_module = miki_selector.EquipmentMikiSELECTOR()
-            self.miki_module.config(parameters)
 
-            if self.rot_req==True:
-                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
-                self.rotator_module.setting_calibrated(parameters)
             #valid wait till rotator is active
-
-
             self.instance = self.resource_manager.open_resource(ip_addr,
                                                                 write_termination='\n', read_termination='\n')
 
@@ -71,26 +65,17 @@ class EquipmentEsmbURH(Equipment):
             #print('esmb id:'+str(self.query_instance('*IDN?')))
 
             print('act esmb config addressing end')
+        #except Exception as ex:
 
-            time.sleep(float(parameters['meas_time_f'])/1000) #transform to sec
-            time.sleep(0.5)
-
-
-
-        except Exception as ex:
-
-            # except (OpenError, CommunicationError): #old version
+        except (OpenError, CommunicationError): #old version
 
             # release miki and rotator
 
-            app.kernel().app.logger.warning("Exception occured in esmb_urh configuration;" + str(ex))
+            app.kernel().app.logger.warning("Exception occured in esmb_urh configuration;" )
 
-            self.miki_module = miki_selector.EquipmentMikiSELECTOR()
-            self.miki_module.release_miki()
-            if self.rot_req == True:
-                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
-                self.rotator_module.release_rotator()
             raise
+
+
 
     def duod_meas(self, parameters):
         ip_addr = str(parameters['ip_addr_esmb_f'])
@@ -99,10 +84,6 @@ class EquipmentEsmbURH(Equipment):
         period = int(parameters["period"])
         self.rot_req = (parameters['rot_req_f'])
 
-
-        if self.rot_req == True:
-            self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
-            self.rotator_module.setting_calibrated(parameters)
 
 
         try:
@@ -115,6 +96,13 @@ class EquipmentEsmbURH(Equipment):
 
             self.write_instance("SENS:FUNC 'FREQuency:OFFSet'")
             self.write_instance("SENS:FUNC 'BAND'")
+
+            self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+            self.miki_module.config(parameters)
+
+            if self.rot_req == True:
+                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+                self.rotator_module.setting_calibrated(parameters)
 
             #print('Curr inteval for esmb:'+str(interval)+'period:'+str(period))
             start = time.time()
@@ -157,27 +145,24 @@ class EquipmentEsmbURH(Equipment):
                 self.real_frequency=float(float(parameters['frequency_f']))+ float(self.offset_freq)
                 #self.att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
 
-            self.miki_module.release_miki()
 
-            if self.rot_req==True:
-                self.rotator_module.release_rotator()
+        #except Exception as ex:
 
-
-        except Exception as ex:
-
-            # except (OpenError, CommunicationError): #old version
+        except (OpenError, CommunicationError): #old version
 
             # release miki and rotator
 
-            app.kernel().app.logger.warning("Exception occured in duodem esmb_urh;" + str(ex))
+            app.kernel().app.logger.warning("Exception occured in duodem esmb_urh;")
 
-            self.miki_module = miki_selector.EquipmentMikiSELECTOR()
-            self.miki_module.release_miki()
-            if self.rot_req == True:
-                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
-                self.rotator_module.release_rotator()
             raise
 
+        finally:
+            #self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+            self.miki_module.release_miki()
+
+            if self.rot_req == True:
+                #self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+                self.rotator_module.release_rotator()
 
     def measure(self, parameters):
         '''
@@ -205,6 +190,16 @@ class EquipmentEsmbURH(Equipment):
                 # choose the required measure mode
 
             self.instance.timeout=10
+
+            self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+            self.miki_module.config(parameters)
+
+            if self.rot_req == True:
+                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+                self.rotator_module.setting_calibrated(parameters)
+
+            time.sleep(float(parameters['meas_time_f']) / 1000)  # WAIT ONE DETECTOR PERIOD
+            time.sleep(0.5)
 
             self.write_instance("SENS:FUNC 'FREQuency:OFFSet'")
             self.write_instance("SENS:FUNC 'BAND'")
@@ -260,15 +255,16 @@ class EquipmentEsmbURH(Equipment):
             if self.rot_req == True:
                 self.rotator_module.release_rotator()
 
-        except Exception as ex:
-        #except (OpenError, CommunicationError): #old version
+        #except Exception as ex:
+        except (OpenError, CommunicationError): #old version
             #release miki and rotator
-            app.kernel().app.logger.warning("Exception occured in esmb_urh;" + str(ex))
+            app.kernel().app.logger.warning("Exception occured in esmb_urh;" )
 
-            self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+        finally:
+            #self.miki_module = miki_selector.EquipmentMikiSELECTOR()
             self.miki_module.release_miki()
+
             if self.rot_req == True:
-                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+                #self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                 self.rotator_module.release_rotator()
-            raise
 
