@@ -87,6 +87,8 @@ class EquipmentURHBandMeasureHP(Equipment):
                 print('set to internal')
             '''
 
+            #self.write_instance('*RST')
+
             self.write_instance(':UNIT:POW DBM')
             self.write_instance('SENS:SWE:POIN ' + str(self.points_num))
 
@@ -100,52 +102,9 @@ class EquipmentURHBandMeasureHP(Equipment):
             #print('CURR agilent start freq:'+str(start_freq))
             #print('CURR agilent stop freq:'+str(stop_freq))
 
-            '''
-            self.write_instance(':FREQ:STAR 9 kHz')
-            time.sleep(1)
-            self.write_instance(':FREQ:STOP 1000 MHz')
-            time.sleep(1)
-            '''
             #prev_start=float(self.instance.query(':FREQ:STAR?'))
             #prev_stop=float(self.instance.query(':FREQ:STOP?'))
-            #TODO determine center fr and span!!!
-
-
-
-            '''
-            i_fr_set=0
-            while i_fr_set<10:
-
-
-                if start_freq < 1000000:
-                    start_freq = start_freq / 1000  # start freq in kHz
-                    self.write_instance(':FREQ:STAR ' + str(start_freq) + ' KHz')
-                else:
-                    start_freq = (start_freq / 1000)
-                    self.write_instance(':FREQ:STAR ' + str((start_freq / 1000000)) + ' MHz')
-
-
-                if stop_freq < 1000000:
-                    stop_freq = stop_freq / 1000  # stop freq in kHz
-                    self.write_instance(':FREQ:STOP ' + str(stop_freq) + ' KHz')
-                else:
-                    stop_freq = (stop_freq / 1000)  # stop freq in kHz
-                    self.write_instance(':FREQ:STOP ' + str((stop_freq / 1000000)) + ' MHz')
-
-                #self.write_instance(':FREQ:STAR ' + str(int(start_freq)) + ' Hz')
-                #self.write_instance(':FREQ:STOP ' + str(int(stop_freq)) + ' Hz')
-                curr_start = float(self.instance.query(':FREQ:STAR?'))
-                curr_stop=float(self.instance.query(':FREQ:STOP?'))
-
-                print('CURR agilent start freq set:' + str(self.instance.query(':FREQ:STAR?')))
-                print('CURR agilent stop freq set:' + str(self.instance.query(':FREQ:STOP?')))
-                if curr_start==float(start_freq) and curr_stop==float(stop_freq):
-                    break
-                time.sleep(2)
-                i_fr_set+=1
-            '''
-
-
+            print('curr agilent resolution:'+str(resolution))
 
             if resolution < 1000:
                 self.write_instance('BAND:RES ' + str(resolution) + ' Hz')
@@ -164,8 +123,8 @@ class EquipmentURHBandMeasureHP(Equipment):
                 self.write_instance('BAND:VID:RATIO '+str(vbw_rbw))
 
             #self.write_instance('BAND:VID ' + str(vbw) + ' Hz')
-            #print('res bw' + str(self.query_instance('BAND:RES?')))
-            #print('vid bw' + str(self.query_instance('BAND:VID?')))
+            print('res bw' + str(self.query_instance('BAND:RES?')))
+            print('vid bw' + str(self.query_instance('BAND:VID?')))
 
             # TODO attenuator set to automatically so we need ommit this parameter
 
