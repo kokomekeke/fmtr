@@ -364,8 +364,12 @@ class EquipmentURHBandMeasureHP(Equipment):
                 sl = period - (end_time - start_time)
                 if sl > 0:
                     time.sleep(sl)
+
                 if x==(interval/period)-1:
                     #when the measure finished set back the default cnfg
+                    self.write_instance(':INIT:CONT ON')
+
+                    '''
                     if self.miki_req == True:
                         #print('RELEASE miki')
                         self.miki_module = miki_selector.EquipmentMikiSELECTOR()
@@ -376,7 +380,7 @@ class EquipmentURHBandMeasureHP(Equipment):
                     print('hp meas end')
                     self.write_instance(':INIT:CONT ON')
                     #print('HP count:'+str(self.write_instance(':INIT:CONT?')))
-                    '''
+                    
                     self.write_instance(':INIT:CONT OFF')
                     time.sleep(1)
                     self.write_instance(':INIT:CONT ON')  # TODO start the cnt scanning
@@ -400,10 +404,10 @@ class EquipmentURHBandMeasureHP(Equipment):
         finally:
             if self.miki_req == True:
                 # print('RELEASE miki')
-                #self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+                self.miki_module = miki_selector.EquipmentMikiSELECTOR()
                 self.miki_module.release_miki()
             if self.rot_req == True:
-                #self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                 self.rotator_module.release_rotator()
 
 

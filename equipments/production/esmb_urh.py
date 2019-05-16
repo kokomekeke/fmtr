@@ -156,11 +156,11 @@ class EquipmentEsmbURH(Equipment):
             raise
 
         finally:
-            #self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+            self.miki_module = miki_selector.EquipmentMikiSELECTOR()
             self.miki_module.release_miki()
 
             if self.rot_req == True:
-                #self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                 self.rotator_module.release_rotator()
 
     def measure(self, parameters):
@@ -256,10 +256,10 @@ class EquipmentEsmbURH(Equipment):
             app.kernel().app.logger.warning("Exception occured in esmb_urh;" )
 
         finally:
-            #self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+            self.miki_module = miki_selector.EquipmentMikiSELECTOR()
             self.miki_module.release_miki()
 
             if self.rot_req == True:
-                #self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                 self.rotator_module.release_rotator()
 
