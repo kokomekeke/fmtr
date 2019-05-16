@@ -75,15 +75,10 @@ class EquipmentMikiSELECTOR(Equipment):
 
 
     def measure(self, parameters):
-        #newer use this function
+
 
         self.check_parameters([
-            "gpib_addr_miki_f",
-            "interval",
-            "ant_addr_first_f",
-
-            "inst_addr_first_f",
-
+            "interval"
             "period"
         ], parameters)
 
@@ -111,6 +106,8 @@ class EquipmentMikiSELECTOR(Equipment):
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
+
+        lock_miki.release()
 
 
     def release_miki(self):

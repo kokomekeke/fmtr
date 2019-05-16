@@ -149,27 +149,55 @@ def effort_test_agilent(addr):
     time.sleep(0.5)
 
     card.write('++auto 0')
-    card.write('*IDN?')
-    card.write('++read 10')
+    card.write('*RST')
+    time.sleep(4)
+
+    card.write('++auto 0')
+    card.write('FREQ:SPAN 5000 KHZ')
+    time.sleep(4)
+
+    card.write('++auto 0')
+    card.write('SWE:TIME:AUTO ON')
+    time.sleep(4)
+    card.write('++auto 0')
+    card.write('BAND:VID:RATIO:AUTO OFF')
+    time.sleep(4)
+    card.write('++auto 0')
+    card.write('BAND:VID:RATIO 10')
+    time.sleep(4)
+    card.write('++auto 0')
+    card.write('BAND:RES:AUTO OFF')
+
+    card.write('++auto 0')
+    card.write('BAND:RES 100 HZ')
+    #card.write('++read 10')
     print('try to read response')
 
     try:
 
-        read_str = str(card.read())
+        #read_str = str(card.read())
 
 
-        print('resp:'+str(read_str))
+        #print('resp:'+str(read_str))
 
 
         time.sleep(0.5)
 
         card.write('++auto 0')
-        card.write('FREQ:STAR?')
+        card.write('BAND:RES?')
         card.write('++read eoi')
 
         read_str = str(card.read())
 
         print(str(time.time())+'resp:' + str(read_str))
+
+        card.write('++auto 0')
+        card.write('SWE:TIME:AUTO?')
+        card.write('++read eoi')
+
+        read_str = str(card.read())
+
+        print(str(time.time()) + 'resp:' + str(read_str))
         # print('res from read:'+str(self.read_str))
         print('SUCC on ADDR:'+str(addr))
     except Exception as ex:
@@ -314,6 +342,6 @@ def req_binary():
 #for i in range(1,30, 1):
 #effort_test_agilent(20)
 #effort_test_fft()
-effort_test_agilent(20)
+#effort_test_agilent(20)
 #prologix_ver_req()
 #req_binary()

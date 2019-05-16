@@ -87,6 +87,8 @@ class EquipmentURHBandMeasureHP(Equipment):
                 print('set to internal')
             '''
 
+            #self.write_instance('*RST')
+
             self.write_instance(':UNIT:POW DBM')
             self.write_instance('SENS:SWE:POIN ' + str(self.points_num))
 
@@ -100,57 +102,19 @@ class EquipmentURHBandMeasureHP(Equipment):
             #print('CURR agilent start freq:'+str(start_freq))
             #print('CURR agilent stop freq:'+str(stop_freq))
 
-            '''
-            self.write_instance(':FREQ:STAR 9 kHz')
-            time.sleep(1)
-            self.write_instance(':FREQ:STOP 1000 MHz')
-            time.sleep(1)
-            '''
             #prev_start=float(self.instance.query(':FREQ:STAR?'))
             #prev_stop=float(self.instance.query(':FREQ:STOP?'))
-            #TODO determine center fr and span!!!
+            #print('curr agilent resolution:'+str(resolution))
+
+            self.write_instance(':FREQ:SPAN ' + str(int(self.span)) + ' Hz')
+            time.sleep(1)
+
+            self.write_instance(':FREQ:CENT ' + str(int(self.center_freq)) + ' Hz')
+            time.sleep(3)
 
 
+            self.write_instance('BAND:RES ' + str(int(resolution)) + ' Hz')
 
-            '''
-            i_fr_set=0
-            while i_fr_set<10:
-
-
-                if start_freq < 1000000:
-                    start_freq = start_freq / 1000  # start freq in kHz
-                    self.write_instance(':FREQ:STAR ' + str(start_freq) + ' KHz')
-                else:
-                    start_freq = (start_freq / 1000)
-                    self.write_instance(':FREQ:STAR ' + str((start_freq / 1000000)) + ' MHz')
-
-
-                if stop_freq < 1000000:
-                    stop_freq = stop_freq / 1000  # stop freq in kHz
-                    self.write_instance(':FREQ:STOP ' + str(stop_freq) + ' KHz')
-                else:
-                    stop_freq = (stop_freq / 1000)  # stop freq in kHz
-                    self.write_instance(':FREQ:STOP ' + str((stop_freq / 1000000)) + ' MHz')
-
-                #self.write_instance(':FREQ:STAR ' + str(int(start_freq)) + ' Hz')
-                #self.write_instance(':FREQ:STOP ' + str(int(stop_freq)) + ' Hz')
-                curr_start = float(self.instance.query(':FREQ:STAR?'))
-                curr_stop=float(self.instance.query(':FREQ:STOP?'))
-
-                print('CURR agilent start freq set:' + str(self.instance.query(':FREQ:STAR?')))
-                print('CURR agilent stop freq set:' + str(self.instance.query(':FREQ:STOP?')))
-                if curr_start==float(start_freq) and curr_stop==float(stop_freq):
-                    break
-                time.sleep(2)
-                i_fr_set+=1
-            '''
-
-
-
-            if resolution < 1000:
-                self.write_instance('BAND:RES ' + str(resolution) + ' Hz')
-            else:
-                self.write_instance('BAND:RES ' + str(resolution / 1000) + ' KHz')
 
             #vbw = float(resolution) * float(vbw_rbw)
 
@@ -224,11 +188,7 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             #self.write_instance(':STAT:PRES')
 
-            self.write_instance(':FREQ:SPAN ' + str(int(self.span)) + ' Hz')
-            time.sleep(1)
 
-            self.write_instance(':FREQ:CENT ' + str(int(self.center_freq)) + ' Hz')
-            time.sleep(1)
 
             time.sleep(0.1)
             #self.write_instance(':INIT:CONT OFF')
@@ -364,8 +324,12 @@ class EquipmentURHBandMeasureHP(Equipment):
                 sl = period - (end_time - start_time)
                 if sl > 0:
                     time.sleep(sl)
+
                 if x==(interval/period)-1:
                     #when the measure finished set back the default cnfg
+                    self.write_instance(':INIT:CONT ON')
+
+                    '''
                     if self.miki_req == True:
                         #print('RELEASE miki')
                         self.miki_module = miki_selector.EquipmentMikiSELECTOR()
@@ -376,7 +340,7 @@ class EquipmentURHBandMeasureHP(Equipment):
                     print('hp meas end')
                     self.write_instance(':INIT:CONT ON')
                     #print('HP count:'+str(self.write_instance(':INIT:CONT?')))
-                    '''
+                    
                     self.write_instance(':INIT:CONT OFF')
                     time.sleep(1)
                     self.write_instance(':INIT:CONT ON')  # TODO start the cnt scanning
@@ -400,10 +364,10 @@ class EquipmentURHBandMeasureHP(Equipment):
         finally:
             if self.miki_req == True:
                 # print('RELEASE miki')
-                #self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+                self.miki_module = miki_selector.EquipmentMikiSELECTOR()
                 self.miki_module.release_miki()
             if self.rot_req == True:
-                #self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                 self.rotator_module.release_rotator()
 
 
