@@ -104,7 +104,7 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             #prev_start=float(self.instance.query(':FREQ:STAR?'))
             #prev_stop=float(self.instance.query(':FREQ:STOP?'))
-            print('curr agilent resolution:'+str(resolution))
+            #print('curr agilent resolution:'+str(resolution))
 
             if resolution < 1000:
                 self.write_instance('BAND:RES ' + str(resolution) + ' Hz')
@@ -123,8 +123,8 @@ class EquipmentURHBandMeasureHP(Equipment):
                 self.write_instance('BAND:VID:RATIO '+str(vbw_rbw))
 
             #self.write_instance('BAND:VID ' + str(vbw) + ' Hz')
-            print('res bw' + str(self.query_instance('BAND:RES?')))
-            print('vid bw' + str(self.query_instance('BAND:VID?')))
+            #print('res bw' + str(self.query_instance('BAND:RES?')))
+            #print('vid bw' + str(self.query_instance('BAND:VID?')))
 
             # TODO attenuator set to automatically so we need ommit this parameter
 
