@@ -944,7 +944,7 @@ class MeasureService(LoggableMixin):
             raise DisableFunctionException()
 
         schedule_data = dict(
-            run_date=datetime.now(),
+            run_date=datetime.now().replace(microsecond=0),  # Drop microseconds or code above will fail :(
             type='date'
         )
 
