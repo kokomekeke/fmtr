@@ -106,10 +106,15 @@ class EquipmentURHBandMeasureHP(Equipment):
             #prev_stop=float(self.instance.query(':FREQ:STOP?'))
             #print('curr agilent resolution:'+str(resolution))
 
-            if resolution < 1000:
-                self.write_instance('BAND:RES ' + str(resolution) + ' Hz')
-            else:
-                self.write_instance('BAND:RES ' + str(resolution / 1000) + ' KHz')
+            self.write_instance(':FREQ:SPAN ' + str(int(self.span)) + ' Hz')
+            time.sleep(1)
+
+            self.write_instance(':FREQ:CENT ' + str(int(self.center_freq)) + ' Hz')
+            time.sleep(3)
+
+
+            self.write_instance('BAND:RES ' + str(int(resolution)) + ' Hz')
+
 
             #vbw = float(resolution) * float(vbw_rbw)
 
@@ -183,11 +188,7 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             #self.write_instance(':STAT:PRES')
 
-            self.write_instance(':FREQ:SPAN ' + str(int(self.span)) + ' Hz')
-            time.sleep(1)
 
-            self.write_instance(':FREQ:CENT ' + str(int(self.center_freq)) + ' Hz')
-            time.sleep(1)
 
             time.sleep(0.1)
             #self.write_instance(':INIT:CONT OFF')
