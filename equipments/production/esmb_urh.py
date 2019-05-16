@@ -69,7 +69,6 @@ class EquipmentEsmbURH(Equipment):
 
         except (OpenError, CommunicationError): #old version
 
-            # release miki and rotator
 
             app.kernel().app.logger.warning("Exception occured in esmb_urh configuration;" )
 
@@ -250,10 +249,6 @@ class EquipmentEsmbURH(Equipment):
                 sl = period - (end_time - start_time)
                 if sl > 0:
                     time.sleep(sl)
-
-            self.miki_module.release_miki()
-            if self.rot_req == True:
-                self.rotator_module.release_rotator()
 
         #except Exception as ex:
         except (OpenError, CommunicationError): #old version
