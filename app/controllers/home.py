@@ -155,8 +155,31 @@ def workstation_info_api():
     ))
 
 
+@blueprint.route('/api/services-status')
+def api_services_status():
+    """
+    Services status endpoint for <fmeter-services-widget>
+    :return:
+    """
+
+    # CleanupService status:
+    running_job = kernel.service('cleanup_service').running_job
+    cleanup_service = dict(
+        running_job=running_job['name'] if running_job else 'Nincs aktív feladat',
+        number_of_pending_jobs=len(kernel.service('cleanup_service').queue)
+    )
+
+    return jsonify(dict(
+        cleanup_service=cleanup_service
+    ))
+
+
 @blueprint.route('/list-instruments')
 def inst_test():
+    """
+    DEBUG ENDPOINT
+    :return:
+    """
     equipments = db_session.query(Equipment).all()
 
     rtrn = ""
