@@ -13,6 +13,7 @@ class CleanupService:
     app = None  # App proxy to be used inside this class
     logger = None
     queue = None
+    running_job = None
     thread = None
     pool = None
 
@@ -62,12 +63,16 @@ class CleanupService:
 
             if len(self.queue):
                 self.logger.info('Number of jobs waiting: %d' % len(self.queue))
-                job = self.queue.pop()
+                self.running_job = self.queue.pop()
 
                 try:
-                    self.delete_measurement(measure_id=job)
+                    self.delete_measurement(measure_id=self.running_job['id'])
+                    self.running_job = None
+
                 except BaseException as exception:
-                    self.queue.appendleft(job)
+                    self.queue.appendleft(self.running_job)
+                    self.running_job = None
+
                     self.logger.error(f"{self}: Failed to delete measurement ({exception})")
 
             time.sleep(self.CHECK_INTERVAL)
@@ -148,9 +153,6 @@ class CleanupService:
             except BaseException as e:
                 self.app.logger.error(str(e))
 
-    def emit_state_to_ui(self):
-        pass
-
     def load_measures_to_delete(self):
         from app.models import db_session
         from app.models import Measure
@@ -158,4 +160,9 @@ class CleanupService:
         measures_to_be_deleted = db_session.query(Measure).filter_by(can_be_deleted=True).all()
 
         for measure in measures_to_be_deleted:
-            self.queue.appendleft(measure.id)
+
+            if self.running_job is None or self.running_job['id'] != measure.id:  # Checking for duplicate insert
+                self.queue.appendleft(dict(
+                    id=measure.id,
+                    name=measure.name
+                ))
