@@ -10,7 +10,7 @@ def register_error_views(app):
     """
 
     @app.errorhandler(500)
-    def page_not_found(e):
+    def page_internal_server_error(e):
         current_app.logger.error(e)
         return render_template('500.html'), 500
 
