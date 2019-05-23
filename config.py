@@ -125,7 +125,7 @@ class Config(object):
     DISABLE_UI_EDIT = False
 
     # A torleshez hasznalt worker szalak szama
-    FMETER_DELETE_WORKERS = 5
+    FMETER_DELETE_WORKERS = 1
     FMETER_CHECK_INTERVAL = 30
 
     # Meresi sor torlodast meghatarozo kuszobe

@@ -321,8 +321,8 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('left_freq').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('right_freq').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append()
+            .physical_value('right_freq').set_value_from_owner().set_unit(unit='Hz').append()
+            #.physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 

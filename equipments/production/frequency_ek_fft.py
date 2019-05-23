@@ -304,7 +304,7 @@ class EquipmentFrequencyEKFFT(Equipment):
             # 3sec adat kiolvasas
             i_read=0
             while(i_read<30):
-                trac = self.query_instance('REQDT')  # todo only for same instrument
+                trac = self.query_instance('REQDT').strip('\r')  # todo only for same instrument
 
 
 

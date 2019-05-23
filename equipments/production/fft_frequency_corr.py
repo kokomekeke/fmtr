@@ -269,7 +269,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
             i_read=0
             while(i_read<30):
-                trac = self.query_instance('REQDT')  # todo only for same instrument
+                trac = self.query_instance('REQDT').strip('\r') # todo only for same instrument
 
                 trac = trac.split(' ')[1]
                 print('trac..........: ', trac)
