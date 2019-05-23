@@ -1,5 +1,4 @@
 import { LitElement, html, css } from 'lit-element';
-import { getSchedules } from '../common/api.js'
 import '../fmeter-pagination.js';
 
 class FmeterUpcomingSchedulesView extends LitElement {
@@ -10,22 +9,17 @@ class FmeterUpcomingSchedulesView extends LitElement {
 
   static get properties() {
     return {
-      schedules: { type: Array }
+      data: { type: Object }
     };
   }
 
   constructor() {
     super();
-    this.schedules = [];
-
-
-    getSchedules().then((response) => {
-
-        this.schedules = response.data;
-
-    }).catch((error) => {
-        console.error(error);
-    })
+    this.data = {
+      total_count: 0,
+      page: 1,
+      items: []
+    };
   }
 
   static get styles() {
@@ -144,22 +138,34 @@ class FmeterUpcomingSchedulesView extends LitElement {
       // $(event.target).next().slideToggle();
   }
 
+  paginatorChanged(event) {
+
+    fetch(`/api/schedulesV2?page=${event.target.page}`)
+      .then(response => response.json())
+      .then(json => {
+        this.data = json;
+      })
+      .catch(error => console.log(error));
+
+  }
+
   render(){
     return html`
 
       <div id="content">
-        <ul class="timeline ${this.schedules.length === 0 ? 'hidden':''}">
+        <ul class="timeline ${this.data.items.length === 0 ? 'hidden':''}">
           
           <fmeter-pagination
                     id="paginator"
-                    total="${this.schedules.length}"
-                    page=""
-                    limit="${5}"
+                    total="${this.data.total_count}"
+                    page="${this.data.page}"
+                    @page-changed="${this.paginatorChanged}"
+                    limit="${2}"
                     size="0"
                     class="layout self-end">
           </fmeter-pagination>
             
-          ${this.schedules.map(schedule => html`
+          ${this.data.items.map(schedule => html`
               
             <li class="event" data-date="${schedule.next_run_time}">
               <div class="member-infos">
