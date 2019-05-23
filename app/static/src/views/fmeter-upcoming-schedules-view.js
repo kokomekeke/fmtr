@@ -160,7 +160,7 @@ class FmeterUpcomingSchedulesView extends LitElement {
                     total="${this.data.total_count}"
                     page="${this.data.page}"
                     @page-changed="${this.paginatorChanged}"
-                    limit="${2}"
+                    limit="${10}"
                     size="0"
                     class="layout self-end">
           </fmeter-pagination>
@@ -177,7 +177,7 @@ class FmeterUpcomingSchedulesView extends LitElement {
                 <div class="hidden">
                     <hr>
                     <ul>
-                        <li><strong>Indító: </strong>${schedule.creator.username} (${schedule.created_at})</li>
+                        <li><strong>Indító: </strong>${schedule.creator?schedule.creator.username:''} (${schedule.created_at})</li>
                         <li><strong>Típus: </strong>${schedule.type_translated} ${schedule.type_meta_text}</li>
                     </ul>
                 </div>

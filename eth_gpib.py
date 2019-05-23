@@ -25,15 +25,15 @@ from threading import BoundedSemaphore
 from app.exceptions import CommunicationError, OpenError
 
 #TODO temporary set Lock, locks does not influence
-lock_gpib_eth_1 =RLock()
-lock_gpib_eth_2 = RLock()
-lock_pci_gpib = RLock()
-lock_tcp = RLock()
-lock_serial = RLock()
-lock_serial_1 =RLock()
-lock_serial_2 = RLock()
-lock_usb_gpib1 = RLock()
-lock_usb_gpib2 = RLock()
+lock_gpib_eth_1 =Lock()
+lock_gpib_eth_2 = Lock()
+lock_pci_gpib = Lock()
+lock_tcp = Lock()
+lock_serial = Lock()
+lock_serial_1 =Lock()
+lock_serial_2 = Lock()
+lock_usb_gpib1 = Lock()
+lock_usb_gpib2 = Lock()
 
 
 '''
@@ -273,7 +273,7 @@ class ResourceManager(Thread):
                 event2.wait()
                 event2.clear()
                 '''
-                lock_gpib_eth_2.acquire()
+                #lock_gpib_eth_2.acquire()
 
                 time.sleep(0.2)
 
@@ -286,18 +286,20 @@ class ResourceManager(Thread):
                 #print('ACQUIRE gpib 2 in STATUS:' + str(lock_gpib_eth_2))
 
                 try:
-
+                    '''
                     status = ResourceManager.prologix_inst_stat_first(gpib_addr_to_check,
                                                                       ResourceManager.first_card_addr,
                                                                       ResourceManager.first_card_port)
-
+                    '''
+                    status=1
                 except Exception as ex:
                     print('EXCEption in gpib eth state req:' + str(ex))
                     status = -1
                     # card_resource.close()
                 finally:
                     #print('RELEASE gpib 2 in STATUS:' + str(lock_gpib_eth_2))
-                    lock_gpib_eth_2.release()
+                    #lock_gpib_eth_2.release()
+                    status=1
 
             if int(board_no) == 11:
                 # TODO open the eth gpib adapter during lock the port
@@ -308,21 +310,23 @@ class ResourceManager(Thread):
                 event1.wait()
                 event1.clear()
                 '''
-                lock_gpib_eth_1.acquire()
+                #lock_gpib_eth_1.acquire()
 
                 try:
-
+                    '''
                     status = ResourceManager.prologix_inst_stat_second(gpib_addr_to_check,
                                                                        ResourceManager.second_card_addr,
                                                                        ResourceManager.second_card_port)
-
+                    '''
+                    status=1
                 except Exception as ex:
                     #print('EXCEption in gpib eth state req:' + str(ex))
                     status = -1
 
                 finally:
                     #event1.set()
-                    lock_gpib_eth_1.release()
+                    #lock_gpib_eth_1.release()
+                    status=1
 
             if int(board_no) == 20:
                 # TODO open the USB

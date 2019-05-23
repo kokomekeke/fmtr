@@ -65,7 +65,7 @@ def schedules_api():
     return jsonify([schedule.to_json() for schedule in schedules])
 
 
-@blueprint.route("/api/schedulesV2", defaults=dict(page=1, per_page=2, from_str=None, to_str=None))
+@blueprint.route("/api/schedulesV2", defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
 def api_schedule_index(page, per_page, from_str, to_str):
     page = int(request.args.get('page') or page)
     per_page = int(request.args.get('per_page') or per_page)
