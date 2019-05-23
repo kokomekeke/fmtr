@@ -13,6 +13,7 @@ export default {
 				'src/components/fmeter-modal.js',
 					'src/components/fmeter-logged-in-users.js',
 					'src/components/fmeter-queue-widget.js',
+					'src/components/fmeter-services-widget.js',
 					'src/components/fmeter-status-nav-bar.js',
 					'src/components/fmeter-datetime-picker.js',
 

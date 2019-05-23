@@ -5,6 +5,7 @@ import '@polymer/paper-item/paper-item-body.js';
 import '@polymer/iron-icon/iron-icon.js';
 
 import '../components/fmeter-queue-widget.js';
+import '../components/fmeter-services-widget.js';
 import '../components/fmeter-workstation-info.js';
 
 import '../common/icons.js';
@@ -112,6 +113,8 @@ class FmeterHomeView extends PolymerElement {
             <div class="flex-5">
                 <fmeter-workstation-info>
                 </fmeter-workstation-info>
+                <fmeter-services-widget>
+                </fmeter-services-widget>
             </div>
         </div>
     `;
