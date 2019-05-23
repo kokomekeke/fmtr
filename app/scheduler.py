@@ -330,10 +330,9 @@ class Scheduler:  # TODO: rename ScheduleManager or ScheduleFactory (breaks exis
         schedule.type = self.schedule_data['type']
 
     @staticmethod
-    def queue_job(schedule_id, equipment_name, measure_name, measure_data, run_type):
+    def queue_job(schedule_id, equipment_name, measure_name, measure_data, run_type, *args):
         """
         Proxy function to QueueHandler
-
         TODO:
             rename fnc to " insert_into_queue_handler "
             ( all schedules need to be rescheduled when job target function renamed )
@@ -346,6 +345,10 @@ class Scheduler:  # TODO: rename ScheduleManager or ScheduleFactory (breaks exis
         :return:
         """
         with app.kernel().app.app_context():
+            if len(args) == 6:
+                # FIXME: Régi schedulok KHRH-n valamit be prróbálnak rakni infinite schedulnál.
+                kernel.app.error(f"Magic sixth args in queue_job() {args[5]}")
+
             equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_name).one_or_none()
             que_id = str(equipment.que_id)
 
