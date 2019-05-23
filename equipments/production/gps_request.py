@@ -81,7 +81,7 @@ class EquipmentGPSRequest(Equipment):
             print("tibbo converter finished with:" + str(stringdata))
             print('TIBBO finished')
 
-            time.sleep(5)
+            time.sleep(15)
             #-----------------------------------------------------------------------
 
             #print("config gps")
