@@ -90,7 +90,6 @@ class EquipmentGPSRequest(Equipment):
                                                                 write_termination='\r', read_termination='\r')
 
             self.instance.timeout=20000
-
             #print('gps conf succeded')
             #print('gps coordinates' + str(self.instance.query('CCGPQ,RMC')))
         except Exception as ex:
