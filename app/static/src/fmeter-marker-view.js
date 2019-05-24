@@ -740,30 +740,30 @@ class FmeterMarkerView extends PolymerElement {
             }
         });
 
+        /* Preventing browser contextmenu which hijacks right click */
+        this.canvas.oncontextmenu = event => {
+            event.preventDefault();
+            event.stopPropagation();
+            return false;
+        };
+        this.shadowRoot.getElementById('markerAddConfirmModal').oncontextmenu = event => {
+            event.preventDefault();
+            event.stopPropagation();
+            return false;
+        };
 
-        // create marker toolbar
-        //let toolbar = "<div class=\"panel-heading text-right\";>" +
-        //    "<div id=\"marker\" style=\"display: inline; margin: 0px 10px 0px 0px;\">Marker szöveg<input id=\"text\" type=\"text\" style=\"width: 140px; margin-left: 10px;\" value></div>" +
-        //    "<a href=\"#\" class=\"btn btn-primary btn-xs chart-exporter\" target=\"_blank\">Letöltés képként</a>" +
-        //    "</div>";
-        //$("#" + this.instance.canvas.id).parent().prepend(toolbar);
-
-        // add "download as picture" button handler
-        //$(".chart-exporter").click(function (event) {
-        //    let image = this.instance.toBase64Image('image/jpeg', 1.0);
-        //    $(this).attr({
-        //        download: (this.activeResult != null) ? this.activeResult.title : 'download'
-        //    });
-        //    event.originalEvent.currentTarget.href = image;
-        //});
-
-        // add mouse down event handler
+        // Handler for RESET
         this.canvas.addEventListener("dblclick", (e) => {
-            this.chartt.resetZoom();
+            try {
+                this.chartt.resetZoom();
+            } catch (ex) {
+                console.warn(ex);
+            }
         });
 
+        // Handler for marker
         this.canvas.addEventListener("mousedown", (e) => {
-            if (e.ctrlKey) {
+            if (e.which === 3) {
                 try {
                     self.onMouseDownHandler(e);
                 } catch (ex) {
@@ -771,25 +771,7 @@ class FmeterMarkerView extends PolymerElement {
                 }
             }
         }, false);
-        // add mouse up event handler
-        this.canvas.addEventListener("mouseup", (e) => {
-            try {
-                self.onMouseUpHandler(e);
-            } catch (ex) {
-                console.warn(ex);
-            }
-        }, false);
 
-        // add mouse move event handler
-        /*
-        this.canvas.addEventListener("mousemove", (e) => {
-            try {
-                self.onMouseMoveHandler(e);
-            } catch (ex) {
-                console.warn(ex);
-            }
-        }, false);
-        */
 
         // add tooltips after title handler
         this.setupAfterTitle(function (tooltipItems, data) {
