@@ -1323,7 +1323,6 @@ class ResourceManager(Thread):
 
             if int(self.board_no) == 20:
                 lock_usb_gpib1.acquire()
-                time.sleep(0.1)
                 #print('BINARY ACQUIRE -----with usb gpib on add lock:' + str(self.addressing) + ';status:' + str(lock_usb_gpib1))
                 peel_proc = peel(ResourceManager.usb_card_port1)
     
@@ -1331,7 +1330,6 @@ class ResourceManager(Thread):
                 card = serial.Serial(card_addr)
             else:
                 lock_usb_gpib2.acquire()
-                time.sleep(0.1)
                 #print('BINARY ACQUIRE -----with usb gpib on add lock:' + str(self.addressing) + ';status:' + str(lock_usb_gpib2))
                 peel_proc = peel(ResourceManager.usb_card_port2)
 
@@ -1348,14 +1346,8 @@ class ResourceManager(Thread):
                 card.write(bytes(('++auto 0' + wr_termination).encode()))
                 card.write(bytes(('++read_tmo_ms 3000' + wr_termination).encode()))
                 card.write(bytes(('FORM:DATA REAL,32' + wr_termination).encode()))  # only for trace request
-                #print('QRY start in binary')
-                qr_begin = time.time()
                 card.write(bytes((':TRAC:DATA? TRACE1' + wr_termination).encode()))
                 card.write(bytes(('++read eoi' + wr_termination).encode()))
-
-                #print('SEND req commands in binary')
-                # resp = bytearray(card.readline())
-                # default variables
                 header_hash = card.read(1)
                 header_digit = card.read(1)
                 print('HEADER bytes:' + str(int(header_digit)))
@@ -1398,8 +1390,8 @@ class ResourceManager(Thread):
                             lock_usb_gpib1.release()
                         else:
                             lock_usb_gpib2.release()
-
-                    raise CommunicationError
+                    finally:
+                        raise CommunicationError
                 else:
                     time.sleep(5)
                     self.agilent_cntr = +1
@@ -1484,6 +1476,7 @@ class ResourceManager(Thread):
 
             return self.read_str
 
+        '''
         def open_resource_tcp(self):
 
             # self.tcp_lock.acquire() #lock to current instance
@@ -1498,6 +1491,10 @@ class ResourceManager(Thread):
             # self.tcp_lock.release()
 
             return 0
+        '''
+
+
+        '''
 
         def write_tcp(self, string_wr):
 
@@ -1526,7 +1523,9 @@ class ResourceManager(Thread):
             # self.tcp_lock.release()
 
             return 0
+        '''
 
+        '''
         def query_tcp(self, string_qr):
             # self.tcp_lock.acquire()
 
@@ -1542,12 +1541,12 @@ class ResourceManager(Thread):
                 self.card.connect((self.ip_addr, int(self.ip_port)))
                 # print('curr tmo:'+str(self.timeout))
                 self.card.settimeout(self.timeout)
-                '''
+                
                 try:
                     self.card.connect((self.ip_addr, int(self.ip_port)))
                 except ConnectionRefusedError:
                     current_kernel.app.logger.warning('Occ conn refused err')
-                '''
+                
                 self.card.send(string_qr.encode())
 
                 # print('message:'+str(string_qr))
@@ -1594,7 +1593,7 @@ class ResourceManager(Thread):
             # self.tcp_lock.release()
 
             return self.read_str
-
+        '''
 
 
         def wait_for_srq(self):
@@ -1605,11 +1604,7 @@ class ResourceManager(Thread):
 
 
                     lock_gpib_eth_2.acquire()
-                    '''
-                    event2.wait()
-                    event2.clear()
-                    time.sleep(0.1)
-                    '''
+                    
                     # print('ACQUIRE gpib 2 in QUERY:' + str(lock_gpib_eth_2))
                     try:
                         self.card = self.rm.open_resource(
