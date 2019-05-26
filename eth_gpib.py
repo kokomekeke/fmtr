@@ -266,10 +266,13 @@ class ResourceManager(Thread):
             if int(board_no) == 10:
                 lock_gpib_eth_2.acquire()
                 try:
+                    '''
 
                     status = ResourceManager.prologix_inst_stat_first(gpib_addr_to_check,
                                                                       ResourceManager.first_card_addr,
-                                                                      ResourceManager.first_card_port)
+                                                                   ResourceManager.first_card_port)
+                    '''
+                    status=1
                 except Exception as ex:
                     print('EXCEption in gpib eth state req:' + str(ex))
                     status = -1
@@ -283,12 +286,12 @@ class ResourceManager(Thread):
                 lock_gpib_eth_1.acquire()
 
                 try:
-
+                    '''
                     status = ResourceManager.prologix_inst_stat_second(gpib_addr_to_check,
                                                                        ResourceManager.second_card_addr,
-                                                                       ResourceManager.second_card_port)
-
-
+                                                                    ResourceManager.second_card_port)
+                    '''
+                    status=1
                 except Exception as ex:
                     print('EXCEption in gpib eth state req:' + str(ex))
                     status = -1
@@ -406,6 +409,7 @@ class ResourceManager(Thread):
         read_termination = None
         write_termination = None
         timeout = 100000 #set in ms
+        card=None
         # read_str=None
 
         '''
