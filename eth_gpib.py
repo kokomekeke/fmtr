@@ -394,7 +394,7 @@ class ResourceManager(Thread):
                     status=1 #TODO fixme
 
 
-        return status
+        return 1
 
 
     class open_resource():
@@ -536,7 +536,7 @@ class ResourceManager(Thread):
                     # for URH ws, prologix usb-gpib
 
                     lock_usb_gpib1.acquire()
-                    #print('OPEN with usb gpib on add lock:' + str(addr_peeled) + ';status:' + str(lock_usb_gpib1))
+                    print('OPEN with usb gpib on add lock:;status:' + str(lock_usb_gpib1))
 
                     try:
                         self.card = self.rm.open_resource(ResourceManager.usb_card_port1, write_termination='\r',
@@ -571,12 +571,13 @@ class ResourceManager(Thread):
                     finally:
                         self.card.close()
                         lock_usb_gpib1.release()
+                        print('exit from GPIBusb1')
 
                 if int(self.board_no) == 21:
                     # for URH ws, prologix usb-gpib
 
                     lock_usb_gpib2.acquire()
-                    #print('OPEN with usb gpib on add lock:' + str(addr_peeled) + ';status:' + str(lock_usb_gpib1))
+                    print('OPEN with usb gpib on add lock:;status:' + str(lock_usb_gpib1))
 
                     try:
                         self.card = self.rm.open_resource(ResourceManager.usb_card_port2, write_termination='\r',
@@ -609,6 +610,7 @@ class ResourceManager(Thread):
                     finally:
                         self.card.close()
                         lock_usb_gpib2.release()
+                        print('exit from GPIBusb2')
 
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
                     #TODO make instance per board, now only valid for 1 board
@@ -817,7 +819,6 @@ class ResourceManager(Thread):
 
                     #print('WAIT in write usb gpib:' + str(self.addressing) + ';status:'+str(lock_usb_gpib1))
                     lock_usb_gpib2.acquire()
-                    time.sleep(0.1)
                     #print('WRITE ACQUIRE ---- with usb gpib on add lock:'+str(self.addressing)+';status:'+str(lock_usb_gpib1))
 
 
@@ -1018,8 +1019,8 @@ class ResourceManager(Thread):
 
                     #print('WAIT usb gpib IN QUERY:' + str(self.addressing) + ';status:' + str(lock_usb_gpib1))
                     lock_usb_gpib1.acquire()
-                    time.sleep(0.1)
-                    #print('QUERY ACQUIRE --- usb gpib on add:' + str(self.addressing) + ';status:' + str(lock_usb_gpib1))
+
+                    #print('QUERY ACQUIRE ---'+str(string_qr)+' usb gpib1 on add:' + str(self.addressing) + ';status:' + str(lock_usb_gpib1))
                     try:
 
                         self.card = self.rm.open_resource(ResourceManager.usb_card_port1, write_termination='\r',
@@ -1072,6 +1073,7 @@ class ResourceManager(Thread):
                     finally:
                         self.card.close()
                         lock_usb_gpib1.release()
+                    #print('QUERY release in usb1')
 
 
                 if int(self.board_no) == 21:
@@ -1079,8 +1081,8 @@ class ResourceManager(Thread):
                     # for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
 
                     lock_usb_gpib2.acquire()
-                    time.sleep(0.1)
-                    #print('QUERY ACQUIRE --- usb gpib on add:' + str(self.addressing) + ';status:' + str(lock_usb_gpib1))
+
+                    #print('QUERY ACQUIRE ---'+str(string_qr)+' usb gpib2 on add:' + str(self.addressing) + ';status:' + str(lock_usb_gpib1))
                     try:
 
                         self.card = self.rm.open_resource(ResourceManager.usb_card_port2, write_termination='\r',
@@ -1120,7 +1122,10 @@ class ResourceManager(Thread):
                         #self.read_str = self.card.read()
                         #time.sleep(10)
                         (self.write_with_check('++read eoi'))
+                        print('BEGIN QRY on gpib2')
                         self.read_str = str(self.read_with_check())
+                        #self.read_str = str(self.card.read())
+                        print('FINISH QRY on gpib2')
 
                         time.sleep(0.5)
                     except Exception as ex_qr:
@@ -1135,6 +1140,7 @@ class ResourceManager(Thread):
                         #TODO event_usb_gpib.set()
                         lock_usb_gpib2.release()
                         self.card.close()
+                    #print('RELEASE usb2 gpib in query')
 
                 if int(self.board_no) == 11:
 
@@ -1411,7 +1417,7 @@ class ResourceManager(Thread):
                     lock_usb_gpib1.release()
                 else:
                     lock_usb_gpib2.release()
-                print('BINARY RELEASE --- with usb gpib on release:' + str(self.addressing) + ';status:' + str(lock_usb_gpib1))
+                #print('BINARY RELEASE --- with usb gpib on release:' + str(self.addressing) + ';status:' + str(lock_usb_gpib1))
                 card.close()
 
             try:
@@ -1884,22 +1890,24 @@ class ResourceManager(Thread):
 
                 try:
                     self.read_result=self.card.read()
-                    self.com_fault=True
+                    self.com_fault=False
+                    #print('READ string in qry:'+str(self.read_result))
                 except:
                     self.read_result=None
                     self.com_fault=True
 
 
                 if (self.read_result!=None or self.read_result!='') and self.com_fault==False:
-                    status = 1
+
                     break
                 elif self.i_check==5 and (self.com_fault==True):
                     # todo call the funct again 5 times in sum
-                    status=-1
+
                     raise CommunicationError
                 else:
                     status = -1
                 time.sleep(10)
                 self.i_check+=1
+
 
             return self.read_result
