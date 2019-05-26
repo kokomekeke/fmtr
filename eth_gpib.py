@@ -305,6 +305,8 @@ class ResourceManager(Thread):
                 try:
                     card_resource = rm.open_resource(ResourceManager.usb_card_port1, write_termination='\r',
                                                      read_termination='\n')
+
+                    status=1
                 except Exception as ex:
                     # print('NO available resource:'+str(ex))
                     status = -1
@@ -334,7 +336,6 @@ class ResourceManager(Thread):
 
             if (int(board_no) <= 9 and int(board_no) >= 0):
 
-                status = 1
                 '''
                 p=multiprocessing.Process(target=gpib_status_request(rm, addr_to_check))
                 p.start()
@@ -394,7 +395,7 @@ class ResourceManager(Thread):
                     status=1 #TODO fixme
 
 
-        return 1
+        return status
 
 
     class open_resource():
@@ -1604,7 +1605,7 @@ class ResourceManager(Thread):
 
 
                     lock_gpib_eth_2.acquire()
-                    
+
                     # print('ACQUIRE gpib 2 in QUERY:' + str(lock_gpib_eth_2))
                     try:
                         self.card = self.rm.open_resource(
