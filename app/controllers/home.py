@@ -155,7 +155,7 @@ def workstation_info_api():
     ))
 
 
-@blueprint.route('/api/services-status')
+@blueprint.route('/api/services/status-list')
 def api_services_status():
     """
     Services status endpoint for <fmeter-services-widget>
@@ -165,12 +165,29 @@ def api_services_status():
     # CleanupService status:
     running_job = kernel.service('cleanup_service').running_job
     cleanup_service = dict(
+        enabled=kernel.service('cleanup_service').enabled,
         running_job=running_job['name'] if running_job else 'Nincs aktív feladat',
         number_of_pending_jobs=len(kernel.service('cleanup_service').queue)
     )
 
     return jsonify(dict(
         cleanup_service=cleanup_service
+    ))
+
+
+@blueprint.route('/api/services/cleanup_service/toggle-enabled', methods=['POST'])
+@app.administrator_permission.require(http_exception=403)
+def api_services_cleanup_service_toggle_enabled():
+    """
+    Endpoint to toggle CleanupService "enabled" flag
+    :return: JSON response with msg and new_value
+    """
+    new_value = not kernel.service('cleanup_service').enabled
+    kernel.service('cleanup_service').enabled = new_value
+
+    return jsonify(dict(
+        msg=f"CleanupService sikeresen {'engedélyezve' if new_value else 'letiltva'}!",
+        new_value=new_value
     ))
 
 
