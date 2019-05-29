@@ -64,7 +64,8 @@ class CleanupService:
             self.load_measures_to_delete()
 
             if len(self.queue) >= 1 and self.enabled:
-                self.logger.info('Number of jobs waiting: %d' % len(self.queue))
+
+                self.logger.info(f"Number of jobs waiting: { len(self.queue) }")
                 self.running_job = self.queue.pop()
 
                 try:
@@ -95,8 +96,6 @@ class CleanupService:
 
                 i = 0
                 for run in runs:
-
-                    # TODO: Éles környezetben kiprobalni hogy kell-e
                     while self.pool.free() <= 0:
                         time.sleep(1)  # Release GIL to let other threads work
 
@@ -159,12 +158,13 @@ class CleanupService:
         from app.models import db_session
         from app.models import Measure
 
+        # Clear the Queue
+        self.queue.clear()
+
         measures_to_be_deleted = db_session.query(Measure).filter_by(can_be_deleted=True).all()
 
         for measure in measures_to_be_deleted:
-
-            if self.running_job is None or self.running_job['id'] != measure.id:  # Checking for duplicate insert
-                self.queue.appendleft(dict(
-                    id=measure.id,
-                    name=measure.name
-                ))
+            self.queue.appendleft(dict(
+                id=measure.id,
+                name=measure.name
+            ))
