@@ -51,6 +51,10 @@ class FmeterQueueWidget extends PolymerElement {
                 type: Boolean,
                 computed: '_computeIsHidden(pendingJobs, runningJob, canHide)'
             },
+            isAdmin: {
+                type: Boolean,
+                value: () => window.current_user.is_admin
+            },
             automaticJobs: {
                 type: Boolean,
                 // value: true
@@ -61,11 +65,6 @@ class FmeterQueueWidget extends PolymerElement {
     _computeIsHidden(pending, running, canHide) {
         return !running && pending.length === 0 && canHide;
     }
-
-    _computeAutomaticJobs(queueId) {
-        getQueueAutomaticJobsState(queueId).then()
-    }
-
 
     _queueIdObserver() {
         console.debug(`QueueId set to ${this.get('queueId')}, starting socket communication`);
@@ -198,6 +197,7 @@ class FmeterQueueWidget extends PolymerElement {
                 <div class="card-header">Mérési sor <small>( [[queueId]] )</small>
                     <span class="icons">
                         <paper-toggle-button
+                            disabled$="[[ !isAdmin ]]"
                             title="Időzített mérések"
                             on-click="handleToggle"
                             class="green"
