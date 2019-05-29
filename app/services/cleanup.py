@@ -20,6 +20,8 @@ class CleanupService:
     DELETE_WORKERS = 5  # Num of eventlet workers used
     CHECK_INTERVAL = 30  # Searching interval (seconds) for marked measurements
 
+    service_enabled = True
+
     def __init__(self, app=None):
         if app:
             self.init_app(app)
@@ -61,7 +63,7 @@ class CleanupService:
         while True:
             self.load_measures_to_delete()
 
-            if len(self.queue):
+            if len(self.queue) >= 1 and self.service_enabled:
                 self.logger.info('Number of jobs waiting: %d' % len(self.queue))
                 self.running_job = self.queue.pop()
 
