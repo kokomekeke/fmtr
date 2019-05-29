@@ -53,7 +53,13 @@ class FmeterMeasureItemView extends PolymerElement {
                 margin-left: 16px;
                 margin-right: 16px;
             }
+            
+            .marked-deleted {
+                text-transform: uppercase;
+                color: darkred;
+            }
         </style>
+        
          <iron-ajax
                 id="measureRunImmediatelyAjax"
                 method="POST"
@@ -106,16 +112,11 @@ class FmeterMeasureItemView extends PolymerElement {
             </div>
 
             <paper-item-body on-tap="onToggle" two-lines class="flex">
-                <label title="[[measure.id]]">{{ measure.name }}</label>
-                <div class="delete-status" hidden$="[[!deleteStatus]]">
-                    <label>[[deleteStatus.message]]</label>
-                    <paper-progress
-                            value="[[deleteStatus.deleted]]"
-                            min="0"
-                            step="1"
-                            max="[[deleteStatus.runs]]">
-                    </paper-progress>
-                </div>
+                
+                <label title="[[measure.id]]">
+                    <iron-icon class="marked-deleted" hidden="[[!measure.can_be_deleted]]" icon="fmeter-icons:delete"></iron-icon>
+                    {{ measure.name }}
+                </label>
             </paper-item-body>
 
             <a href="[[measurementEditorEndpoint]][[measure.id]]" target="_blank" disabled="[[disabled]]" hidden="[[storage]]">
@@ -302,6 +303,10 @@ class FmeterMeasureItemView extends PolymerElement {
         return schedule.type == "infinite";
     }
 
+    _computeFontColor() {
+        return this.get('measure.can_be_deleted') ? 'marked-deleted':'';
+    }
+
     static get is() {
         return 'fmeter-measure-item-view';
     }
@@ -419,36 +424,9 @@ class FmeterMeasureItemView extends PolymerElement {
         return [
             'observeSchedulePageChange(schedulePage)',
             'observeOpened(opened)',
-            'observeChecked(selectedMeasures)',
+            'observeChecked(selectedMeasures)'
         ];
     }
-
-    connectedCallback(event) {
-        super.connectedCallback();
-        let self = this;
-        socket.on('measure_delete_state', function (data) {
-            if (data.measure_id === self.get('measure.id')) {
-                console.debug('on measure-delete-state', data);
-
-
-                if (data.uncompleted === false) {
-                    self.updateStyles({
-                        'display': 'none',
-                    });
-                    self.set('deleteStatus', null);
-                } else if (data.uncompleted === true) {
-                    self.set('disabled', true);
-                    self.updateStyles({
-                        'background-color': '#f5f5f5',
-                        'border-color': 'red',
-                    });
-                    self.set('deleteStatus', data);
-                }
-            }
-        });
-        //this.$.item.addEventListener('focused-changed', e => { this.onToggle(e) });
-    }
-
 
     onToggle(event) {
         this.$.contentCollapse.toggle();
@@ -541,16 +519,14 @@ class FmeterMeasureItemView extends PolymerElement {
     onDelete(event) {
         let request = this.$.measureDeleteAjax.generateRequest();
         let self = this;
-        request.completes.then(function (req) {
+        request.completes.then((req) => {
                 // succesful request, argument is iron-request element
                 let response = req.response;
                 successNotification(response.message);
-                console.debug('measure deleted', response);
-                // self.updateStyles({
-                //     'background-color': 'grey',
-                // });
-                // self.dispatchEvent(new CustomEvent('measure-refresh', {composed: true, bubbles: true}));
-            }, function (rejected) {
+                this.set('measure.can_be_deleted', true);
+
+
+            }, (rejected) => {
                 // failed request, argument is an object
                 let req = rejected.request;
                 let error = rejected.error;
