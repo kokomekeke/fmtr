@@ -100,12 +100,7 @@ class FmeterServicesWidget extends LitElement {
     })
       .then(response => response.json())
       .then(json => {
-        if (json.successful) {
           successNotification(json.msg);
-        } else {
-          errorNotification(json.msg);
-        }
-
       })
       .catch(error => console.log(error));
   }
