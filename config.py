@@ -57,6 +57,8 @@ class Config(object):
     USB_ADAPTERS=[]
     USB_GPIB_PORT1 = 'ASRL/dev/ttyUSB0'  # set by default
     USB_GPIB_PORT2 = 'ASRL/dev/ttyUSB1'  # set by default
+
+    # FIXME: Ez most mi egy konfig fájlba, de tényleg....
     for port, desc, hwid in sorted(com_ports):
 
         if ('USB' in str(port)) :
@@ -110,7 +112,7 @@ class Config(object):
     CLEANUP_AFTER_EXPORT = True
 
     # Megmondja az export soran az adatbzais olvasasra hasznalt pool maximalis meretet
-    EXPORT_POOL_SIZE = 1
+    EXPORT_POOL_SIZE = 5
 
     # Debug mod
     DEBUG = False
@@ -125,7 +127,7 @@ class Config(object):
     DISABLE_UI_EDIT = False
 
     # A torleshez hasznalt worker szalak szama
-    FMETER_DELETE_WORKERS = 1
+    FMETER_DELETE_WORKERS = 5
     FMETER_CHECK_INTERVAL = 30
 
     # Meresi sor torlodast meghatarozo kuszobe
