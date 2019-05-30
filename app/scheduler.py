@@ -310,8 +310,10 @@ class Scheduler:  # TODO: rename ScheduleManager or ScheduleFactory (breaks exis
         if self.schedule_data['type'] == 'date' and self.schedule_data['run_date'] is not None:
             self.validate_exact_date_overlap()
         if self.schedule_data['type'] == 'interval':
-            self.validate_schedule_period_in_measure_time()
-            self.validate_periodical_overlap()
+            # FIXME: refactor and fast overlap check
+            # self.validate_schedule_period_in_measure_time()
+            # self.validate_periodical_overlap()
+            pass
 
         return self.errors.__len__() <= 0
 
