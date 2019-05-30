@@ -1,7 +1,9 @@
 import { LitElement, html, css } from 'lit-element';
 
+import '@polymer/paper-toggle-button/paper-toggle-button.js';
 import '@polymer/paper-progress/paper-progress.js';
 import { cardStyles } from "../common/shared-styles.js";
+import {errorNotification, successNotification} from "../common/notifications";
 
 class FmeterServicesWidget extends LitElement {
   static get properties() {
@@ -13,10 +15,12 @@ class FmeterServicesWidget extends LitElement {
   constructor() {
     super();
 
-    this.URL = '/api/services-status';
+    this.URL = '/api/services/status-list';
     this.TIMEOUT = 2000;  // ms
+
     this.data = {
       cleanup_service: {
+        enabled: true,
         running_job: '',
         number_of_pending_jobs: 0
       }
@@ -26,12 +30,17 @@ class FmeterServicesWidget extends LitElement {
   }
 
   pollServer() {
-    window.axios.get(this.URL).then(response => {
 
-      this.data = response.data;
+    fetch(this.URL)
+      .then(response => response.json())
+      .then(json => {
 
-      setTimeout(this.pollServer.bind(this), this.TIMEOUT);
-    }).catch( error => console.debug(error) );
+        this.data = json;
+        setTimeout(this.pollServer.bind(this), this.TIMEOUT);
+
+      })
+      .catch(error => console.log(error));
+
   }
 
 
@@ -53,9 +62,9 @@ class FmeterServicesWidget extends LitElement {
       .pd-10 {
         padding: 10px;
       }
-      
-      label {
-        text-transform: uppercase;
+       
+      .float-right {
+        float: right;
       }
       
       .flex-inline {
@@ -76,7 +85,24 @@ class FmeterServicesWidget extends LitElement {
         padding-inline-start: 10px;
       }
      
+     paper-toggle-button.green {
+              --paper-toggle-button-checked-bar-color:  var(--paper-green-500);
+              --paper-toggle-button-checked-button-color:  var(--paper-green-500);
+              --paper-toggle-button-checked-ink-color: var(--paper-green-500);
+    }
     `;
+  }
+
+  toggleCleanupService(event){
+    fetch(
+        `/api/services/cleanup_service/toggle-enabled`,
+        {method: 'POST'
+    })
+      .then(response => response.json())
+      .then(json => {
+          successNotification(json.msg);
+      })
+      .catch(error => console.log(error));
   }
 
   render(){
@@ -89,9 +115,18 @@ class FmeterServicesWidget extends LitElement {
                 
                     <div class="flex-grow">
                       <div class="pd-10">
-                        <label>Takarítás</label>
-                        <div>
-                            <ul>
+                        <label>
+                            CleanupService
+                            <paper-toggle-button
+                                ?disabled=${!window.current_user.is_admin}
+                                ?checked=${this.data.cleanup_service.enabled}
+                                @click=${this.toggleCleanupService}
+                                class="green float-right">
+                            </paper-toggle-button>
+                            
+                          </label>
+                          <div>
+                              <ul>
                                 <li>
                                     <strong>Aktív feladat: </strong>
                                     ${this.data.cleanup_service.running_job}

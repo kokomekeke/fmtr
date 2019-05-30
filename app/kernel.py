@@ -789,6 +789,7 @@ class Server(Kernel, Command):
         from app.controllers.home import blueprint as home_blueprint
         from app.controllers.auth import blueprint as auth_blueprint
         from app.controllers.schedule import blueprint as schedule_blueprint
+        from app.controllers.services import blueprint as services_blueprint
         from app.controllers.data import blueprint as data_blueprint
         from app.controllers.eventlog import blueprint as eventlog_blueprint
         from app.controllers.map_tiles import blueprint as map_tiles_blueprint
@@ -801,6 +802,7 @@ class Server(Kernel, Command):
             map_tiles_blueprint,
             home_blueprint,
             schedule_blueprint,
+            services_blueprint,
             data_blueprint,
             eventlog_blueprint,
             auth_blueprint,

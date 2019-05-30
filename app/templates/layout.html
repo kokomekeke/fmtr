@@ -125,6 +125,10 @@
     #}
     <script>
         window.storage = {% if storage %}true{% else %}false{% endif %};
+
+        window.current_user = {
+            is_admin: {% if current_user.has_role(role='administrator') %}true{% else %}false{% endif %}
+        };
     </script>
 
 </head>

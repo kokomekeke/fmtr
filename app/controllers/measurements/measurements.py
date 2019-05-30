@@ -344,6 +344,7 @@ def api_equipment_detail(equipment_slug):
 
 @blueprint.route("/api/queues/<int:queue_id>/scheduling/", defaults=dict(cmd=None), methods=['GET', 'POST'])
 @blueprint.route("/api/queues/<int:queue_id>/scheduling/<string:cmd>", methods=['GET', 'POST'])
+@app.administrator_permission.require(http_exception=403)
 def api_queue_enable_disable_schedules(queue_id: int, cmd: str):
     """
     Endpoint to enable/disable all schedules in Queue
