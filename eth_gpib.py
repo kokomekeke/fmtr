@@ -420,11 +420,12 @@ class ResourceManager(Thread):
         eth_gpib1_cntr_srq = 0  
         
         '''
+        use_eoi=None
         pci_gpib_cntr = 0
         serial_cntr = 0
 
-        def __init__(self, addr, read_termination, write_termination):
-
+        def __init__(self, addr, read_termination: str='\n', write_termination: str='\n', stat_cmd: str=None, use_eoi: bool=True):
+            #TODO stat_cmd for spec instrument request
             # print('curr eth gpib addr:'+str(addr))
 
             self.rm = visa.ResourceManager(ResourceManager.backend_for_phy)
@@ -432,6 +433,7 @@ class ResourceManager(Thread):
             self.board_type = peel_proc.get_board_type()
             self.read_termination = read_termination
             self.write_termination = write_termination
+            self.use_eoi=use_eoi
             self.addr = addr
 
             self.tcp_lock = threading.Lock()
@@ -541,7 +543,8 @@ class ResourceManager(Thread):
                     # for URH ws, prologix usb-gpib
 
                     lock_usb_gpib1.acquire()
-                    print('OPEN with usb gpib on add lock:;status:' + str(lock_usb_gpib1))
+                    #print('OPEN with usb gpib on add lock:;status:' + str(lock_usb_gpib1))
+                    #TODO select the specified operation mode
 
                     try:
                         self.card = self.rm.open_resource(ResourceManager.usb_card_port1, write_termination='\r',
@@ -551,17 +554,20 @@ class ResourceManager(Thread):
                         addr_peeled = peel_proc.addr_peel()
 
                         # self.open_resource_tcp()
-
+                        '''
                         self.write_with_check('++mode 1')
                         self.write_with_check('++eot_enable 1')
                         self.write_with_check('++eot_char 10')
-
+                        # TODO select the specified operation mode
                         self.write_with_check('++eos 3')
                         self.write_with_check('++eoi 1')
+                        '''
+                        self.gpib_set_read_termination()
+                        self.gpib_set_write_termination()
+
 
                         self.write_with_check('++read_tmo_ms 3000')
 
-                        # TODO not need addr when you open the resource
                         self.addressing = '++addr ' + str(addr_peeled)
 
                         # print('open res gpib 11 addr:'+str(self.addressing))
@@ -582,7 +588,8 @@ class ResourceManager(Thread):
                     # for URH ws, prologix usb-gpib
 
                     lock_usb_gpib2.acquire()
-                    print('OPEN with usb gpib on add lock:;status:' + str(lock_usb_gpib1))
+                    #print('OPEN with usb gpib on add lock:;status:' + str(lock_usb_gpib1))
+                    # TODO select the specified operation mode
 
                     try:
                         self.card = self.rm.open_resource(ResourceManager.usb_card_port2, write_termination='\r',
@@ -591,15 +598,17 @@ class ResourceManager(Thread):
 
                         addr_peeled = peel_proc.addr_peel()
 
-                        # self.open_resource_tcp()
-
+                        '''
                         self.write_with_check('++mode 1')
                         self.write_with_check('++eot_enable 1')
                         self.write_with_check('++eot_char 10')
 
+                        # TODO select the specified operation mode
                         self.write_with_check('++eos 3')
                         self.write_with_check('++eoi 1')
-
+                        '''
+                        self.gpib_set_read_termination()
+                        self.gpib_set_write_termination()
                         self.write_with_check('++read_tmo_ms 3000')
 
                         # TODO not need addr when you open the resource
@@ -787,14 +796,16 @@ class ResourceManager(Thread):
 
                         self.card.timeout = self.timeout
                         #print('number 2 card tmo wrt:' + str(self.timeout))
-
+                        '''
                         self.write_with_check('++mode 1')
                         self.write_with_check('++eot_enable 1')
                         self.write_with_check('++eot_char 10')
-
+                        # TODO select the specified operation mode
                         self.write_with_check('++eos 2') #original 3
                         self.write_with_check('++eoi 1')
-
+                        '''
+                        self.gpib_set_read_termination()
+                        self.gpib_set_write_termination()
                         self.write_with_check('++read_tmo_ms 3000')
 
                         # self.card.write('++addr 8')
@@ -834,14 +845,17 @@ class ResourceManager(Thread):
 
                         self.card.timeout = self.timeout
                         #print('number 2 card tmo wrt:' + str(self.timeout))
-
+                        '''
                         self.write_with_check('++mode 1')
                         self.write_with_check('++eot_enable 1')
                         self.write_with_check('++eot_char 10')
 
+                        # TODO select the specified operation mode
                         self.write_with_check('++eos 2') #original 3
                         self.write_with_check('++eoi 1')
-
+                        '''
+                        self.gpib_set_read_termination()
+                        self.gpib_set_write_termination()
                         self.write_with_check('++read_tmo_ms 3000')
 
                         # self.card.write('++addr 8')
@@ -871,7 +885,7 @@ class ResourceManager(Thread):
 
 
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
-                    #TODO only valid for 1 board
+                    # only valid for 1 board
                     wr_status = -1
                     # self.write_lock.acquire()
                     lock_pci_gpib.acquire()
@@ -977,7 +991,7 @@ class ResourceManager(Thread):
 
                         self.card.timeout = 30000
 
-                        # todo turn off spoll
+                        # turn off spoll
                         # print('QRY 2 begin')
                         self.write_with_check('++eos 2')
                         self.write_with_check('++eoi 1')
@@ -1035,26 +1049,17 @@ class ResourceManager(Thread):
                         self.card.timeout =100000# self.timeout
 
                         self.write_with_check(self.addressing)
+                        '''
                         self.write_with_check('++mode 1')
                         self.write_with_check('++eot_enable 1')
                         self.write_with_check('++eot_char 10')
-
+                        # TODO select the specified operation mode
                         self.write_with_check('++eos 3')
                         self.write_with_check('++eoi 1')
-
+                        '''
                         #self.write_with_check('++read_tmo_ms 3000')
-
-
-
-                        # self.card.write('++addr 8')
-                        # self.card.write('++read 10')
-
-                        # TODO not need addr when you open the resource
-
-                        # print('open res gpib 11 addr:'+str(self.addressing))
-
-                        #time.sleep(1)
-                        #print('query in usb gpib:'+str(string_qr))
+                        self.gpib_set_read_termination()
+                        self.gpib_set_write_termination()
 
                         self.write_with_check('++auto 0')
                         qr_begin=time.time()
@@ -1098,25 +1103,18 @@ class ResourceManager(Thread):
 
                         self.write_with_check(self.addressing)
                         self.write_with_check('++mode 1')
+
+                        '''
                         self.write_with_check('++eot_enable 1')
                         self.write_with_check('++eot_char 10')
-
+                        # TODO select the specified operation mode
                         self.write_with_check('++eos 3')
                         self.write_with_check('++eoi 1')
-
-                        #self.write_with_check('++read_tmo_ms 3000')
-
-
-
-                        # self.card.write('++addr 8')
-                        # self.card.write('++read 10')
+                        '''
+                        self.gpib_set_read_termination()
+                        self.gpib_set_write_termination()
 
                         # TODO not need addr when you open the resource
-
-                        # print('open res gpib 11 addr:'+str(self.addressing))
-
-                        #time.sleep(1)
-                        #print('query in usb gpib:'+str(string_qr))
 
                         self.write_with_check('++auto 0')
                         qr_begin=time.time()
@@ -1911,3 +1909,73 @@ class ResourceManager(Thread):
 
 
             return self.read_result
+
+        def safe_card_close(self):
+            #close the used interface, and if not exist just pass
+            try:
+                self.card.close()
+            except Exception as ex:
+                pass
+
+            return 0
+
+
+        def gpib_set_write_termination(self):
+            #TODO only for eth-gpib and usb-gpib cards
+            #set the terminations
+
+
+            if self.write_termination=='\r':
+
+                self.write_with_check('++eos 1')
+                #self.write_with_check('++eoi 1')
+
+            elif self.write_termination=='\r\n':
+                self.write_with_check('++eos 0')
+                #self.write_with_check('++eoi 1')
+
+            elif self.write_termination=='\n':
+                self.write_with_check('++eos 2')
+                #self.write_with_check('++eoi 1')
+
+            else:
+                #append nothing to the instrument commands
+                self.write_with_check('++eos 3')
+
+            if self.use_eoi==False:
+                #disable eoi in write termination
+                self.write_with_check('++eoi 0')
+            else:
+                #enable eoi usage
+                self.write_with_check('++eoi 1')
+
+
+        
+        def gpib_set_read_termination(self):
+
+
+            if self.read_termination=='\r':
+                self.write_with_check('++eot_enable 1')  #enables disables char append while reading or writing from instrument
+                self.write_with_check('++eot_char 13')
+
+            elif self.read_termination=='\n':
+                self.write_with_check('++eot_enable 1')
+                self.write_with_check('++eot_char 10')
+
+            else:
+                self.write_with_check('++eot_enable 0') #disable char attaching when eoi detected
+
+            return 0
+
+
+
+
+        def gpib_configure(self):
+
+            #LATER do the whole configuration here
+            #TODO not separate the GPIB boards! -->refactor
+
+
+            return 0
+
+

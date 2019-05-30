@@ -45,7 +45,7 @@ class EquipmentMikiSELECTOR(Equipment):
 
 
         self.instance = self.resource_manager.open_resource(ip_addr, read_termination='\n',
-                                                            write_termination='\n')
+                                                            write_termination='\n', use_eoi=True)
         self.logger.debug('[%s] addressing %s' % (app.kernel().environment, str(ant_addr_first)))
 
 
@@ -88,7 +88,9 @@ class EquipmentMikiSELECTOR(Equipment):
         period = int(parameters["period"])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource(ip_addr)
+            self.instance = self.resource_manager.open_resource(ip_addr, read_termination='\n',
+                                                            write_termination='\n', use_eoi=True)
+
 
         for x in range(0, int(interval / period)):
             start_time = time.time()

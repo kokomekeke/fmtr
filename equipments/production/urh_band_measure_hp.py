@@ -31,6 +31,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         mode = (parameters['tracemode_f'])
         inp_att = str(parameters['inp_att_f'])
         self.rot_req = (parameters['rot_req_f'])
+        #print('CURR att setting:'+str(inp_att))
 
         try:
             self.miki_req = (parameters['miki_req_f'])
@@ -133,10 +134,11 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             # TODO attenuator set to automatically so we need ommit this parameter
 
-            if inp_att != "-1":
-                #print('att set auto in hp urh')
+            if inp_att == "-1":
+                print('att set auto in hp urh')
                 self.write_instance(':POW:ATT:AUTO ON')
             else:
+                print('CURR att setting for particular:'+str(inp_att))
                 self.write_instance(':POW:ATT:AUTO OFF')
                 self.write_instance(':POW:ATT ' + str(inp_att))
 
