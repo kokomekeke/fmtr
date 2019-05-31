@@ -183,17 +183,25 @@ def api_timeseries(measure_id):
 
 @blueprint.route("/api/timeseries-wf/<int:measure_id>/", methods=['POST'])
 def api_timeseries_wf(measure_id):
+    """
+    # TODO: Beta code integrate
+    :param measure_id:
+    :return:
+    """
     import numpy as np
     import colorcet
     from bokeh.plotting import figure, show, output_file, ColumnDataSource
     from bokeh.models import HoverTool
     from bokeh.models import CustomJSHover, ColorBar
+    from bokeh.models.ranges import Range1d
+    from bokeh.models import FuncTickFormatter
+    # from bokeh.models import SingleIntervalTicker
+    from bokeh.models import LinearAxis
     from bokeh.models.mappers import LinearColorMapper
 
     timeseries_params = request.get_json()
     begin = datetime.strptime(timeseries_params['begin'], '%Y-%m-%d %H:%M:%S')
     end = datetime.strptime(timeseries_params['end'], '%Y-%m-%d %H:%M:%S')
-
 
     # dataset_name = timeseries_params['keys']
     measure_entity = db_session.query(Measure).get(measure_id)  # type: Measure
@@ -222,7 +230,6 @@ def api_timeseries_wf(measure_id):
     array.reverse()
     d = np.array(array)
 
-
     if timeseries_params['autoscale']:
         FROM = min(map(min, array))
         TO = max(map(max, array))
@@ -250,6 +257,17 @@ def api_timeseries_wf(measure_id):
             return datetimeLookup[(special_vars.y | 0)];
     """)
 
+    freq_formatter = CustomJSHover(code=""" 
+             function mapFnc( x,  in_min,  in_max,  out_min,  out_max){
+               return (x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min;
+             }
+
+             return `${Math.round(mapFnc(special_vars.x, 0, %d, %d, %d)).toLocaleString('hu-HU')} Hz`;
+     """ % (max([len(l) for l in array]),
+            measure_entity.configuration['start_f'],
+            measure_entity.configuration['stop_f'])
+                                   )
+
     color_bar = ColorBar(color_mapper=LinearColorMapper(
                     low=FROM,
                     high=TO,
@@ -259,8 +277,14 @@ def api_timeseries_wf(measure_id):
     p.add_layout(color_bar, 'right')
 
     if measure_entity.equipment.slug == 'urh_band_measure_hp':
-        p.image(
+        source = ColumnDataSource(data=dict(
             image=[d],
+            x=list(range(0, 6001))
+        ))
+
+        p.image(
+            'image',
+            source=source,
             x=0,
             y=0,
             dw=max([len(l) for l in array]),
@@ -274,18 +298,25 @@ def api_timeseries_wf(measure_id):
 
         p.add_tools(HoverTool(
             tooltips=[
-                ("Pont index", "$x{int}"),
+                ("Frekvencia", "@x{custom}"),
                 ("Időbélyeg", "@image{custom}"),  # TODO nincs oka hogy image-t hasznaljuk
                 ("Jelszint", "@image dBuV")
             ],
             formatters=dict(
+                x=freq_formatter,
                 image=y_to_datetime_mapping
             )
         ))
 
     else:
-        p.image(
+        source = ColumnDataSource(data=dict(
             image=[d],
+            x=list(range(0, 6001))
+        ))
+
+        p.image(
+            'image',
+            source=source,
             x=0,
             y=0,
             dw=6001,
@@ -299,17 +330,30 @@ def api_timeseries_wf(measure_id):
 
         p.add_tools(HoverTool(
             tooltips=[
-                ("Pont index", "$x{int}"),
+                ("Frekvencia", "@x{custom}"),
                 ("Időbélyeg", "@image{custom}"),  # TODO nincs oka hogy image-t hasznaljuk
                 ("Jelszint", "@image dBuV/m")
             ],
             formatters=dict(
+                x=freq_formatter,
                 image=y_to_datetime_mapping
             )
         ))
+    p.xaxis.visible = None
 
-    # p.xaxis.axis_label = "Frekvencia [ Hz ]"
-    p.xaxis.axis_label = "Pontszám"
+    p.extra_x_ranges = dict(
+        hz_range=Range1d(measure_entity.configuration['start_f'], measure_entity.configuration['stop_f'])
+    )
+
+    p.add_layout(
+        LinearAxis(
+            axis_label="Frekvencia [ Hz ]",
+            x_range_name='hz_range',
+            formatter=FuncTickFormatter(code="return `${tick} Hz`")
+        ),
+        place='below'
+    )
+
     p.toolbar.logo = None
     # output_file("image.html", title="wf")
     # show(p)  # open a browser
