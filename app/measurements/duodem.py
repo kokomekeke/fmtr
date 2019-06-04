@@ -521,9 +521,9 @@ class MeasureServiceDuodem(MeasureService):
         rds_index = kwargs['rds_index']
         mpx_fast_avg = kwargs['mpx_fast_avg']
         mpx_itu_avg = kwargs['mpx_itu_avg']
-        last_max_index = kwargs['last_max_index']
+        last_max_index =round(float(kwargs['last_max_index']), 3)
         pi_bytes = str(kwargs['pi_bytes'])
-        esmb_lev = float(kwargs['esmb_level'])
+        esmb_level = float(kwargs['esmb_level'])
         esmb_freq = float(kwargs['esmb_freq'])
         ps_bytes = str(kwargs['decoded_ps'])
         att_stat = str(kwargs['att_stat'])
@@ -531,29 +531,32 @@ class MeasureServiceDuodem(MeasureService):
         calc_over = float(kwargs['calc_over'])
         itu_calc_max = kwargs['itu_calc_max']
         index_calc_max = kwargs['index_calc_max']
+        print('curr index max:'+str(last_max_index))
 
         level=float(level)+float(att_stat)
         #print('//PI bytes:'+str(pi_bytes))
-        #print('//ESMB freq:' + str(esmb_freq))
+        print('//ESMB freq:' + str(esmb_freq))
+        print('//ESMB level:' + str(esmb_level))
 
         calculation = dict(
             lev=level,
-            inputval=esmb_lev,
+            inputval=esmb_level,
             decoded_rds=decoded_rds,
             decoded_ps=decoded_ps,
-            esmb_lev=esmb_lev,
-            max_index=max_index,
+            esmb_level=esmb_level,
+            max_index=last_max_index,
             pilot_index=pilot_index,
             rds_index=rds_index,
             # mpx_fast_avg=mpx_fast_avg,
             ps_bytes=ps_bytes,
-            # last_max_index=last_max_index,
+            last_max_index=last_max_index,
             # mpx_itu_avg=mpx_itu_avg,
             esmb_freq=esmb_freq,
             real_frequency=real_frequency,
             calc_over=calc_over,
             # index_calc_max=index_calc_max,
             itu_calc_max=itu_calc_max,
+            index_calc_max=index_calc_max
         )
 
         # .physical_value('index_calc_max').set_value_from_owner().set_unit(unit='kHz').append() \
@@ -565,8 +568,10 @@ class MeasureServiceDuodem(MeasureService):
             .physical_value('itu_calc_max').set_value_from_owner().set_unit(unit='dBr').append() \
             .physical_value('max_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('calc_over').set_value_from_owner().set_unit(unit='E-6 Ratio').append() \
+            .physical_value('esmb_level').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('pilot_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('rds_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('index_calc_max').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('ps_bytes').set_value_from_owner().append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)

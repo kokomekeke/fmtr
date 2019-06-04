@@ -113,14 +113,13 @@ class FmeterTimeseriesView extends ChartContextMixin(
                             id="typeSelect"
                             style="width:100%; font-size: 14px;"
                             value="{{measureDataToDraw::change}}">
-                      <option value="max_index">MAX index</option>
-                      <option value="itu_calc_max">ITU átlag maximum</option>
-                      <option value="index_calc_max">Csúcslöket maximum</option>
-                      <option value="pilot_index">PILOT index</option>
-                      <option value="rds_index">RDS index</option>
-                      <option value="last_max_index">Löket csúcsérték</option>
-                      <option value="esmb_level">ESMB szint</option>
-                      <option value="calc_over">Csúcslöket túllépési arány</option>
+                      <!--<option value="max_index">MAX index</option> -->
+                      <option value="itu_calc_max">Modulációs teljesítmény [dBr]</option>
+                      <option value="max_index">Csúcslöket maximum [kHz]</option>
+                      <option value="pilot_index">PILOT löket [kHz]</option>
+                      <option value="rds_index">RDS löket [kHz]</option>
+                      <option value="esmb_level">RF szint [dBuV]</option>
+                      <option value="calc_over">Csúcslöket túllépési arány [Ratio]</option>
                     </select>
                     
                     <select hidden="[[!isEsmbUrh]]"

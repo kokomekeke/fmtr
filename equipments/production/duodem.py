@@ -276,7 +276,7 @@ class EquipmentDuodem(Equipment):
                 # time.sleep(0.2)
                 # print('current duodem inputval:'+str(duod.inputval))
 
-                esmb_val = self.esmb_module.measurement
+                esmb_level = self.esmb_module.measurement
                 esmb_freq = self.esmb_module.offset_freq
                 att_stat = self.esmb_module.att_stat
                 real_frequency = self.esmb_module.real_frequency
@@ -314,7 +314,7 @@ class EquipmentDuodem(Equipment):
                             pi_bytes=str(duod.pi_bytes),
                             start_for_chart=start,
                             act_for_chart=act_time,
-                            esmb_level=esmb_val,
+                            esmb_level=esmb_level,
                             esmb_freq=esmb_freq,
                             att_stat=att_stat,
                             real_frequency=real_frequency,
