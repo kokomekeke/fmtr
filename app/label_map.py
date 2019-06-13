@@ -424,7 +424,7 @@ labels = {
         'ps_bytes':'Műsorazonosító',
         'esmb_freq':'Offszet frekvencia',
         'lev':'Duodem szint',
-        'esmb_lev:': 'Bemeneti esmb jelszint',
+        'esmb_level:': 'Bemeneti esmb jelszint',
         'mpx_itu_avg':'Modulációs teljesítmény',
         'mpx_fast_avg':'Pillanatnyi MPX teljesítmény',
         'real_frequency':'ESMB vételi frekvencia',
