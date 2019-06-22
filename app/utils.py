@@ -1,3 +1,4 @@
+import re
 from sqlalchemy import asc
 
 from app.measurements.base import MeasureService
@@ -219,7 +220,10 @@ def inject_now():
 
 @kernel.app.context_processor
 def inject_system_clock():
-    return dict(system_clock=current_app.extensions['system_clock_service'].current_datetime)
+    return dict(system_clock=dict(
+        date=current_app.extensions['<SystemClockService>'].date,
+        time=current_app.extensions['<SystemClockService>'].time
+    ))
 
 
 @kernel.app.context_processor
@@ -254,14 +258,14 @@ def inject_base():
 
 @kernel.app.context_processor
 def inject_equipment_states():
-    return dict(equipment_states=json.dumps(current_app.is_working_service.dao.equipments))
+    return dict(equipment_states=json.dumps(current_app.extensions['<IsWorkingService>'].dao.equipments))
 
 
 @kernel.app.context_processor
 def inject_is_working():
-    return dict(is_working=dict(instruments=json.dumps(current_app.is_working_service.dao.instruments),
-                                devices=json.dumps(current_app.is_working_service.dao.devices),
-                                logged_in_users=json.dumps(current_app.is_working_service.dao.logged_in_users)))
+    return dict(is_working=dict(instruments=json.dumps(current_app.extensions['<IsWorkingService>'].dao.instruments),
+                                devices=json.dumps(current_app.extensions['<IsWorkingService>'].dao.devices),
+                                logged_in_users=json.dumps(current_app.extensions['<IsWorkingService>'].dao.logged_in_users)))
 
 
 @kernel.app.context_processor
@@ -305,4 +309,3 @@ def route_not_available_on_storage(decorated_function):
 @kernel.app.context_processor
 def storage():
     return dict(storage=kernel.app.config['DISABLE_UI_EDIT'])
-

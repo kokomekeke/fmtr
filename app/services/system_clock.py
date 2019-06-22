@@ -1,56 +1,53 @@
 import time
-from threading import Thread
+import threading
 from datetime import datetime
 
+from .base import FlaskService
 
-class SystemClockService:
-    app = None
-    thread = None
-    REFRESH_INTERVAL = 1
+
+class SystemClockService(FlaskService):
+    DEFAULT_INTERVAL = 1
+    SOCKETIO_CHANNEL = 'system_clock'
 
     def __init__(self, app=None):
-        if app:
-            self.init_app(app)
+        FlaskService.__init__(self, app=app)
 
-    def init_app(self, app):
-        if not hasattr(app, 'extensions'):
-            app.extensions = {}
-
-        app.extensions['system_clock_service'] = self
-        app.system_clock_service = self  # Attach is_working instance to current_app context
-        self.app = app  # App proxy to be used inside this class
-
-        self.REFRESH_INTERVAL = app.config.get('FMETER_SYSTEM_CLOCK_REFRESH_INTERVAL') or self.REFRESH_INTERVAL
-
-        self.start_thread()
+        self.thread = threading.Thread(
+            target=self.work,
+            name=f"Thread[{ str(self) }]",
+            daemon=True
+        )
+        self.thread.start()
 
     def __str__(self):
         return "<SystemClockService>"
 
     @property
-    def current_datetime(self) -> dict:
-        return dict(date=datetime.now().strftime("%Y-%m-%d"),
-                    time=datetime.now().strftime("%H:%M:%S"))
+    def interval(self) -> int:
+        return self.app.config.get('FMETER_SYSTEM_CLOCK_REFRESH_INTERVAL') or self.DEFAULT_INTERVAL
 
-    def start_thread(self):
-        self.thread = Thread(target=self.worker,
-                             name=f"Thread[ {str(self)} ]",
-                             daemon=True)
-        self.thread.start()
+    @property
+    def date(self) -> str:
+        return datetime.now().strftime("%Y-%m-%d")
 
-    def worker(self):
+    @property
+    def time(self) -> str:
+        return datetime.now().strftime("%H:%M:%S")
+
+    def work(self):
         """
         Worker function runs the SystemClock loop
-        :return:
         """
-        import app
         while True:
             """
-            Pushing SystemClock to Frontend over websocket.
+            Pushing SystemClock to Frontend over SocketIO.
             """
             try:
-                app.kernel().socketio.emit('system_clock', self.current_datetime)
+                self.app.extensions['socketio'].emit(self.SOCKETIO_CHANNEL, dict(
+                    date=self.date,
+                    time=self.time
+                ))
             except BaseException as ex:
-                self.app.logger.error('Sending system_clock failed... %s' % str(ex))
+                self.logger.error('Sending system_clock failed... %s' % str(ex))
 
-            time.sleep(self.REFRESH_INTERVAL)
+            time.sleep(self.interval)

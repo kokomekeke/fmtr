@@ -73,7 +73,7 @@ class Equipment(LoggableMixin):
         self.exited = True
 
     @property
-    def distinguised_name(self) -> str:
+    def log_name(self) -> str:
         return str(self.__class__.__name__)
 
     def config(self, parameters):

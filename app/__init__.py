@@ -13,7 +13,6 @@ from flask import Flask
 from flask_principal import Permission, RoleNeed
 from simplejson import JSONEncoder
 
-from app.dbhandler import DbHandler
 from app.dbseeder import DbSeeder
 from app.kernel import KernelRegistry
 from app.kernel import Server

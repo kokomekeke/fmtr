@@ -1,27 +1,29 @@
 import threading
-import app
+
+from flask_sqlalchemy import SQLAlchemy
+from .base import FlaskService
 
 
-class DbHandler:
-
+class DbHandlerService(FlaskService):
     sessions = dict()
-    dbs = dict()
-    app = None
+    connections = dict()
 
-    def __init__(self, _app):
-        _app.logger.info("DbHandler created")
-        self.app = _app
-
-        # Calculate thread count based on config settings
-        self.thread_count = self.app.config['SQLALCHEMY_POOL_SIZE'] + self.app.config['SQLALCHEMY_MAX_OVERFLOW']
-        self.app.logger.info(f"DbHandler thread count set to {self.thread_count}")
+    def __init__(self, app):
+        FlaskService.__init__(self, app=app)
 
     def __str__(self):
-        return "<DbHandler>"
+        return "<DbHandlerService>"
 
     @property
-    def db_service(self):
-        return app.kernel().service('db')  # type: SQLAlchemy
+    def pool_size(self) -> int:
+        """
+        :return: Calculate thread count based on config settings
+        """
+        return self.app.config['SQLALCHEMY_POOL_SIZE'] + self.app.config['SQLALCHEMY_MAX_OVERFLOW']
+
+    @property
+    def db(self) -> SQLAlchemy:
+        return self.app.extensions['db']  # type: SQLAlchemy
 
     def __getattr__(self, item):
         self.app.logger.debug(
@@ -29,8 +31,8 @@ class DbHandler:
         )
         thread_id = threading.get_ident()
 
-        if thread_id not in self.dbs:  # Creating new session if previous one is not available
-            self.dbs[thread_id] = self.db_service.engine.connect()
+        if thread_id not in self.connections:  # Creating new session if previous one is not available
+            self.connections[thread_id] = self.db.engine.connect()
             self.sessions[thread_id] = self.make_new_session()
 
         def handle(*args, **kwargs):
@@ -45,9 +47,14 @@ class DbHandler:
 
     def make_new_session(self):
         thread_id = threading.get_ident()
-        connection = self.dbs[thread_id]
-        options = dict(bind=connection, binds={})
-        session = self.db_service.create_scoped_session(options=options)
+
+        connection = self.connections[thread_id]
+        session = self.db.create_scoped_session(
+            options=dict(
+                bind=connection,
+                binds={}
+            )
+        )
 
         self.app.logger.debug(f"""
             [o] OPENED db_session in DbHandler:
@@ -55,16 +62,16 @@ class DbHandler:
              - thread name     {threading.current_thread().getName()},
              - session object  {str(session)}
              
-            Pool state: {len(self.dbs)} / {self.thread_count}
+            Pool state: {len(self.connections)} / {self.pool_size}
         """)
 
         return session
 
     def act_sess(self):
         thread_id = threading.get_ident()
-        if thread_id not in self.dbs:
+        if thread_id not in self.connections:
 
-            self.dbs[thread_id] = self.db_service.engine.connect()
+            self.connections[thread_id] = self.db.engine.connect()
             self.sessions[thread_id] = self.make_new_session()
 
         return self.sessions[thread_id]
@@ -73,15 +80,14 @@ class DbHandler:
         """
         Closing a DB session
         :param thread_id:
-        :return:
         """
         try:
             session_to_close = self.sessions[thread_id]
             session_to_close.close()
             del self.sessions[thread_id]
 
-            self.dbs[thread_id].close()
-            del self.dbs[thread_id]
+            self.connections[thread_id].close()
+            del self.connections[thread_id]
 
             self.app.logger.debug(f"""
                 [x] CLOSED db_session in DbHandler:
@@ -89,11 +95,11 @@ class DbHandler:
                  - thread name      {threading.current_thread().getName()}
                  - session object   {str(session_to_close)} 
             
-                Pool state: {len(self.dbs)} / {self.thread_count}
+                Pool state: {len(self.connections)} / {self.pool_size}
             """)
 
         except KeyError:
-            thread_keys = list(self.dbs.keys())
+            thread_keys = list(self.connections.keys())
             self.app.logger.error(
                 f"""
                     Failed to remove db_session! Thread id {thread_id} is not in DbHandler
@@ -105,10 +111,9 @@ class DbHandler:
 
     def close_all(self):
         """
-        Closing all DB sessions ( used by shutdown hook in kernel )
-        :return:
+        Closing all DB sessions
         """
-        self.app.logger.info("Closing DB sessions...")
+        self.app.logger.info("Closing all DB sessions...")
         for thread_id in list(self.sessions):
             self.close_session(thread_id)
 
@@ -117,12 +122,10 @@ class DbHandler:
         return Query()
 
     @property
-    def pool_usage_info(self) -> str:
-        """
-        Pool usage information for the UI
-        :return:
-        """
-        return f"{len(self.dbs)} / {self.thread_count}"
+    def info(self) -> dict:
+        return dict(
+            pool_usage=f"{len(self.connections)} / {self.pool_size}"
+        )
 
 
 class Query:

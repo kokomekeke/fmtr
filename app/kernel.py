@@ -15,7 +15,8 @@ import traceback
 from datetime import datetime
 from logging.handlers import RotatingFileHandler
 
-from app import DbHandler
+# from app import DbHandler
+from app.services import DbHandlerService
 from app.common import LoggableMixin
 
 import base64
@@ -43,10 +44,14 @@ from pytz import utc
 from app.exceptions import ApplicationException
 from app.middlewares import MethodMiddleware
 from app.controllers.error import register_error_views
-from app.services import IsWorkingService
-from app.services import SystemClockService
-from app.services import CleanupService
-from app.services import AutoExportService
+
+from app.services import (
+    IsWorkingService,
+    CleanupService,
+    SystemClockService,
+    AutoExportService,
+    BackupService
+)
 
 
 class Kernel(Command, LoggableMixin):
@@ -256,10 +261,10 @@ class Kernel(Command, LoggableMixin):
                 for role in current_user.roles:
                     identity.provides.add(RoleNeed(role.name))
 
-                    if ('administrator' == role.name):
+                    if 'administrator' == role.name:
                         identity.provides.add(app.AllRunNeed())
                         identity.provides.add(app.AllScheduleNeed())
-                    if ('administrator' == role.name or 'operator' == role.name):
+                    if 'administrator' == role.name or 'operator' == role.name:
                         identity.provides.add(app.AllViewNeed())
                         identity.provides.add(app.AllExportNeed())
                         identity.provides.add(app.AllCreateNeed())
@@ -399,10 +404,11 @@ class Kernel(Command, LoggableMixin):
         """
         try:
             self.app.logger.info('Connect to database: %s' % self.app.config['SQLALCHEMY_DATABASE_URI'])
-            db = SQLAlchemy(self.app)
+            db = SQLAlchemy(app=self.app)
+            self.app.extensions['db'] = db
             self.register_service('db', db)
 
-            db_session = DbHandler(self.app)
+            db_session = DbHandlerService(app=self.app)
             self.register_service('db_session', db_session)
         except BaseException as ex:
             self.app.logger.error(str(ex))
@@ -418,14 +424,16 @@ class Kernel(Command, LoggableMixin):
 
     def instantiate_resource_manager(self):
         """
-        Resource manager instantiation and exception handling forthe VISA subsystem.
+        Resource manager instantiation and exception handling for the VISA subsystem.
         :param backend:
         :return:
         """
         try:
             import importlib
-            ResourceManagerClass = getattr(importlib.import_module(self.app.config['RESOURCE_MANAGER']),
-                                           "ResourceManager")
+            ResourceManagerClass = getattr(
+                importlib.import_module(self.app.config['RESOURCE_MANAGER']),
+                "ResourceManager"
+            )
 
             visa_backend = self.app.config['VISA_BACKEND']
             rm = ResourceManagerClass(visa_backend)
@@ -443,9 +451,9 @@ class Kernel(Command, LoggableMixin):
                 logging.warning('ETH-GPIB1: %s:%s' % (self.app.config['ETH_GPIB1_HOST'], self.app.config['ETH_GPIB1_PORT']))
 
             self.register_service('rm', rm)
-            logging.warning('Instantiated %s resource manager with backend: %s' % (ResourceManagerClass, visa_backend))
+            logging.warning(f"Instantiated {ResourceManagerClass} resource manager with backend: {visa_backend}")
         except OSError as e:
-            raise ApplicationException(e, 'Could not initialize VISA backend[%s]!' % visa_backend)
+            raise ApplicationException(e, f"Could not initialize VISA backend[{ visa_backend }]!")
         return rm
 
     def register_service(self, name, service):
@@ -528,6 +536,12 @@ class Server(Kernel, Command):
                default='hun_tarnok_khrh',
                help="Set the current workstation, by slug, default=hun_tarnok_khrh"),
         Option('--disable-measure', dest='disable_measure', action='store_true', help="Disable measurement"),
+        Option(
+            '--disable-backup-service',
+            dest='disable_backup_service',
+            action='store_true',
+            help="Disable <BackupService>"
+        ),
         Option('--disable-scheduler', dest='disable_scheduler', action='store_true', help="Disable schedule"),
         Option('--disable-ui-edit', dest='disable_ui_edit', action='store_true', help="Disable user-interface"),
         Option('--show-all-measurement', '-a',
@@ -625,22 +639,7 @@ class Server(Kernel, Command):
             self.app.logger.info('User-interface edit mode is enabled')
 
         # Create service instances:
-
-        is_working_service = IsWorkingService(app=self.app)
-        self.app.logger.info('Initialized IsWorking')
-        self.register_service('is_working_service', is_working_service)
-
-        system_clock_service = SystemClockService(app=self.app)
-        self.app.logger.info('Initialized SystemClock')
-        self.register_service('system_clock_service', system_clock_service)
-
-        cleanup_service = CleanupService(app=self.app)
-        self.app.logger.info('Initialized CleanupService')
-        self.register_service('cleanup_service', cleanup_service)
-
-        auto_export_service = AutoExportService(app=self.app)
-        self.app.logger.info('Initialized AutoExportService')
-        self.register_service('auto_export_service', auto_export_service)
+        self.init_services()
 
         self.resume_all_schedules()
 
@@ -659,9 +658,11 @@ class Server(Kernel, Command):
 
         self.print_startup_info()
 
-        self.socketio.run(self.app,
-                          host=self.app.config['SOCKET_HOST'],
-                          use_reloader=self.app.config['USE_RELOADER'])
+        self.socketio.run(
+            self.app,
+            host=self.app.config['SOCKET_HOST'],
+            use_reloader=self.app.config['USE_RELOADER']
+        )
 
     @property
     def current_workstation(self):
@@ -705,13 +706,12 @@ class Server(Kernel, Command):
     def init_socket_communication(self):
         try:
             # self.socketio = SocketIO(async_mode="threading")
-            self.socketio = SocketIO()
-            self.socketio.init_app(self.app)
-            self.app.logger.info('Connect sockets to host %s' % self.app.config['SOCKET_HOST'])
-
+            self.socketio = SocketIO(app=self.app)
+            self.app.logger.info(f"Connect sockets to host { self.app.config['SOCKET_HOST'] }")
+            self.register_service('socketio', self.socketio)
         except BaseException as ex:
             self.app.logger.error(str(ex))
-            raise ApplicationException(cause=ex, message='Socket communication initialization failed')
+            raise ApplicationException(cause=ex, message='SocketIO communication initialization failed')
 
     def init_queues(self):
         try:
@@ -724,7 +724,6 @@ class Server(Kernel, Command):
                     socketio=self.socketio,
                     que_id=queue_id
                 )
-                queue_handler.start_worker()
 
                 self.register_service(f"queue_handler_{queue_id}", queue_handler)
 
@@ -732,6 +731,43 @@ class Server(Kernel, Command):
             traceback.print_exc()
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='Measurement queues initialization failed')
+
+    def init_services(self):
+        is_working_service = IsWorkingService(app=self.app)
+        self.app.logger.info('Initialized IsWorking')
+        self.register_service(
+            name=str(is_working_service),
+            service=is_working_service
+        )
+
+        system_clock_service = SystemClockService(app=self.app)
+        self.app.logger.info('Initialized SystemClock')
+        self.register_service(
+            name=str(system_clock_service),
+            service=system_clock_service
+        )
+
+        if not self.app.config['DISABLE_BACKUP_SERVICE']:
+            backup_service = BackupService(app=self.app)
+            self.app.logger.info('Initialized BackupService')
+            self.register_service(
+                name=str(backup_service),
+                service=backup_service
+            )
+
+        cleanup_service = CleanupService(app=self.app)
+        self.app.logger.info('Initialized CleanupService')
+        self.register_service(
+            name=str(cleanup_service),
+            service=cleanup_service
+        )
+
+        auto_export_service = AutoExportService(app=self.app)
+        self.app.logger.info('Initialized AutoExportService')
+        self.register_service(
+            name=str(auto_export_service),
+            service=auto_export_service
+        )
 
     def run_scheduler(self):
         try:
@@ -968,5 +1004,5 @@ class KernelRegistry:
     def set_current_kernel(self, _kernel):
         self.current_kernel = _kernel
 
-    def get_current_kernel(self):
+    def get_current_kernel(self) -> Kernel:
         return self.current_kernel

@@ -4,7 +4,11 @@ import traceback
 from sqlalchemy.orm import joinedload
 from collections import deque
 from app.models import db_session
-from app.models import Schedule, Equipment, Measure
+from app.models import (
+    Schedule,
+    Equipment,
+    Measure
+)
 import app
 from app.common import LoggableMixin
 from app.exceptions import MeasureException
@@ -17,7 +21,7 @@ kernel = app.kernel()
 
 
 class QueueHandler(LoggableMixin):
-    def __init__(self, socketio, que_id) -> None:
+    def __init__(self, socketio, que_id: str) -> None:
         self.que_id = que_id
         super().__init__()
 
@@ -32,27 +36,24 @@ class QueueHandler(LoggableMixin):
         self.automatic_jobs = True
 
         self.emit_state_to_ui()
-        self.logger.info("QueueHandler[%d] instance initialized" % self.que_id)
+        self.logger.info(f"QueueHandler[{ self.que_id }] instance initialized")
+
+        self.thread = threading.Thread(
+            name=f"Thread[ { str(self) } ]",
+            target=self.work,
+            daemon=True
+        )
+        self.thread.start()
 
     def __str__(self):
-        return "<QueueHandler[%d]>" % self.que_id
+        return f"<QueueHandler[{ self.que_id }]>"
 
     @property
-    def distinguised_name(self):
+    def log_name(self):
         """
-        # FIXME spelling: distinguised --> distinguished
         :return: Textual id of the queue.
         """
-        return "queue_%s" % str(self.que_id)
-
-    def start_worker(self):
-        self.create_worker_thread()
-
-    def create_worker_thread(self):
-        self.logger.info(f"Creating worker thread for {self.__str__}")
-        thread = threading.Thread(name=f"Thread[ { str(self) } ]", target=self.work)
-        thread.daemon = True
-        thread.start()
+        return f"queue_{self.que_id }"
 
     def work(self):
         while True:

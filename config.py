@@ -39,9 +39,6 @@ class Config(object):
 
     LOGGING_LEVEL = logging.WARNING
 
-
-
-
     VISA_BACKEND = '@py'
     SOCKET_HOST = '0.0.0.0'
     STORAGE_HOST = ['10.0.2.3', '10.0.2.3', '172.17.11.18']  # first elem not used due our id ordering
@@ -69,14 +66,11 @@ class Config(object):
             usb_i+=1
 
     try:
-        USB_GPIB_PORT1=USB_ADAPTERS[0]
+        USB_GPIB_PORT1 = USB_ADAPTERS[0]
         USB_GPIB_PORT2 = USB_ADAPTERS[1]
     except:
         USB_GPIB_PORT1 = 'ASRL/dev/ttyUSB0'  # set by default
         USB_GPIB_PORT2 = 'ASRL/dev/ttyUSB1'  # set by default
-
-
-
 
     print('CURR avail com ports:'+str(len(com_ports)))
 
@@ -108,6 +102,7 @@ class Config(object):
     # Export kepeinek felbontasa
     EXPORT_RESOUTION_WIDTH = 1600
     EXPORT_RESOUTION_HEIGHT = 1200
+
     # Ha igaz, akkor az export letoltese utan toroljuk a letrehozott fajlokat a szerveren
     CLEANUP_AFTER_EXPORT = True
 
@@ -126,17 +121,20 @@ class Config(object):
     # Flag a ui ki/bekapcsolasara
     DISABLE_UI_EDIT = False
 
-    # A torleshez hasznalt worker szalak szama
-    FMETER_DELETE_WORKERS = 5
-    FMETER_CHECK_INTERVAL = 30
+    DISABLE_BACKUP_SERVICE = False
+
+    # <CleanupService>
+    FMETER_CLEANUP_SERVICE_POOL_SIZE = 5
+    FMETER_CLEANUP_SERVICE_CHECK_INTERVAL = 30
+
+    # <SystemClockService>
+    FMETER_SYSTEM_CLOCK_REFRESH_INTERVAL = 1
 
     # Meresi sor torlodast meghatarozo kuszobe
     MEASURE_QUEUE_OVERFLOW = 20
 
     # FIXME: Egyes funkciók duplikálva indulnak el
     USE_RELOADER = False
-
-    FMETER_SYSTEM_CLOCK_REFRESH_INTERVAL = 1
 
 
 class DevelopmentConfig(Config):

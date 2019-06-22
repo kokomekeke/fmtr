@@ -5,59 +5,54 @@ import eventlet
 from collections import deque
 from datetime import datetime
 
+from .base import FlaskService
 
-class CleanupService:
+
+class CleanupService(FlaskService):
     """
-    Daemon service deleting marked measures
+    Daemon service deleting marked measures from DataBase
     """
-    app = None  # App proxy to be used inside this class
-    logger = None
-    queue = None
-    running_job = None
-    thread = None
-    pool = None
 
-    DELETE_WORKERS = 5  # Num of eventlet workers used
-    CHECK_INTERVAL = 30  # Searching interval (seconds) for marked measurements
+    DEFAULT_POOL_SIZE = 5  # Default number of workers used ( Pool size )
+    DEFAULT_CHECK_INTERVAL = 30  # Searching interval (seconds) for marked measurements
 
-    enabled = True
+    def __init__(self, app):
+        FlaskService.__init__(self, app=app)
 
-    def __init__(self, app=None):
-        if app:
-            self.init_app(app)
-
-    def init_app(self, app):
-        # Registering as an application
-        if not hasattr(app, 'extensions'):
-            app.extensions = {}
-
-        app.extensions['cleanup_service'] = self
-        app.cleanup_service = self
-
-        self.app = app
-        self.logger = app.logger
+        self.pool = eventlet.GreenPool(size=self.pool_size)
         self.queue = deque()
+        self.running_job = None
 
-        # Set config values
-        self.DELETE_WORKERS = self.app.config.get('FMETER_DELETE_WORKERS') or self.DELETE_WORKERS
-        self.CHECK_INTERVAL = self.app.config.get('FMETER_CHECK_INTERVAL') or self.CHECK_INTERVAL
-
-        self.pool = eventlet.GreenPool(size=self.DELETE_WORKERS)
-
-        # Setup thread
-        self.thread = self.create_worker_thread()
+        self.thread = threading.Thread(
+            name=f"Thread[ { str(self) } ]",
+            target=self.work,
+            daemon=True
+        )
         self.thread.start()
 
     def __str__(self):
         return '<CleanupService>'
 
-    def create_worker_thread(self):
-        self.logger.info(f"Creating worker thread for {self.__str__}")
-        return threading.Thread(
-            name=f"Thread[ { str(self) } ]",
-            target=self.work,
-            daemon=True
+    @property
+    def info(self) -> dict:
+        return dict(
+            name=str(self),
+            running_job=True if self.running_job else False,
+            enabled=self.enabled,
+            running_job_name=self.running_job['name'] if self.running_job else 'Nincs aktív feladat',
+            number_of_pending_jobs=len(self.queue),
+            pending_jobs=[item['name'] for item in self.queue],
+            pool_size=self.pool_size,
+            check_interval=self.check_interval,
         )
+
+    @property
+    def pool_size(self) -> int:
+        return self.app.config.get('FMETER_CLEANUP_SERVICE_POOL_SIZE') or self.DEFAULT_POOL_SIZE
+
+    @property
+    def check_interval(self) -> int:
+        return self.app.config.get('FMETER_CLEANUP_SERVICE_CHECK_INTERVAL') or self.DEFAULT_CHECK_INTERVAL
 
     def work(self):
         while True:
@@ -78,7 +73,7 @@ class CleanupService:
 
                     self.logger.error(f"{self}: Failed to delete measurement ({exception})")
 
-            time.sleep(self.CHECK_INTERVAL)
+            time.sleep(self.check_interval)
 
     def delete_measurement(self, measure_id):
         with self.app.app_context():
@@ -143,7 +138,7 @@ class CleanupService:
                 results_to_delete = db_session.query(MeasureResult).filter_by(measure_run_id=run_id)
                 results_to_delete.delete()
 
-                # Delete the  run
+                # Delete the run
                 run_to_delete = db_session.query(MeasureRun).filter_by(id=run_id)
                 run_to_delete.delete()
 

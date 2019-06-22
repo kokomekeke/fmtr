@@ -323,7 +323,7 @@ class MeasureService(LoggableMixin):
         pass
 
     @property
-    def distinguised_name(self):
+    def log_name(self):
         """
         Textual id of the queue.
         :return:

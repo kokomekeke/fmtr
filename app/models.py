@@ -12,10 +12,12 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import app
 from app.label_map import LabelMap
 from app.common import AddressPeel
+from enum import Enum
+
 
 try:
     db = app.kernel().service('db')  # type: SQLAlchemy
-    db_session = app.kernel().service('db_session') # type: DbHandler
+    db_session = app.kernel().service('db_session')  # type: DbHandler
 except:
     db = SQLAlchemy(app.flask_app)
     session_factory = db.create_session(options={
@@ -53,6 +55,15 @@ class ModelJsonable():
                 result[key] = getattr(self, key)
 
         return result
+
+
+class BackupState:
+    """
+    Used for indicating the backup state of a given record
+    """
+    DEFAULT = 0
+    SUCCESS = 1
+    FAILED = 2
 
 
 class EquipmentRoles(db.Model, ModelJsonable):
@@ -294,7 +305,7 @@ class GlobalVar(db.Model, ModelJsonable):
     k_factor = db.Column(db.Float(precision=11))
 
     slug = db.Column(db.String())
-    value = db.Column(db.Float(precision=11, default=0, null=True))
+    value = db.Column(db.Float(precision=11), default=0, nullable=True)
 
     @staticmethod
     def get(key):
@@ -326,6 +337,7 @@ class Measure(db.Model, ModelJsonable):
     schedules = relationship("Schedule", cascade="all,delete-orphan")
 
     can_be_deleted = db.Column(Boolean(), default=False)
+    backup_state = db.Column(db.Integer, default=BackupState.DEFAULT)
 
     # __table_args__ = (
     #     UniqueConstraint('name', 'equipment_id', name='_measurement_uc'),
@@ -486,6 +498,7 @@ class MeasureRun(db.Model, ModelJsonable):
     measure = relationship('Measure')
     results = relationship('MeasureResult', backref='measure', lazy='dynamic', cascade="all,delete-orphan")
     serialized_parameters = db.Column(db.TEXT(convert_unicode=True))
+    backup_state = db.Column(db.Integer, default=BackupState.DEFAULT)
 
     @property
     def ended_at(self):
@@ -544,7 +557,6 @@ class MeasureRun(db.Model, ModelJsonable):
 
 
 import logging
-
 logger = logging.getLogger(__name__)
 
 
@@ -558,6 +570,7 @@ class MeasureResult(db.Model, ModelJsonable):
     serialized_additional_calculation = db.Column(db.TEXT(convert_unicode=True), default='[]')
     serialized_markers = db.Column(db.TEXT(convert_unicode=True), default='[]')
     created_at = db.Column(db.DateTime(timezone=False))
+    backup_state = db.Column(db.Integer, default=BackupState.DEFAULT)
 
     @property
     def additional_calculation(self) -> list:
@@ -680,6 +693,36 @@ class MeasureResult(db.Model, ModelJsonable):
             return results
         except KeyError as keye:
             logger.warning('%s is missing (available keys: %s)', str(keye), ';'.join(self.data.keys()))
+
+
+class Setting(db.Model):
+    """
+    'settings' is a KeyValue style store
+    """
+    __tablename__ = 'settings'
+    query = db_session.query_property()
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    key = db.Column(db.TEXT(convert_unicode=True))
+    value = db.Column(db.TEXT(convert_unicode=True))
+
+    @staticmethod
+    def get(key):
+        record = db_session.query(Setting).filter_by(key=key).one_or_none()
+
+        if not record:
+            raise KeyError
+
+        return record.value
+
+    @staticmethod
+    def set(key, value):
+        record = db_session.query(Setting).filter_by(key=key).one_or_none()
+
+        if not record:
+            raise KeyError
+
+        record.value = value
+        db_session.commit()
 
 
 class Segmentation:
@@ -878,6 +921,9 @@ class Dataset:
 
 
 class ScheduledJob(db.Model, ModelJsonable):
+    """
+    'scheduled_jobs' stable holds the state for the APScheduler
+    """
     __tablename__ = 'scheduled_jobs'
     query = db_session.query_property()
     id = db.Column(Unicode(191, _warn_on_bytestring=False), primary_key=True)
@@ -907,6 +953,7 @@ class Schedule(db.Model, ModelJsonable):
     creator = db.Column(db.Integer, db.ForeignKey('users.id'))
     # measures = relationship("Measure", secondary="schedule_measures")
     measure = relationship("Measure")
+    backup_state = db.Column(db.Integer, default=BackupState.DEFAULT)
 
     TYPE_INFINITE = 'infinite'
     TYPES = [

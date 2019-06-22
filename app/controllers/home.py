@@ -104,16 +104,10 @@ def workstation_info_api():
         percent=memory.percent
     )
 
-    db_handler = app.kernel().service('db_session')  # type: DbHandler
-
-    db = dict(
-        pool_usage=db_handler.pool_usage_info
-    )
-
     return jsonify(dict(
         os=os,
         cpu=cpu,
         memory=memory,
         disks=disks,
-        db=db
+        db=current_app.extensions['<DbHandlerService>'].info
     ))

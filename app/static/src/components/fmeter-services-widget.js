@@ -1,9 +1,17 @@
 import { LitElement, html, css } from 'lit-element';
 
 import '@polymer/paper-toggle-button/paper-toggle-button.js';
+import '@polymer/paper-item/paper-item.js';
+import '@polymer/paper-item/paper-icon-item.js'
+import '@polymer/paper-item/paper-item-body.js';
 import '@polymer/paper-progress/paper-progress.js';
+import '@polymer/iron-icon/iron-icon.js';
 import { cardStyles } from "../common/shared-styles.js";
-import {errorNotification, successNotification} from "../common/notifications";
+import { spinnerStyle } from "../common/shared-styles.js";
+import '../common/icons.js';
+
+import '../components/fmeter-modal.js';
+import { errorNotification, successNotification } from "../common/notifications";
 
 class FmeterServicesWidget extends LitElement {
   static get properties() {
@@ -19,9 +27,16 @@ class FmeterServicesWidget extends LitElement {
     this.TIMEOUT = 2000;  // ms
 
     this.data = {
+      backup_service: {
+        enabled: true,
+        working: false,
+        measure_result_percent: '',
+        pool_size: 0
+      },
       cleanup_service: {
         enabled: true,
         running_job: '',
+        pending_jobs: [],
         number_of_pending_jobs: 0
       }
     };
@@ -46,6 +61,7 @@ class FmeterServicesWidget extends LitElement {
 
   static get styles() {
     return css`
+      ${spinnerStyle}  
       ${cardStyles}
       paper-progress {
         width: 100%;
@@ -90,6 +106,10 @@ class FmeterServicesWidget extends LitElement {
               --paper-toggle-button-checked-button-color:  var(--paper-green-500);
               --paper-toggle-button-checked-ink-color: var(--paper-green-500);
     }
+    
+    .inline {
+      display: inline-block;
+    }
     `;
   }
 
@@ -105,41 +125,126 @@ class FmeterServicesWidget extends LitElement {
       .catch(error => console.log(error));
   }
 
+  toggleBackupService(event){
+    fetch(
+        `/api/services/backup_service/toggle-enabled`,
+        {method: 'POST'
+    })
+      .then(response => response.json())
+      .then(json => {
+          successNotification(json.msg);
+      })
+      .catch(error => console.log(error));
+  }
+
   render(){
     return html`
             <div class="slim-card">
-                <h3 class="card-header">Folyamatok</h3>
-                
-                <div class="flex-inline">
-                
-                
-                    <div class="flex-grow">
-                      <div class="pd-10">
-                        <label>
-                            CleanupService
-                            <paper-toggle-button
-                                ?disabled=${!window.current_user.is_admin}
-                                ?checked=${this.data.cleanup_service.enabled}
-                                @click=${this.toggleCleanupService}
-                                class="green float-right">
-                            </paper-toggle-button>
-                            
-                          </label>
-                          <div>
-                              <ul>
+                 <h3 class="card-header">Szervízek</h3>
+
+                     <paper-icon-item>
+                       <iron-icon
+                          icon="fmeter-icons:settings"
+                          slot="item-icon"
+                          class="spinner"
+                          ?hidden=${!this.data.cleanup_service.running_job}
+                       ></iron-icon>
+                       <paper-item-body
+                        @click=${() => this.shadowRoot.getElementById('cleanup_service_modal').show()}
+                        two-line
+                       >
+                         &lt;CleanupService&gt;
+                         <div secondary>
+                            <strong>Várakozó: </strong>
+                            ${this.data.cleanup_service.number_of_pending_jobs} db
+                          </div>
+                       </paper-item-body>
+                       <paper-toggle-button
+                              ?disabled=${!window.current_user.is_admin}
+                              ?checked=${this.data.cleanup_service.enabled}
+                              @click=${this.toggleCleanupService}
+                              class="green float-right">
+                       </paper-toggle-button>
+                     </paper-icon-item>
+                     
+                    <fmeter-modal id="cleanup_service_modal">
+                          <span slot="title">
+                          &lt;CleanupService&gt;
+                          <paper-toggle-button
+                              ?disabled=${!window.current_user.is_admin}
+                              ?checked=${this.data.cleanup_service.enabled}
+                              @click=${this.toggleCleanupService}
+                              class="green float-right">
+                          </paper-toggle-button>
+                          </span>
+                          <div slot="content">
+                            <ul>
                                 <li>
                                     <strong>Aktív feladat: </strong>
-                                    ${this.data.cleanup_service.running_job}
+                                    ${this.data.cleanup_service.running_job_name}
                                 </li>
                                 <li>
                                     <strong>Várakozó feladatok: </strong>
                                     ${this.data.cleanup_service.number_of_pending_jobs} db
+                                    
+                                    <ul>
+                                        ${this.data.cleanup_service.pending_jobs.map((job => html`
+                                          <li>${job}</li>
+                                        `))}
+                                    </ul>
                                 </li>
-                            </ul>
-                        </div>
-                      </div>              
-                    </div>
-                </div>      
+                            </ul>                           
+                          </div>
+                      </fmeter-modal>
+                     
+                     
+                     <paper-icon-item class="list-item">
+                       <iron-icon 
+                        icon="fmeter-icons:settings"
+                        slot="item-icon"
+                        class="spinner"
+                        ?hidden=${!this.data.backup_service.working}
+                       ></iron-icon>
+                     
+                       <paper-item-body 
+                         @click=${() => this.shadowRoot.getElementById('backup_service_modal').show()}
+                        two-line
+                       >
+                          &lt;BackupService&gt;
+                          <div secondary>
+                            ${this.data.backup_service.measure_result_percent}
+                          </div>
+                       </paper-item-body>
+                       <paper-toggle-button
+                          ?disabled=${!window.current_user.is_admin}
+                          ?checked=${this.data.backup_service.enabled}
+                          @click=${this.toggleBackupService}
+                          class="green float-right">
+                      </paper-toggle-button>
+                     </paper-icon-item>
+                     
+                      <fmeter-modal id="backup_service_modal">
+                          <span slot="title">
+                          &lt;BackupService&gt;
+                          <paper-toggle-button
+                              ?disabled=${!window.current_user.is_admin}
+                              ?checked=${this.data.backup_service.enabled}
+                              @click=${this.toggleBackupService}
+                              class="green float-right">
+                          </paper-toggle-button>
+                          </span>
+                          <div slot="content">
+                            <ul>
+                                <li>
+                                    <strong>Maximális erőforrás allokáció: </strong>
+                                    ${this.data.backup_service.pool_size} szál
+                                </li>
+                                <li>
+                                    ${this.data.backup_service.measure_result_percent}
+                                </li>
+                            </ul>                           
+                          </div>
+                      </fmeter-modal>
             </div>
     `;
   }

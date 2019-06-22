@@ -52,7 +52,7 @@ class ExporterDataAccessObject(LoggableMixin):
         self.equipment = equipment
 
     @property
-    def distinguised_name(self) -> str:
+    def log_name(self) -> str:
         return 'export-dao'
 
     def fetch_measure_runs(self, from_time: datetime, to_time: datetime, measure_seq: list):
@@ -136,7 +136,7 @@ class ExportFeedback(LoggableMixin):
         super().__init__()
 
     @property
-    def distinguised_name(self) -> str:
+    def log_name(self) -> str:
         return 'export-feedback'
 
     def emit_state(self, text=None, finished=False):
@@ -377,7 +377,7 @@ class SingleMeasurementExporter(BaseExporter):
         self.writer = None
 
     @property
-    def distinguised_name(self) -> str:
+    def log_name(self) -> str:
         return 'single-exporter'
 
     @property
@@ -485,7 +485,7 @@ class BatchMeasurementExporter(BaseExporter):
         self.filter_to_filename = filter_to_filename
 
     @property
-    def distinguised_name(self) -> str:
+    def log_name(self) -> str:
         return 'batch-exporter'
 
     def get_data_filename(self, measure: Measure, measure_run: MeasureRun):
@@ -758,7 +758,7 @@ class MergedMeasurementExporter(BaseExporter):
         self.filter_to_filename = filter_to_filename
 
     @property
-    def distinguised_name(self) -> str:
+    def log_name(self) -> str:
         return 'merged-exporter'
 
     @property
@@ -887,7 +887,7 @@ class ExportCompressor(LoggableMixin):
         self.filename = filename
 
     @property
-    def distinguised_name(self) -> str:
+    def log_name(self) -> str:
         return 'compressor'
 
     def compress(self):
@@ -933,7 +933,7 @@ class ExportFileWriter(LoggableMixin):
         self.queue = multiprocessing.Queue(maxsize=10000)
 
     @property
-    def distinguised_name(self) -> str:
+    def log_name(self) -> str:
         return 'csv-writer'
 
     def _open_file(self, path, name, mode='w'):
@@ -1126,7 +1126,7 @@ class ExportImageFileWriter(LoggableMixin):
         self.ax = None
 
     @property
-    def distinguised_name(self) -> str:
+    def log_name(self) -> str:
         return 'image-writer'
 
     def __enter__(self):
