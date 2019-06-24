@@ -50,6 +50,15 @@ class EquipmentEsmbURH(Equipment):
 
 
             self.instance.timeout = 10
+
+            self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+            self.miki_module.config(parameters)
+
+            if self.rot_req == True:
+                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+                self.rotator_module.setting_calibrated(parameters)
+
+
             print('begin esmb-urh measurement addressing' + str(ip_addr))
             self.write_instance('FREQ ' + str(frequency) + ' HZ')
             self.write_instance('BAND ' + str(bw) + ' Hz')
@@ -93,15 +102,19 @@ class EquipmentEsmbURH(Equipment):
 
                 # choose the required measure mode
 
+
             self.write_instance("SENS:FUNC 'FREQuency:OFFSet'")
             self.write_instance("SENS:FUNC 'BAND'")
 
+            '''
             self.miki_module = miki_selector.EquipmentMikiSELECTOR()
             self.miki_module.config(parameters)
+            
 
             if self.rot_req == True:
                 self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                 self.rotator_module.setting_calibrated(parameters)
+            '''
 
             #print('Curr inteval for esmb:'+str(interval)+'period:'+str(period))
             start = time.time()
@@ -190,6 +203,7 @@ class EquipmentEsmbURH(Equipment):
 
             self.instance.timeout=10
 
+            '''
             self.miki_module = miki_selector.EquipmentMikiSELECTOR()
             self.miki_module.config(parameters)
 
@@ -197,6 +211,7 @@ class EquipmentEsmbURH(Equipment):
                 self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                 self.rotator_module.setting_calibrated(parameters)
 
+            '''
             time.sleep(float(parameters['meas_time_f']) / 1000)  # WAIT ONE DETECTOR PERIOD
             time.sleep(0.5)
 
