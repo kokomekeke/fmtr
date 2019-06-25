@@ -277,6 +277,7 @@ class EquipmentDuodem(Equipment):
                 # print('current duodem inputval:'+str(duod.inputval))
 
                 esmb_level = self.esmb_module.measurement
+                #print('CURR esmb lev in duode:'+str(esmb_level))
                 esmb_freq = self.esmb_module.offset_freq
                 att_stat = self.esmb_module.att_stat
                 real_frequency = self.esmb_module.real_frequency
