@@ -132,6 +132,16 @@ class FmeterTimeseriesView extends ChartContextMixin(
                       <option value="bandw">Sávszélesség</option>
                     </select>
                     
+                    <select hidden="[[!isSatTandberg]]"
+                            id="typeSelect"
+                            style="width:100%; font-size: 14px;"
+                            value="{{measureDataToDraw::change}}">
+                      <option value="signal_level">Bemeneti jelszint</option>
+                      <option value="cn_ratio">Jel/Zaj viszony</option>
+                      <option value="ebn_margin">Jel/Zaj viszony tartalék</option>
+                      <option value="ber">BER</option>
+                    </select>
+                    
                     <select hidden="[[!isAgilent]]"
                             id="typeSelect"
                             style="width:100%; font-size: 14px;"
@@ -169,6 +179,12 @@ class FmeterTimeseriesView extends ChartContextMixin(
                     isDuodem: {
                         type: Boolean,
                         computed: 'computeIsDuodem()'
+                    },
+
+                    // FIXME: Temp solution
+                    isSatTandberg: {
+                        type: Boolean,
+                        computed: 'computeIsSatTandberg()'
                     },
 
                     // FIXME: Temp solution
@@ -316,6 +332,11 @@ class FmeterTimeseriesView extends ChartContextMixin(
             // FIXME: Temp solution
             computeIsAgilent() {
                 return this.get('equipmentSlug') === 'urh_band_measure_hp';
+            }
+
+            // FIXME: Temp solution
+            computeIsSatTandberg() {
+                return this.get('equipmentSlug') === 'sat_tandberg';
             }
 
             observeDatasets(datasets) {
