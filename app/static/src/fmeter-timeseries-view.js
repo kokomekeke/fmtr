@@ -60,7 +60,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
                 height: 100%;
             }
          </style>
-         
+         <!--
          <iron-ajax
                 id="timeseriesAjax"
                 method="POST"
@@ -72,7 +72,8 @@ class FmeterTimeseriesView extends ChartContextMixin(
                 last-response="{{data.datasets}}"
                 auto="[[timeseriesParams]]">
         </iron-ajax>
-
+        -->
+        
         <!-- Kell ez ide? nem használjuk sehol -->
         <!--
         <iron-ajax
@@ -287,7 +288,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
                         }
                     }]
                 });
-
+                this.onFilter();
             }
 
             observeData(data) {
@@ -322,34 +323,25 @@ class FmeterTimeseriesView extends ChartContextMixin(
             }
 
             onFilter() {
-                this.set('timeseriesParams.keys', [this.get("measureDataToDraw")]);
-                console.debug('filter for', this.timeseriesParams);
+                this.set('loading', true);
 
-                let request = this.$.timeseriesAjax.generateRequest();
+                let baseUrl = `/api/timeseries/${this.get('measureId')}/${this.get("measureDataToDraw")}`;
+                fetch(`${baseUrl}?begin=${this.get('timeseriesParams.begin')}&end=${this.get('timeseriesParams.end')}`)
+                    .then(response => response.json())
+                    .then(json => {
+                            this.set('loading', false);
+                            console.debug('filtered data', json);
+                            this.set('data.datasets', [json]);
 
-                //element.set('data.datasets', datasets);
-                request.completes.then(
-                    (req) => {
-                        // succesful request, argument is iron-request element
-                        let response = req.response;
-                        console.debug('filtered data', response);
-                        this.set('data.datasets', response);
+                            this.set('options.scales.xAxes.0.ticks.min', this.timeseriesParams.begin);
+                            this.set('options.scales.xAxes.0.ticks.max', this.timeseriesParams.end);
 
-                        this.set('options.scales.xAxes.0.ticks.min', this.timeseriesParams.begin);
-                        this.set('options.scales.xAxes.0.ticks.max', this.timeseriesParams.end);
+                            this.set('sliderRange.from', this.get('timeseriesParams.begin'));
+                            this.set('sliderRange.to', this.get('timeseriesParams.end'));
 
-                        this.set('sliderRange.from', this.get('timeseriesParams.begin'));
-                        this.set('sliderRange.to', this.get('timeseriesParams.end'));
+                            this.set('data.labels', []);
 
-                        this.set('data.labels', []);
-                    },
-                    (rejected) => {
-                        // failed request, argument is an object
-                        let req = rejected.request;
-                        let error = rejected.error;
-                        console.warn('filter error', error);
-                    }
-                );
+                    }).catch(error => console.log(error));
             }
 
             onSave() {

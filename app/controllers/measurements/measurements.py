@@ -126,6 +126,67 @@ def api_additional_calculations():
                                                                              # kommentelve ahol "használjuk", de ez így nem fut
 
 
+@blueprint.route("/api/timeseries/<int:measure_id>/<string:key>", methods=['GET'])
+def api_timeseries_v3(measure_id, key):
+    """
+    :param measure_id:
+    :param key:
+    :return: timeseries data in JSON format
+    """
+    begin = datetime.strptime(request.args.get('begin'), '%Y-%m-%d %H:%M:%S')
+    end = datetime.strptime(request.args.get('end'), '%Y-%m-%d %H:%M:%S')
+
+    measure_entity = db_session.query(Measure).get(measure_id)  # type: Measure
+
+    # Duodem on fetch last results
+    if measure_entity.equipment.slug == 'duodem' and key == 'itu_calc_max' or key == 'max_index':
+
+        measure_runs = db_session.query(MeasureRun).filter(*[
+            MeasureRun.measure_id == measure_entity.id,
+            MeasureRun.start_at >= begin,
+            MeasureRun.start_at <= end
+        ]).order_by(asc(MeasureRun.start_at))
+
+        measure_results = list(filter(None, [measure_run.last_result for measure_run in measure_runs]))
+        
+    else:
+
+        measure_results = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(*[
+            MeasureRun.measure_id == measure_entity.id,
+            MeasureRun.start_at >= begin,
+            MeasureRun.start_at <= end
+        ]).order_by(asc(MeasureResult.created_at))
+
+    def value(d):
+        if d is None:
+            return d
+
+        if d == 'None':
+            return None
+
+        if measure_entity.equipment.slug == "gps_request":
+            return 1 if d == "IGEN" else 0
+        else:
+            return float(d.split(' ')[0])
+
+    return jsonify(dict(
+        label=LabelMap.get_label('additional_calculations', key),
+        type='line',
+        fill=False,
+        lineTension=0,
+        pointRadius=0,
+        pointBorderWidth=0,
+        borderWidth=1,
+        pointBorderColor='transparent',
+        pointBackgroundColor='transparent',
+        borderColor='rgba(0, 76, 153, 0.9)',
+        data=[dict(
+            x=datetime.strftime(r.created_at, '%Y-%m-%d %H:%M:%S'),
+            y=value(r.additional_calculation_map.get(key, None))
+        ) for r in measure_results]
+    ))
+
+
 @blueprint.route("/api/timeseries/<int:measure_id>/", methods=['POST'])
 def api_timeseries(measure_id):
     timeseries_params = request.get_json()
