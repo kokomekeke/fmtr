@@ -173,8 +173,8 @@ class MeasureServiceSATTandberg(MeasureService):
         else:
             lock_state_bool = ('Unlocked')
         signal_level = int(data['signal_level'])
-        cn_ratio = int(data['cn_ratio']) / 100
-        ebn_margin = int(data['ebn_margin']) / 100
+        cn_ratio = int(data['cn_ratio'])  # / 100
+        ebn_margin = int(data['ebn_margin'])  # / 100
         ber = int(data['ber'])
         '''
         values = [d['y'] for d in data]
@@ -197,8 +197,8 @@ class MeasureServiceSATTandberg(MeasureService):
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('signal_level').set_value_from_owner().set_unit(unit='dBm').append() \
-            .physical_value('cn_ratio').set_value_from_owner().append() \
-            .physical_value('ebn_margin').set_value_from_owner().append() \
+            .physical_value('cn_ratio').set_value_from_owner().set_unit(unit='dB').append() \
+            .physical_value('ebn_margin').set_value_from_owner().set_unit(unit='dB').append() \
             .physical_value('ber').set_value_from_owner().append() \
             .physical_value('lock_state').set_value_from_owner().append() \
 

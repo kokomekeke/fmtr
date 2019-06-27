@@ -136,9 +136,9 @@ class FmeterTimeseriesView extends ChartContextMixin(
                             id="typeSelect"
                             style="width:100%; font-size: 14px;"
                             value="{{measureDataToDraw::change}}">
-                      <option value="signal_level">Bemeneti jelszint</option>
-                      <option value="cn_ratio">Jel/Zaj viszony</option>
-                      <option value="ebn_margin">Jel/Zaj viszony tartalék</option>
+                      <option value="signal_level">Bemeneti jelszint [ dbM ]</option>
+                      <option value="cn_ratio">Jel/Zaj viszony [ dB ]</option>
+                      <option value="ebn_margin">Jel/Zaj viszony tartalék [ dB ]</option>
                       <option value="ber">BER</option>
                     </select>
                     
