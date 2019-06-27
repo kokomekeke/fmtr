@@ -664,32 +664,25 @@ class MeasureServiceDuodem(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
-        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
-            measure_result=measure_result,
-            k_factor=k_factor,
-            value=data['last_max_index'])]+[self._calculate_actual_value(
-            measure_result=measure_result,
-            k_factor=k_factor,
-            value=data['mpx_fast_avg'])]+[self._calculate_actual_value(
-            measure_result=measure_result,
-            k_factor=k_factor,
-            value=data['mpx_itu_avg'])]+[self._calculate_actual_value(
-            measure_result=measure_result,
-            k_factor=k_factor,
-            value=data['rds_index'])]+[self._calculate_actual_value(
-            measure_result=measure_result,
-            k_factor=k_factor,
-            value=data['pilot_index'])]+[self._calculate_actual_value(
-            measure_result=measure_result,
-            k_factor=k_factor,
-            value=data['esmb_level'])]+[self._calculate_actual_value(
-            measure_result=measure_result,
-            k_factor=k_factor,
-            value=data['offs_freq'])]+[self._calculate_actual_value(
-            measure_result=measure_result,
-            k_factor=k_factor,
-            value=data['calc_over'])]
+        exp_last_max_index=round(data['last_max_index'],1)
+        exp_mpx_fast_avg=round(data['mpx_fast_avg'], 1)
+        exp_mpx_itu_avg=round(data['mpx_itu_avg'], 1)
+        exp_rds_index=round(data['rds_index'], 1)
+        exp_pilot_index=round(data['pilot_index'], 1)
+        exp_esmb_level=round(float(data['esmb_level']), 1)
+        exp_offset_freq=round(data['offs_freq'], 1)
 
+
+        print('CURR exportable data:'+str(data))
+        return [self._convert_timestamp(data['time'])] + [exp_last_max_index]+[exp_mpx_fast_avg]+[exp_mpx_itu_avg]+[exp_rds_index]+\
+               [exp_pilot_index]+[exp_esmb_level]+[exp_offset_freq]+[data['calc_over']]
+
+        '''
+        return [self._convert_timestamp(data['time'])] + [round(data['last_max_index'], 1)] + [
+            round(data['mpx_fast_avg'], 1)] + [round(data['mpx_itu_avg'], 1)] + [round(data['rds_index'], 1)] + \
+               [round(data['pilot_index'], 1)] + [round(data['esmb_level'], 1)] + [round(data['offs_freq'], 1)] + [
+                   round(data['calc_over'], 1)]
+        '''
     # ------------------
     #
     # def optimize_data_for_last_max_index(self, row):

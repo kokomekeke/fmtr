@@ -126,7 +126,7 @@ class EquipmentEsmbURH(Equipment):
                     measurement_all = self.query_instance('SENS:DATA?')
                 except visa.VisaIOError:
                     # TODO end from the function
-                    print('TMO exception occured')
+                    #print('TMO exception occured')
                     return 0
 
                 splitted_measurement_data = measurement_all.split(',')
