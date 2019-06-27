@@ -647,7 +647,8 @@ class Server(Kernel, Command):
         # Create service instances:
         self.init_services()
 
-        self.resume_all_schedules()
+        if not self.app.config['DISABLE_SCHEDULER']:
+            self.resume_all_schedules()
 
         def signal_handler(signal, frame):
             import app
