@@ -544,7 +544,7 @@ class MeasureServiceDuodem(MeasureService):
             decoded_rds=decoded_rds,
             decoded_ps=decoded_ps,
             esmb_level=esmb_level,
-            max_index=last_max_index,
+            max_index=max_index,
             pilot_index=pilot_index,
             rds_index=rds_index,
             # mpx_fast_avg=mpx_fast_avg,
