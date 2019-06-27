@@ -121,7 +121,9 @@ class Config(object):
     # Flag a ui ki/bekapcsolasara
     DISABLE_UI_EDIT = False
 
-    DISABLE_BACKUP_SERVICE = False
+    DISABLE_DB_BACKUP = False
+
+    DISABLE_IS_WORKING = False
 
     # <CleanupService>
     FMETER_CLEANUP_SERVICE_POOL_SIZE = 5

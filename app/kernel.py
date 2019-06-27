@@ -537,10 +537,16 @@ class Server(Kernel, Command):
                help="Set the current workstation, by slug, default=hun_tarnok_khrh"),
         Option('--disable-measure', dest='disable_measure', action='store_true', help="Disable measurement"),
         Option(
-            '--disable-backup-service',
-            dest='disable_backup_service',
+            '--disable-db-backup',
+            dest='disable_db_backup',
             action='store_true',
-            help="Disable <BackupService>"
+            help="Disable <DbBackup>"
+        ),
+        Option(
+            '--disable-is-working',
+            dest='disable_is_working',
+            action='store_true',
+            help="Disable <IsWorking>"
         ),
         Option('--disable-scheduler', dest='disable_scheduler', action='store_true', help="Disable schedule"),
         Option('--disable-ui-edit', dest='disable_ui_edit', action='store_true', help="Disable user-interface"),
@@ -733,12 +739,15 @@ class Server(Kernel, Command):
             raise ApplicationException(cause=ex, message='Measurement queues initialization failed')
 
     def init_services(self):
-        is_working_service = IsWorkingService(app=self.app)
-        self.app.logger.info('Initialized IsWorking')
-        self.register_service(
-            name=str(is_working_service),
-            service=is_working_service
-        )
+        if not self.app.config['DISABLE_IS_WORKING']:
+            is_working_service = IsWorkingService(app=self.app)
+            self.app.logger.info('Initialized IsWorking')
+            self.register_service(
+                name=str(is_working_service),
+                service=is_working_service
+            )
+        else:
+            self.app.logger.warning('IsWorking is DISABLED')
 
         system_clock_service = SystemClockService(app=self.app)
         self.app.logger.info('Initialized SystemClock')
@@ -747,7 +756,7 @@ class Server(Kernel, Command):
             service=system_clock_service
         )
 
-        if not self.app.config['DISABLE_BACKUP_SERVICE']:
+        if not self.app.config['DISABLE_DB_BACKUP']:
             backup_service = BackupService(app=self.app)
             self.app.logger.info('Initialized BackupService')
             self.register_service(
