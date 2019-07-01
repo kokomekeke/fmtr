@@ -95,7 +95,7 @@ labels = {
         'wbfm_noise_dam_f': 'Aktuális pozíció',
         'interval': 'Mérés hossza',
         'period': 'Mintavételi idő',
-
+        'median': 'Median',
         'nbfm_noise_dam_f': 'Detektor',
         'nbfm_vol_f': 'Mérés hossza',
         'ch2_meas_mod_f': 'Mintavételi idő',
@@ -412,6 +412,8 @@ labels = {
         'ber': 'BER',
 
         # Duodem
+        'esmb_median_value': 'Median',
+        'esmb_level': 'RF Jelszint',
         'inputval': 'ESMB jelszint',
         'last_max_index': 'Csúcslöket érték',
         'max_index': 'Csúcslöket maximum',

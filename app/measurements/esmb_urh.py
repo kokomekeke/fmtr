@@ -4,11 +4,13 @@ from app.measurements.base import *
 from app.models import Antenna
 from app.models import Equipment as Equipment_db
 from app.label_map import TypeLabelMap
+from statistics import median
 
 
 @kernel.service_decorator('esmb_urh')
 class MeasureServiceEsmbURH(MeasureService):
     SHIFT_NUMBER = 0
+    ADDITIONAL_CALCULATION_PRECISION = 3
     name = 'esmb_urh'
     measure_results = []
     amp_k_fact = 0
@@ -146,17 +148,25 @@ class MeasureServiceEsmbURH(MeasureService):
         bandw = kwargs['bandw']
         offset_freq = kwargs['offset_freq']
 
+        values = [float(d['y']) for d in self.session.data['chart']]
+
+        min_value = min(values)
+        max_value = max(values)
+        median_value = median(values)
+        range_value = max_value - min_value
+
 
         calculation = dict(
 
             result=level,
             bandw=bandw,
-            offset_freq=offset_freq
+            offset_freq=offset_freq,
+            median=median_value,
 
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-            .physical_value('result').set_value_from_owner().set_unit(unit='dBuV').append() \
+            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('bandw').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('offset_freq').set_value_from_owner().set_unit(unit='Hz').append()
 
@@ -221,7 +231,7 @@ class MeasureServiceEsmbURH(MeasureService):
             header_map['frequency_f']['value'] = str(header_map['frequency_f']['value']) + " Hz"
             header_map['period']['value'] = str(header_map['period']['value']) + " s"
             header_map['meas_time_f']['value'] = str(header_map['meas_time_f']['value']) + " ms"
-            header_map['level_units']['value'] = "Időbélyeg, Jelszint [dBuV], Frekvencia eltérés [Hz], Sávszélesség [Hz]" #TODO all unit in urh "dBuV"
+            header_map['level_units']['value'] = "Időbélyeg, Jelszint [dBuV],  Frekvencia eltérés [Hz], Sávszélesség [Hz]" #TODO all unit in urh "dBuV"
             #header_map['offs_unit']['value'] ="Hz"
             #header_map['band_unit']['value'] ="Hz"
 
@@ -232,16 +242,19 @@ class MeasureServiceEsmbURH(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
+
         return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,
-            value=data['result'])]+[self._calculate_actual_value(
-            measure_result=measure_result,
-            k_factor=k_factor,
-            value=data['offset_freq'])]+[self._calculate_actual_value(
-            measure_result=measure_result,
-            k_factor=k_factor,
-            value=data['bandw'])]
+            value=data['result'])]+[data['offset_freq']]+[data['bandw']]
+            #+[self._calculate_actual_value(
+            #measure_result=measure_result,
+            #k_factor=k_factor,
+            #value=data['median'])]
+
+
+
+
     #
     # def optimize_data_for_chart(self, row):
     #     print("optimizing data for chart in esmb")

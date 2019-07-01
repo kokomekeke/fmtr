@@ -151,7 +151,7 @@ class EquipmentEsmbURH(Equipment):
                     self.att_stat = 0
 
 
-                self.measurement = splitted_measurement_data[0]
+                self.measurement = float(splitted_measurement_data[0])+float(self.att_stat)
                 self.offset_freq = float(splitted_measurement_data[1])
                 self.bandw = float(splitted_measurement_data[2])
                 self.real_frequency=float(float(parameters['frequency_f']))+ float(self.offset_freq)
