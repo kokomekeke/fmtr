@@ -414,6 +414,7 @@ labels = {
         # Duodem
         'esmb_median_value': 'Median',
         'esmb_level': 'RF szint',
+        'esmb_median': 'RF median',
         'inputval': 'ESMB jelszint',
         'last_max_index': 'Csúcslöket érték',
         'max_index': 'Csúcslöket maximum',
