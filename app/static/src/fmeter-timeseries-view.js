@@ -283,11 +283,13 @@ class FmeterTimeseriesView extends ChartContextMixin(
                     }
                 });
 
+
+                /*
                 this.set('options.scales', {
                     yAxes: [{
                         scaleLabel: {
                             display: true,
-                            // labelString: this.get("additionalCalculationLabels." + this.get("measureDataToDraw")) + " (" + this.get("measureUnitName") + ")",
+                            labelString: this.get("additionalCalculationLabels." + this.get("measureDataToDraw")) + " (" + this.get("measureUnitName") + ")", //TODO fixme, during data selection
                         },
                     }],
                     xAxes: [{
@@ -304,6 +306,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
                         }
                     }]
                 });
+                */
                 this.onFilter();
             }
 
@@ -344,6 +347,30 @@ class FmeterTimeseriesView extends ChartContextMixin(
             }
 
             onFilter() {
+
+
+                this.set('options.scales', {
+                    yAxes: [{
+                        scaleLabel: {
+                            display: true,
+                            labelString: this.get("additionalCalculationLabels." + this.get("measureDataToDraw")) + " (" + this.get("measureUnitName") + ")", //TODO fixme, during data selection
+                        },
+                    }],
+                    xAxes: [{
+                        type: "time",
+                        ticks: {
+                            autoSkip: true,
+                            maxTicksLimit: 20
+                        },
+                        time: {
+                            displayFormats: {
+                                second: "YYYY-MM-DD HH:mm:ss"
+                            },
+                            unit: "second"
+                        }
+                    }]
+                });
+
                 this.set('loading', true);
 
                 let baseUrl = `/api/timeseries/${this.get('measureId')}/${this.get("measureDataToDraw")}`;
