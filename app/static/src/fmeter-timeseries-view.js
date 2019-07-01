@@ -353,7 +353,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
                     yAxes: [{
                         scaleLabel: {
                             display: true,
-                            labelString: this.get("additionalCalculationLabels." + this.get("measureDataToDraw")) + " (" + this.get("measureUnitName") + ")", //TODO fixme, during data selection
+                            labelString: this.get("additionalCalculationLabels." + this.get("measureDataToDraw")) + " (" + this.get("measureUnitName") + ")",
                         },
                     }],
                     xAxes: [{
