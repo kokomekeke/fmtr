@@ -119,7 +119,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
                       <option value="max_index">Csúcslöket maximum [kHz]</option>
                       <option value="pilot_index">PILOT löket [kHz]</option>
                       <option value="rds_index">RDS löket [kHz]</option>
-                      <option value="esmb_median">RF median [dBuV]</option>
+                      <option value="esmb_level">RF median [dBuV]</option>
                       <option value="calc_over">Csúcslöket túllépési arány [Ratio]</option>
                     </select>
                     

@@ -568,11 +568,12 @@ class MeasureServiceDuodem(MeasureService):
         # .physical_value('mpx_itu_avg').set_value_from_owner().set_unit(unit='dBr').append() \
         # .physical_value('last_max_index').set_value_from_owner().set_unit(unit='kHz').append() \
 
+        # todo backward
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('itu_calc_max').set_value_from_owner().set_unit(unit='dBr').append() \
             .physical_value('max_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('calc_over').set_value_from_owner().set_unit(unit='E-6 Ratio').append() \
-            .physical_value('esmb_median').set_value_from_owner().set_unit(unit='dBuV').append() \
+            .physical_value('esmb_level').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('pilot_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('rds_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('index_calc_max').set_value_from_owner().set_unit(unit='kHz').append() \
