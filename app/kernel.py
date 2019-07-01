@@ -558,6 +558,10 @@ class Server(Kernel, Command):
                dest='db_name',
                default='NOT_SET',
                help="Set the currently used database, default=fmeter_dev"),
+        Option('--port', '-p',
+               dest='port',
+               default=5000,
+               help="Port of the HTTP server"),
         Option('--visa-backend', '-b',
                dest='visa_backend',
                help="Set VISA backend (@py|@ni|<simulation-file-name.yaml>@sim)"),
@@ -668,6 +672,7 @@ class Server(Kernel, Command):
         self.socketio.run(
             self.app,
             host=self.app.config['SOCKET_HOST'],
+            port=self.app.config['PORT'],
             use_reloader=self.app.config['USE_RELOADER']
         )
 

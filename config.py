@@ -41,6 +41,7 @@ class Config(object):
 
     VISA_BACKEND = '@py'
     SOCKET_HOST = '0.0.0.0'
+    PORT = 5000
     STORAGE_HOST = ['10.0.2.3', '10.0.2.3', '172.17.11.18']  # first elem not used due our id ordering
     ETH_GPIB2_HOST = '10.0.1.5'  # sarga eth-gpib interfesz, ezen van a HP a fahazban
     ETH_GPIB2_RESOURCES=[2, 3]  # from the point of status request, put here the eq id
