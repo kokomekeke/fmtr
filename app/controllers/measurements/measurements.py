@@ -934,13 +934,19 @@ def kill_measurement_job(que_id, schedule_id):
     :return: JSON response alert box.
     """
     try:
-        queue_handler = app.kernel().service('queue_handler_' + str(que_id))  # type: QueueHandler
-        queue_handler.remove_job(schedule_id=schedule_id)
+        if app.all_modify_permission.can():
+            queue_handler = app.kernel().service('queue_handler_' + str(que_id))  # type: QueueHandler
+            queue_handler.remove_job(schedule_id=schedule_id)
 
-        return jsonify({
-            'msg_class': "alert-success",
-            'message': f"Mérési feladat {schedule_id} kilőve"
-        })
+            return jsonify({
+                'msg_class': "alert-success",
+                'message': f"Mérési feladat {schedule_id} kilőve"
+            })
+        else:
+            return jsonify({
+                'msg_class': "alert-danger",
+                'message': 'Nincs jogod a művelet végrehajtására.'
+            })
     except BaseException as e:
         return jsonify({
             'msg_class': "alert-danger",
