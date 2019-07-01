@@ -576,7 +576,6 @@ class MeasureServiceDuodem(MeasureService):
             .physical_value('esmb_level').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('pilot_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('rds_index').set_value_from_owner().set_unit(unit='kHz').append() \
-            .physical_value('index_calc_max').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('ps_bytes').set_value_from_owner().append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
