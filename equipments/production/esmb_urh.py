@@ -4,6 +4,7 @@ from equipments.production import esmb_urh, antenna_rotator, miki_selector
 import visa
 import datetime
 from app.exceptions import CommunicationError, OpenError
+from statistics import median
 
 
 @kernel.service_decorator('esmb_urh_eq')
@@ -92,7 +93,7 @@ class EquipmentEsmbURH(Equipment):
         period = int(parameters["period"])
         self.rot_req = (parameters['rot_req_f'])
 
-
+        values_for_median=[]
 
         try:
 
@@ -133,7 +134,11 @@ class EquipmentEsmbURH(Equipment):
 
                 #print("ESMB-DUODEM data result:" + str(measurement_all))
 
+
                 self.measurement = splitted_measurement_data[0]
+
+                values_for_median.append(self.measurement)
+                self.median = median(values_for_median)
                 self.offset_freq = float(splitted_measurement_data[1])
                 self.bandw = float(splitted_measurement_data[2])
 

@@ -39,6 +39,7 @@ class EquipmentDuodem(Equipment):
                 mpx_itu_avg=str(random.randint(-8, 8)/1.5),
                 last_max_index=str(random.randint(-6, 6)/1.5),
                 pi_bytes=str(random.randint(-1400, -800) / 10),
+                esmb_median=str(random.random()),
                 start_for_chart=start,
                 act_for_chart=act_time,
                 esmb_level=str(random.random()),

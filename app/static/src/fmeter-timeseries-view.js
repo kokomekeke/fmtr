@@ -119,7 +119,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
                       <option value="max_index">Csúcslöket maximum [kHz]</option>
                       <option value="pilot_index">PILOT löket [kHz]</option>
                       <option value="rds_index">RDS löket [kHz]</option>
-                      <option value="esmb_level">RF szint [dBuV]</option>
+                      <option value="esmb_level">RF median [dBuV]</option>
                       <option value="calc_over">Csúcslöket túllépési arány [Ratio]</option>
                     </select>
                     
@@ -283,11 +283,13 @@ class FmeterTimeseriesView extends ChartContextMixin(
                     }
                 });
 
+
+                /*
                 this.set('options.scales', {
                     yAxes: [{
                         scaleLabel: {
                             display: true,
-                            // labelString: this.get("additionalCalculationLabels." + this.get("measureDataToDraw")) + " (" + this.get("measureUnitName") + ")",
+                            labelString: this.get("additionalCalculationLabels." + this.get("measureDataToDraw")) + " (" + this.get("measureUnitName") + ")", //TODO fixme, during data selection
                         },
                     }],
                     xAxes: [{
@@ -304,6 +306,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
                         }
                     }]
                 });
+                */
                 this.onFilter();
             }
 
@@ -344,6 +347,30 @@ class FmeterTimeseriesView extends ChartContextMixin(
             }
 
             onFilter() {
+
+
+                this.set('options.scales', {
+                    yAxes: [{
+                        scaleLabel: {
+                            display: true,
+                            labelString: this.get("additionalCalculationLabels." + this.get("measureDataToDraw")) + " (" + this.get("measureUnitName") + ")",
+                        },
+                    }],
+                    xAxes: [{
+                        type: "time",
+                        ticks: {
+                            autoSkip: true,
+                            maxTicksLimit: 20
+                        },
+                        time: {
+                            displayFormats: {
+                                second: "YYYY-MM-DD HH:mm:ss"
+                            },
+                            unit: "second"
+                        }
+                    }]
+                });
+
                 this.set('loading', true);
 
                 let baseUrl = `/api/timeseries/${this.get('measureId')}/${this.get("measureDataToDraw")}`;
