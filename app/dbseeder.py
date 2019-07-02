@@ -59,8 +59,7 @@ class DbSeeder(Kernel):
         from app.models import Role
         from app.models import EquipmentRoles
         from app.models import UserRoles
-        from app.models import EventLogCategory
-        from app.models import EventLogType
+
         db = self.service('db')  # type: SQLAlchemy
 
         db.drop_all()
@@ -174,74 +173,6 @@ class DbSeeder(Kernel):
         ant_noant_at_tarnok_urh.k_factor = 0
         ant_noant_at_tarnok_urh.workstation = ws_tarnok_urh
         db.session.add(ant_noant_at_tarnok_urh)
-        db.session.commit()
-
-        # EventLogCategories
-        system_event = EventLogCategory(
-            slug="system_event"
-        )
-        db.session.add(system_event)
-        db.session.commit()
-
-        measure_event = EventLogCategory(
-            slug="measure_event"
-        )
-        db.session.add(measure_event)
-        db.session.commit()
-
-        # EventLogTypes
-        db.session.add(EventLogType(
-            slug="limit_over",
-            category_id=measure_event.id
-        ))
-        db.session.commit()
-
-        db.session.add(EventLogType(
-            slug="limit_under",
-            category_id=measure_event.id
-        ))
-        db.session.commit()
-
-        db.session.add(EventLogType(
-            slug="measure_error",
-            category_id=measure_event.id
-        ))
-        db.session.commit()
-
-        db.session.add(EventLogType(
-            slug="open_resource_error",
-            category_id=measure_event.id
-        ))
-        db.session.commit()
-
-        db.session.add(EventLogType(
-            slug="communication_error",
-            category_id=measure_event.id
-        ))
-        db.session.commit()
-
-        db.session.add(EventLogType(
-            slug="application_started",
-            category_id=system_event.id
-        ))
-        db.session.commit()
-
-        db.session.add(EventLogType(
-            slug="application_stopped",
-            category_id=system_event.id
-        ))
-        db.session.commit()
-
-        db.session.add(EventLogType(
-            slug="user_logged_in",
-            category_id=system_event.id
-        ))
-        db.session.commit()
-
-        db.session.add(EventLogType(
-            slug="user_logged_out",
-            category_id=system_event.id
-        ))
         db.session.commit()
 
         # variables
