@@ -422,6 +422,8 @@ labels = {
         'avg_index': '60sec atlag (ITU) modulációs teljesitmény',
         'pilot_index': 'Pilot löket',
         'rds_index': 'RDS löket',
+        'max_pilot_index': 'Pilot löket maximum',
+        'max_rds_index': 'RDS löket maximum',
         'decoded_ps': 'RDS PS',
         'pi_bytes': 'RDS PI',
         'ps_bytes':'Műsorazonosító',

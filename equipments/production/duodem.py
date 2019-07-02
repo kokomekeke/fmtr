@@ -166,6 +166,8 @@ class EquipmentDuodem(Equipment):
 
         itu_calc_max=[]
         index_calc_max=[]
+        max_pilot_index=[]
+        max_rds_index=[]
 
         my_duodem = app.kernel().service('duodem_phy')
         # print('doudem during measure')
@@ -294,6 +296,9 @@ class EquipmentDuodem(Equipment):
 
 
                     index_calc_max.append(duod.max_index)
+                    max_pilot_index.append(duod.pilot_index)
+                    max_rds_index.append(duod.rds_index)
+
                     itu_calc_max.append(duod.mpx_itu_avg)
                     itu_max=max(itu_calc_max)
                     itu_min = min(itu_calc_max)
@@ -309,15 +314,18 @@ class EquipmentDuodem(Equipment):
                             decoded_ps=str(duod.decoded_ps),
                             max_index=duod.max_index,
                             pilot_index=duod.pilot_index,
+                            max_pilot_index=max(max_pilot_index),
                             rds_index=duod.rds_index,
+                            max_rds_index=max(max_rds_index),
                             mpx_fast_avg=duod.mpx_fast_avg,
                             mpx_itu_avg=duod.mpx_itu_avg,
                             last_max_index=duod.last_max_index,
                             pi_bytes=str(duod.pi_bytes),
                             start_for_chart=start,
                             act_for_chart=act_time,
-                            esmb_level=esmb_median,
+                            esmb_level=esmb_level,
                             esmb_freq=esmb_freq,
+                            esmb_median=esmb_median,
                             att_stat=att_stat,
                             real_frequency=real_frequency,
                             calc_over=duod.calculated_overflow,

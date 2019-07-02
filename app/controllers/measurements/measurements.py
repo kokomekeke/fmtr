@@ -140,7 +140,17 @@ def api_time_series_v3(measure_id, key):
     measure_entity = db_session.query(Measure).get(measure_id)  # type: Measure
 
     # Duodem on fetch last results
-    if measure_entity.equipment.slug == 'duodem' and key == 'itu_calc_max' or key == 'max_index':
+    if measure_entity.equipment.slug == 'duodem' and key == 'itu_calc_max' or key == 'max_index' or key=='esmb_median' or key=='calc_over' or key=='max_pilot_index' or key=='max_rds_index':
+
+        measure_runs = db_session.query(MeasureRun).filter(*[
+            MeasureRun.measure_id == measure_entity.id,
+            MeasureRun.start_at >= begin,
+            MeasureRun.start_at <= end
+        ]).order_by(asc(MeasureRun.start_at))
+
+        measure_results = list(filter(None, [measure_run.last_result for measure_run in measure_runs]))
+
+    elif measure_entity.equipment.slug == 'esmb_urh' and key == 'offset_freq_avg' or key == 'bandw_avg' or key=='median':
 
         measure_runs = db_session.query(MeasureRun).filter(*[
             MeasureRun.measure_id == measure_entity.id,

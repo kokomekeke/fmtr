@@ -5,11 +5,12 @@ from app.models import Antenna
 from app.models import Equipment as Equipment_db
 from app.label_map import TypeLabelMap
 from statistics import median
+import numpy as np
 
 
 class MeasureServiceEsmbURH(MeasureService):
     SHIFT_NUMBER = 0
-    ADDITIONAL_CALCULATION_PRECISION = 3
+    ADDITIONAL_CALCULATION_PRECISION = 1
     name = 'esmb_urh'
     measure_results = []
     amp_k_fact = 0
@@ -119,10 +120,22 @@ class MeasureServiceEsmbURH(MeasureService):
         data = kwargs['result'].strip("\r\n\t")
         data_limit_min = self.min_limit
         data_limit_max = self.max_limit
+        bandw = kwargs['bandw']
+        offset_freq = kwargs['offset_freq']
+
+
         return dict(
             chart=dict(
                 x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
                 y=self.do_calculation(data, 0, 0)
+            ),
+            chart_offset_freq=dict(
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                y=self.do_calculation(offset_freq, 0, 0)
+            ),
+            chart_bandw=dict(
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                y=self.do_calculation(bandw, 0, 0)
             ),
             chart_limit_max=dict(
                 x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
@@ -141,31 +154,41 @@ class MeasureServiceEsmbURH(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         print("doing addtiional calculations in ant rot")
-        level =  kwargs['result']
+        level =  float(kwargs['result'])
         bandw = kwargs['bandw']
         offset_freq = kwargs['offset_freq']
 
         values = [float(d['y']) for d in self.session.data['chart']]
+        offset_freq_values = [float(d['y']) for d in self.session.data['chart_offset_freq']]
+        bandw_values = [float(d['y']) for d in self.session.data['chart_bandw']]
 
         min_value = min(values)
         max_value = max(values)
         median_value = median(values)
         range_value = max_value - min_value
+        bandw_avg=np.sum(bandw_values)/len(bandw_values)
+        offset_freq_avg=np.sum(offset_freq_values)/len(offset_freq_values)
 
 
         calculation = dict(
 
-            result=median_value,
+            result=level,
             bandw=bandw,
             offset_freq=offset_freq,
+            median=median_value,
+            offset_freq_avg=offset_freq_avg,
+            bandw_avg=bandw_avg
 
 
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('result').set_value_from_owner().set_unit(unit='dBuV').append() \
+            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('bandw').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('offset_freq').set_value_from_owner().set_unit(unit='Hz').append()
+            .physical_value('offset_freq').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('bandw_avg').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('offset_freq_avg').set_value_from_owner().set_unit(unit='Hz').append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 

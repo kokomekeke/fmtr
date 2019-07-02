@@ -519,6 +519,8 @@ class MeasureServiceDuodem(MeasureService):
         max_index = round(float(kwargs['max_index']), 3)
         pilot_index = kwargs['pilot_index']
         rds_index = kwargs['rds_index']
+        max_pilot_index = kwargs['pilot_index']
+        max_rds_index = kwargs['rds_index']
         mpx_fast_avg = kwargs['mpx_fast_avg']
         mpx_itu_avg = kwargs['mpx_itu_avg']
         last_max_index =round(float(kwargs['last_max_index']), 3)
@@ -534,12 +536,14 @@ class MeasureServiceDuodem(MeasureService):
         #print('curr index max:'+str(last_max_index))
 
 
-        esmb_median = float(kwargs['esmb_median'])
+        esmb_median = float(kwargs['esmb_median']) #TODO not consist
 
         level=float(level)+float(att_stat)
         #print('//PI bytes:'+str(pi_bytes))
         #print('//ESMB freq:' + str(esmb_freq))
         #print('//ESMB level:' + str(esmb_level))
+        #print('MAX rds index:' + str(max_rds_index))
+        #print('MAX pilot index:' + str(max_pilot_index))
 
         calculation = dict(
             lev=level,
@@ -549,7 +553,9 @@ class MeasureServiceDuodem(MeasureService):
             esmb_level=esmb_level,
             max_index=max_index,
             pilot_index=pilot_index,
+            max_pilot_index=max_pilot_index,
             rds_index=rds_index,
+            max_rds_index=max_rds_index,
             # mpx_fast_avg=mpx_fast_avg,
             ps_bytes=ps_bytes,
             last_max_index=last_max_index,
@@ -574,8 +580,9 @@ class MeasureServiceDuodem(MeasureService):
             .physical_value('max_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('calc_over').set_value_from_owner().set_unit(unit='E-6 Ratio').append() \
             .physical_value('esmb_level').set_value_from_owner().set_unit(unit='dBuV').append() \
-            .physical_value('pilot_index').set_value_from_owner().set_unit(unit='kHz').append() \
-            .physical_value('rds_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('esmb_median').set_value_from_owner().set_unit(unit='dBuV').append() \
+            .physical_value('max_pilot_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('max_rds_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('ps_bytes').set_value_from_owner().append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)

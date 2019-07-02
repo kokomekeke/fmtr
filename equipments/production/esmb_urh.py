@@ -137,7 +137,7 @@ class EquipmentEsmbURH(Equipment):
 
                 self.measurement = splitted_measurement_data[0]
 
-                values_for_median.append(self.measurement)
+                values_for_median.append(float(self.measurement))
                 self.median = median(values_for_median)
                 self.offset_freq = float(splitted_measurement_data[1])
                 self.bandw = float(splitted_measurement_data[2])

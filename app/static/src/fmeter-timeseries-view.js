@@ -117,9 +117,9 @@ class FmeterTimeseriesView extends ChartContextMixin(
                       <!--<option value="max_index">MAX index</option> -->
                       <option value="itu_calc_max">Modulációs teljesítmény [dBr]</option>
                       <option value="max_index">Csúcslöket maximum [kHz]</option>
-                      <option value="pilot_index">PILOT löket [kHz]</option>
-                      <option value="rds_index">RDS löket [kHz]</option>
-                      <option value="esmb_level">RF median [dBuV]</option>
+                      <option value="max_pilot_index">PILOT löket maximum [kHz]</option>
+                      <option value="max_rds_index">RDS löket maximum [kHz]</option>
+                      <option value="esmb_median">RF median [dBuV]</option>
                       <option value="calc_over">Csúcslöket túllépési arány [Ratio]</option>
                     </select>
                     
@@ -127,9 +127,9 @@ class FmeterTimeseriesView extends ChartContextMixin(
                             id="typeSelect"
                             style="width:100%; font-size: 14px;"
                             value="{{measureDataToDraw::change}}">
-                      <option value="result">Antenna jelszint</option>
-                      <option value="offset_freq">Frekvencia eltérés</option>
-                      <option value="bandw">Sávszélesség</option>
+                      <option value="median"> RF median [dBuV]</option>
+                      <option value="offset_freq_avg">Frekvencia eltérés átlag [Hz]</option>
+                      <option value="bandw_avg">Sávszélesség átlag [Hz]</option>
                     </select>
                     
                     <select hidden="[[!isSatTandberg]]"
