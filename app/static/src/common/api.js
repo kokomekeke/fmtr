@@ -13,5 +13,5 @@ export function getQueueAutomaticJobsState(queueId) {
 }
 
 export function getWorkstationInfo() {
-    return axios.get(`/api/workstation-info`)
+    return axios.get(`/api/services/system_diagnostics/info`)
 }

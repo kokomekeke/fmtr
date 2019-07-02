@@ -7,7 +7,6 @@ from app.measurements.base import *
 from app.models import Antenna
 
 
-@kernel.service_decorator('adam_relay')
 class MeasureServiceAdamRELAY(MeasureService):
     SHIFT_NUMBER = 0
     name = 'adam_relay'
@@ -19,9 +18,8 @@ class MeasureServiceAdamRELAY(MeasureService):
         'ant_addr_f'
     ]
 
-    def __init__(self, equipment_entity=None):
-        super().__init__(frontend_enabled=False, equipment_entity=equipment_entity)
-
+    def __init__(self, app=None, equipment_entity=None):
+        super().__init__(app=app, frontend_enabled=False, equipment_entity=equipment_entity)
 
     @property
     def horizontal_title(self):

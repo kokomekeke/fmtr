@@ -24,7 +24,12 @@ from app.models import MeasureRun
 from app.models import Schedule
 from app.models import Workstation
 from app.models import EventLog
+from app.models import EventType
 from app.models import db_session
+
+from app.services.base import FlaskExtension
+from app.service_requests import new_event_log
+
 from app.scheduler import Scheduler
 from equipments.equipment_base import Equipment
 
@@ -217,8 +222,7 @@ class FftMeasureExportMixin(object):
     }
 
 
-class MeasureService(LoggableMixin):
-
+class MeasureService(FlaskExtension):
     # A vizualizalt adatok idobelyegenek formatuma
     TIMESTAMP_FORMAT = '%Y-%m-%d %H:%M:%S'
 
@@ -296,11 +300,11 @@ class MeasureService(LoggableMixin):
     # Active alert container
     alerts = []
 
-    def __init__(self, frontend_enabled=True, equipment_entity=None):
-
-        super().__init__()
+    def __init__(self, app=None, frontend_enabled=True, equipment_entity=None):
+        FlaskExtension.__init__(self, app=app)
 
         self.frontend_enabled = frontend_enabled
+        self.session = None
 
         self.logger.warning(f"{self} instance created")
 
@@ -311,8 +315,12 @@ class MeasureService(LoggableMixin):
 
         self.logger.info(f"Attach {self.name} service to equipment[{self.equipment_db.id}]")
 
-    def __str__(self):
-        return "<MeasureService[%s]>" % self.name
+    def __str__(self) -> str:
+        return f"<MeasureService[{ self.name }]>"
+
+    @property
+    def log_name(self):
+        return self.name
 
     def resolve_minor_configurations(self, run: MeasureRun) -> None:
         """
@@ -323,26 +331,17 @@ class MeasureService(LoggableMixin):
         pass
 
     @property
-    def log_name(self):
-        """
-        Textual id of the queue.
-        :return:
-        """
-        return self.name
-
-    @property
     def input_parameters(self):
         """
-        Input parameter list to display in the socket stream.
-        :return:
+        :return: Input parameter list to display in the socket stream.
         """
         return [{**{'name': k}, **v} for k, v in self.get_label_value_map().items()]
 
     def output_parameters(self, results):
         """
-        Output parameter list to display in the socket stream.
+
         :param results:
-        :return:
+        :return: Output parameter list to display in the socket stream.
         """
         additional_calculation = LabelMap.get_label_value_map('additional_calculations',
                                                               self.get_additional_calculation(results))
@@ -367,7 +366,7 @@ class MeasureService(LoggableMixin):
         ]
 
     def set_measure(self, measure: MeasureModel):
-        self.logger.info("Setting measure[%s] %s in measure definition" % (measure.id, measure.name))
+        self.logger.info(f"Setting measure[{ measure.id }] { measure.name } in measure definition")
         self.measure = measure
 
     def get_related_services(self):
@@ -447,22 +446,21 @@ class MeasureService(LoggableMixin):
             for related_equipment in self.related_equipments.keys():
                 kernel.service(related_equipment).get_equipment().terminated = False
 
-    def _to_camel_case(self, s):
+    @staticmethod
+    def _to_camel_case(s: str) -> str:
         return re.sub('_([A-Za-z])', lambda match: match.group(1).upper(), s[0].upper() + s[1:])
 
     @property
     def client_handler_name(self):
         """
-        Kliensoldali adat socket kliens JS osztály
-        :return:
+        :return: Kliensoldali adat socket kliens JS osztály
         """
         return self._to_camel_case(self.name) + 'MeasureHandler'
 
     @property
     def client_result_name(self):
         """
-        Kliens oldali eredmények JS osztály
-        :return:
+        :return: Kliens oldali eredmények JS osztály
         """
         return self._to_camel_case(self.name) + 'MeasureResult'
 
@@ -539,7 +537,7 @@ class MeasureService(LoggableMixin):
                 start_time = str(measure_keys[i].start_date)
                 start = calendar.timegm(time.strptime(start_time, '%Y-%m-%d  %H:%M:%S'))
                 start_relative = float(str(start))
-                kernel.app.logger.info('relative start:' + str(start_relative))
+                self.logger.info('relative start:' + str(start_relative))
                 diff_time = act - start_relative
                 if i == 0:
                     sch_diff = diff_time
@@ -637,41 +635,22 @@ class MeasureService(LoggableMixin):
         return round(float(shift_number) + float(k_factor) + float(value), 6)
 
     @property
-    def queue_socket_name(self):
+    def queue_socket_name(self) -> str:
         return 'm_%s_status' % self.name
 
     @property
-    def process_socket_name(self):
+    def process_socket_name(self) -> str:
         return 'm_%s_status' % self.name
 
     @property
-    def live_socket_name(self):
+    def live_socket_name(self) -> str:
         return 'process_queue_%s' % self.name
 
     def emit_data(self, **kwargs):
-        socket = app.kernel().socketio
-        socket.emit(self.queue_socket_name, kwargs)
+        self.socketio.emit(self.queue_socket_name, kwargs)
 
     def emit_live(self, **kwargs):
-        socket = app.kernel().socketio
-        socket.emit(self.live_socket_name, kwargs)
-
-    def emit_queue_change(self, queue_handler):
-        socket = app.kernel().socketio
-
-        self.logger.debug('Queue[%s] emit changes: running %s, count of waiting jobs %s' % (
-            self.name, queue_handler.running_job, len(queue_handler.queue)))
-
-        emit_queue = list(queue_handler.queue)
-        emit_queue.reverse()
-        que_id = str(db_session.query(EquipmentModel).get(self.measure.equipment.id).que_id)
-
-        #print('act measure eq:' + str(que_id))
-
-        socket.emit('process_queue_' + que_id, dict(
-            running_job=queue_handler.running_job,
-            queue=emit_queue
-        ))
+        self.socketio.emit(self.live_socket_name, kwargs)
 
     def save_result(self, data, chart_data, additional_calculation):
         self.logger.info("%s saving results for run[%s]" % (self.name, self.measure_run_id))
@@ -754,8 +733,6 @@ class MeasureService(LoggableMixin):
 
         # self.terminated = False;
 
-        socket = app.kernel().socketio
-
         self.session = MeasurementSession()
         self.session.new_variable('raw').new_variable('chart')
 
@@ -770,10 +747,11 @@ class MeasureService(LoggableMixin):
 
             self.emit_data(**start_status_data)
 
-            kernel.app.logger.info("Doing MeasureService in measurement %s" % self.name)
+            self.logger.info(f"Doing MeasureService in measurement { self.name }")
 
             if self.get_is_working():
-                raise MeasureException('Equipment %s is busy.' % self.name)
+                raise MeasureException(f"Equipment { self.name } is busy.")
+
             self.set_working(True)
 
             measure_dataset = self.run()
@@ -781,6 +759,7 @@ class MeasureService(LoggableMixin):
             if measure_dataset is None:
                 self.logger.error('Empty dataset')
                 return
+
             for row in measure_dataset:
 
                 if self.terminated:
@@ -789,7 +768,6 @@ class MeasureService(LoggableMixin):
                 try:
                     # Adatok grafikonhoz optimalizálása
                     optimized_chart_data = self.optimize_data_for_chart(**row)
-                    self.logger.debug('act opt chart data:' + str(optimized_chart_data))
 
                     self.process(**{
                         **row,
@@ -804,15 +782,14 @@ class MeasureService(LoggableMixin):
                     })
 
                     # Egyéb számítások
-
                     calculation = self.get_additional_calculation(**chart_data)
                     indicators = self.get_indicators(**chart_data)
+
                     # Adatok felcímkézése
                     readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
                     readable_indicators = LabelMap.get_label_value_map('indicators', indicators)
 
                     # Adatok mentése
-
                     result = self.save_result(
                         data=row,
                         chart_data=chart_data,
@@ -828,47 +805,49 @@ class MeasureService(LoggableMixin):
                         result_id=result.id,
                     ))
 
-
-
                     # Riasztasok - tolerancia dontes
-
-                        #perform limit processing on normal way
                     self.process_alerts(
-                            equipment=self.equipment_db,
-                            measure=self.measure,
-                            run=self.measure_run,
-                            result=result,
-                            context=live_data,
-                            alerts=self.alerts,
-                            data_attribute=self.DATA_ATTRIBUTE_IN_RESULT
-                        )
+                        equipment=self.equipment_db,
+                        measure=self.measure,
+                        run=self.measure_run,
+                        result=result,
+                        context=live_data,
+                        alerts=self.alerts,
+                        data_attribute=self.DATA_ATTRIBUTE_IN_RESULT
+                    )
 
                     # Élő továbbítása a UI felé
-                    socket.emit('m_' + self.name, live_data)
-                    # Státusz továbbítása
-                    self.emit_queue_change(queue_handler=queue_handler)
-                    self.logger.debug('live datas: %s', str(live_data))
-                    #self.after_measure(**live_data)
+                    self.socketio.emit(f"m_{ self.name }", live_data)
+
+                    # Státusz továbbítása TODO: check if needed
+                    queue_handler.emit_state_to_ui()
+
+                    self.logger.debug('Live datas: %s', str(live_data))
+                    # self.after_measure(**live_data)
 
                 except (CommunicationError, OpenError) as ex:
-                    db_session.add(EventLog(
-                        timestamp=datetime.now(),
-                        message=str(ex),
+                    new_event_log(
+                        message=f"Hiba történt a mérés közben ({self.measure.name - self.equipment.name}): { ex }",
+                        type=EventType.COMMUNICATION_ERROR,
                         measure_id=self.measure.id,
                         equipment_id=self.equipment_db.id
-                    ))
-                    db_session.commit()
+                    )
 
-                except MeasureException as e:
-                    db_session.add(EventLog(
-                        timestamp=datetime.now(),
-                        message=str(e),
+                except MeasureException as ex:
+                    new_event_log(
+                        message=f"Hiba történt a mérés közben ({self.measure.name - self.equipment.name}): { ex }",
+                        type=EventType.MEASURE_EXCEPTION,
                         measure_id=self.measure.id,
                         equipment_id=self.equipment_db.id
-                    ))
-                    print('Meas exception occurd add into event log')
-                    db_session.commit()
-                    socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
+                    )
+
+                    self.socketio.emit(
+                        self.process_socket_name,
+                        dict(
+                            status='error',
+                            errors={ 'global': ex.args[0] }
+                        )
+                    )
                 finally:
                     eventlet.sleep(self.DELTA_EPSILON)
 
@@ -905,7 +884,7 @@ class MeasureService(LoggableMixin):
                 errors={'global': e.args[0]}
             )
         except KeyError as e:
-            message = 'Hiba a "%s" mérési szkriptben: nem található a "%s" token' % (self.name, str(e))
+            message = f"Hiba a '{ self.name }' mérési szkriptben: nem található a '{ str(e) }'"
             kernel.app.logger.error(message)
             traceback.print_exc()
             socket.emit('std_err', dict(message=message, traceback=traceback.format_exc()))
@@ -924,11 +903,12 @@ class MeasureService(LoggableMixin):
         return self.get_equipment().measure(self.equipment_params)
 
     def export(self, to_zip=True):
-        kernel.app.logger.info("Exporting in measurement %s" % self.name)
         if 'auto_export' not in self.config:
             self.config['auto_export'] = False
-            self.logger.warking("Now in export of measurement %s contignues in base" % self)
+
         if self.config['auto_export']:
+            self.logger.info(f"Exporting in measurement {self.name}")
+
             from app.exporters.base_measurement import BaseMeasurementExport
             export = BaseMeasurementExport(self.measure_run_id)
             export.run_export(None, to_zip)
@@ -940,7 +920,7 @@ class MeasureService(LoggableMixin):
         :param measure_entity: MeasureService model
         :return: Scheduler instance
         """
-        if app.kernel().app.config['DISABLE_SCHEDULER'] == True or app.kernel().app.config['DISABLE_MEASURE'] == True:
+        if app.kernel().app.config['DISABLE_SCHEDULER'] or app.kernel().app.config['DISABLE_MEASURE']:
             raise DisableFunctionException()
 
         schedule_data = dict(
@@ -1239,8 +1219,7 @@ class MeasureService(LoggableMixin):
         return kwargs
 
     def close(self):
-
-        self.logger.debug('Close measurement %s' % (self.name))
+        self.logger.debug(f"Close measurement { self.name }")
 
         if self.related_equipments is not None:
             for related_equipment in self.related_equipments.keys():
@@ -1254,46 +1233,42 @@ class MeasureService(LoggableMixin):
     def generate_export_columns(self, measure, measure_run, workstation, items):
         return None
 
-
-
     def graph_title(self, measure: MeasureModel, equipment: EquipmentModel, timestamp=""):
+        # FIXME: ez meg megint már mi de tényleg...
+
         jsonable_cnfg = (json.loads(measure.config))
 
-
-
         try:
+
             try:
                 rec_freq=jsonable_cnfg['receiver_frequency_f']
             except:
                 rec_freq=jsonable_cnfg['frequency_f']
 
-
-            print('curr rec freq:'+str(jsonable_cnfg))
-            add_title=';Frequency:'+str(rec_freq)+str(' Hz')+';BW:'+str(jsonable_cnfg['bw_f'])+str(' Hz')
+            add_title = ';Frequency:'+str(rec_freq)+str(' Hz')+';BW:'+str(jsonable_cnfg['bw_f'])+str(' Hz')
         except:
-            add_title=''
-
+            add_title = ''
 
         return '%s: %s %s %s' % (equipment.name, measure.name, timestamp, add_title)
 
     @property
-    def additional_label(self):
+    def additional_label(self) -> str:
         return ''
 
     @property
-    def horizontal_title(self):
+    def horizontal_title(self) -> str:
         return 'Idő'
 
     @property
-    def vertical_title(self):
+    def vertical_title(self) -> str:
         return ''
 
     @property
-    def horizontal_unit(self):
+    def horizontal_unit(self) -> str:
         return ''
 
     @property
-    def vertical_unit(self):
+    def vertical_unit(self) -> str:
         return 'dBuV/m'
 
     def apply_horizontal_axis(self, figurine):
@@ -1434,17 +1409,17 @@ class MeasureService(LoggableMixin):
                     ]
                     self.logger.info('Add maximum limit to chart, %s' % context['data_limit_max'])
                 # Minimum vonal
-                #TODO do other fun where the diagram calibration not influenced by the limit lines
+                # TODO do other fun where the diagram calibration not influenced by the limit lines
 
                 minimum = alert.min_limit
 
                 if alert.has_min_limit(parameters=self.config) and alert.wo_chart != True:
-                    #TODO gáz van, valamikor none -al tér vissza
+                    # TODO gáz van, valamikor none -al tér vissza
                     try:
                         if float(minimum) < float(context['min']):
                             context['min'] = minimum
                     except TypeError:
-                        context['min']=0
+                        context['min'] = 0
 
                     context['data_limit_min'] = [
                         dict(
@@ -1465,3 +1440,6 @@ class MeasureService(LoggableMixin):
 
     def after_measure(self, param):
         pass
+
+    def generate_time_series(self, measure_id: int, begin, end, time_series_params):
+        raise NotImplementedError

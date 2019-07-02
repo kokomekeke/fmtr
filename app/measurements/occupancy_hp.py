@@ -6,10 +6,8 @@ from app.measurements.base import *
 from app.models import Antenna
 
 
-@kernel.service_decorator('occupancy_hp')
 class MeasureServiceOccupancyHP(MeasureService):
     name = 'occupancy_hp'
-    print("occupancy hp measure")
     equipment_param_keys = [
         'start_f',
         'stop_f',
@@ -72,8 +70,8 @@ class MeasureServiceOccupancyHP(MeasureService):
         ),
     ]
 
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    def __init__(self, app=None):
+        super().__init__(app=app, frontend_enabled=False)
 
     @property
     def horizontal_title(self):

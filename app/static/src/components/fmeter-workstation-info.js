@@ -1,6 +1,4 @@
 import { LitElement, html, css } from 'lit-element';
-import { getWorkstationInfo } from "../common/api";
-
 import '@polymer/paper-progress/paper-progress.js';
 import { cardStyles } from "../common/shared-styles.js";
 
@@ -14,7 +12,18 @@ class FmeterWorkstationInfo extends LitElement {
   constructor() {
     super();
 
-    this.pollServer();
+    fetch(`/api/services/system_diagnostics/info`)
+      .then(response => response.json())
+      .then(json => {
+
+        this.ws = json;
+
+      })
+      .catch(error => console.log(error));
+
+    window.socketIO.on('system_diagnostics', (payload) => {
+        this.ws = payload;
+    });
 
     this.ws = {
       os: {
@@ -41,19 +50,6 @@ class FmeterWorkstationInfo extends LitElement {
 
 
   }
-
-  pollServer() {
-    getWorkstationInfo().then((response) => {
-
-      this.ws = response.data;
-
-      setTimeout(this.pollServer.bind(this), 2000);
-
-    }).catch((error) => {
-      console.debug(error);
-    });
-  }
-
 
   static get styles() {
     return css`

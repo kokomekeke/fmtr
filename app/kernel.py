@@ -15,8 +15,7 @@ import traceback
 from datetime import datetime
 from logging.handlers import RotatingFileHandler
 
-# from app import DbHandler
-from app.services import DbHandlerService
+# from app import DbHandlerSystemClockService
 from app.common import LoggableMixin
 
 import base64
@@ -46,11 +45,13 @@ from app.middlewares import MethodMiddleware
 from app.controllers.error import register_error_views
 
 from app.services import (
-    IsWorkingService,
-    CleanupService,
-    SystemClockService,
-    AutoExportService,
-    BackupService
+    IsWorking,
+    DbCleanup,
+    SystemClock,
+    DbHandler,
+    SystemDiagnostics,
+    AutoExport,
+    DbBackup
 )
 
 
@@ -62,7 +63,6 @@ class Kernel(Command, LoggableMixin):
     environment = None
     workstation = None
     visa_backend = None
-    max_que_id = None
 
     def __init__(self, app, kernel_registry):
 
@@ -71,10 +71,6 @@ class Kernel(Command, LoggableMixin):
         self.kernel_registry.set_current_kernel(self)
 
         super().__init__()
-
-    @property
-    def state(self):
-        return 'running'
 
     def create_logger(self, level=logging.DEBUG) -> logging.Logger:
         return self.app.logger
@@ -408,7 +404,7 @@ class Kernel(Command, LoggableMixin):
             self.app.extensions['db'] = db
             self.register_service('db', db)
 
-            db_session = DbHandlerService(app=self.app)
+            db_session = DbHandler(app=self.app)
             self.register_service('db_session', db_session)
         except BaseException as ex:
             self.app.logger.error(str(ex))
@@ -457,7 +453,7 @@ class Kernel(Command, LoggableMixin):
         return rm
 
     def register_service(self, name, service):
-        self.app.logger.info("registering service with name: %s" % name)
+        self.app.logger.info(f"Registered KernelService [{ name }]")
         if isinstance(service, object):
             self.service_instances[name] = service
             self.services[name] = service.__class__
@@ -471,6 +467,7 @@ class Kernel(Command, LoggableMixin):
                 self.service_instances[name] = self.services[name]()
 
             return self.service_instances[name]
+
         except BaseException as e:
 
             self.app.logger.error(str(e))
@@ -513,22 +510,6 @@ class Server(Kernel, Command):
                    'staging',
                    'deployment',
                    'production'
-               ],
-               help="Set the environment, could be 'development' or 'staging' or 'deployment' or 'production'"),
-        Option('--que', '-q',
-               dest='max_que_id',
-               default='5',
-               choices=[
-                   '1',
-                   '2',
-                   '3',
-                   '4',
-                   '5',
-                   '6',
-                   '7',
-                   '8',
-                   '9',
-                   '10'
                ],
                help="Set the environment, could be 'development' or 'staging' or 'deployment' or 'production'"),
         Option('--workstation', '-w',
@@ -605,8 +586,6 @@ class Server(Kernel, Command):
 
         super().run(**kwargs)
 
-        self.log_event(message='Application started')
-
         self.instantiate_resource_manager()
 
         # from app.extensions import login_manager
@@ -651,6 +630,13 @@ class Server(Kernel, Command):
         # Create service instances:
         self.init_services()
 
+        from app.service_requests import new_event_log
+        from app.models import EventType
+        new_event_log(
+            message="FMeter elindult",
+            type=EventType.SERVER_STARTED
+        )
+
         if not self.app.config['DISABLE_SCHEDULER']:
             self.resume_all_schedules()
 
@@ -680,7 +666,7 @@ class Server(Kernel, Command):
     def current_workstation(self):
         if self.workstation is None:
             from app.models import Workstation, db_session
-            self.workstation = db_session.query(Workstation).filter_by(slug=self.workstation_slug).first()
+            self.workstation = db_session.query(Workstation).filter_by(slug=self.workstation_slug).one_or_none()
         return self.workstation
 
     def init_workstation(self, workstation):
@@ -746,43 +732,48 @@ class Server(Kernel, Command):
 
     def init_services(self):
         if not self.app.config['DISABLE_IS_WORKING']:
-            is_working_service = IsWorkingService(app=self.app)
+            is_working = IsWorking(app=self.app)
             self.app.logger.info('Initialized IsWorking')
             self.register_service(
-                name=str(is_working_service),
-                service=is_working_service
+                name=is_working.slug,
+                service=is_working
             )
         else:
             self.app.logger.warning('IsWorking is DISABLED')
 
-        system_clock_service = SystemClockService(app=self.app)
-        self.app.logger.info('Initialized SystemClock')
+        system_clock = SystemClock(app=self.app)
         self.register_service(
-            name=str(system_clock_service),
-            service=system_clock_service
+            name=system_clock.slug,
+            service=system_clock
         )
 
         if not self.app.config['DISABLE_DB_BACKUP']:
-            backup_service = BackupService(app=self.app)
-            self.app.logger.info('Initialized BackupService')
+            db_backup = DbBackup(app=self.app)
             self.register_service(
-                name=str(backup_service),
-                service=backup_service
+                name=db_backup.slug,
+                service=db_backup
             )
 
-        cleanup_service = CleanupService(app=self.app)
-        self.app.logger.info('Initialized CleanupService')
+        db_cleanup = DbCleanup(app=self.app)
         self.register_service(
-            name=str(cleanup_service),
-            service=cleanup_service
+            name=db_cleanup.slug,
+            service=db_cleanup
         )
 
-        auto_export_service = AutoExportService(app=self.app)
-        self.app.logger.info('Initialized AutoExportService')
+        auto_export = AutoExport(app=self.app)
         self.register_service(
-            name=str(auto_export_service),
-            service=auto_export_service
+            name=auto_export.slug,
+            service=auto_export
         )
+
+        system_diagnostics = SystemDiagnostics(app=self.app)
+        self.register_service(
+            name=system_diagnostics.slug,
+            service=system_diagnostics
+        )
+
+        import pprint
+        pprint.pprint(self.app.extensions)
 
     def run_scheduler(self):
         try:
@@ -863,39 +854,15 @@ class Server(Kernel, Command):
         for blueprint in blueprints:
             self.app.register_blueprint(blueprint)
 
-    @staticmethod
-    def import_measurement_services():
+    def import_measurement_services(self):
         # FIXME: MeasureService registration
         # I know this looks weird...
         # These imports are necessary for MeasureServices to register, ! DO NOT DELETE !
-        from app.measurements.narda import MeasureServiceNarda
-        from app.measurements.gps_request import MeasureServiceGPSRequest
-        from app.measurements.adam_relay import MeasureServiceAdamRELAY
-        from app.measurements.antenna_rotator import MeasureServiceAntennaROTATOR
-        from app.measurements.duodem import MeasureServiceDuodem
-        from app.measurements.sat_tandberg import MeasureServiceSATTandberg
-        from app.measurements.esmb_urh import MeasureServiceEsmbURH
-        from app.measurements.field_strength_esmb import MeasureServiceFieldStrengthESMB
-        from app.measurements.esmb_fft_frequency_corr import MeasureServiceESMBFFTfrequencycorrection
-        from app.measurements.field_strength_esmb_fft import MeasureServiceFieldStrengthESMBFFT
-        from app.measurements.field_strength_esmb import MeasureServiceFieldStrengthESMB
-        from app.measurements.field_strength_ek import MeasureServiceFieldStrengthEK
-        from app.measurements.field_strength_ek import MeasureServiceFieldStrengthEK
-        from app.measurements.frequency_ek_fft import MeasureServiceFrequencyEKFFT
-        from app.measurements.fft_frequency_corr import MeasureServiceFFTfrequencycorrection
-        from app.measurements.esmb_urh import MeasureServiceEsmbURH
-        from app.measurements.urh_demoduation import MeasureServiceURHDemodulation
-        from app.measurements.adam_relay import MeasureServiceAdamRELAY
-        from app.measurements.miki_selector import MeasureServiceMikiSELECTOR
-        from app.measurements.urh_band_measure_hp import MeasureURHBandMeasureServiceHP
-        from app.measurements.occupancy_hp import MeasureServiceOccupancyHP
-        from app.measurements.sat_tandberg import MeasureServiceSATTandberg
-        from app.measurements.urh_band_measure_hp_tandberg import MeasureURHBandMeasureServiceHPTandberg
-        from app.measurements.field_strength_ek import MeasureServiceFieldStrengthEK
-        from app.measurements.frequency_ek_fft import MeasureServiceFrequencyEKFFT
-        from app.measurements.field_strength_hp import MeasureServiceFieldStrengthHP
-        from app.measurements.field_strength_esmb import MeasureServiceFieldStrengthESMB
-        from app.measurements.field_strength_esmb_fft import MeasureServiceFieldStrengthESMBFFT
+        from app.measurements import measurement_class_list
+        for Class in measurement_class_list:
+            print(Class)
+            instance = Class(app=self.app)
+            self.register_service(name=instance.name, service=instance)
 
         # These imports are necessary for MeasureForms to register, ! DO NOT DELETE !
         from app.forms.measurements.urh_demodulation import URHDemodulationForm
@@ -968,7 +935,15 @@ class Server(Kernel, Command):
 
     def shutdown(self):
         try:
-            self.log_event(message='Application ended')
+            self.app.logger.warning('Application shut down')
+
+            from app.service_requests import new_event_log
+            from app.models import EventType
+            new_event_log(
+                message="FMeter leállt",
+                type=EventType.SERVER_STOPPED
+            )
+
             self.app.logger.warning('Application shut down')
 
             if not self.app.config['DISABLE_SCHEDULER']:

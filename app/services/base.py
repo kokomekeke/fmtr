@@ -4,7 +4,7 @@ from flask import Flask
 from app.common import LoggableMixin
 
 
-class FlaskService(LoggableMixin):
+class FlaskExtension(LoggableMixin):
     """
     Implements the documented way of registering as a Flask extension / ( Service )
     """
@@ -22,22 +22,23 @@ class FlaskService(LoggableMixin):
         if not hasattr(app, 'extensions'):
             app.extensions = {}
 
-        app.extensions[str(self)] = self
+        app.extensions[self.slug] = self
         self.app = app  # Proxy to app instance
+        self.app.logger.info(f"{self.slug} instance created")
 
     def __str__(self):
         """
         Textual id of instances of service should be overridden by subclass
         :return:
         """
-        return '<FlaskService>'
+        return f'<{self.__class__.__name__}>'
 
     @property
-    def log_name(self) -> str:
-        """
-        :return: Generating name used for LoggableMixin file handler
-        """
+    def name(self) -> str:
+        return self.__class__.__name__
 
+    @property
+    def slug(self) -> str:
         def convert_to_snake_case(input_string: str):
             """
             :param input_string:
@@ -46,15 +47,19 @@ class FlaskService(LoggableMixin):
             s1 = re.sub('(.)([A-Z][a-z]+)', r'\1_\2', input_string)
             return re.sub('([a-z0-9])([A-Z])', r'\1_\2', s1).lower()
 
-        if str(self).startswith('<') and str(self).endswith('>'):
-            return convert_to_snake_case(str(self)[1:-1])  # Stripping the "< >"
-        else:
-            return convert_to_snake_case(str(self))
+        return convert_to_snake_case(self.__class__.__name__)
+
+    @property
+    def log_name(self) -> str:
+        """
+        :return: Generating name used for LoggableMixin file handler
+        """
+        return self.slug
 
     @contextmanager
     def db_context(self):
         """Provide a transactional scope around a series of operations."""
-        session = self.app.extensions['<DbHandlerService>']
+        session = self.app.extensions['db_handler']
         try:
             yield session
             session.commit()
@@ -63,6 +68,10 @@ class FlaskService(LoggableMixin):
             raise
         finally:
             session.close()
+
+    @property
+    def socketio(self):
+        return self.app.extensions['socketio']
 
     @property
     def info(self) -> dict:

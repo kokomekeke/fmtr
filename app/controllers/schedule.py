@@ -107,11 +107,6 @@ def api_schedule_index(page, per_page, from_str, to_str):
     ))
 
 
-@event.listens_for(Schedule, 'after_update')
-def receive_(mapper, connection, target):
-    print("listens for after update")
-
-
 @blueprint.route('/schedules/', defaults={'from_str': None,
                                           'to_str': None})
 @blueprint.route('/schedules/fiter_by_date/<string:from_str>/<string:to_str>')

@@ -1234,14 +1234,14 @@ class ExportImageFileWriter(LoggableMixin):
 
     def plot(self, measure_result: MeasureResult, measure_service: MeasureService):
         """
-                Generate figure for make image export
-                :param export_path:
-                :param measure_service:
-                :param measure_result:
-                :param measure:
-                :param equipment:
-                :return:
-                """
+        Generate figure for make image export
+        :param export_path:
+        :param measure_service:
+        :param measure_result:
+        :param measure:
+        :param equipment:
+        :return:
+        """
 
         measure_service.generate_plot(ax=self.ax, measure_result=measure_result)
 

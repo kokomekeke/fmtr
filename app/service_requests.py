@@ -1,18 +1,19 @@
 import app
-
 from datetime import datetime
 
-from .models import EventLog
+from .models import (
+    EventLog
+)
 from .models import db_session
 from .selectors import get_schedules_by_queue_id
 
-kernel = app.kernel()  # type: Kernel
+kernel = app.kernel()
 
 
 def new_event_log(
     message: str = "No message",
-    timestamp: datetime = datetime.now(),
-    type_slug=None,
+    timestamp: datetime = None,
+    type=0,
     measure_id=None,
     equipment_id=None
 ):
@@ -20,25 +21,28 @@ def new_event_log(
     Creates a new event log
     :param message: Message to be used
     :param timestamp:
-    :param type_slug:
+    :param type:
     :param measure_id:
     :param equipment_id:
     :return:
     """
-    new_log = EventLog()
+    with db_session.context() as session:
+        new_log = EventLog()
 
-    new_log.timestamp = timestamp
-    new_log.message = str(message)
+        new_log.timestamp = timestamp if timestamp else datetime.now()
+        new_log.message = str(message)
 
-    if measure_id:
-        new_log.measure_id = measure_id
+        new_log.type = type
 
-    if equipment_id:
-        new_log.equipment_id = equipment_id
+        if measure_id:
+            new_log.measure_id = measure_id
 
-    # Store new EventLog record to DataBase
-    db_session.add(new_log)
-    db_session.commit()
+        if equipment_id:
+            new_log.equipment_id = equipment_id
+
+        # Store new EventLog record to DataBase
+        session.add(new_log)
+        session.commit()
 
 
 def toggle_automatic_jobs_in_queue(queue_id: int, cmd: str = 'resume'):

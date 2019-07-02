@@ -4,7 +4,15 @@ from flask_principal import Identity, identity_changed
 from datetime import datetime
 
 from app.models import db_session
+from app.models import (
+    User,
+    EventLog,
+    EventType,
+    db_session
+)
 from app.models import User, EventLog
+from app.service_requests import new_event_log
+
 
 from app.forms.login_form import LoginForm
 from app.utils import public_route
@@ -44,11 +52,10 @@ def login():
                     # Tell Flask-Principal the identity changed
                     identity_changed.send(current_app._get_current_object(), identity=Identity(user.id))
 
-                    db_session.add(EventLog(
-                        timestamp=datetime.now(),
+                    new_event_log(
                         message="Felhasználó %s belépett" % user.username,
-                        type_id=8
-                    ))
+                        type=EventType.USER_LOGGED_IN
+                    )
                     db_session.commit()
                 else:
                     return render_template("home/login.html", form=form, error_message=ACCESS_DENIED)
@@ -78,11 +85,11 @@ def logout():
     db_session.merge(user)
     # db_session.add(user)
     db_session.commit()
-    db_session.add(EventLog(
-        timestamp=datetime.now(),
+
+    new_event_log(
         message="Felhasználó %s kilépett" % db_session.query(User).filter_by(id=current_user.id).first().username,
-        type_id=9
-    ))
-    db_session.commit()
+        type=EventType.USER_LOGGED_OUT
+    )
+
     logout_user()
     return redirect(url_for('home.index'))

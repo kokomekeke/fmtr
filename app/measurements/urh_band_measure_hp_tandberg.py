@@ -3,7 +3,6 @@ from app.models import Antenna
 from equipments.equipment_base import Equipment
 
 
-@kernel.service_decorator('urh_band_measure_hp_tandberg')
 class MeasureURHBandMeasureServiceHPTandberg(MeasureService):
     name = 'urh_band_measure_hp_tandberg'
 
@@ -36,8 +35,8 @@ class MeasureURHBandMeasureServiceHPTandberg(MeasureService):
 
     export_type = 'BANDSCAN'
 
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    def __init__(self, app=None):
+        super().__init__(app=app, frontend_enabled=False)
 
     def config_equipment(self, config):
         print("configing eq in urh hp:" + str(config))

@@ -710,7 +710,7 @@ class Setting(db.Model):
         record = db_session.query(Setting).filter_by(key=key).one_or_none()
 
         if not record:
-            raise KeyError
+            return None
 
         return record.value
 
@@ -1127,20 +1127,68 @@ class UserRoles(db.Model, ModelJsonable):
     user_id = db.Column(db.Integer(), db.ForeignKey('users.id', ondelete='CASCADE'))
     role_id = db.Column(db.Integer(), db.ForeignKey('roles.id', ondelete='CASCADE'))
 
+#
+# class EventLogCategory(db.Model):
+#     __tablename__ = "event_log_categories"
+#     query = db_session.query_property()
+#     id = db.Column(db.Integer, primary_key=True)
+#     slug = db.Column(db.String(255))
+#
+#
+# class EventLogType(db.Model):
+#     __tablename__ = "event_log_types"
+#     query = db_session.query_property()
+#     id = db.Column(db.Integer, primary_key=True)
+#     slug = db.Column(db.String(255))
+#     category_id = db.Column(db.Integer, db.ForeignKey('event_log_categories.id'))
+#
 
-class EventLogCategory(db.Model):
-    __tablename__ = "event_log_categories"
-    query = db_session.query_property()
-    id = db.Column(db.Integer, primary_key=True)
-    slug = db.Column(db.String(255))
+
+class EventType:
+    DEFAULT = 0
+
+    # System
+    SERVER_STARTED = 1000
+    SERVER_STOPPED = 1001
+    USER_LOGGED_IN = 1002
+    USER_LOGGED_OUT = 1003
+
+    # Measure errors
+    MEASURE_EXCEPTION = 2000
+
+    # Limit errors
+    LIMIT_OVER = 3000
+    LIMIT_UNDER = 3001
+
+    # Resource errors
+    OPEN_RESOURCE_ERROR = 4001
+    COMMUNICATION_ERROR = 4002
+
+    # Services
+    DB_CLEANUP_MEASURE_DELETED = 5000
 
 
-class EventLogType(db.Model):
-    __tablename__ = "event_log_types"
-    query = db_session.query_property()
-    id = db.Column(db.Integer, primary_key=True)
-    slug = db.Column(db.String(255))
-    category_id = db.Column(db.Integer, db.ForeignKey('event_log_categories.id'))
+class Category:
+    SYSTEM = [
+        EventType.SERVER_STARTED,
+        EventType.SERVER_STOPPED,
+        EventType.USER_LOGGED_IN,
+        EventType.USER_LOGGED_OUT
+    ]
+
+    RESOURCE_ERRORS = [
+        EventType.OPEN_RESOURCE_ERROR,
+        EventType.COMMUNICATION_ERROR
+    ]
+
+    LIMIT_ERRORS = [
+        EventType.LIMIT_OVER,
+        EventType.LIMIT_UNDER
+    ]
+
+    MEASURE_ERRORS = [
+        EventType.MEASURE_EXCEPTION
+    ]
 
 
 class EventLog(db.Model, ModelJsonable):
@@ -1150,20 +1198,25 @@ class EventLog(db.Model, ModelJsonable):
     __tablename__ = 'event_logs'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True)
+
     serialized_alert = db.Column(db.TEXT(convert_unicode=True), default=None, nullable=True)
     message = db.Column(db.String(255), nullable=True)
     timestamp = db.Column(db.DateTime(timezone=False))
     approved = db.Column(db.Boolean(), default=False)
 
-    category_id = db.Column(db.Integer, db.ForeignKey('event_log_categories.id'), index=True)
-    type_id = db.Column(db.Integer, db.ForeignKey('event_log_types.id'), index=True)
+    type = db.Column(db.Integer, default=EventType.DEFAULT)
+    # category_id = db.Column(db.Integer, db.ForeignKey('event_log_categories.id'), index=True)
+    # type_id = db.Column(db.Integer, db.ForeignKey('event_log_types.id'), index=True)
 
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     equipment = relationship('Equipment', backref=backref("events", cascade="all,delete"))
+
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
     measure = relationship('Measure', backref=backref("events", cascade="all,delete"))
+
     run_id = db.Column(db.Integer, db.ForeignKey('measure_runs.id'))
     run = relationship('MeasureRun', backref=backref("events", cascade="all,delete"))
+
     result_id = db.Column(db.Integer, db.ForeignKey('measure_results.id'))
     result = relationship(MeasureResult, backref=backref("events", cascade="all,delete"))
 
@@ -1178,6 +1231,7 @@ class EventLog(db.Model, ModelJsonable):
     def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
         d = super().to_json(additional_attributes=additional_attributes,
                             blacklisted_attributes=blacklisted_attributes)
+        d['timestamp'] = self.timestamp.strftime('%Y-%m-%d %H:%M:%S')
         d['alert'] = self.alert
         d['measure'] = self.measure
         d['equipment'] = self.equipment

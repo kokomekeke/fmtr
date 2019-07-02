@@ -24,7 +24,7 @@ import '@polymer/paper-item/paper-item-body.js';
 import '@polymer/iron-icon/iron-icon.js';
 
 import './common/icons.js';
-import { sharedStyles } from "./common/shared-styles";
+import {sharedStyles, tableStyles} from "./common/shared-styles";
 import { downloadCanvas } from "./common/utils";
 import './components/fmeter-modal.js';
 
@@ -73,49 +73,8 @@ class FmeterMarkerView extends PolymerElement {
                     font-size: 14px;
                 }
             }
-
-            .table-marker {
-                border: 0;
-                border-collapse: collapse;
-            }
-
-            .table-marker > thead > tr > th,
-            .table-marker > tbody > tr > th,
-            .table-marker > tfoot > tr > th,
-            .table-marker > thead > tr > td,
-            .table-marker > tbody > tr > td,
-            .table-marker > tfoot > tr > td {
-                border: 1px solid #ddd;
-            }
-
-            .table-marker > thead > tr > th,
-            .table-marker > thead > tr > td {
-                color: #050457;
-                border-bottom: 2px solid #050457;
-            }
             
-            .table-marker tr:first-child th {
-                border-top: 0;
-            }
-            
-            .table-marker tr:last-child td {
-                border-bottom: 0;
-            }
-            
-            .table-marker tr td:first-child,
-            .table-marker tr th:first-child {
-                border-left: 0;
-            }
-            
-            .table-marker tr td:last-child,
-            .table-marker tr th:last-child {
-                border-right: 0;
-            }
-
-            .center-in-cell {
-                text-align: center;
-                vertical-align: middle;
-            }
+            ${tableStyles}
         </style>
         <iron-ajax
                 id="markerAjax"
@@ -151,7 +110,7 @@ class FmeterMarkerView extends PolymerElement {
         <fmeter-modal id="markerDeleteModal">
                 <h2 slot="title">Markerek szerkesztése</h2>
                 <span slot="content">
-                    <table class="table-marker w100">
+                    <table class="sgx-table w100">
                         <thead>
                             <tr>
                                 <th>index</th>

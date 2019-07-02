@@ -90,7 +90,7 @@ class LoggableMixin(object):
                     db_session.add(event_log)
                     db_session.commit()
                     
-                    if current_app.is_working.audio_can_play(equipment_id):
+                    if current_app.extensions['is_working'].audio_can_play(equipment_id):
                         if alert.status is Alert.TOLERANCE_DECISION_TYPE_UNDER:
                             play_alert("under.wav")
                         elif alert.status is Alert.TOLERANCE_DECISION_TYPE_OVER:

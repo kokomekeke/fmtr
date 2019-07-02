@@ -1333,6 +1333,51 @@ export const sharedStyles = html`
     </style>
 `;
 
+export const tableStyles = html`
+            .sgx-table {
+                border: 0;
+                border-collapse: collapse;
+            }
+
+            .sgx-table > thead > tr > th,
+            .sgx-table > tbody > tr > th,
+            .sgx-table > tfoot > tr > th,
+            .sgx-table > thead > tr > td,
+            .sgx-table > tbody > tr > td,
+            .sgx-table > tfoot > tr > td {
+                border: 1px solid #ddd;
+            }
+
+            .sgx-table > thead > tr > th,
+            .sgx-table > thead > tr > td {
+                color: #050457;
+                border-bottom: 2px solid #050457;
+            }
+            
+            .sgx-table tr:first-child th {
+                border-top: 0;
+            }
+            
+            .sgx-table tr:last-child td {
+                border-bottom: 0;
+            }
+            
+            .sgx-table tr td:first-child,
+            .sgx-table tr th:first-child {
+                border-left: 0;
+            }
+            
+            .sgx-table tr td:last-child,
+            .sgx-table tr th:last-child {
+                border-right: 0;
+            }
+
+            .center-in-cell {
+                text-align: center;
+                vertical-align: middle;
+            }
+`;
+
 export const spinnerStyle = css`
     
         @-moz-keyframes spin {

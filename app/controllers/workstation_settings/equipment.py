@@ -5,7 +5,7 @@ import app
 from app.models import Equipment, db_session, User, Role, EquipmentRoles
 from app.forms.equipment import EquipmentForm
 from app import kernel
-from slugify import slugify
+
 
 blueprint = Blueprint(
     'workstation_settings.equipment',

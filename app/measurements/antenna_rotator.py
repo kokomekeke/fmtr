@@ -2,9 +2,7 @@ from app.measurements.base import *
 from app.models import Equipment as Equipment_db
 
 
-@kernel.service_decorator('antenna_rotator')
 class MeasureServiceAntennaROTATOR(MeasureService):
-    print("antenna measure")
     SHIFT_NUMBER = 0
     name = 'antenna_rotator'
     measure_results = []
@@ -32,8 +30,8 @@ class MeasureServiceAntennaROTATOR(MeasureService):
         'set_pos_f'
     ]
 
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    def __init__(self, app=None):
+        super().__init__(app=app, frontend_enabled=False)
 
     @property
     def horizontal_title(self):

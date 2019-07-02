@@ -126,11 +126,11 @@ class Config(object):
 
     DISABLE_IS_WORKING = False
 
-    # <CleanupService>
+    # <DbCleanupService>
     FMETER_CLEANUP_SERVICE_POOL_SIZE = 5
     FMETER_CLEANUP_SERVICE_CHECK_INTERVAL = 30
 
-    # <SystemClockService>
+    # <SystemClock>
     FMETER_SYSTEM_CLOCK_REFRESH_INTERVAL = 1
 
     # Meresi sor torlodast meghatarozo kuszobe

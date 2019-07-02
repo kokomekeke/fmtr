@@ -114,6 +114,7 @@
     <script type="module" src="{{ url_for('static', filename='dist/fmeter-status-nav-bar.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='dist/fmeter-std-err-popup.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='dist/fmeter-settings-view.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='dist/fmeter-event-log-view.js') }}"></script>
 
 
     {% block head_scripts %}{# JavaScript code injected here on subpages #}{% endblock %}
@@ -171,9 +172,22 @@
 
                             </ul>
                         </li>
+                        {#
 						<li>
 							<a href="{{ url_for('eventlog.index') }}">Eseménynapló</a>
 						</li>
+                         #}
+                        <li>
+                            <a onclick="document.getElementById('settings-modal').show()"
+                               class="cursor-pointer"
+                            >Eseménynapló</a>
+                        </li>
+
+                        <fmeter-modal id="settings-modal">
+                            <span slot="title">Eseménynapló</span>
+                            <fmeter-event-log-view slot="content">
+                            </fmeter-event-log-view>
+                        </fmeter-modal>
 
                         {#  In progress
                         <li>

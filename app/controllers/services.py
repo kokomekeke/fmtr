@@ -1,7 +1,7 @@
 import app
 
 from flask import jsonify
-from flask import  Blueprint
+from flask import Blueprint
 from flask import current_app
 
 from app.models import (
@@ -26,24 +26,7 @@ def toggle_audio_view(slug):
     ))
 
 
-@blueprint.route("/station_controller_state")
-def station_controller_state():
-    """
-    Current state of the station contoller
-    :return:
-    """
-    STATION_CONTROLLER_STATES = dict(
-        running='Fut',
-        error='Hiba',
-        pending='Fuggoben'
-    )
-
-    return jsonify(dict(
-        state=app.kernel().state,
-        message=STATION_CONTROLLER_STATES[station_controller_state]
-    ))
-
-
+@blueprint.route('/api/services')
 @blueprint.route('/api/services/status-list')
 def api_services_status():
     """
@@ -51,9 +34,9 @@ def api_services_status():
     :return:
     """
     return jsonify(dict(
-        cleanup_service=kernel.service('<CleanupService>').info,
-        is_working_service=kernel.service('<IsWorkingService>').info,
-        backup_service=kernel.service('<BackupService>').info
+        db_cleanup=current_app.extensions['db_cleanup'].info,
+        is_working=current_app.extensions['is_working'].info,
+        db_backup=current_app.extensions['db_backup'].info
     ))
 
 
@@ -61,16 +44,11 @@ def api_services_status():
 @app.administrator_permission.require(http_exception=403)
 def api_services_toggle_enabled(service_name):
     """
-    Endpoint to toggle BackupService "enabled" flag
+    Endpoint to toggle DbBackupService "enabled" flag
     :return: JSON response with msg and new_value
     """
-    lookup = dict(
-        backup_service='<BackupService>',
-        cleanup_service='<CleanupService>'
-    )
-
-    new_value = not kernel.service(lookup[service_name]).enabled
-    kernel.service(lookup[service_name]).enabled = new_value
+    new_value = not kernel.service(service_name).enabled
+    kernel.service(service_name).enabled = new_value
 
     return jsonify(dict(
         msg=f"{service_name} sikeresen {'engedélyezve' if new_value else 'letiltva'}!",
@@ -78,11 +56,21 @@ def api_services_toggle_enabled(service_name):
     ))
 
 
-@blueprint.route('/list-instruments')
-def inst_test():
+@blueprint.route('/api/services/<service_name>/info')
+def api_service_info(service_name):
     """
-    DEBUG ENDPOINT
-    :return:
+    Endpoint provide information about the server, polled by <fmeter-workstation-info>
+    :return: JSON repr of current state of service
+    """
+    return jsonify(
+        current_app.extensions[service_name].info
+    )
+
+
+@blueprint.route('/debug/list-instruments')
+def instruments_list():
+    """
+    :return: HTML response listing all currently available Instruments
     """
     equipments = db_session.query(Equipment).all()
 
@@ -95,5 +83,3 @@ def inst_test():
 
         rtrn += "<hr>"
     return rtrn
-
-

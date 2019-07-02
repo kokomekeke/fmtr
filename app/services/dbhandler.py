@@ -1,18 +1,17 @@
 import threading
+from contextlib import contextmanager
 
 from flask_sqlalchemy import SQLAlchemy
-from .base import FlaskService
+from .base import FlaskExtension
 
 
-class DbHandlerService(FlaskService):
+class DbHandler(FlaskExtension):
     sessions = dict()
     connections = dict()
+    thread_names = dict()
 
     def __init__(self, app):
-        FlaskService.__init__(self, app=app)
-
-    def __str__(self):
-        return "<DbHandlerService>"
+        FlaskExtension.__init__(self, app=app)
 
     @property
     def pool_size(self) -> int:
@@ -27,13 +26,14 @@ class DbHandlerService(FlaskService):
 
     def __getattr__(self, item):
         self.app.logger.debug(
-            f"DbHandler serving db_session for {threading.current_thread().getName()} ( db_session.{item} )"
+            f"DbHandlerService serving db_session for {threading.current_thread().getName()} ( db_session.{item} )"
         )
         thread_id = threading.get_ident()
 
         if thread_id not in self.connections:  # Creating new session if previous one is not available
             self.connections[thread_id] = self.db.engine.connect()
             self.sessions[thread_id] = self.make_new_session()
+            self.thread_names[thread_id] = threading.current_thread().getName()
 
         def handle(*args, **kwargs):
             func = getattr(self.sessions[thread_id], item)
@@ -45,10 +45,29 @@ class DbHandlerService(FlaskService):
         elif hasattr(self.sessions[thread_id], item):
             return getattr(self.sessions[thread_id], item)
 
-    def make_new_session(self):
+    @contextmanager
+    def context(self):
+        """
+        Provide a transactional scope around a series of operations.
+        """
+        connection = self.db.engine.connect()
+        session = self.make_new_session(connection=connection)
+        try:
+            yield session
+            session.commit()
+        except BaseException:
+            session.rollback()
+            raise
+        finally:
+            session.close()
+            connection.close()
+
+    def make_new_session(self, connection=None):
         thread_id = threading.get_ident()
 
-        connection = self.connections[thread_id]
+        if not connection:
+            connection = self.connections[thread_id]
+
         session = self.db.create_scoped_session(
             options=dict(
                 bind=connection,
@@ -57,7 +76,7 @@ class DbHandlerService(FlaskService):
         )
 
         self.app.logger.debug(f"""
-            [o] OPENED db_session in DbHandler:
+            [o] OPENED db_session in DbHandlerService:
              - thread id       {threading.get_ident()},
              - thread name     {threading.current_thread().getName()},
              - session object  {str(session)}
@@ -88,9 +107,10 @@ class DbHandlerService(FlaskService):
 
             self.connections[thread_id].close()
             del self.connections[thread_id]
+            del self.thread_names[thread_id]
 
             self.app.logger.debug(f"""
-                [x] CLOSED db_session in DbHandler:
+                [x] CLOSED db_session in DbHandlerService:
                  - thread id        {threading.get_ident()}
                  - thread name      {threading.current_thread().getName()}
                  - session object   {str(session_to_close)} 
@@ -102,8 +122,8 @@ class DbHandlerService(FlaskService):
             thread_keys = list(self.connections.keys())
             self.app.logger.error(
                 f"""
-                    Failed to remove db_session! Thread id {thread_id} is not in DbHandler
-                    DbHandler - thread[{ threading.get_ident() } - { threading.current_thread().getName() }]:
+                    Failed to remove db_session! Thread id {thread_id} is not in DbHandlerService
+                    DbHandlerService - thread[{ threading.get_ident() } - { threading.current_thread().getName() }]:
                         number of keys: {len(thread_keys)}
                         list of current thread keys: {thread_keys}
                 """
@@ -124,6 +144,7 @@ class DbHandlerService(FlaskService):
     @property
     def info(self) -> dict:
         return dict(
+            thread_names=self.thread_names,
             pool_usage=f"{len(self.connections)} / {self.pool_size}"
         )
 

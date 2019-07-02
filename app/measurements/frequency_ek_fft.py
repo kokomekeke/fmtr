@@ -3,7 +3,6 @@ from app.measurements.base import *
 from app.models import Equipment as Equipment_db, Measure
 
 
-@kernel.service_decorator('frequency_ek_fft')
 class MeasureServiceFrequencyEKFFT(MeasureService):
     # Data calculation precision
     DATA_PRECISION = 6
@@ -77,8 +76,8 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         ),
     ]
 
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    def __init__(self, app=None):
+        super().__init__(app=app, frontend_enabled=False)
 
     def resolve_minor_configurations(self, run: MeasureRun):
         """

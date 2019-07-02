@@ -221,8 +221,8 @@ def inject_now():
 @kernel.app.context_processor
 def inject_system_clock():
     return dict(system_clock=dict(
-        date=current_app.extensions['<SystemClockService>'].date,
-        time=current_app.extensions['<SystemClockService>'].time
+        date=current_app.extensions['system_clock'].date,
+        time=current_app.extensions['system_clock'].time
     ))
 
 
@@ -261,7 +261,7 @@ def inject_equipment_states():
     if current_app.config['DISABLE_IS_WORKING']:
         return dict(equipment_states=None)
     else:
-        return dict(equipment_states=json.dumps(current_app.extensions['<IsWorkingService>'].dao.equipments))
+        return dict(equipment_states=json.dumps(current_app.extensions['is_working'].dao.equipments))
 
 
 @kernel.app.context_processor
@@ -269,9 +269,9 @@ def inject_is_working():
     if current_app.config['DISABLE_IS_WORKING']:
         return dict(is_working=None)
     else:
-        return dict(is_working=dict(instruments=json.dumps(current_app.extensions['<IsWorkingService>'].dao.instruments),
-                                    devices=json.dumps(current_app.extensions['<IsWorkingService>'].dao.devices),
-                                    logged_in_users=json.dumps(current_app.extensions['<IsWorkingService>'].dao.logged_in_users)))
+        return dict(is_working=dict(instruments=json.dumps(current_app.extensions['is_working'].dao.instruments),
+                                    devices=json.dumps(current_app.extensions['is_working'].dao.devices),
+                                    logged_in_users=json.dumps(current_app.extensions['is_working'].dao.logged_in_users)))
 
 
 @kernel.app.context_processor

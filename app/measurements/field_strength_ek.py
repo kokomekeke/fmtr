@@ -8,7 +8,6 @@ from app.models import Antenna
 from app.models import Equipment as Equipment_db
 
 
-@kernel.service_decorator('field_strength_ek')
 class MeasureServiceFieldStrengthEK(MeasureService):
     # Data calculation precision
     DATA_PRECISION = 2
@@ -50,8 +49,8 @@ class MeasureServiceFieldStrengthEK(MeasureService):
         ),
     ]
 
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    def __init__(self, app=None):
+        super().__init__(app=app, frontend_enabled=False)
 
     @property
     def horizontal_title(self):

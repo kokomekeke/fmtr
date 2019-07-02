@@ -12,7 +12,6 @@ workstation = kernel.workstation
 
 
 class MeasureFactory:
-    print("measure factory")
     CONFIG_KEY_BLACK_LIST = ['name']
 
     @staticmethod
@@ -84,7 +83,8 @@ class MeasureFactory:
                 equipment_id,
                 run_time,
                 id,
-                major=major)
+                major=major
+            )
             db_session.merge(measurement)
             db_session.commit()
             kernel.app.logger.warning("Measurement %s edited and saved with id %s, configuration: %s" % (

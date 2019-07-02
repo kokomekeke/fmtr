@@ -7,7 +7,6 @@ from app.label_map import TypeLabelMap
 from statistics import median
 
 
-@kernel.service_decorator('esmb_urh')
 class MeasureServiceEsmbURH(MeasureService):
     SHIFT_NUMBER = 0
     ADDITIONAL_CALCULATION_PRECISION = 3
@@ -51,10 +50,8 @@ class MeasureServiceEsmbURH(MeasureService):
 
     }
 
-
-
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    def __init__(self, app=None):
+        super().__init__(app=app,frontend_enabled=False)
 
     alerts = [
         Alert(

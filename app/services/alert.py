@@ -1,17 +1,17 @@
 import threading
 
 from time import sleep
-from .base import FlaskService
+from .base import FlaskExtension
 
 
-class AlertService(FlaskService):
+class Alert(FlaskExtension):
     """
     Service for pushing notifications to operators based on filtered events.
     """
     INTERVAL = 10
 
     def __init__(self, app=None):
-        FlaskService.__init__(self, app=app)
+        FlaskExtension.__init__(self, app=app)
 
         self.thread = threading.Thread(
             name=f"Thread[{self}]",
@@ -19,9 +19,6 @@ class AlertService(FlaskService):
             daemon=True
         )
         self.thread.start()
-
-    def __str__(self):
-        return '<AlertService>'
 
     def work(self):
         while True:

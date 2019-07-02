@@ -127,12 +127,12 @@ def api_additional_calculations():
                                                                              # kommentelve ahol "használjuk", de ez így nem fut
 
 
-@blueprint.route("/api/timeseries/<int:measure_id>/<string:key>", methods=['GET'])
-def api_timeseries_v3(measure_id, key):
+@blueprint.route("/api/time_series/<int:measure_id>/<string:key>", methods=['GET'])
+def api_time_series_v3(measure_id, key):
     """
     :param measure_id:
     :param key:
-    :return: timeseries data in JSON format
+    :return: time_series data in JSON format
     """
     begin = datetime.strptime(request.args.get('begin'), '%Y-%m-%d %H:%M:%S')
     end = datetime.strptime(request.args.get('end'), '%Y-%m-%d %H:%M:%S')
@@ -189,11 +189,13 @@ def api_timeseries_v3(measure_id, key):
 
 
 @blueprint.route("/api/timeseries/<int:measure_id>/", methods=['POST'])
-def api_timeseries(measure_id):
-    timeseries_params = request.get_json()
-    begin = datetime.strptime(timeseries_params['begin'], '%Y-%m-%d %H:%M:%S')
-    end = datetime.strptime(timeseries_params['end'], '%Y-%m-%d %H:%M:%S')
-    dataset_name = timeseries_params['keys']
+def api_time_series(measure_id):
+    request_payload = request.get_json()
+
+    begin = datetime.strptime(request_payload['begin'], '%Y-%m-%d %H:%M:%S')
+    end = datetime.strptime(request_payload['end'], '%Y-%m-%d %H:%M:%S')
+    dataset_name = request_payload['keys']
+
     measure_entity = db_session.query(Measure).get(measure_id)  # type: Measure
 
     q = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(*[
@@ -202,13 +204,22 @@ def api_timeseries(measure_id):
         MeasureRun.start_at <= end
     ]).order_by(asc(MeasureResult.created_at))
 
+    q = db_session.query(MeasureRun).join(MeasureRun).join(Measure).filter(*[
+        MeasureRun.measure_id == measure_entity.id,
+        MeasureRun.start_at >= begin,
+        MeasureRun.start_at <= end
+    ]).order_by(asc(MeasureResult.created_at))
+
+    lasts = []
+    for item in q:
+        lasts.append(item.last_result)
+
     app.kernel().app.logger.info(
-        'Filtered timeseries for measure[%s:%s] with %s results: %s',
+        'Filtered time series for measure[%s:%s] with %s results: %s',
         measure_entity.equipment.slug,
         measure_entity.name,
         q.count(),
-        json.dumps(timeseries_params),
-
+        json.dumps(request_payload),
     )
 
     def value(d):
@@ -223,7 +234,8 @@ def api_timeseries(measure_id):
         else:
             return float(d.split(' ')[0])
 
-    datasets = [dict(
+    data_sets = [
+        dict(
             label=LabelMap.get_label('additional_calculations', d),
             type='line',
             fill=False,
@@ -238,9 +250,16 @@ def api_timeseries(measure_id):
                 x=datetime.strftime(r.created_at, '%Y-%m-%d %H:%M:%S'),
                 y=value(r.additional_calculation_map.get(d, None))
             ) for r in q]
-        ) for d in dataset_name]
+        ) for d in dataset_name
+    ]
 
-    return jsonify(datasets)
+    if measure_entity.equipment.slug == 'duodem':
+        for d in data_sets:
+            for x in d['data']:
+                if x['y'] == 0:
+                    d['data'].remove(x)
+
+    return jsonify(data_sets)
 
 
 @blueprint.route("/api/timeseries-wf/<int:measure_id>/", methods=['POST'])
@@ -1175,7 +1194,6 @@ def markers(result_id):
     :param result_id: Id of the containing MeasureResult
     :return: JSON list of markers points.
     """
-
     measure_result = db_session.query(MeasureResult).get(result_id)
 
     if request.method == 'POST':
@@ -1216,12 +1234,11 @@ def markers(result_id):
     ),
     methods=['GET'])
 def results(equipment_slug, run_id, from_str, to_str, page, window):
-    # window = request.json['window']
-    begin_timestamp = datetime.now()
     equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
     measure_run = db_session.query(MeasureRun).get(run_id)
-    # Get the measurement service intance from kernel
-    measure_service = app.kernel().service(equipment_slug)  # type: Measure
+
+    # Get the measurement service instance from kernel
+    measure_service = app.kernel().service(equipment_slug)  # type: MeasureService
 
     exporter = SingleMeasurementExporter(
         measure_run=measure_run,
@@ -1232,6 +1249,7 @@ def results(equipment_slug, run_id, from_str, to_str, page, window):
 
     from_time = __str2time(from_str)
     to_time = __str2time(to_str)
+
     if to_time is None or from_time is None:
         min_time = db_session.query(func.min(MeasureResult.created_at)).filter(
             MeasureResult.measure_run_id == measure_run.id).scalar()

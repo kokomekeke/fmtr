@@ -5,23 +5,22 @@ import eventlet
 from datetime import datetime
 from eth_gpib import test_resource_manager
 
-from ..base import FlaskService
+from ..base import FlaskExtension
 from .dao import IsWorkingDataAccessObject
 
 
-class IsWorkingService(FlaskService):
-    stopwatch = 20  # Unit: Seconds
-
+class IsWorking(FlaskExtension):
     REFRESH_INTERVAL = 1
     INSTRUMENT_REFRESH_INTERVAL = 20
     POOL_SIZE = 10
 
     def __init__(self, app=None):
-        FlaskService.__init__(self, app=app)
+        FlaskExtension.__init__(self, app=app)
 
         self.pool = eventlet.GreenPool(size=self.POOL_SIZE)
         self.dao = IsWorkingDataAccessObject()
 
+        self.stopwatch = 20
         self.update()  # Initial update
         self.thread = threading.Thread(
             name=f"Thread[{ self }]",
@@ -29,9 +28,6 @@ class IsWorkingService(FlaskService):
             daemon=True
         )
         self.thread.start()
-
-    def __str__(self):
-        return "<IsWorkingService>"
 
     def update_logged_in_users(self):
         """
@@ -107,6 +103,21 @@ class IsWorkingService(FlaskService):
         if self.stopwatch > self.INSTRUMENT_REFRESH_INTERVAL:
             self.update_logged_in_users()
             self.update_instruments()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             self.update_devices()
             self.stopwatch = 0
 

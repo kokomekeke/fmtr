@@ -3,22 +3,21 @@ import eventlet
 import time
 from collections import deque
 
-from ..base import FlaskService
+from ..base import FlaskExtension
 
 from .dao import BackupDAO
 from .dao import windowed_query
 
 
-class BackupService(FlaskService):
+class DbBackup(FlaskExtension):
     """
     Daemon service for backing up records to backup server
     """
     DEFAULT_POOL_SIZE = 25
-    DEFAULT_TARGET_DSN = 'postgresql://fmeter:qwe123@172.17.11.18/fmeter_urh_backup'  # For testing
     DEFAULT_INTERVAL = 120  # seconds
 
     def __init__(self, app=None):
-        FlaskService.__init__(self, app=app)
+        FlaskExtension.__init__(self, app=app)
 
         self.working = False
         self.queue = deque()
@@ -31,12 +30,14 @@ class BackupService(FlaskService):
         )
         self.thread.start()
 
-    def __str__(self):
-        return '<BackupService>'
+    @property
+    def name(self) -> str:
+        return 'DB backup'
 
     @property
     def info(self) -> dict:
         return dict(
+            name=self.name,
             enabled=self.enabled,
             working=self.working,
             measure_result_percent=self.measure_result_percent,
@@ -62,7 +63,8 @@ class BackupService(FlaskService):
 
     @property
     def target_dsn(self) -> str:
-        return self.DEFAULT_TARGET_DSN
+        from app.models import Setting
+        return Setting.get('db_backup_target_dsn')
 
     def fetch_backup_jobs(self):
         with self.app.app_context():

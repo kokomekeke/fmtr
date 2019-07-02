@@ -25,6 +25,7 @@ export default {
 					'src/fmeter-pagination.js',
 					'src/fmeter-timeseries-view.js',
 					'src/views/fmeter-home-view.js',
+					'src/views/fmeter-event-log-view.js',
 					'src/views/fmeter-settings-view.js'],
 	output: {
 		dir: 'dist',

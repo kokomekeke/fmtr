@@ -5,10 +5,10 @@ import eventlet
 from collections import deque
 from datetime import datetime
 
-from .base import FlaskService
+from .base import FlaskExtension
 
 
-class CleanupService(FlaskService):
+class DbCleanup(FlaskExtension):
     """
     Daemon service deleting marked measures from DataBase
     """
@@ -17,29 +17,30 @@ class CleanupService(FlaskService):
     DEFAULT_CHECK_INTERVAL = 30  # Searching interval (seconds) for marked measurements
 
     def __init__(self, app):
-        FlaskService.__init__(self, app=app)
+        FlaskExtension.__init__(self, app=app)
 
         self.pool = eventlet.GreenPool(size=self.pool_size)
         self.queue = deque()
         self.running_job = None
 
         self.thread = threading.Thread(
-            name=f"Thread[ { str(self) } ]",
+            name=f"Thread[{ self }]",
             target=self.work,
             daemon=True
         )
         self.thread.start()
 
-    def __str__(self):
-        return '<CleanupService>'
+    @property
+    def name(self) -> str:
+        return "DB takarítás"
 
     @property
     def info(self) -> dict:
         return dict(
-            name=str(self),
+            name=self.name,
             running_job=True if self.running_job else False,
             enabled=self.enabled,
-            running_job_name=self.running_job['name'] if self.running_job else 'Nincs aktív feladat',
+            running_job_name=self.running_job['name'] if self.running_job else ' - ',
             number_of_pending_jobs=len(self.queue),
             pending_jobs=[item['name'] for item in self.queue],
             pool_size=self.pool_size,
@@ -81,43 +82,33 @@ class CleanupService(FlaskService):
             from app.measurements.factory import MeasureFactory
             from app.models import (
                 MeasureRun,
+                EventType,
                 db_session
             )
 
-            try:
-                begin_ts = datetime.now()
+            begin_ts = datetime.now()
+            runs = db_session.query(MeasureRun).filter(MeasureRun.measure_id == measure_id)
 
-                runs = db_session.query(MeasureRun).filter(MeasureRun.measure_id == measure_id)
+            i = 0
+            for run in runs:
+                while self.pool.free() <= 0:
+                    time.sleep(1)  # Release GIL to let other threads work
 
-                i = 0
-                for run in runs:
-                    while self.pool.free() <= 0:
-                        time.sleep(1)  # Release GIL to let other threads work
+                self.pool.spawn(self.delete_results, run.id)
 
-                    self.pool.spawn(self.delete_results, run.id)
+                i += 1
 
-                    i += 1
+            self.pool.waitall()
 
-                self.pool.waitall()
+            measure = MeasureFactory.delete(measure_id)
 
-                measure = MeasureFactory.delete(measure_id)
-                end_ts = datetime.now()
-
-                time_took = (end_ts - begin_ts).total_seconds()
-
-                self.app.logger.info("Measure id=%s, name=%s deleted (took %s seconds)." % (
-                    measure.id,
-                    measure.name,
-                    (end_ts - begin_ts).total_seconds()
-                ))
-
-                new_event_log(
-                    message=f"{measure.name} törölve, ( {i} db - {time_took} másodperc )"
-                )
-
-            except BaseException as e:
-                self.app.logger.error(str(e))
-                # traceback.print_exc()
+            time_took = (datetime.now() - begin_ts).total_seconds()
+            message = f"{measure.name} mérés sikeresen törölve, ( {i} db - {time_took} másodperc )"
+            self.app.logger.info(message)
+            new_event_log(
+                message=message,
+                type=EventType.DB_CLEANUP_MEASURE_DELETED
+            )
 
     def delete_results(self, run_id):
         """

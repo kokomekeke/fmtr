@@ -55,8 +55,8 @@ class MeasureServiceSATTandberg(MeasureService):
         ),
     ]
 
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    def __init__(self, app=None):
+        super().__init__(app=app, frontend_enabled=False)
 
     def config_equipment(self, config):
 

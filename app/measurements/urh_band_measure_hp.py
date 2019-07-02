@@ -9,7 +9,6 @@ from app.models import Antenna, Measure
 from app.models import Equipment as Equipment_db
 
 
-@kernel.service_decorator('urh_band_measure_hp')
 class MeasureURHBandMeasureServiceHP(MeasureService):
     name = 'urh_band_measure_hp'
 
@@ -64,8 +63,8 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         'stop_f': 5,
     }
 
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    def __init__(self, app=None):
+        super().__init__(app=app, frontend_enabled=False)
 
     def resolve_minor_configurations(self, run: MeasureRun):
         """

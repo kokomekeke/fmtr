@@ -1,36 +1,32 @@
 import os
-import time
+import datetime
 import threading
 import platform
 import datetime
 import time
 import psutil
 
-from datetime import datetime
 
-from .base import FlaskService
+from .base import FlaskExtension
 
 
-class SystemDiagnosticsService(FlaskService):
-    DEFAULT_INTERVAL = 10
+class SystemDiagnostics(FlaskExtension):
+    DEFAULT_INTERVAL = 2
     SOCKETIO_CHANNEL = 'system_diagnostics'
 
     def __init__(self, app=None):
-        FlaskService.__init__(self, app=app)
+        FlaskExtension.__init__(self, app=app)
 
         self.thread = threading.Thread(
             target=self.work,
-            name=f"Thread[{ str(self) }]",
+            name=f"Thread[{ self }]",
             daemon=True
         )
         self.thread.start()
 
-    def __str__(self):
-        return "<SystemDiagnosticsService>"
-
     @property
-    def socketio(self):
-        return self.app.extensions['socketio']
+    def interval(self) -> int:
+        return self.DEFAULT_INTERVAL
 
     @property
     def disks(self) -> list:
@@ -88,8 +84,12 @@ class SystemDiagnosticsService(FlaskService):
         return dict(
             used=memory.used >> 30,
             total=memory.total >> 30,
-            percent=memory.percentimport
+            percent=memory.percent
         )
+
+    @property
+    def db(self) -> dict:
+        return self.app.extensions['db_handler'].info
 
     @property
     def info(self) -> dict:
@@ -102,13 +102,13 @@ class SystemDiagnosticsService(FlaskService):
             cpu=self.cpu,
             memory=self.memory,
             disks=self.disks,
-            db=self.app.extensions['<DbHandlerService>'].info
+            db=self.db
         )
 
     def work(self):
         while True:
             """
-            Pushing SystemClock to Frontend over SocketIO.
+            Pushing Workstation state to Frontend over SocketIO.
             """
             try:
                 self.socketio.emit(self.SOCKETIO_CHANNEL, self.info)

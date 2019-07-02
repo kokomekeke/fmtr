@@ -6,13 +6,12 @@ from app.measurements.base import *
 from app.common import Alert
 
 
-@kernel.service_decorator('gps_request')
 class MeasureServiceGPSRequest(MeasureService):
+    name = 'gps_request'
     # Data calculation precision
     DATA_PRECISION = 8
 
     SHIFT_NUMBER = 0
-    name = 'gps_request'
     measure_results = []
     amp_k_fact = 0
     min_limit=0
@@ -31,8 +30,8 @@ class MeasureServiceGPSRequest(MeasureService):
         ),
     ]
 
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    def __init__(self, app=None):
+        super().__init__(app=app, frontend_enabled=False)
 
     @property
     def horizontal_title(self):

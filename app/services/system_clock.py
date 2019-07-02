@@ -2,15 +2,15 @@ import time
 import threading
 from datetime import datetime
 
-from .base import FlaskService
+from .base import FlaskExtension
 
 
-class SystemClockService(FlaskService):
+class SystemClock(FlaskExtension):
     DEFAULT_INTERVAL = 1
     SOCKETIO_CHANNEL = 'system_clock'
 
     def __init__(self, app=None):
-        FlaskService.__init__(self, app=app)
+        FlaskExtension.__init__(self, app=app)
 
         self.thread = threading.Thread(
             target=self.work,
@@ -18,9 +18,6 @@ class SystemClockService(FlaskService):
             daemon=True
         )
         self.thread.start()
-
-    def __str__(self):
-        return "<SystemClockService>"
 
     @property
     def interval(self) -> int:
@@ -36,18 +33,15 @@ class SystemClockService(FlaskService):
 
     def work(self):
         """
-        Worker function runs the SystemClock loop
+        Pushing SystemClock to Frontend over SocketIO.
         """
         while True:
-            """
-            Pushing SystemClock to Frontend over SocketIO.
-            """
             try:
-                self.app.extensions['socketio'].emit(self.SOCKETIO_CHANNEL, dict(
+                self.socketio.emit(self.SOCKETIO_CHANNEL, dict(
                     date=self.date,
                     time=self.time
                 ))
             except BaseException as ex:
-                self.logger.error('Sending system_clock failed... %s' % str(ex))
+                self.logger.error('Emitting system_clock failed... %s' % str(ex))
 
             time.sleep(self.interval)

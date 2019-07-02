@@ -71,7 +71,7 @@ class FmeterLoggedInUsers extends LitElement {
             </div>
             
             <fmeter-modal id="modal">
-                <h2 slot="title">Bejelentkezett felhasználók</h2>
+                <div slot="title">Bejelentkezett felhasználók</div>
                 <span slot="content">
                   <ul>
                     ${this.loggedInUsers.map(user => html`

@@ -3,10 +3,10 @@ import datetime
 from app.measurements.base import *
 
 
-@kernel.service_decorator('miki_selector')
 class MeasureServiceMikiSELECTOR(MeasureService):
-    SHIFT_NUMBER = 0
     name = 'miki_selector'
+    SHIFT_NUMBER = 0
+
     measure_results = []
 
     equipment_param_keys = [
@@ -18,8 +18,8 @@ class MeasureServiceMikiSELECTOR(MeasureService):
 
     ]
 
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    def __init__(self, app=None):
+        super().__init__(app=app, frontend_enabled=False)
 
     def config_equipment(self, config):
         self.config = config

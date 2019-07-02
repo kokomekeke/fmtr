@@ -8,7 +8,6 @@ from app.measurements.base import *
 from app.models import Antenna
 
 
-@kernel.service_decorator('field_strength_esmb')
 class MeasureServiceFieldStrengthESMB(MeasureService):
     # Data calculation precision
     DATA_PRECISION = 2
@@ -64,8 +63,8 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         ),
     ]
 
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    def __init__(self, app=None):
+        super().__init__(app=app, frontend_enabled=False)
 
     @property
     def horizontal_title(self):
