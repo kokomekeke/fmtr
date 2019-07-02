@@ -250,6 +250,7 @@ class ResourceManager(Thread):
         # ONLY for VISA compatible instrumet testing
         print('test ip inst with addr:' + str(addr_to_check))
 
+        visa_type_addr=addr_to_check
         peel_proc = peel(addr_to_check)
         board_type = peel_proc.get_board_type()
         if board_type == 'tcpip':
@@ -364,15 +365,16 @@ class ResourceManager(Thread):
         if board_type == 'serial':
                     #TODO carry out for serial instruments, IN MEASURE class
                     addr_to_check = peel_proc.serial_addr_peel()
+                    rm = visa.ResourceManager(ResourceManager.backend_for_phy)
 
 
                     lock_serial.acquire()
                     try:
 
-                        qry_cmd = serial_param_fraction_and_set(comm_parameters)
+                        qry_cmd = (serial_param_fraction_and_set(comm_parameters))
                         print('QRY cmd:'+str(qry_cmd))
                         
-                        if qry_cmd==None:
+                        if qry_cmd[5]==None:
 
                             #TODO request serial status
                             check_ser=serial.Serial(addr_to_check)
@@ -400,9 +402,64 @@ class ResourceManager(Thread):
                             # TODO request useing special attributes for cmd request, setting baud rate etc...
                             #open resource, then qry the specified command
                             print('REQ spec cmd in serial')
+                            #setting up comm channel
+
+                            try:
+                                baud_rate = int(qry_cmd[0])
+                            except:
+                                baud_rate = 9600
+                            try:
+                                parity_value = qry_cmd[1]
+                            except:
+                                parity_value = "None"
+                            try:
+                                data_bits = int(qry_cmd[2])
+                            except:
+                                data_bits = 8
 
 
 
+                            print('SER addr:'+str(visa_type_addr))
+                            instance = rm.open_resource(visa_type_addr,read_termination='\r\n',
+                                                                                write_termination='\r\n') #TODO fixme
+
+
+                            # basic config for communication
+                            print('SER addr begin to set:' + str(visa_type_addr))
+                            instance.baud_rate = baud_rate
+                            instance.data_bits = data_bits
+                            instance.timeout = 2000
+
+                            print('begin to set parity')
+                            # parity setting
+                            # it can be "even" "odd" "none"
+
+                            if parity_value == "ODD":
+                                instance.parity = constants_visa.Parity.odd
+
+                            if parity_value == "None":
+                                instance.parity = constants_visa.Parity.none
+
+                            if parity_value == "EVEN":
+                                instance.parity = constants_visa.Parity.even
+
+
+                            '''
+                            instance.baud_rate = 9600
+                            instance.data_bits = 8
+                            instance.timeout = 20000
+
+                            instance.parity = constants_visa.Parity.none
+                            '''
+
+                            try:
+                                print('qry with spec cmd:'+str(qry_cmd[5]))
+                                spec_stat_resp = instance.query(str(qry_cmd[5]))
+                                print('resp from instr:'+str(spec_stat_resp))
+                                status = 1
+                            except Exception as ex:
+                                print('PRoblem occured during spec instr req:'+str(ex))
+                                status=-1
 
                             
                         
@@ -2006,7 +2063,7 @@ def serial_param_fraction_and_set(serial_parameters):
             serial_args = str(serial_parameters)
         print('serial args:' + str(serial_args))
 
-        serial_parameters = ['BAUDRATE', 'PARITY', 'BITS', 'STOP', 'FLWCNT', 'SPEC_CMD']
+        serial_parameters = ['BAUDRATE', 'PARITY', 'BITS', 'STOP', 'FLWCNT', 'QRYCMD']
         ordered_args = [None] * len(serial_parameters)
         for i_req in range(0, len(serial_parameters), 1):
             i_given = 0
@@ -2014,10 +2071,12 @@ def serial_param_fraction_and_set(serial_parameters):
                 # for i_given in range(0, len(serial_args), 1):
                 if str(serial_parameters[i_req]) == str(serial_args[i_given].split(':')[0]):
                     ordered_args[i_req] = str(serial_args[i_given]).split(':')[1]
+
                     break
                 i_given += 1
 
         # communication config
+        #spec_cmd=ordered_args[5]
 
-        return spec_cmd
+        return ordered_args
 

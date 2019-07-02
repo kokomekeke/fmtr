@@ -277,6 +277,7 @@ class Instrument(db.Model, ModelJsonable):
     slug = db.Column(db.String(128))
     name = db.Column(db.String(255))
     visa_addr = db.Column(db.String(52))  # Ide migrálni
+    parameters = db.Column(db.String(255))
     equipments = relationship(
         "Equipment",
         secondary=equipment_instruments,

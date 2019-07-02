@@ -112,12 +112,8 @@ def timeseries(measure_id):
     except:
         measurement_unit = None
 
-    print('CURR meas unit:'+str(measurement_unit))
-    print('CURR meas ts to draw:' + str(measurement_slug_timeseries_data[measure_entity.equipment.slug]))
-    print('CURR additional calculations:' + str(json.dumps(LabelMap.get_labels("additional_calculations_units"))))
     from bokeh.resources import INLINE
-    #TODO measureUnitName should be an array!!!
-    measurement_unit='Fasza'
+
 
     return render_template(
         'measurements/timeseries.html',
