@@ -68,7 +68,7 @@ class LoggableMixin(object):
                   measure_id=None,
                   run_id=None,
                   result_id=None):
-        from app.models import EventLog, db_session
+        from app.models import EventLog, db_session, EventType
         event_log = EventLog()
         try:
 
@@ -82,6 +82,10 @@ class LoggableMixin(object):
 
             if alert is not None:
                 event_log.alert = alert.to_dict()
+                if alert.status is Alert.TOLERANCE_DECISION_TYPE_UNDER:
+                    event_log.type = EventType.LIMIT_UNDER
+                elif alert.status is Alert.TOLERANCE_DECISION_TYPE_OVER:
+                    event_log.type = EventType.LIMIT_OVER
 
                 if alert.status is not Alert.TOLERANCE_DECISION_TYPE_NORMAL:
                     self.logger.warning(event_log)
