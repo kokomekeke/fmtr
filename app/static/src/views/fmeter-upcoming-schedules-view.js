@@ -161,14 +161,14 @@ class FmeterUpcomingSchedulesView extends LitElement {
                     total="${this.data.total_count}"
                     page="${this.data.page}"
                     @page-changed="${this.paginatorChanged}"
-                    limit="${10}"
+                    limit="${5}"
                     size="0"
                     class="layout self-end">
           </fmeter-pagination>
             
           ${this.data.items.map(schedule => html`
               
-            <li class="event" data-date="${schedule.next_run_time}">
+            <li class="event" data-date="${schedule.next_run_time ? schedule.next_run_time : ' - '}">
               <div class="member-infos">
                 
                 <h3 @click="${this.toggle}" class='member-title'>

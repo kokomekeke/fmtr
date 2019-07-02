@@ -58,7 +58,7 @@ def schedules_api():
     :return: upcoming schedules in JSON format response
     """
     from_time = datetime.now()
-    to_time = (datetime.now() + timedelta(hours=1))  # Adding 1 hour window
+    to_time = (datetime.now() + timedelta(minutes=15))  # Adding 1 hour window
 
     schedules = Schedule.filtered_schedules_table_data(from_time, to_time)
 

@@ -77,7 +77,7 @@ class FmeterSystemClock extends LitElement {
           </div>
           <fmeter-modal id="modal">
               <div slot="title">
-                <h3 class="title">Közeledő ütemezések <small>( 1 órás ablak )</small></h3>
+                <h3 class="title">Közeledő ütemezések <small>( 15 perces ablak )</small></h3>
               </div>
               <span slot="content">
                 <fmeter-upcoming-schedules-view></fmeter-upcoming-schedules-view>
