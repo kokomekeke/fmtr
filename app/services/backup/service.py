@@ -162,7 +162,7 @@ class DbBackup(FlaskExtension):
                 try:
 
                     self.state_message = 'MeasureResult replikáció folyamatban'
-                    self.insert_measure(measure_results)
+                    self.insert_measure_results(measure_results)
 
                     for measure_result in measure_results:
                         measure_result.backup_state = BackupState.SUCCESS
