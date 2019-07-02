@@ -1,6 +1,7 @@
 import threading
 import eventlet
 import time
+from sqlalchemy import desc
 from collections import deque
 
 from ..base import FlaskExtension
@@ -137,7 +138,9 @@ class DbBackup(FlaskExtension):
                 connection.close()
 
             buffer = []
-            measure_results = db_session.query(MeasureResult).filter_by(backup_state=BackupState.DEFAULT)
+            measure_results = db_session.query(MeasureResult) \
+                .filter_by(backup_state=BackupState.DEFAULT) \
+                .order_by(desc(MeasureResult.timestamp))
             for measure_result in windowed_query(measure_results, MeasureResult.id, 500):
                 import psycopg2
                 from psycopg2.extras import execute_values
