@@ -105,7 +105,7 @@ class DbBackup(FlaskExtension):
         )
         return db_session.query(MeasureResult) \
             .filter_by(backup_state=BackupState.DEFAULT) \
-            .filter(MeasureResult.created_at >= older_than)\
+            .filter(MeasureResult.created_at <= older_than)\
             .order_by(MeasureResult.created_at.desc()) \
             .limit(self.BULK_SIZE).all()
 
