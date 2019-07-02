@@ -63,7 +63,7 @@ class IsWorking(FlaskExtension):
         try:
             import app
 
-            state = test_resource_manager(visa_addr)
+            state = test_resource_manager(visa_addr, comm_parameters="BAUD")
             if state == -1:
                 self.log_event(slug)
 
