@@ -16,9 +16,9 @@ class DbBackup(FlaskExtension):
     """
     Daemon service for backing up records to backup server
     """
-    DEFAULT_POOL_SIZE = 20
+    DEFAULT_POOL_SIZE = 10
     DEFAULT_INTERVAL = 120  # seconds
-    BULK_SIZE = 10000
+    BULK_SIZE = 5000
 
     def __init__(self, app=None):
         FlaskExtension.__init__(self, app=app)
@@ -37,7 +37,7 @@ class DbBackup(FlaskExtension):
 
     @property
     def name(self) -> str:
-        return 'DB replikáció'
+        return 'Adatbázis replikáció'
 
     @property
     def info(self) -> dict:
