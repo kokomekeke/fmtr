@@ -103,6 +103,7 @@ class DbBackup(FlaskExtension):
             MeasureResult,
             BackupState
         )
+        self.state_message = "MeasureResultok betöltése folyamatban"
         return db_session.query(MeasureResult) \
             .filter_by(backup_state=BackupState.DEFAULT) \
             .filter(MeasureResult.created_at <= older_than)\
