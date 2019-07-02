@@ -127,7 +127,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
                             id="typeSelect"
                             style="width:100%; font-size: 14px;"
                             value="{{measureDataToDraw::change}}">
-                      <option value="median"> RF median [dBuV]</option>
+                      <option value="esmb_median"> RF median [dBuV]</option>
                       <option value="offset_freq_avg">Frekvencia eltérés átlag [Hz]</option>
                       <option value="bandw_avg">Sávszélesség átlag [Hz]</option>
                     </select>
