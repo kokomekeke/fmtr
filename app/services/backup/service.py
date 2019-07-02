@@ -2,6 +2,7 @@ import threading
 import eventlet
 import time
 from sqlalchemy import desc
+from sqlalchemy.exc import IntegrityError
 from collections import deque
 
 from ..base import FlaskExtension
@@ -43,10 +44,24 @@ class DbBackup(FlaskExtension):
             name=self.name,
             enabled=self.enabled,
             working=self.working,
+            measure_run_state=self.measure_run_state,
             measure_result_percent=self.measure_result_percent,
             pool_size=self.pool_size,
             state_message=self.state_message
         )
+
+    @property
+    def measure_run_state(self) -> str:
+        from app.models import (
+            MeasureRun,
+            BackupState
+        )
+
+        with self.db_context() as session:
+            backed_up_cnt = session.query(MeasureRun).filter_by(backup_state=BackupState.SUCCESS).count()
+            all_cnt = session.query(MeasureRun).count()
+
+            return f"{round(backed_up_cnt / all_cnt * 100, 3)} % ( {backed_up_cnt}/{all_cnt} )"
 
     @property
     def measure_result_percent(self) -> str:
@@ -102,7 +117,7 @@ class DbBackup(FlaskExtension):
             self.working = True
 
             measures = db_session.query(Measure).filter_by(backup_state=BackupState.DEFAULT)
-            for measure in windowed_query(measures, Measure.id, 1000):
+            for measure in measures:
                 while self.pool.free() <= 0:
                     time.sleep(1)  # Release GIL to let other threads work
 
