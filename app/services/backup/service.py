@@ -123,7 +123,7 @@ class DbBackup(FlaskExtension):
                         measure_run.backup_state = BackupState.SUCCESS
 
                 except BaseException as ex:
-                    self.state_message = 'Hiba történt MeasureRun replikáció közben'
+                    self.state_message = f'Hiba történt MeasureRun replikáció közben: { ex }'
                     self.logger.error(f'Could not replicate measure result { ex }')
                     for item in measure_runs:
                         item.backup_state = BackupState.DEFAULT
