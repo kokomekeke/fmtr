@@ -56,7 +56,6 @@ class FmeterUpcomingSchedulesView extends LitElement {
           margin-left: 10em;
           margin-right: 3em;
           border-radius: 0.5em;
-          min-width: 900px;
         }
         
         .event {
