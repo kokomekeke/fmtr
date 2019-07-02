@@ -400,6 +400,7 @@ class ResourceManager(Thread):
                             # TODO request useing special attributes for cmd request, setting baud rate etc...
                             #open resource, then qry the specified command
                             print('REQ spec cmd in serial')
+                            status=1
 
 
 
@@ -2006,7 +2007,7 @@ def serial_param_fraction_and_set(serial_parameters):
             serial_args = str(serial_parameters)
         print('serial args:' + str(serial_args))
 
-        serial_parameters = ['BAUDRATE', 'PARITY', 'BITS', 'STOP', 'FLWCNT', 'SPEC_CMD']
+        serial_parameters = ['BAUDRATE', 'PARITY', 'BITS', 'STOP', 'FLWCNT', 'QRYCMD']
         ordered_args = [None] * len(serial_parameters)
         for i_req in range(0, len(serial_parameters), 1):
             i_given = 0
@@ -2014,10 +2015,14 @@ def serial_param_fraction_and_set(serial_parameters):
                 # for i_given in range(0, len(serial_args), 1):
                 if str(serial_parameters[i_req]) == str(serial_args[i_given].split(':')[0]):
                     ordered_args[i_req] = str(serial_args[i_given]).split(':')[1]
+
                     break
                 i_given += 1
 
+        print('Spec parameters:'+str(ordered_args[5]))
+
         # communication config
+        spec_cmd=ordered_args[5]
 
         return spec_cmd
 
