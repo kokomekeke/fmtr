@@ -36,7 +36,7 @@ class LoggableMixin(object):
 
     def __init__(self) -> None:
         super().__init__()
-        self.logger = self.create_logger()
+        self.logger = self.create_logger(level=app.kernel().app.config['LOGGING_LEVEL'])
 
         if self.log_name not in self.loggers:
             if 'LOG_FOLDER' in app.kernel().app.config.keys():
