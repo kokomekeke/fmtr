@@ -30,8 +30,10 @@ class FmeterServicesWidget extends LitElement {
       db_backup: {
         enabled: true,
         working: false,
+        measure_run_state: '',
         measure_result_percent: '',
-        pool_size: 0
+        pool_size: 0,
+        state_message: ''
       },
       db_cleanup: {
         enabled: true,
@@ -245,7 +247,13 @@ class FmeterServicesWidget extends LitElement {
                                     ${this.data.db_backup.pool_size} szál
                                 </li>
                                 <li>
-                                    ${this.data.db_backup.measure_result_percent}
+                                    Mérés futások: ${this.data.db_backup.measure_run_state}
+                                </li>
+                                <li>
+                                    Mérés eredmények: ${this.data.db_backup.measure_result_percent}
+                                </li>
+                                <li>
+                                    ${this.data.db_backup.state_message}                            
                                 </li>
                             </ul>                           
                           </div>

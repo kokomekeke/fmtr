@@ -2,6 +2,8 @@ import threading
 import eventlet
 import time
 from sqlalchemy import desc
+from datetime import datetime
+from sqlalchemy.exc import IntegrityError
 from collections import deque
 
 from ..base import FlaskExtension
@@ -14,7 +16,7 @@ class DbBackup(FlaskExtension):
     """
     Daemon service for backing up records to backup server
     """
-    DEFAULT_POOL_SIZE = 25
+    DEFAULT_POOL_SIZE = 10
     DEFAULT_INTERVAL = 120  # seconds
     BULK_SIZE = 1000
 
@@ -24,6 +26,7 @@ class DbBackup(FlaskExtension):
         self.working = False
         self.queue = deque()
         self.pool = eventlet.GreenPool(size=self.pool_size)
+        self.state_message = ''
 
         self.thread = threading.Thread(
             name=f"Thread[{self}]",
@@ -34,7 +37,7 @@ class DbBackup(FlaskExtension):
 
     @property
     def name(self) -> str:
-        return 'DB backup'
+        return 'Adatbázis replikáció'
 
     @property
     def info(self) -> dict:
@@ -42,9 +45,24 @@ class DbBackup(FlaskExtension):
             name=self.name,
             enabled=self.enabled,
             working=self.working,
+            measure_run_state=self.measure_run_state,
             measure_result_percent=self.measure_result_percent,
-            pool_size=self.pool_size
+            pool_size=self.pool_size,
+            state_message=self.state_message
         )
+
+    @property
+    def measure_run_state(self) -> str:
+        from app.models import (
+            MeasureRun,
+            BackupState
+        )
+
+        with self.db_context() as session:
+            backed_up_cnt = session.query(MeasureRun).filter_by(backup_state=BackupState.SUCCESS).count()
+            all_cnt = session.query(MeasureRun).count()
+
+            return f"{round(backed_up_cnt / all_cnt * 100, 3)} % ( {backed_up_cnt}/{all_cnt} )"
 
     @property
     def measure_result_percent(self) -> str:
@@ -79,15 +97,17 @@ class DbBackup(FlaskExtension):
             .order_by(MeasureRun.start_at.desc())\
             .limit(self.BULK_SIZE).all()
 
-    def get_measure_results(self):
+    def get_measure_results(self, older_than):
         from app.models import db_session
         from app.models import (
             MeasureResult,
             BackupState
         )
+        self.state_message = "MeasureResultok betöltése folyamatban"
         return db_session.query(MeasureResult) \
             .filter_by(backup_state=BackupState.DEFAULT) \
-            .order_by(MeasureResult.timestamp.desc()) \
+            .filter(MeasureResult.created_at <= older_than)\
+            .order_by(MeasureResult.created_at.desc()) \
             .limit(self.BULK_SIZE).all()
 
     def replicate(self):
@@ -100,27 +120,31 @@ class DbBackup(FlaskExtension):
             self.working = True
 
             measures = db_session.query(Measure).filter_by(backup_state=BackupState.DEFAULT)
-            for measure in windowed_query(measures, Measure.id, 1000):
-                while self.pool.free() <= 0:
-                    time.sleep(1)  # Release GIL to let other threads work
+            if measures.count() > 0:
+                for measure in measures:
 
-                self.pool.spawn(
-                    function=self.insert_measure,
-                    measure_id=measure.id
-                )
-                self.pool.waitall()
+                    self.state_message = 'Inserting measures'
+                    while self.pool.free() <= 0:
+                        time.sleep(1)  # Release GIL to let other threads work
+
+                    self.pool.spawn(
+                        function=self.insert_measure,
+                        measure_id=measure.id
+                    )
+                    self.pool.waitall()
 
             # Measure Runs
             measure_runs = self.get_measure_runs()
             while len(measure_runs) > 0:
                 try:
 
+                    self.state_message = 'MeasureRun replikáció folyamatban'
                     self.insert_measure_runs(measure_runs)
                     for measure_run in measure_runs:
                         measure_run.backup_state = BackupState.SUCCESS
 
                 except BaseException as ex:
-
+                    self.state_message = f'Hiba történt MeasureRun replikáció közben: { ex }'
                     self.logger.error(f'Could not replicate measure result { ex }')
                     for item in measure_runs:
                         item.backup_state = BackupState.DEFAULT
@@ -130,17 +154,22 @@ class DbBackup(FlaskExtension):
                     db_session.commit()
                     measure_runs = self.get_measure_runs()
 
+            start = datetime.now()
+
             # Measure Results
-            measure_results = self.get_measure_results()
+            measure_results = self.get_measure_results(older_than=start)
             while len(measure_results) > 0:
                 try:
 
-                    self.insert_measure_results(measure_results)
+                    self.state_message = 'MeasureResult replikáció folyamatban'
+                    self.insert_measure(measure_results)
+
                     for measure_result in measure_results:
                         measure_result.backup_state = BackupState.SUCCESS
 
                 except BaseException as ex:
 
+                    self.state_message = f"Hiba történt MeasureResult replikáció közben: { ex }"
                     self.logger.error(f'Could not replicate measure result { ex }')
                     for item in measure_results:
                         item.backup_state = BackupState.DEFAULT
@@ -148,7 +177,7 @@ class DbBackup(FlaskExtension):
                 finally:
 
                     db_session.commit()
-                    measure_results = self.get_measure_results()
+                    measure_results = self.get_measure_results(older_than=start)
 
 
             """
