@@ -461,12 +461,12 @@ labels = {
     },
     'additional_calculations_units': {
 
-        'median': 'dBuV',
+        'median': 'dBuV/m',
         'obw_left': 'Hz',
         'obw_right': 'Hz',
         'obw': 'Hz',
         'seek_freq': 'Hz',
-        'seek_level': 'dBuV',
+        'seek_level': 'dBuV/m',
         'amp_k_fact': 'dB',
         'freq_error': 'Hz',
         'delay_time': 's',
