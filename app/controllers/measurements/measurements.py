@@ -104,10 +104,13 @@ def timeseries(measure_id):
         MeasureRun.measure_id == measure_id
     ).first()
 
-    measurement_unit = first_measure_result.additional_calculation_data(
-            measurement_slug_timeseries_data[measure_entity.equipment.slug]
-    )
-    measurement_unit = measurement_unit.split(" ")[-1] if measurement_unit else ""
+    try:
+        measurement_unit = first_measure_result.additional_calculation_data(
+                measurement_slug_timeseries_data[measure_entity.equipment.slug]
+        )
+        measurement_unit = measurement_unit.split(" ")[-1] if measurement_unit else ""
+    except:
+        measurement_unit = None
 
     from bokeh.resources import INLINE
 
@@ -311,6 +314,9 @@ def api_timeseries_wf(measure_id):
         json.dumps(timeseries_params),
 
     )
+
+    if q.count() == 0:
+        abort(422)
 
     array = []
     y_labels = []
