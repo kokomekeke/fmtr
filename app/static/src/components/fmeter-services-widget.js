@@ -247,7 +247,7 @@ class FmeterServicesWidget extends LitElement {
                                     ${this.data.db_backup.pool_size} szál
                                 </li>
                                 <li>
-                                    Mérés futáso: ${this.data.db_backup.measure_run_state}
+                                    Mérés futások: ${this.data.db_backup.measure_run_state}
                                 </li>
                                 <li>
                                     Mérés eredmények: ${this.data.db_backup.measure_result_percent}

@@ -117,15 +117,18 @@ class DbBackup(FlaskExtension):
             self.working = True
 
             measures = db_session.query(Measure).filter_by(backup_state=BackupState.DEFAULT)
-            for measure in measures:
-                while self.pool.free() <= 0:
-                    time.sleep(1)  # Release GIL to let other threads work
+            if measures.count() > 0:
+                for measure in measures:
 
-                self.pool.spawn(
-                    function=self.insert_measure,
-                    measure_id=measure.id
-                )
-                self.pool.waitall()
+                    self.state_message = 'Inserting measures'
+                    while self.pool.free() <= 0:
+                        time.sleep(1)  # Release GIL to let other threads work
+
+                    self.pool.spawn(
+                        function=self.insert_measure,
+                        measure_id=measure.id
+                    )
+                    self.pool.waitall()
 
             # Measure Runs
             measure_runs = self.get_measure_runs()
