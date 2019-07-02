@@ -171,7 +171,8 @@ class DbBackup(FlaskExtension):
                             function=self.insert_measure_results,
                             buffer=chunk
                         )
-                        self.pool.waitall()
+
+                    self.pool.waitall()
 
                     for measure_result in measure_results:
                         measure_result.backup_state = BackupState.SUCCESS
