@@ -107,46 +107,37 @@ class DbBackup(FlaskExtension):
                 )
             self.pool.waitall()
 
-            def insert(buffer):
-                connection = psycopg2.connect(self.DEFAULT_TARGET_DSN)
-                cursor = connection.cursor()
-                execute_values(
-                    cur=cursor,
-                    sql=f"""
-                    INSERT INTO measure_results (
-                        id,
-                        measure_run_id,
-                        results,
-                        chart_data,
-                        serialized_additional_calculation,
-                        serialized_markers,
-                        created_at,
-                        backup_state
-                    ) VALUES %s;
-                """,
-                    argslist=[(
-                        mr.id,
-                        mr.measure_run_id,
-                        mr.results,
-                        mr.chart_data,
-                        mr.serialized_additional_calculation,
-                        mr.serialized_markers,
-                        mr.created_at,
-                        BackupState.DEFAULT
-                    ) for mr in buffer])
-                connection.commit()
-                connection.close()
+            buffer = []
+            measure_runs = db_session.query(MeasureRun) \
+                .filter_by(backup_state=BackupState.DEFAULT) \
+                .order_by(desc(MeasureRun.start_at))
+            for measure_run in windowed_query(measure_runs, MeasureRun.id, 1000):
 
+                buffer.append(measure_run)
+                if len(buffer) < 250:
+                    continue
+
+                while self.pool.free() <= 0:
+                    time.sleep(1)  # Release GIL to let other threads work
+
+                try:
+                    self.insert_measure_run(buffer)
+                    for item in buffer:
+                        item.backup_state = BackupState.SUCCESS
+                except BaseException as ex:
+                    self.logger.error('Could not replicate measure result')
+                    for item in buffer:
+                        item.backup_state = BackupState.FAILED
+
+                db_session.commit()
+                buffer.clear()
+
+            # MEASURE RESULTS
             buffer = []
             measure_results = db_session.query(MeasureResult) \
                 .filter_by(backup_state=BackupState.DEFAULT) \
                 .order_by(desc(MeasureResult.timestamp))
-            for measure_result in windowed_query(measure_results, MeasureResult.id, 500):
-                import psycopg2
-                from psycopg2.extras import execute_values
-                from app.models import (
-                    BackupState
-                )
+            for measure_result in windowed_query(measure_results, MeasureResult.id, 1000):
 
                 buffer.append(measure_result)
                 if len(buffer) < 250:
@@ -155,14 +146,14 @@ class DbBackup(FlaskExtension):
                 while self.pool.free() <= 0:
                     time.sleep(1)  # Release GIL to let other threads work
 
-                self.pool.spawn(
-                    function=insert,
-                    buffer=buffer
-                )
-                self.pool.waitall()
-
-                for item in buffer:
-                    item.backup_state = BackupState.SUCCESS
+                try:
+                    self.insert_measure_result(buffer)
+                    for item in buffer:
+                        item.backup_state = BackupState.SUCCESS
+                except BaseException as ex:
+                    self.logger.error('Could not replicate measure result')
+                    for item in buffer:
+                        item.backup_state = BackupState.FAILED
 
                 db_session.commit()
                 buffer.clear()
@@ -210,27 +201,87 @@ class DbBackup(FlaskExtension):
 
         db_session.close_session(thread_id=threading.get_ident())
 
-    def insert_measure_run(self, measure_run_id):
+    def insert_measure_run(self, buffer):
+        import psycopg2
+        from psycopg2.extras import execute_values
         from app.models import (
-            BackupState,
-            MeasureRun,
-            db_session
+            BackupState
         )
 
-        measure_run = db_session.query(MeasureRun).get(measure_run_id)
-
+        connection = psycopg2.connect(self.target_dsn)
+        cursor = connection.cursor()
         try:
-            BackupDAO.insert_measure_run(measure_run, self.target_dsn)
-            measure_run.backup_state = BackupState.SUCCESS
-            self.logger.debug(f"Successfully backed up measure_run: {measure_run.id}")
+            execute_values(
+                cur=cursor,
+                sql=f"""
+                    INSERT INTO measure_runs (
+                        id,
+                        start_at,
+                        measure_id,
+                        serialized_parameters,
+                        backup_state
+                    ) VALUES %s;
+                """,
+                argslist=[(
+                    mr.id,
+                    mr.start_at,
+                    mr.measure_id,
+                    mr.serialized_parameters,
+                    BackupState.DEFAULT
+                ) for mr in buffer])
+            connection.commit()
+
         except BaseException as ex:
-            measure_run.backup_state = BackupState.FAILED
-            self.logger.error(f"Failed backing up measure_run: {measure_run.id}\n{ex}")
+            connection.rollback()
+            raise
+
         finally:
-            db_session.commit()
+            connection.close()
 
-        db_session.close_session(thread_id=threading.get_ident())
+    def insert_measure_result(self, buffer):
+        import psycopg2
+        from psycopg2.extras import execute_values
+        from app.models import (
+            BackupState
+        )
 
+        connection = psycopg2.connect(self.target_dsn)
+        cursor = connection.cursor()
+        try:
+            execute_values(
+                cur=cursor,
+                sql=f"""
+                    INSERT INTO measure_results (
+                        id,
+                        measure_run_id,
+                        results,
+                        chart_data,
+                        serialized_additional_calculation,
+                        serialized_markers,
+                        created_at,
+                        backup_state
+                    ) VALUES %s;
+                """,
+                argslist=[(
+                    mr.id,
+                    mr.measure_run_id,
+                    mr.results,
+                    mr.chart_data,
+                    mr.serialized_additional_calculation,
+                    mr.serialized_markers,
+                    mr.created_at,
+                    BackupState.DEFAULT
+                ) for mr in buffer])
+            connection.commit()
+
+        except BaseException as ex:
+            connection.rollback()
+            raise
+
+        finally:
+            connection.close()
+
+    """
     def insert_measure_result(self, measure_result_id):
         from app.models import (
             BackupState,
@@ -251,6 +302,7 @@ class DbBackup(FlaskExtension):
             db_session.commit()
 
         db_session.close_session(thread_id=threading.get_ident())
+    """
 
     def insert_schedule(self, schedule_id):
         from app.models import (
