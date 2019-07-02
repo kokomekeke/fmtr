@@ -18,7 +18,7 @@ class DbBackup(FlaskExtension):
     """
     DEFAULT_POOL_SIZE = 10
     DEFAULT_INTERVAL = 120  # seconds
-    BULK_SIZE = 5000
+    BULK_SIZE = 1000
 
     def __init__(self, app=None):
         FlaskExtension.__init__(self, app=app)
@@ -161,19 +161,8 @@ class DbBackup(FlaskExtension):
             while len(measure_results) > 0:
                 try:
 
-                    def chunks(l, n):
-                        """Yield successive n-sized chunks from l."""
-                        for i in range(0, len(l), n):
-                            yield l[i:i + n]
-
                     self.state_message = 'MeasureResult replikáció folyamatban'
-                    for chunk in chunks(measure_results, 500):
-                        self.pool.spawn(
-                            function=self.insert_measure_results,
-                            buffer=chunk
-                        )
-
-                    self.pool.waitall()
+                    self.insert_measure(measure_results)
 
                     for measure_result in measure_results:
                         measure_result.backup_state = BackupState.SUCCESS
