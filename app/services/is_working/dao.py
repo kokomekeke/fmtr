@@ -60,7 +60,8 @@ class IsWorkingDataAccessObject:
                     name=instrument.name,
                     type="NaN",
                     visa_addr=instrument.visa_addr,
-                    state=0
+                    state=0,
+                    parameters=instrument.parameters
                 ))
 
             # TODO: Valami kevésbé beégetett megoldás...

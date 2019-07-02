@@ -54,18 +54,19 @@ class IsWorking(FlaskExtension):
             self.app.logger.error('Failed to update equipment states. %s' % str(ex))
 
     def update_instruments(self):
+
         for instrument in self.dao.instruments:
-            print('INSTR check params:'+str(instrument))
+
             self.pool.spawn(self.update_instrument,
                             instrument['slug'],
                             instrument['visa_addr'],
-                            instrument['visa_addr'])
+                            instrument['parameters'])
 
     def update_instrument(self, slug, visa_addr, instr_parameters):
         try:
             import app
 
-            instr_parameters='BAUDRATE:9600::QRYCMD:C'
+            #instr_parameters='BAUDRATE:9600::QRYCMD:C'
 
             state = test_resource_manager(visa_addr, comm_parameters=instr_parameters)
             if state == -1:
