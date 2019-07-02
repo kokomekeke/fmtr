@@ -373,7 +373,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
 
                 this.set('loading', true);
 
-                let baseUrl = `/api/timeseries/${this.get('measureId')}/${this.get("measureDataToDraw")}`;
+                let baseUrl = `/api/time_series/${this.get('measureId')}/${this.get("measureDataToDraw")}`;
                 fetch(`${baseUrl}?begin=${this.get('timeseriesParams.begin')}&end=${this.get('timeseriesParams.end')}`)
                     .then(response => response.json())
                     .then(json => {
