@@ -58,8 +58,9 @@
                         console.log(response.data);
                         document.getElementById('yplot').innerHTML = '';
                         Bokeh.embed.embed_item(response.data, "yplot");
-                    }).catch(error => console.log(error));
-                });
+                    }).catch(error => {
+                        if (error.response.status == 422) alert('Nincs még adat');
+                    })});
             </script>
         {% else %}
             <script
