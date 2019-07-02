@@ -2,6 +2,7 @@ import threading
 import eventlet
 import time
 from sqlalchemy import desc
+from datetime import datetime
 from sqlalchemy.exc import IntegrityError
 from collections import deque
 
@@ -36,7 +37,7 @@ class DbBackup(FlaskExtension):
 
     @property
     def name(self) -> str:
-        return 'DB backup'
+        return 'DB replikáció'
 
     @property
     def info(self) -> dict:
@@ -96,7 +97,7 @@ class DbBackup(FlaskExtension):
             .order_by(MeasureRun.start_at.desc())\
             .limit(self.BULK_SIZE).all()
 
-    def get_measure_results(self):
+    def get_measure_results(self, older_than):
         from app.models import db_session
         from app.models import (
             MeasureResult,
@@ -104,6 +105,7 @@ class DbBackup(FlaskExtension):
         )
         return db_session.query(MeasureResult) \
             .filter_by(backup_state=BackupState.DEFAULT) \
+            .filter(MeasureResult.created_at >= older_than)\
             .order_by(MeasureResult.created_at.desc()) \
             .limit(self.BULK_SIZE).all()
 
@@ -151,8 +153,11 @@ class DbBackup(FlaskExtension):
                     db_session.commit()
                     measure_runs = self.get_measure_runs()
 
+
+            start = datetime.now()
+
             # Measure Results
-            measure_results = self.get_measure_results()
+            measure_results = self.get_measure_results(older_than=start)
             while len(measure_results) > 0:
                 try:
 
@@ -171,7 +176,7 @@ class DbBackup(FlaskExtension):
                 finally:
 
                     db_session.commit()
-                    measure_results = self.get_measure_results()
+                    measure_results = self.get_measure_results(older_than=start)
 
 
             """
