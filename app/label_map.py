@@ -452,7 +452,9 @@ labels = {
         'obw_val': 'Csatorna sávszélesség',
 
         'result': 'Eredmény',
-        'offset_freq': 'Frekvencia eltérés'
+        'offset_freq': 'Frekvencia eltérés',
+        'offset_freq_avg': 'Frekvencia eltérés átlag',
+        'bandw_avg': 'Sávszélesség átlag'
 
 
 

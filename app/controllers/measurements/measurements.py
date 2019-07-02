@@ -81,7 +81,7 @@ measurement_slug_timeseries_data = dict(
     narda="sweep_time",
     duodem="max_index",
     urh_band_measure_hp="obw_val",
-    esmb_urh='result',
+    esmb_urh='median',
     sat_tandberg='signal_level'
 )
 
