@@ -127,7 +127,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
                             id="typeSelect"
                             style="width:100%; font-size: 14px;"
                             value="{{measureDataToDraw::change}}">
-                      <option value="median"> RF median [dBuV]</option>
+                      <option value="esmb_median"> RF median [dBuV]</option>
                       <option value="offset_freq_avg">Frekvencia eltérés átlag [Hz]</option>
                       <option value="bandw_avg">Sávszélesség átlag [Hz]</option>
                     </select>
@@ -236,7 +236,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
                     },
 
                     measureUnitName: {
-                        type: String,
+                        type: Object,
                         notify: true
                     },
 
@@ -347,13 +347,16 @@ class FmeterTimeseriesView extends ChartContextMixin(
             }
 
             onFilter() {
+                console.log("CURR ts unit:"+this.get("measureUnitName"))
 
 
                 this.set('options.scales', {
                     yAxes: [{
                         scaleLabel: {
                             display: true,
-                            labelString: this.get("additionalCalculationLabels." + this.get("measureDataToDraw")) + " (" + this.get("measureUnitName") + ")",
+                            labelString: this.get("additionalCalculationLabels." + this.get("measureDataToDraw")) + " [" + this.get("measureUnitName." + this.get("measureDataToDraw")) + "]",
+
+                            //labelString: this.get("additionalCalculationLabels." + this.get("measureDataToDraw")) + " [" + this.get("measureUnitName") + "]",
                         },
                     }],
                     xAxes: [{

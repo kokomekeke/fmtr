@@ -452,7 +452,84 @@ labels = {
         'obw_val': 'Csatorna sávszélesség',
 
         'result': 'Eredmény',
-        'offset_freq': 'Frekvencia eltérés'
+        'offset_freq': 'Frekvencia eltérés',
+        'offset_freq_avg': 'Frekvencia eltérés átlag',
+        'bandw_avg': 'Sávszélesség átlag'
+
+
+
+    },
+    'additional_calculations_units': {
+
+        'median': 'dBuV/m',
+        'obw_left': 'Hz',
+        'obw_right': 'Hz',
+        'obw': 'Hz',
+        'seek_freq': 'Hz',
+        'seek_level': 'dBuV/m',
+        'amp_k_fact': 'dB',
+        'freq_error': 'Hz',
+        'delay_time': 's',
+        'bandw': 'Hz',
+        'offset_frequency': 'Hz',
+        'alert':'',
+
+        'sweep_time': 's',
+
+        # Tandberg
+        'signal_level': 'dBm',
+        'cn_ratio': 'dB',
+        'max_cn': 'dB',
+        'median_cn': 'dB',
+        'min_cn': 'dB',
+        'range_cn': 'dB',
+        'ebn_margin': 'dB',
+        'ber': 'Ratio',
+
+        # Duodem
+        'esmb_median_value': 'dBuV',
+        'esmb_level': 'dBuV',
+        'esmb_median': 'dBuV',
+        'inputval': 'dBuV',
+        'last_max_index': 'kHz',
+        'max_index': 'kHz',
+        'fast_avg': 'dBr',
+        'avg_index': 'dBr',
+        'pilot_index': 'kHz',
+        'rds_index': 'kHz',
+        'max_pilot_index': 'kHz',
+        'max_rds_index': 'kHz',
+        'decoded_ps': '',
+        'pi_bytes': 'RDS PI',
+        'ps_bytes':'',
+        'esmb_freq':'Hz',
+        'lev':'dBuV',
+        'esmb_level:': 'dBuV',
+        'mpx_itu_avg':'dBr',
+        'mpx_fast_avg':'dBr',
+        'real_frequency':'Hz',
+        'calc_over':'Ratio',
+        'index_calc_max': 'kHz',
+        'itu_calc_max': 'dBr',
+
+
+        # HP 8591
+        'attenuator': 'dB',
+
+        # GPS
+        'locked': '',
+
+        # URH HP
+        'left_freq': 'Hz',
+        'right_freq': 'Hz',
+        'ch_power': 'dBm',
+        'calc_cf': 'Hz',
+        'obw_val': 'Hz',
+
+        'result': 'dBuV',
+        'offset_freq': 'Hz',
+        'offset_freq_avg': 'Hz',
+        'bandw_avg': 'Hz'
 
 
 

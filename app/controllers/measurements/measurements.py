@@ -81,7 +81,7 @@ measurement_slug_timeseries_data = dict(
     narda="sweep_time",
     duodem="max_index",
     urh_band_measure_hp="obw_val",
-    esmb_urh='result',
+    esmb_urh='esmb_median',
     sat_tandberg='signal_level'
 )
 
@@ -112,14 +112,19 @@ def timeseries(measure_id):
     except:
         measurement_unit = None
 
+    print('CURR meas unit:'+str(measurement_unit))
+    print('CURR meas ts to draw:' + str(measurement_slug_timeseries_data[measure_entity.equipment.slug]))
+    print('CURR additional calculations:' + str(json.dumps(LabelMap.get_labels("additional_calculations_units"))))
     from bokeh.resources import INLINE
+    #TODO measureUnitName should be an array!!!
+    measurement_unit='Fasza'
 
     return render_template(
         'measurements/timeseries.html',
         measure=measure_entity,
         additionalCalculationLabels=json.dumps(LabelMap.get_labels("additional_calculations")),
         measureDataToDraw=measurement_slug_timeseries_data[measure_entity.equipment.slug],
-        measureUnitName=measurement_unit,
+        measureUnitName=json.dumps(LabelMap.get_labels("additional_calculations_units")),
         bokeh_res=INLINE.render()
     )
 

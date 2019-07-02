@@ -175,7 +175,7 @@ class MeasureServiceEsmbURH(MeasureService):
             result=level,
             bandw=bandw,
             offset_freq=offset_freq,
-            median=median_value,
+            esmb_median=median_value,
             offset_freq_avg=offset_freq_avg,
             bandw_avg=bandw_avg
 
@@ -184,7 +184,7 @@ class MeasureServiceEsmbURH(MeasureService):
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('result').set_value_from_owner().set_unit(unit='dBuV').append() \
-            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV').append() \
+            .physical_value('esmb_median').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('bandw').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('offset_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('bandw_avg').set_value_from_owner().set_unit(unit='Hz').append() \

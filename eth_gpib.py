@@ -103,12 +103,12 @@ def gpib_status_request(rm, addr_to_check):
 
 
 # TODO get the status with ICMP, for all host
-def test_resource_manager(current_ip_addr):
+def test_resource_manager(current_ip_addr, comm_parameters: str=None):
     # print('CURR inst addr to test:' + str(current_ip_addr))
     # print('CURR resource manager:'+str(app_kernel.config['RESOURCE_MANAGER']))
     if app.kernel().app.config['RESOURCE_MANAGER'] == 'eth_gpib':
         # if resource_manager == 'eth_gpib':
-        return ResourceManager.test_instrument(current_ip_addr)
+        return ResourceManager.test_instrument(current_ip_addr, comm_parameters=comm_parameters)
     else:
         return 2  # == 'VISA'
 
@@ -246,9 +246,9 @@ class ResourceManager(Thread):
         return status
 
     @staticmethod
-    def test_instrument(addr_to_check):
+    def test_instrument(addr_to_check, comm_parameters):
         # ONLY for VISA compatible instrumet testing
-        # print('test ip inst with addr:' + str(addr_to_check))
+        print('test ip inst with addr:' + str(addr_to_check))
 
         peel_proc = peel(addr_to_check)
         board_type = peel_proc.get_board_type()
@@ -365,37 +365,56 @@ class ResourceManager(Thread):
                     #TODO carry out for serial instruments, IN MEASURE class
                     addr_to_check = peel_proc.serial_addr_peel()
 
-                    '''
+
                     lock_serial.acquire()
                     try:
+
+                        qry_cmd = serial_param_fraction_and_set(comm_parameters)
+                        print('QRY cmd:'+str(qry_cmd))
                         
+                        if qry_cmd==None:
 
-                        #TODO request serial status
-                        check_ser=serial.Serial(addr_to_check)
-                        #print('check_ser:'+str(check_ser.getCTS()))
-                        #probably address is enough to obtaiin the proper state
-                        card = serial.Serial(str(addr_to_check), rtscts=1)
-                        #card.bytesize = serial.SEVENBITS
-                        #card.parity = serial.PARITY_ODD
-                        cts_pin=card.getCTS() #OK if instr present it is true
+                            #TODO request serial status
+                            check_ser=serial.Serial(addr_to_check)
+                            #print('check_ser:'+str(check_ser.getCTS()))
+                            #probably address is enough to obtaiin the proper state
+                            card = serial.Serial(str(addr_to_check), rtscts=1)
+                            #card.bytesize = serial.SEVENBITS
+                            #card.parity = serial.PARITY_ODD
+                            cts_pin=card.getCTS() #OK if instr present it is true
+                            #cd_pin = card.getCD()
+                            #dsr_pin = card.getDSR()
+                            #ri_pin = card.getRI()
 
-                        print('curr pin1 stat:' + str(cts_pin))
+                            print('curr cts stat:' + str(cts_pin)+';'+str(addr_to_check))
+                            #print('curr cd stat:' + str(cd_pin) + ';' + str(addr_to_check))
+                            #print('curr dsr stat:' + str(dsr_pin) + ';' + str(addr_to_check))
+                            #print('curr ri stat:' + str(ri_pin) + ';' + str(addr_to_check))
 
-                        if bool(cts_pin)==True:
-                            status=1
+
+                            if bool(cts_pin)==True:
+                                status=1
+                            else:
+                                status=-1
                         else:
-                            status=-1
+                            # TODO request useing special attributes for cmd request, setting baud rate etc...
+                            #open resource, then qry the specified command
+                            print('REQ spec cmd in serial')
+
+
+
+
                             
                         
-                        status=1
+                        #status=1
                     except:
                         status=-1
                         #event_serial.set()
                     finally:
                         #event_serial.set()
                         lock_serial.release()    
-                    '''
-                    status=1 #TODO fixme
+
+                    #status=1 #TODO fixme
 
 
         return status
@@ -1978,4 +1997,27 @@ class ResourceManager(Thread):
 
             return 0
 
+def serial_param_fraction_and_set(serial_parameters):
+        spec_cmd=None
+
+        try:
+            serial_args = str(serial_parameters).split('::')
+        except:
+            serial_args = str(serial_parameters)
+        print('serial args:' + str(serial_args))
+
+        serial_parameters = ['BAUDRATE', 'PARITY', 'BITS', 'STOP', 'FLWCNT', 'SPEC_CMD']
+        ordered_args = [None] * len(serial_parameters)
+        for i_req in range(0, len(serial_parameters), 1):
+            i_given = 0
+            while i_given < len(serial_args):
+                # for i_given in range(0, len(serial_args), 1):
+                if str(serial_parameters[i_req]) == str(serial_args[i_given].split(':')[0]):
+                    ordered_args[i_req] = str(serial_args[i_given]).split(':')[1]
+                    break
+                i_given += 1
+
+        # communication config
+
+        return spec_cmd
 
