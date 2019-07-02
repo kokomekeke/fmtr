@@ -16,9 +16,9 @@ class DbBackup(FlaskExtension):
     """
     Daemon service for backing up records to backup server
     """
-    DEFAULT_POOL_SIZE = 25
+    DEFAULT_POOL_SIZE = 20
     DEFAULT_INTERVAL = 120  # seconds
-    BULK_SIZE = 1000
+    BULK_SIZE = 10000
 
     def __init__(self, app=None):
         FlaskExtension.__init__(self, app=app)
