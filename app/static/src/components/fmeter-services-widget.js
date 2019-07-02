@@ -31,7 +31,8 @@ class FmeterServicesWidget extends LitElement {
         enabled: true,
         working: false,
         measure_result_percent: '',
-        pool_size: 0
+        pool_size: 0,
+        state_message: ''
       },
       db_cleanup: {
         enabled: true,
@@ -246,6 +247,9 @@ class FmeterServicesWidget extends LitElement {
                                 </li>
                                 <li>
                                     ${this.data.db_backup.measure_result_percent}
+                                </li>
+                                <li>
+                                    ${this.data.db_backup.state_message}                            
                                 </li>
                             </ul>                           
                           </div>

@@ -24,6 +24,7 @@ class DbBackup(FlaskExtension):
         self.working = False
         self.queue = deque()
         self.pool = eventlet.GreenPool(size=self.pool_size)
+        self.state_message = ''
 
         self.thread = threading.Thread(
             name=f"Thread[{self}]",
@@ -43,7 +44,8 @@ class DbBackup(FlaskExtension):
             enabled=self.enabled,
             working=self.working,
             measure_result_percent=self.measure_result_percent,
-            pool_size=self.pool_size
+            pool_size=self.pool_size,
+            state_message=self.state_message
         )
 
     @property
@@ -115,12 +117,13 @@ class DbBackup(FlaskExtension):
             while len(measure_runs) > 0:
                 try:
 
+                    self.state_message = 'MeasureRun replikáció folyamatban'
                     self.insert_measure_runs(measure_runs)
                     for measure_run in measure_runs:
                         measure_run.backup_state = BackupState.SUCCESS
 
                 except BaseException as ex:
-
+                    self.state_message = 'Hiba történt MeasureRun replikáció közben'
                     self.logger.error(f'Could not replicate measure result { ex }')
                     for item in measure_runs:
                         item.backup_state = BackupState.DEFAULT
@@ -135,12 +138,14 @@ class DbBackup(FlaskExtension):
             while len(measure_results) > 0:
                 try:
 
+                    self.state_message = 'MeasureResult replikáció folyamatban'
                     self.insert_measure_results(measure_results)
                     for measure_result in measure_results:
                         measure_result.backup_state = BackupState.SUCCESS
 
                 except BaseException as ex:
 
+                    self.state_message = 'Hiba történt MeasureResult replikáció közben'
                     self.logger.error(f'Could not replicate measure result { ex }')
                     for item in measure_results:
                         item.backup_state = BackupState.DEFAULT
