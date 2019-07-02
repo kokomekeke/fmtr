@@ -96,6 +96,7 @@ class DbBackup(FlaskExtension):
                 )
                 self.pool.waitall()
 
+            """
             measure_runs = db_session.query(MeasureRun).filter_by(backup_state=BackupState.DEFAULT)
             for measure_run in windowed_query(measure_runs, MeasureRun.id, 1000):
                 while self.pool.free() <= 0:
@@ -106,6 +107,7 @@ class DbBackup(FlaskExtension):
                     measure_run_id=measure_run.id
                 )
             self.pool.waitall()
+            """
 
             buffer = []
             measure_runs = db_session.query(MeasureRun) \
@@ -127,7 +129,7 @@ class DbBackup(FlaskExtension):
                 except BaseException as ex:
                     self.logger.error('Could not replicate measure result')
                     for item in buffer:
-                        item.backup_state = BackupState.FAILED
+                        item.backup_state = BackupState.DEFAULT
 
                 db_session.commit()
                 buffer.clear()
@@ -153,7 +155,7 @@ class DbBackup(FlaskExtension):
                 except BaseException as ex:
                     self.logger.error('Could not replicate measure result')
                     for item in buffer:
-                        item.backup_state = BackupState.FAILED
+                        item.backup_state = BackupState.DEFAULT
 
                 db_session.commit()
                 buffer.clear()
