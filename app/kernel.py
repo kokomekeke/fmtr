@@ -171,13 +171,14 @@ class Kernel(Command, LoggableMixin):
 
             if current_app.config['NAME'] not in force_logout_disabled:
                 from app.service_requests import new_event_log
+                from app.models import EventType
                 session.clear()
 
                 for row in db_session.query(User):
                     if row.authenticated:
                         new_event_log(
-                            message=f"Szerver újraindítás során {row.username } felhasználó automatikusan kiléptetve.",
-                            type_slug='user_logged_out'
+                            message=f"Szerver újraindítás során {row.username} felhasználó automatikusan kiléptetve.",
+                            type=EventType.USER_LOGGED_OUT
                         )
                     row.authenticated = False
                 db_session.commit()
