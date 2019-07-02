@@ -310,7 +310,8 @@ class DbSeeder(Kernel):
             workstation=ws_tarnok_urh,
             name="YAESU ROTATOR",
             slug="rotator_inst",
-            visa_addr="ASRL/dev/ttyS0::INSTR"
+            visa_addr="ASRL/dev/ttyS0::INSTR",
+            parameters="BAUDRATE:9600::PARITY:NONE::BITS:8::STOP:1::QRYCMD:C"
         )
         db.session.add(inst_rotator_inst)
         db.session.commit()
