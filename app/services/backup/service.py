@@ -16,6 +16,7 @@ class DbBackup(FlaskExtension):
     """
     DEFAULT_POOL_SIZE = 25
     DEFAULT_INTERVAL = 120  # seconds
+    BULK_SIZE = 1000
 
     def __init__(self, app=None):
         FlaskExtension.__init__(self, app=app)
@@ -67,22 +68,35 @@ class DbBackup(FlaskExtension):
         from app.models import Setting
         return Setting.get('db_backup_target_dsn')
 
-    def fetch_backup_jobs(self):
+    def get_measure_runs(self):
+        from app.models import db_session
+        from app.models import (
+            MeasureRun,
+            BackupState
+        )
+        return db_session.query(MeasureRun)\
+            .filter_by(backup_state=BackupState.DEFAULT)\
+            .order_by(MeasureRun.start_at.desc())\
+            .limit(self.BULK_SIZE).all()
+
+    def get_measure_results(self):
+        from app.models import db_session
+        from app.models import (
+            MeasureResult,
+            BackupState
+        )
+        return db_session.query(MeasureResult) \
+            .filter_by(backup_state=BackupState.DEFAULT) \
+            .order_by(MeasureResult.timestamp.desc()) \
+            .limit(self.BULK_SIZE).all()
+
+    def replicate(self):
         with self.app.app_context():
             from app.models import db_session
             from app.models import (
                 Measure,
-                MeasureRun,
-                MeasureResult,
-                Schedule,
                 BackupState
             )
-
-            # Query rows which are not yet backed up
-
-            #
-            # schedules = db_session.query(Schedule.id).filter_by(backup_state=BackupState.DEFAULT)
-
             self.working = True
 
             measures = db_session.query(Measure).filter_by(backup_state=BackupState.DEFAULT)
@@ -96,23 +110,53 @@ class DbBackup(FlaskExtension):
                 )
                 self.pool.waitall()
 
-            """
-            measure_runs = db_session.query(MeasureRun).filter_by(backup_state=BackupState.DEFAULT)
-            for measure_run in windowed_query(measure_runs, MeasureRun.id, 1000):
-                while self.pool.free() <= 0:
-                    time.sleep(1)  # Release GIL to let other threads work
+            # Measure Runs
+            measure_runs = self.get_measure_runs()
+            while len(measure_runs) > 0:
+                try:
 
-                self.pool.spawn(
-                    function=self.insert_measure_run,
-                    measure_run_id=measure_run.id
-                )
-            self.pool.waitall()
-            """
+                    self.insert_measure_runs(measure_runs)
+                    for measure_run in measure_runs:
+                        measure_run.backup_state = BackupState.SUCCESS
 
+                except BaseException as ex:
+
+                    self.logger.error(f'Could not replicate measure result { ex }')
+                    for item in measure_runs:
+                        item.backup_state = BackupState.DEFAULT
+
+                finally:
+
+                    db_session.commit()
+                    measure_runs = self.get_measure_runs()
+
+            # Measure Results
+            measure_results = self.get_measure_results()
+            while len(measure_results) > 0:
+                try:
+
+                    self.insert_measure_results(measure_results)
+                    for measure_result in measure_results:
+                        measure_result.backup_state = BackupState.SUCCESS
+
+                except BaseException as ex:
+
+                    self.logger.error(f'Could not replicate measure result { ex }')
+                    for item in measure_results:
+                        item.backup_state = BackupState.DEFAULT
+
+                finally:
+
+                    db_session.commit()
+                    measure_results = self.get_measure_results()
+
+
+            """
             buffer = []
             measure_runs = db_session.query(MeasureRun) \
                 .filter_by(backup_state=BackupState.DEFAULT) \
-                .order_by(desc(MeasureRun.start_at))
+                .order_by(MeasureRun.start_at.desc())
+
             for measure_run in windowed_query(measure_runs, MeasureRun.id, 1000):
 
                 buffer.append(measure_run)
@@ -171,6 +215,7 @@ class DbBackup(FlaskExtension):
                     schedule_id=schedule.id
                 )
             self.pool.waitall()
+            """
 
             db_session.close_session(thread_id=threading.get_ident())
             self.working = False
@@ -178,7 +223,7 @@ class DbBackup(FlaskExtension):
     def work(self):
         while True:
             if self.enabled:
-                self.fetch_backup_jobs()
+                self.replicate()
 
             time.sleep(self.DEFAULT_INTERVAL)
 
@@ -203,7 +248,7 @@ class DbBackup(FlaskExtension):
 
         db_session.close_session(thread_id=threading.get_ident())
 
-    def insert_measure_run(self, buffer):
+    def insert_measure_runs(self, buffer):
         import psycopg2
         from psycopg2.extras import execute_values
         from app.models import (
@@ -240,7 +285,7 @@ class DbBackup(FlaskExtension):
         finally:
             connection.close()
 
-    def insert_measure_result(self, buffer):
+    def insert_measure_results(self, buffer):
         import psycopg2
         from psycopg2.extras import execute_values
         from app.models import (
