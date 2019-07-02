@@ -104,7 +104,7 @@ class DbBackup(FlaskExtension):
         )
         return db_session.query(MeasureResult) \
             .filter_by(backup_state=BackupState.DEFAULT) \
-            .order_by(MeasureResult.timestamp.desc()) \
+            .order_by(MeasureResult.created_at.desc()) \
             .limit(self.BULK_SIZE).all()
 
     def replicate(self):
@@ -163,7 +163,7 @@ class DbBackup(FlaskExtension):
 
                 except BaseException as ex:
 
-                    self.state_message = 'Hiba történt MeasureResult replikáció közben'
+                    self.state_message = f"Hiba történt MeasureResult replikáció közben: { ex }"
                     self.logger.error(f'Could not replicate measure result { ex }')
                     for item in measure_results:
                         item.backup_state = BackupState.DEFAULT
