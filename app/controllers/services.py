@@ -20,7 +20,7 @@ blueprint = Blueprint(
 
 @blueprint.route("/api/audio-toggle/<slug>", methods=['GET'])
 def toggle_audio_view(slug):
-    current_app.extensions['<IsWorkingService>'].toggle_audio(slug)
+    current_app.extensions['is_working'].toggle_audio(slug)
     return jsonify(dict(
         msg="Success"
     ))
@@ -33,10 +33,12 @@ def api_services_status():
     Services status endpoint for <fmeter-services-widget>
     :return:
     """
+    db_replication = current_app.extensions['db_replication'].info if current_app.extensions.get('db_replication') else None
+
     return jsonify(dict(
         db_cleanup=current_app.extensions['db_cleanup'].info,
         is_working=current_app.extensions['is_working'].info,
-        db_backup=current_app.extensions['db_backup'].info
+        db_replication=db_replication
     ))
 
 

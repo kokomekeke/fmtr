@@ -122,7 +122,7 @@ class Config(object):
     # Flag a ui ki/bekapcsolasara
     DISABLE_UI_EDIT = False
 
-    DISABLE_DB_BACKUP = False
+    DISABLE_DB_REPLICATION = False
 
     DISABLE_IS_WORKING = False
 

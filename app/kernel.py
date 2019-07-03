@@ -1,17 +1,14 @@
 import glob
 import logging
 import signal
+import sys
+import os
+import traceback
 
 from sqltap.wsgi import SQLTapMiddleware
 from app.middlewares import StaticMiddleware
 
-import sys
-import threading
 
-import time
-
-import os
-import traceback
 from datetime import datetime
 from logging.handlers import RotatingFileHandler
 
@@ -51,7 +48,7 @@ from app.services import (
     DbHandler,
     SystemDiagnostics,
     AutoExport,
-    DbBackup
+    DbReplication
 )
 
 
@@ -519,10 +516,10 @@ class Server(Kernel, Command):
                help="Set the current workstation, by slug, default=hun_tarnok_khrh"),
         Option('--disable-measure', dest='disable_measure', action='store_true', help="Disable measurement"),
         Option(
-            '--disable-db-backup',
-            dest='disable_db_backup',
+            '--disable-db-replication',
+            dest='disable_db_replication',
             action='store_true',
-            help="Disable <DbBackup>"
+            help="Disable <DbReplication>"
         ),
         Option(
             '--disable-is-working',
@@ -748,11 +745,11 @@ class Server(Kernel, Command):
             service=system_clock
         )
 
-        if not self.app.config['DISABLE_DB_BACKUP']:
-            db_backup = DbBackup(app=self.app)
+        if not self.app.config['DISABLE_DB_REPLICATION']:
+            db_replication = DbReplication(app=self.app)
             self.register_service(
-                name=db_backup.slug,
-                service=db_backup
+                name=db_replication.slug,
+                service=db_replication
             )
 
         db_cleanup = DbCleanup(app=self.app)

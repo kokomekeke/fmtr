@@ -27,7 +27,7 @@ class FmeterServicesWidget extends LitElement {
     this.TIMEOUT = 2000;  // ms
 
     this.data = {
-      db_backup: {
+      db_replication: {
         enabled: true,
         working: false,
         measure_run_state: '',
@@ -129,7 +129,7 @@ class FmeterServicesWidget extends LitElement {
 
   toggleBackupService(event){
     fetch(
-        `/api/services/db_backup/toggle-enabled`,
+        `/api/services/db_replication/toggle-enabled`,
         {method: 'POST'
     })
       .then(response => response.json())
@@ -172,70 +172,76 @@ class FmeterServicesWidget extends LitElement {
                               @click=${this.toggleCleanupService}
                               class="green float-right">
                        </paper-toggle-button>
-                     </paper-icon-item>
-                     
-                    <fmeter-modal id="cleanup_service_modal">
-                          <span slot="title">
-                          ${this.data.db_cleanup.name}   
-                          <paper-toggle-button
-                              ?disabled=${!window.current_user.is_admin}
-                              ?checked=${this.data.db_cleanup.enabled}
-                              @click=${this.toggleCleanupService}
-                              class="green float-right">
-                          </paper-toggle-button>
-                          </span>
-                          <div slot="content">
-                            <ul>
-                                <li>
-                                    <strong>Aktív feladat: </strong>
-                                    ${this.data.db_cleanup.running_job_name}
-                                </li>
-                                <li>
-                                    <strong>Várakozó feladatok: </strong>
-                                    ${this.data.db_cleanup.number_of_pending_jobs} db
-                                    
-                                    <ul>
-                                        ${this.data.db_cleanup.pending_jobs.map((job => html`
-                                          <li>${job}</li>
-                                        `))}
-                                    </ul>
-                                </li>
-                            </ul>                           
-                          </div>
-                      </fmeter-modal>
-                     
-                     
-                     <paper-icon-item class="list-item">
+                       
+                                            
+                        <fmeter-modal id="cleanup_service_modal">
+                              <span slot="title">
+                              ${this.data.db_cleanup.name}   
+                              <paper-toggle-button
+                                  ?disabled=${!window.current_user.is_admin}
+                                  ?checked=${this.data.db_cleanup.enabled}
+                                  @click=${this.toggleCleanupService}
+                                  class="green float-right">
+                              </paper-toggle-button>
+                              </span>
+                              <div slot="content">
+                                <ul>
+                                    <li>
+                                        <strong>Aktív feladat: </strong>
+                                        ${this.data.db_cleanup.running_job_name}
+                                    </li>
+                                    <li>
+                                        <strong>Várakozó feladatok: </strong>
+                                        ${this.data.db_cleanup.number_of_pending_jobs} db
+                                        
+                                        <ul>
+                                            ${this.data.db_cleanup.pending_jobs.map((job => html`
+
+                                            <li>$
+                                              {
+                                                job
+                                              }
+                                            </li>
+                                          `))}
+                                      </ul>
+                                  </li>
+                              </ul>
+                            </div>
+                        </fmeter-modal>
+
+                       </paper-icon-item>
+
+                     ${this.data.db_replication ? html`
+                       <paper-icon-item>
                        <iron-icon 
                         icon="fmeter-icons:settings"
                         slot="item-icon"
                         class="spinner"
-                        ?hidden=${!this.data.db_backup.working}
+                        ?hidden=${!this.data.db_replication.working}
                        ></iron-icon>
                      
                        <paper-item-body 
                          @click=${() => this.shadowRoot.getElementById('backup_service_modal').show()}
                         two-line
                        >
-                          ${this.data.db_backup.name}
+                          ${this.data.db_replication.name}
                           <div secondary>
-                            ${this.data.db_backup.measure_result_percent}
+                            ${this.data.db_replication.measure_result_percent}
                           </div>
                        </paper-item-body>
                        <paper-toggle-button
                           ?disabled=${!window.current_user.is_admin}
-                          ?checked=${this.data.db_backup.enabled}
+                          ?checked=${this.data.db_replication.enabled}
                           @click=${this.toggleBackupService}
                           class="green float-right">
                       </paper-toggle-button>
-                     </paper-icon-item>
-                     
+                      
                       <fmeter-modal id="backup_service_modal">
                           <span slot="title">
-                          ${this.data.db_backup.name}
+                          ${this.data.db_replication.name}
                           <paper-toggle-button
                               ?disabled=${!window.current_user.is_admin}
-                              ?checked=${this.data.db_backup.enabled}
+                              ?checked=${this.data.db_replication.enabled}
                               @click=${this.toggleBackupService}
                               class="green float-right">
                           </paper-toggle-button>
@@ -243,21 +249,21 @@ class FmeterServicesWidget extends LitElement {
                           <div slot="content">
                             <ul>
                                 <li>
-                                    <strong>Maximális erőforrás allokáció: </strong>
-                                    ${this.data.db_backup.pool_size} szál
+                                    Mérés futások: ${this.data.db_replication.measure_run_state}
                                 </li>
                                 <li>
-                                    Mérés futások: ${this.data.db_backup.measure_run_state}
+                                    Mérés eredmények: ${this.data.db_replication.measure_result_percent}
                                 </li>
                                 <li>
-                                    Mérés eredmények: ${this.data.db_backup.measure_result_percent}
-                                </li>
-                                <li>
-                                    ${this.data.db_backup.state_message}                            
+                                    ${this.data.db_replication.state_message}                            
                                 </li>
                             </ul>                           
                           </div>
                       </fmeter-modal>
+                      
+                     </paper-icon-item>
+                     `:html``}
+                      
             </div>
     `;
   }

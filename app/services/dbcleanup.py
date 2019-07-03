@@ -32,7 +32,7 @@ class DbCleanup(FlaskExtension):
 
     @property
     def name(self) -> str:
-        return "DB takarítás"
+        return "Adatbázis takarítás"
 
     @property
     def info(self) -> dict:
