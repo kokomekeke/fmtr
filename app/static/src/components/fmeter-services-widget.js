@@ -172,40 +172,47 @@ class FmeterServicesWidget extends LitElement {
                               @click=${this.toggleCleanupService}
                               class="green float-right">
                        </paper-toggle-button>
-                     </paper-icon-item>
-                     
-                    <fmeter-modal id="cleanup_service_modal">
-                          <span slot="title">
-                          ${this.data.db_cleanup.name}   
-                          <paper-toggle-button
-                              ?disabled=${!window.current_user.is_admin}
-                              ?checked=${this.data.db_cleanup.enabled}
-                              @click=${this.toggleCleanupService}
-                              class="green float-right">
-                          </paper-toggle-button>
-                          </span>
-                          <div slot="content">
-                            <ul>
-                                <li>
-                                    <strong>Aktív feladat: </strong>
-                                    ${this.data.db_cleanup.running_job_name}
-                                </li>
-                                <li>
-                                    <strong>Várakozó feladatok: </strong>
-                                    ${this.data.db_cleanup.number_of_pending_jobs} db
-                                    
-                                    <ul>
-                                        ${this.data.db_cleanup.pending_jobs.map((job => html`
-                                          <li>${job}</li>
-                                        `))}
-                                    </ul>
-                                </li>
-                            </ul>                           
-                          </div>
-                      </fmeter-modal>
-                     
-                     
-                     <paper-icon-item class="list-item">
+                       
+                                            
+                        <fmeter-modal id="cleanup_service_modal">
+                              <span slot="title">
+                              ${this.data.db_cleanup.name}   
+                              <paper-toggle-button
+                                  ?disabled=${!window.current_user.is_admin}
+                                  ?checked=${this.data.db_cleanup.enabled}
+                                  @click=${this.toggleCleanupService}
+                                  class="green float-right">
+                              </paper-toggle-button>
+                              </span>
+                              <div slot="content">
+                                <ul>
+                                    <li>
+                                        <strong>Aktív feladat: </strong>
+                                        ${this.data.db_cleanup.running_job_name}
+                                    </li>
+                                    <li>
+                                        <strong>Várakozó feladatok: </strong>
+                                        ${this.data.db_cleanup.number_of_pending_jobs} db
+                                        
+                                        <ul>
+                                            ${this.data.db_cleanup.pending_jobs.map((job => html`
+
+                                            <li>$
+                                              {
+                                                job
+                                              }
+                                            </li>
+                                          `))}
+                                      </ul>
+                                  </li>
+                              </ul>
+                            </div>
+                        </fmeter-modal>
+
+                       </paper-icon-item>
+
+                     ${this.data.db_backup ? html`
+                       <paper-icon-item>
                        <iron-icon 
                         icon="fmeter-icons:settings"
                         slot="item-icon"
@@ -228,8 +235,7 @@ class FmeterServicesWidget extends LitElement {
                           @click=${this.toggleBackupService}
                           class="green float-right">
                       </paper-toggle-button>
-                     </paper-icon-item>
-                     
+                      
                       <fmeter-modal id="backup_service_modal">
                           <span slot="title">
                           ${this.data.db_backup.name}
@@ -258,6 +264,10 @@ class FmeterServicesWidget extends LitElement {
                             </ul>                           
                           </div>
                       </fmeter-modal>
+                      
+                     </paper-icon-item>
+                     `:html``}
+                      
             </div>
     `;
   }
