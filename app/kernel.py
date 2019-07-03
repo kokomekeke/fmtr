@@ -162,8 +162,7 @@ class Kernel(Command, LoggableMixin):
 
             force_logout_disabled = [
                 "STAGING",
-                "DEVELOPMENT",
-                "DEPLOYMENT"
+                "DEVELOPMENT"
             ]
 
             if current_app.config['NAME'] not in force_logout_disabled:
