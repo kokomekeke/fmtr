@@ -185,29 +185,29 @@ class DbReplication(FlaskExtension):
                 """,
                 get_items=self.get_measure_results
             )
-
-            self.insert(
-                type='Schedule',
-                sql="""
-                    INSERT INTO schedules (
-                        id,
-                        job_id,
-                        measure_id,
-                        equipment_id,
-                        start_date,
-                        end_date,
-                        measure_time,
-                        "type",
-                        run_type,
-                        status,
-                        trigger_metadata,
-                        created_at,
-                        creator,
-                        backup_state
-                    ) VALUES %s;
-                """,
-                get_items=self.get_schedules
-            )
+            #
+            # self.insert(
+            #     type='Schedule',
+            #     sql="""
+            #         INSERT INTO schedules (
+            #             id,
+            #             job_id,
+            #             measure_id,
+            #             equipment_id,
+            #             start_date,
+            #             end_date,
+            #             measure_time,
+            #             "type",
+            #             run_type,
+            #             status,
+            #             trigger_metadata,
+            #             created_at,
+            #             creator,
+            #             backup_state
+            #         ) VALUES %s;
+            #     """,
+            #     get_items=self.get_schedules
+            # )
 
             db_session.close_session(thread_id=threading.get_ident())
             self.working = False
