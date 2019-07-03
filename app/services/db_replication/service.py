@@ -268,6 +268,8 @@ class DbReplication(FlaskExtension):
             except BaseException as ex:
                 self.logger.error(f'Could not replicate {type} {ex}')
 
+        self.state_message = ' - '
+
     def insert_measure(self, measure_id):
         from app.models import (
             BackupState,
