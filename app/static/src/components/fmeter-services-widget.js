@@ -196,14 +196,9 @@ class FmeterServicesWidget extends LitElement {
                                         
                                         <ul>
                                             ${this.data.db_cleanup.pending_jobs.map((job => html`
-
-                                            <li>$
-                                              {
-                                                job
-                                              }
-                                            </li>
-                                          `))}
-                                      </ul>
+                                              <li>${job}</li>
+                                            `))}
+                                        </ul>
                                   </li>
                               </ul>
                             </div>
