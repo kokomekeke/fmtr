@@ -129,8 +129,8 @@ class DbReplication(FlaskExtension):
         )
 
     @staticmethod
-    def alchemy_to_tuple(obj):
-        return (getattr(obj, key) for key in obj.__mapper__.c.keys())
+    def alchemy_to_tuple(obj) -> tuple:
+        return tuple(getattr(obj, key) for key in obj.__mapper__.c.keys())
 
     def replicate(self):
         with self.app.app_context():
