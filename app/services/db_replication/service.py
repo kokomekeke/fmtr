@@ -1,18 +1,15 @@
 import threading
 import eventlet
 import time
-from sqlalchemy import desc
 from datetime import datetime
-from sqlalchemy.exc import IntegrityError
 from collections import deque
 
 from ..base import FlaskExtension
 
 from .dao import BackupDAO
-from .dao import windowed_query
 
 
-class DbBackup(FlaskExtension):
+class DbReplication(FlaskExtension):
     """
     Daemon service for backing up records to backup server
     """
