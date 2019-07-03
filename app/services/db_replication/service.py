@@ -83,29 +83,54 @@ class DbReplication(FlaskExtension):
         from app.models import Setting
         return Setting.get('db_replication_target_dsn')
 
-    def get_measure_runs(self):
+    def get_schedules(self, older_than) -> list:
+        from app.models import db_session
+        from app.models import (
+            Schedule,
+            BackupState
+        )
+        self.state_message = 'Ütemezeések betöltése folyamatban'
+        return (
+            db_session.query(Schedule)
+            .filter_by(backup_state=BackupState.DEFAULT)
+            .filter(Schedule.created_at <= older_than)
+            .order_by(Schedule.created_at.desc())
+            .limit(self.BULK_SIZE).all()
+        )
+
+    def get_measure_runs(self, older_than) -> list:
         from app.models import db_session
         from app.models import (
             MeasureRun,
             BackupState
         )
-        return db_session.query(MeasureRun)\
-            .filter_by(backup_state=BackupState.DEFAULT)\
-            .order_by(MeasureRun.start_at.desc())\
+        self.state_message = 'Mérési futások betöltése folyamatban'
+        return (
+            db_session.query(MeasureRun)
+            .filter_by(backup_state=BackupState.DEFAULT)
+            .filter(MeasureRun.start_at <= older_than)
+            .order_by(MeasureRun.start_at.desc())
             .limit(self.BULK_SIZE).all()
+        )
 
-    def get_measure_results(self, older_than):
+    def get_measure_results(self, older_than) -> list:
         from app.models import db_session
         from app.models import (
             MeasureResult,
             BackupState
         )
-        self.state_message = "MeasureResultok betöltése folyamatban"
-        return db_session.query(MeasureResult) \
-            .filter_by(backup_state=BackupState.DEFAULT) \
-            .filter(MeasureResult.created_at <= older_than)\
-            .order_by(MeasureResult.created_at.desc()) \
+        self.state_message = "Mérési eredmények betöltése folyamatban"
+        return (
+            db_session.query(MeasureResult)
+            .filter_by(backup_state=BackupState.DEFAULT)
+            .filter(MeasureResult.created_at <= older_than)
+            .order_by(MeasureResult.created_at.desc())
             .limit(self.BULK_SIZE).all()
+        )
+
+    @staticmethod
+    def alchemy_to_tuple(obj):
+        return (getattr(obj, key) for key in obj.__mapper__.c.keys())
 
     def replicate(self):
         with self.app.app_context():
@@ -130,118 +155,59 @@ class DbReplication(FlaskExtension):
                     )
                     self.pool.waitall()
 
-            # Measure Runs
-            measure_runs = self.get_measure_runs()
-            while len(measure_runs) > 0:
-                try:
+            self.insert(
+                type='MeasureRun',
+                sql="""
+                    INSERT INTO measure_runs (
+                        id,
+                        start_at,
+                        measure_id,
+                        serialized_parameters,
+                        backup_state
+                    ) VALUES %s;
+                """,
+                get_items=self.get_measure_runs
+            )
 
-                    self.state_message = 'MeasureRun replikáció folyamatban'
-                    self.insert_measure_runs(measure_runs)
-                    for measure_run in measure_runs:
-                        measure_run.backup_state = BackupState.SUCCESS
+            self.insert(
+                type='MeasureResult',
+                sql="""
+                    INSERT INTO measure_results (
+                        id,
+                        measure_run_id,
+                        results,
+                        chart_data,
+                        serialized_additional_calculation,
+                        serialized_markers,
+                        created_at,
+                        backup_state
+                    ) VALUES %s;
+                """,
+                get_items=self.get_measure_results
+            )
 
-                except BaseException as ex:
-                    self.state_message = f'Hiba történt MeasureRun replikáció közben: { ex }'
-                    self.logger.error(f'Could not replicate measure result { ex }')
-                    for item in measure_runs:
-                        item.backup_state = BackupState.DEFAULT
-
-                finally:
-
-                    db_session.commit()
-                    measure_runs = self.get_measure_runs()
-
-            start = datetime.now()
-
-            # Measure Results
-            measure_results = self.get_measure_results(older_than=start)
-            while len(measure_results) > 0:
-                try:
-
-                    self.state_message = 'MeasureResult replikáció folyamatban'
-                    self.insert_measure_results(measure_results)
-
-                    for measure_result in measure_results:
-                        measure_result.backup_state = BackupState.SUCCESS
-
-                except BaseException as ex:
-
-                    self.state_message = f"Hiba történt MeasureResult replikáció közben: { ex }"
-                    self.logger.error(f'Could not replicate measure result { ex }')
-                    for item in measure_results:
-                        item.backup_state = BackupState.DEFAULT
-
-                finally:
-
-                    db_session.commit()
-                    measure_results = self.get_measure_results(older_than=start)
-
-
-            """
-            buffer = []
-            measure_runs = db_session.query(MeasureRun) \
-                .filter_by(backup_state=BackupState.DEFAULT) \
-                .order_by(MeasureRun.start_at.desc())
-
-            for measure_run in windowed_query(measure_runs, MeasureRun.id, 1000):
-
-                buffer.append(measure_run)
-                if len(buffer) < 250:
-                    continue
-
-                while self.pool.free() <= 0:
-                    time.sleep(1)  # Release GIL to let other threads work
-
-                try:
-                    self.insert_measure_run(buffer)
-                    for item in buffer:
-                        item.backup_state = BackupState.SUCCESS
-                except BaseException as ex:
-                    self.logger.error('Could not replicate measure result')
-                    for item in buffer:
-                        item.backup_state = BackupState.DEFAULT
-
-                db_session.commit()
-                buffer.clear()
-
-            # MEASURE RESULTS
-            buffer = []
-            measure_results = db_session.query(MeasureResult) \
-                .filter_by(backup_state=BackupState.DEFAULT) \
-                .order_by(desc(MeasureResult.timestamp))
-            for measure_result in windowed_query(measure_results, MeasureResult.id, 1000):
-
-                buffer.append(measure_result)
-                if len(buffer) < 250:
-                    continue
-
-                while self.pool.free() <= 0:
-                    time.sleep(1)  # Release GIL to let other threads work
-
-                try:
-                    self.insert_measure_result(buffer)
-                    for item in buffer:
-                        item.backup_state = BackupState.SUCCESS
-                except BaseException as ex:
-                    self.logger.error('Could not replicate measure result')
-                    for item in buffer:
-                        item.backup_state = BackupState.DEFAULT
-
-                db_session.commit()
-                buffer.clear()
-
-            # Schedule
-            schedules = db_session.query(Schedule).filter_by(backup_state=BackupState.DEFAULT)
-            for schedule in windowed_query(schedules, Schedule.id, 1000):
-                while self.pool.free() <= 0:
-                    time.sleep(1)  # Release GIL to let other threads work
-
-                self.pool.spawn(
-                    function=self.insert_schedule,
-                    schedule_id=schedule.id
-                )
-            self.pool.waitall()
-            """
+            self.insert(
+                type='Schedule',
+                sql="""
+                    INSERT INTO schedules (
+                        id,
+                        job_id,
+                        measure_id,
+                        equipment_id,
+                        start_date,
+                        end_date,
+                        measure_time,
+                        "type",
+                        run_type,
+                        status,
+                        trigger_metadata,
+                        created_at,
+                        creator,
+                        backup_state
+                    ) VALUES %s;
+                """,
+                get_items=self.get_schedules
+            )
 
             db_session.close_session(thread_id=threading.get_ident())
             self.working = False
@@ -252,6 +218,57 @@ class DbReplication(FlaskExtension):
                 self.replicate()
 
             time.sleep(self.DEFAULT_INTERVAL)
+
+    def insert(self, type, sql, get_items):
+        import psycopg2
+        from psycopg2.extras import execute_values
+        from app.models import (
+            db_session,
+        )
+        from app.models import BackupState
+
+        start_time = datetime.now()
+
+        items = get_items(older_than=start_time)
+        while len(items) > 0:
+            try:
+
+                self.state_message = f'{type} replikáció folyamatban'
+                connection = psycopg2.connect(self.target_dsn)
+                cursor = connection.cursor()
+
+                try:
+
+                    execute_values(
+                        cur=cursor,
+                        sql=sql,
+                        argslist=[
+                            self.alchemy_to_tuple(item) for item in items
+                        ]
+                    )
+
+                    connection.commit()
+
+                except BaseException as ex:
+                    connection.rollback()
+                    raise
+
+                finally:
+                    connection.close()
+
+                for item in items:
+                    item.backup_state = BackupState.SUCCESS
+
+            except BaseException as ex:
+                self.state_message = f'Hiba történt {type} replikáció közben: {ex}'
+                self.logger.error(f'Could not replicate {type} {ex}')
+                for item in items:
+                    item.backup_state = BackupState.DEFAULT
+
+            finally:
+
+                db_session.commit()
+                items = get_items(older_than=start_time)
 
     def insert_measure(self, measure_id):
         from app.models import (
@@ -269,130 +286,6 @@ class DbReplication(FlaskExtension):
         except BaseException as ex:
             measure.backup_state = BackupState.FAILED
             self.logger.error(f"Failed backing up measure: {measure.id}\n{ex}")
-        finally:
-            db_session.commit()
-
-        db_session.close_session(thread_id=threading.get_ident())
-
-    def insert_measure_runs(self, buffer):
-        import psycopg2
-        from psycopg2.extras import execute_values
-        from app.models import (
-            BackupState
-        )
-
-        connection = psycopg2.connect(self.target_dsn)
-        cursor = connection.cursor()
-        try:
-            execute_values(
-                cur=cursor,
-                sql=f"""
-                    INSERT INTO measure_runs (
-                        id,
-                        start_at,
-                        measure_id,
-                        serialized_parameters,
-                        backup_state
-                    ) VALUES %s;
-                """,
-                argslist=[(
-                    mr.id,
-                    mr.start_at,
-                    mr.measure_id,
-                    mr.serialized_parameters,
-                    BackupState.DEFAULT
-                ) for mr in buffer])
-            connection.commit()
-
-        except BaseException as ex:
-            connection.rollback()
-            raise
-
-        finally:
-            connection.close()
-
-    def insert_measure_results(self, buffer):
-        import psycopg2
-        from psycopg2.extras import execute_values
-        from app.models import (
-            BackupState
-        )
-
-        connection = psycopg2.connect(self.target_dsn)
-        cursor = connection.cursor()
-        try:
-            execute_values(
-                cur=cursor,
-                sql=f"""
-                    INSERT INTO measure_results (
-                        id,
-                        measure_run_id,
-                        results,
-                        chart_data,
-                        serialized_additional_calculation,
-                        serialized_markers,
-                        created_at,
-                        backup_state
-                    ) VALUES %s;
-                """,
-                argslist=[(
-                    mr.id,
-                    mr.measure_run_id,
-                    mr.results,
-                    mr.chart_data,
-                    mr.serialized_additional_calculation,
-                    mr.serialized_markers,
-                    mr.created_at,
-                    BackupState.DEFAULT
-                ) for mr in buffer])
-            connection.commit()
-
-        except BaseException as ex:
-            connection.rollback()
-            raise
-
-        finally:
-            connection.close()
-
-    """
-    def insert_measure_result(self, measure_result_id):
-        from app.models import (
-            BackupState,
-            MeasureResult,
-            db_session
-        )
-
-        measure_result = db_session.query(MeasureResult).get(measure_result_id)
-
-        try:
-            BackupDAO.insert_measure_result(measure_result, self.target_dsn)
-            measure_result.backup_state = BackupState.SUCCESS
-            self.logger.debug(f"Successfully backed up measure_result: {measure_result.id}")
-        except BaseException as ex:
-            measure_result.backup_state = BackupState.FAILED
-            self.logger.error(f"Failed backing up measure_result: {measure_result.id}\n{ex}")
-        finally:
-            db_session.commit()
-
-        db_session.close_session(thread_id=threading.get_ident())
-    """
-
-    def insert_schedule(self, schedule_id):
-        from app.models import (
-            BackupState,
-            Schedule,
-            db_session
-        )
-
-        schedule = db_session.query(Schedule).get(schedule_id)
-
-        try:
-            BackupDAO.insert_schedule(schedule, self.target_dsn)
-            schedule.backup_state = BackupState.SUCCESS
-            self.logger.debug(f"Successfully backed up measure_result: {schedule.id}")
-        except BaseException as ex:
-            schedule.backup_state = BackupState.FAILED
-            self.logger.error(f"Failed backing up measure_run: {schedule.id}\n{ex}")
         finally:
             db_session.commit()
 
