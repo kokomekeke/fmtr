@@ -81,7 +81,7 @@ class DbReplication(FlaskExtension):
     @property
     def target_dsn(self) -> str:
         from app.models import Setting
-        return Setting.get('db_backup_target_dsn')
+        return Setting.get('db_replication_target_dsn')
 
     def get_measure_runs(self):
         from app.models import db_session
