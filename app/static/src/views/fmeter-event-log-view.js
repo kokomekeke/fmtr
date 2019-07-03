@@ -78,8 +78,7 @@ class FmeterEventLogView extends PolymerElement {
             value: () => 15
         },
         totalCount: {
-            type: Number,
-            value: () => 0
+            type: Number
         },
         type: {
             type: Number,
