@@ -183,7 +183,8 @@ class DbReplication(FlaskExtension):
                         backup_state
                     ) VALUES %s;
                 """,
-                get_items=self.get_measure_results
+                get_items=self.get_measure_results,
+                min_items=100
             )
             #
             # self.insert(
@@ -219,7 +220,7 @@ class DbReplication(FlaskExtension):
 
             time.sleep(self.DEFAULT_INTERVAL)
 
-    def insert(self, type, sql, get_items):
+    def insert(self, type, sql, get_items, min_items=0):
         import psycopg2
         from psycopg2.extras import execute_values
         from app.models import (
@@ -230,7 +231,7 @@ class DbReplication(FlaskExtension):
         start_time = datetime.now()
 
         items = get_items(older_than=start_time)
-        while len(items) > 0:
+        while len(items) > min_items:
             try:
 
                 self.state_message = f'{type} replikáció folyamatban'
