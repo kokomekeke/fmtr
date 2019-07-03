@@ -242,33 +242,30 @@ class DbReplication(FlaskExtension):
                     execute_values(
                         cur=cursor,
                         sql=sql,
-                        argslist=[
-                            self.alchemy_to_tuple(item) for item in items
-                        ]
+                        argslist=[self.alchemy_to_tuple(item) for item in items]
                     )
 
                     connection.commit()
 
+                    for item in items:
+                        item.backup_state = BackupState.SUCCESS
+
                 except BaseException as ex:
+
                     connection.rollback()
-                    raise
+                    self.state_message = f'Hiba történt {type} replikáció közben: {ex}'
+                    self.logger.error(f'Could not replicate {type} {ex}')
+                    for item in items:
+                        item.backup_state = BackupState.DEFAULT
 
                 finally:
-                    connection.close()
 
-                for item in items:
-                    item.backup_state = BackupState.SUCCESS
+                    db_session.commit()
+                    connection.close()
+                    items = get_items(older_than=start_time)
 
             except BaseException as ex:
-                self.state_message = f'Hiba történt {type} replikáció közben: {ex}'
                 self.logger.error(f'Could not replicate {type} {ex}')
-                for item in items:
-                    item.backup_state = BackupState.DEFAULT
-
-            finally:
-
-                db_session.commit()
-                items = get_items(older_than=start_time)
 
     def insert_measure(self, measure_id):
         from app.models import (
