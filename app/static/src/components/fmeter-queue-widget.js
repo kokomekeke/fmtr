@@ -22,7 +22,7 @@ import { killQueueJob,
          getQueueAutomaticJobsState,
          pauseOrResumeSchedulesInQueue } from '../common/api.js'
 import { sharedStyles } from "../common/shared-styles.js";
-import { successNotification } from "../common/notifications";
+import { successNotification, warningNotification } from "../common/notifications";
 
 class FmeterQueueWidget extends PolymerElement {
     static get properties() {
@@ -316,7 +316,11 @@ class FmeterQueueWidget extends PolymerElement {
 
         killQueueJob(queueId, scheduleId).then((response) => {
 
-            successNotification(response.data.message);
+            if (response.data.msg_class == 'warning') {
+                warningNotification(response.data.message);
+            } else {
+                successNotification(response.data.message);
+            }
 
         }).catch((error) => {
 

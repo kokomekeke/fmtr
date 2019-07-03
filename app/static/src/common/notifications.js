@@ -39,3 +39,18 @@ export function errorNotification(message) {
     }).show();
 
 }
+
+
+
+
+export function warningNotification(message) {
+
+    new Noty({
+        theme: THEME,
+        type: 'warning',
+        timeout: DEFAULT_TIMEOUT,
+        layout: DEFAULT_LOCATION,
+        text: message
+    }).show();
+
+}

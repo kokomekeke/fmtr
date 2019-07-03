@@ -980,7 +980,7 @@ def kill_measurement_job(que_id, schedule_id):
             })
         else:
             return jsonify({
-                'msg_class': "alert-danger",
+                'msg_class': "warning",
                 'message': 'Nincs jogod a művelet végrehajtására.'
             })
     except BaseException as e:
