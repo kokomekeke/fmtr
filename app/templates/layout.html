@@ -163,8 +163,8 @@
                                 <img src="{{ url_for('static',filename='images/sgxcomm-logo-2.jpg') }}" height=32px/>
                             </a>
                         </li>
-                        <li><a href="{{ url_for('schedule.index')}}">Ütemezések</a></li>
-                        <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown">Mérések</a>
+                        <li><a href="{{ url_for('schedule.index')}}">{{ _('Schedules') }}</a></li>
+                        <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown">{{ _('Measures') }}</a>
                             <ul class="dropdown-menu">
                                 {% for get_equipment in get_equipments() %}
                                 <li>
@@ -182,11 +182,11 @@
                         <li>
                             <a onclick="document.getElementById('settings-modal').show()"
                                class="cursor-pointer"
-                            >Eseménynapló</a>
+                            >{{ _('Eventlog') }}</a>
                         </li>
 
                         <fmeter-modal id="settings-modal">
-                            <span slot="title">Eseménynapló</span>
+                            <span slot="title">{{ _('Eventlog') }}</span>
                             <fmeter-event-log-view slot="content">
                             </fmeter-event-log-view>
                         </fmeter-modal>
@@ -206,7 +206,7 @@
                         </fmeter-modal>
                         #}
 
-                        <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown">Beállítások</a>
+                        <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown">{{ _('Settings') }}</a>
                             <ul class="dropdown-menu">
                                 <li><a href="{{ url_for('workstation_settings.antenna.index') }}">Antennák</a>
                                 <li><a href="{{ url_for('workstation_settings.equipment.index') }}">Műszerek</a>
@@ -218,7 +218,7 @@
                         {% if current_user.is_authenticated %}
                         <li>
                             <a href="{{ url_for('auth.logout') }}">
-                                Kijelentkezés <small>( {{ current_user.username }} )</small>
+                                {{ _('Logout') }}<small>( {{ current_user.username }} )</small>
                             </a>
                         </li>
                         {% endif %}
@@ -285,9 +285,9 @@
     <a class="logo" href="https://sagaxcommunications.com" target="_blank">
         <img src="{{ url_for('static',filename='images/sgxcomm-logo-2.jpg') }}" height=32px/>
     </a>
-    <span class="pd-10"><strong>Verzió: </strong>{{ base.version }}</span>
-    <span class="pd-10"><strong>Utolsó frissítés: </strong>{{ base.last_update }}</span>
-    <span class="pd-10"><strong>Hibajelentés: </strong> {{ base.error_reporting_tel }}  vagy {{ base.error_reporting_email }}</span>
+    <span class="pd-10"><strong>{{ _('Version') }}: </strong>{{ base.version }}</span>
+    <span class="pd-10"><strong>{{ _('Last update') }}: </strong>{{ base.last_update }}</span>
+    <span class="pd-10"><strong>{{ _('Error reporting') }}: </strong> {{ base.error_reporting_tel }}  {{ _('or') }} {{ base.error_reporting_email }}</span>
 </footer>
 
 

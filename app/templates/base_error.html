@@ -13,9 +13,9 @@
 
             <div class="pd-10">
                 {% if base.error_reporting_tel or base.error_reporting_email %}
-                    <strong>Hibajelentés: </strong>
+                    <strong>{{ _('Error reporting') }}</strong>
                     {{ base.error_reporting_tel }}
-                    vagy
+                    {{ _('or') }}
                     <a href="mailto:{{ base.error_reporting_email }}">{{ base.error_reporting_email }}</a>
                 {% endif %}
             </div>
@@ -24,7 +24,7 @@
 
         <img src="{{ url_for('static',filename='images/panda.png') }}"/>
 
-        <a class="sgx-btn sgx-btn-blue" href="{{ url_for('home.index') }}">Vissza a műszerfalhoz</a>
+        <a class="sgx-btn sgx-btn-blue" href="{{ url_for('home.index') }}">{{ _('Back to the dashboard') }}</a>
 
     </div>
 
