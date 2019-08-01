@@ -1,3 +1,4 @@
+import os
 import logging
 import traceback
 from datetime import datetime
@@ -9,6 +10,15 @@ from app.alert import play_alert
 
 
 class RuntimeMeasure:
+    """
+    Can be used to track a length of an operation
+    ```
+    with RuntimeMeasure() as rm:
+        ...
+        ...
+        ...
+    ```
+    """
     def __init__(self, pattern='Operation took %s seconds'):
         self.pattern = pattern
         self.begin_timestamp = None
@@ -29,25 +39,43 @@ class RuntimeMeasure:
         app.kernel().app.logger.info(str(self))
 
 
-class LoggableMixin(object):
-    loggers = []
+class LoggableMixin:
+    EVENT_LOG_SOCKET = "event_log"
 
-    EVENT_LOG_SOCKET = 'event_log'
+    loggers = []
 
     def __init__(self) -> None:
         super().__init__()
-        self.logger = self.create_logger(level=app.kernel().app.config['LOGGING_LEVEL'])
+        self.logger = self.create_logger(level=self.kernel.app.config['LOGGING_LEVEL'])
 
         if self.log_name not in self.loggers:
-            if 'LOG_FOLDER' in app.kernel().app.config.keys():
+            if 'LOG_FOLDER' in self.kernel.app.config.keys():
                 fh = self.create_file_handler()
                 self.logger.addHandler(fh)
+
+            # Add the logger to the collection of loggers
             self.loggers.append(self.log_name)
-        # app.kernel().app.logger.addHandler(fh)
-        # app.kernel().app.logger.addHandler(self.logger)
+
+    @property
+    def log_name(self) -> str:
+        """
+        :return: Textual id of the object.
+        """
+        return str(self)
+
+    @property
+    def kernel(self):
+        """
+        :return: The Kernel singleton
+        """
+        return app.kernel()
 
     def create_logger(self, level=logging.DEBUG) -> logging.Logger:
-        if 'LOG_FOLDER' in app.kernel().app.config.keys():
+        """
+        :param level: Logging level - defaults to DEBUG
+        :return: Logger instance
+        """
+        if 'LOG_FOLDER' in self.kernel.app.config.keys():
             logger = logging.getLogger(self.log_name)
         else:
             logger = logging.getLogger(__name__)
@@ -55,19 +83,21 @@ class LoggableMixin(object):
         return logger
 
     def create_file_handler(self, level=logging.DEBUG) -> logging.FileHandler:
-        fh = logging.FileHandler('%s/%s.log' % (app.kernel().app.config['LOG_FOLDER'], self.log_name))
+        fh = logging.FileHandler(f"{self.kernel.log_path}/{self.log_name}.log")
         fh.setLevel(level=level)
         formatter = logging.Formatter(self.formatter_string)
         fh.setFormatter(formatter)
         return fh
 
-    def log_event(self,
-                  message,
-                  alert: 'Alert' = None,
-                  equipment_id=None,
-                  measure_id=None,
-                  run_id=None,
-                  result_id=None):
+    def log_event(
+        self,
+        message,
+        alert: 'Alert' = None,
+        equipment_id=None,
+        measure_id=None,
+        run_id=None,
+        result_id=None
+    ):
         from app.models import EventLog, db_session, EventType
         event_log = EventLog()
         try:
@@ -82,6 +112,7 @@ class LoggableMixin(object):
 
             if alert is not None:
                 event_log.alert = alert.to_dict()
+
                 if alert.status is Alert.TOLERANCE_DECISION_TYPE_UNDER:
                     event_log.type = EventType.LIMIT_UNDER
                 elif alert.status is Alert.TOLERANCE_DECISION_TYPE_OVER:
@@ -89,8 +120,10 @@ class LoggableMixin(object):
 
                 if alert.status is not Alert.TOLERANCE_DECISION_TYPE_NORMAL:
                     self.logger.warning(event_log)
-                    socket = app.kernel().socketio
-                    socket.emit(self.EVENT_LOG_SOCKET, event_log.to_json())
+                    self.kernel.socketio.emit(
+                        self.EVENT_LOG_SOCKET,
+                        event_log.to_json()
+                    )
                     db_session.add(event_log)
                     db_session.commit()
                     
@@ -113,13 +146,6 @@ class LoggableMixin(object):
     @property
     def formatter_string(self) -> str:
         return '[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s'
-
-    @property
-    def log_name(self) -> str:
-        """
-        :return: Textual id of the object.
-        """
-        return str(self)
 
 
 class MeasureResultTransformer:

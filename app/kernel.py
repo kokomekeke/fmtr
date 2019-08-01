@@ -12,13 +12,12 @@ from app.middlewares import StaticMiddleware
 from datetime import datetime
 from logging.handlers import RotatingFileHandler
 
-# from app import DbHandlerSystemClockService
 from app.common import LoggableMixin
 
 import base64
-
 import coloredlogs
 import eventlet
+
 from apscheduler.executors.pool import ProcessPoolExecutor
 from apscheduler.executors.pool import ThreadPoolExecutor
 from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
@@ -59,6 +58,7 @@ class Kernel(Command, LoggableMixin):
     service_instances = {}
     environment = None
     workstation = None
+    workstation_slug = None
     visa_backend = None
 
     def __init__(self, app, kernel_registry):
@@ -68,6 +68,19 @@ class Kernel(Command, LoggableMixin):
         self.kernel_registry.set_current_kernel(self)
 
         super().__init__()
+
+    @property
+    def log_path(self) -> str:
+        """
+        Creates the log folder path if not exists
+        :return: log folder path
+        """
+        path = f"{self.app.config.get('LOG_FOLDER')}/{self.workstation_slug}"
+
+        if not os.path.exists(path):
+            os.makedirs(path)
+
+        return path
 
     def create_logger(self, level=logging.DEBUG) -> logging.Logger:
         return self.app.logger
@@ -79,21 +92,24 @@ class Kernel(Command, LoggableMixin):
         self.startup_parameter_validation(kwargs)
 
         # Konfiguráció beállítása a config.py-ból
-        self.app.logger.info('Initialize configuration variables')
+        self.app.logger.info("Initialize configuration variables")
         self.setup_configuration(**kwargs)
 
         # Indítási paraméterek leképezése és beállítása
-        self.app.logger.info('Override configuration variables from startup parameters')
+        self.app.logger.info("Override configuration variables from startup parameters")
         self.override_configuration_from_startup_parameters(**kwargs)
 
+        if 'workstation' in kwargs:
+            self.workstation_slug = kwargs['workstation']
+
         # Adatbázis szervíz inicializálása
-        self.app.logger.info('Initialize database')
+        self.app.logger.info("Initialize database")
         self.init_persistence()
 
         if 'workstation' in kwargs:
             # Állomásvezérlő beállítás
-            self.app.logger.info('Initialize workstation')
-            self.init_workstation(workstation=kwargs['workstation'])
+            self.app.logger.info("Initialize workstation")
+            self.init_workstation(workstation=self.workstation_slug)
 
         self.setup_application_logging()
 
@@ -110,7 +126,7 @@ class Kernel(Command, LoggableMixin):
         login_manager = LoginManager(app=self.app)
 
         # FMeter felület használata a Belépéshez
-        login_manager.login_view = "auth.login"
+        login_manager.login_view = 'auth.login'
 
         # Principal(app)
         auth_logger = self.app.logger
@@ -173,7 +189,7 @@ class Kernel(Command, LoggableMixin):
                 for row in db_session.query(User):
                     if row.authenticated:
                         new_event_log(
-                            message=f"Szerver újraindítás során {row.username} felhasználó automatikusan kiléptetve.",
+                            message=f"Szerver újraindítás során { row.username } felhasználó automatikusan kiléptetve.",
                             type=EventType.USER_LOGGED_OUT
                         )
                     row.authenticated = False
@@ -194,11 +210,11 @@ class Kernel(Command, LoggableMixin):
             else:
                 return redirect(url_for('auth.login'))
 
-        self.app.logger.info('Flask-Login - Session management initialized')
+        self.app.logger.info("Flask-Login - Session management initialized")
 
         principals = Principal(self.app)
 
-        self.app.logger.info('Flask-Principal - Access management initialized')
+        self.app.logger.info("Flask-Principal - Access management initialized")
 
         @identity_loaded.connect_via(self.app)
         def on_identity_loaded(sender, identity):
@@ -280,7 +296,7 @@ class Kernel(Command, LoggableMixin):
         Setup error log file.
         :return:
         """
-        error_log_file_handler = logging.FileHandler('%s/error.log' % self.app.config['LOG_FOLDER'])
+        error_log_file_handler = logging.FileHandler(f"{self.log_path}/error.log")
         error_log_file_handler.setLevel(level=logging.ERROR)
         formatter = logging.Formatter(
             '[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s')
@@ -296,7 +312,7 @@ class Kernel(Command, LoggableMixin):
         schedule_logger.setLevel(level=self.app.config['LOGGING_LEVEL'])
         logging.getLogger('apscheduler').setLevel(self.app.config['LOGGING_LEVEL'])
 
-        schedule_log_file_handler = logging.FileHandler('%s/scheduler.log' % self.app.config['LOG_FOLDER'])
+        schedule_log_file_handler = logging.FileHandler(f"{self.log_path}/scheduler.log")
         schedule_log_file_handler.setLevel(level=self.app.config['LOGGING_LEVEL'])
         formatter = logging.Formatter(
             '[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s')
@@ -310,14 +326,14 @@ class Kernel(Command, LoggableMixin):
 
         # Single-shot loggolás esetán töröljük az előzőleg elkészült log fileokat.
         if self.app.config['LOGGING_SINGLE_SHOT']:
-            files = glob.glob('%s/*' % self.app.config['LOG_FOLDER'])
+            files = glob.glob(f"{self.log_path}/*")
             for f in files:
                 try:
                     os.remove(f)
                 except PermissionError as e:
                     self.app.logger.warning(str(e))
 
-        file_handler = logging.FileHandler('logs/output.log')
+        file_handler = logging.FileHandler(f"{self.log_path}/output.log")
         file_handler.setLevel(level=self.app.config['LOGGING_LEVEL'])
         self.app.logger.setLevel(level=self.app.config['LOGGING_LEVEL'])
         self.app.logger.addHandler(file_handler)
@@ -357,19 +373,21 @@ class Kernel(Command, LoggableMixin):
 
     def override_configuration_from_startup_parameters(self, **kwargs):
         """
-        Konfiguráció felülírása indítási paraméterekkel
-        :param kwargs: Indítási paraméterek kulcs-érték párjai.
+        Override configuration with startup parameters
+        :param kwargs: Startup parameter key-value pairs
         :return:
         """
         try:
             for startup_parameter in sorted(kwargs.keys()):
-                # Csak a valid paramétereket írjuk felül
+                # Only override the valid parameters
                 if kwargs[startup_parameter] is not None:
-                    # A paramétert átkonvertáljuk környezeti változóvá a konfigurációhoz
+
+                    # Convert parameter to env var for config
                     configuration_key = self._convert_underscore_to_camelcase(startup_parameter)
-                    # Beállítjuk a Flask configurációban
+
+                    # Set the override in Flask config
                     self.app.config[configuration_key] = kwargs[startup_parameter]
-                    self.app.logger.warning('%s = %s' % (configuration_key, kwargs[startup_parameter]))
+                    self.app.logger.warning(f"{configuration_key} = {kwargs[startup_parameter]}")
 
                 if startup_parameter == 'db_name' and kwargs[startup_parameter] != "NOT_SET":
                     self.apply(database_name=kwargs[startup_parameter])
@@ -379,8 +397,10 @@ class Kernel(Command, LoggableMixin):
             raise ApplicationException(cause=ex, message='Startup parameters initialization failed.')
 
     def apply(self, database_name):
-        self.app.config.update(SQLALCHEMY_DATABASE_URI='postgresql://fmeter:qwe123@localhost/' + database_name)
-        self.app.logger.warning('FMeter configuration changed to database %s' % database_name)
+        db_uri = f"postgresql://fmeter:qwe123@localhost/{database_name}"
+
+        self.app.config.update(SQLALCHEMY_DATABASE_URI=db_uri)
+        self.app.logger.warning(f"FMeter configuration changed to database {database_name}")
 
     @staticmethod
     def _convert_underscore_to_camelcase(word):
@@ -396,16 +416,19 @@ class Kernel(Command, LoggableMixin):
         :return:
         """
         try:
-            self.app.logger.info('Connect to database: %s' % self.app.config['SQLALCHEMY_DATABASE_URI'])
+            self.app.logger.info(f"Connect to database: {self.app.config['SQLALCHEMY_DATABASE_URI']}")
+
             db = SQLAlchemy(app=self.app)
             self.app.extensions['db'] = db
             self.register_service('db', db)
 
             db_session = DbHandler(app=self.app)
+            self.app.extensions['db_handler'] = db_session
             self.register_service('db_session', db_session)
+
         except BaseException as ex:
             self.app.logger.error(str(ex))
-            raise ApplicationException(cause=ex, message='Database initialization failed.')
+            raise ApplicationException(cause=ex, message="Database initialization failed.")
 
     def init_workstation(self, workstation):
         """
@@ -440,17 +463,17 @@ class Kernel(Command, LoggableMixin):
                     usb_card_port1=self.app.config['USB_GPIB_PORT1'],
                     usb_card_port2=self.app.config['USB_GPIB_PORT2']
                 )
-                logging.warning('ETH-GPIB2: %s:%s' % (self.app.config['ETH_GPIB2_HOST'], self.app.config['ETH_GPIB2_PORT']))
-                logging.warning('ETH-GPIB1: %s:%s' % (self.app.config['ETH_GPIB1_HOST'], self.app.config['ETH_GPIB1_PORT']))
+                logging.warning(f"ETH-GPIB2: {self.app.config['ETH_GPIB2_HOST']}:{self.app.config['ETH_GPIB2_PORT']}")
+                logging.warning(f"ETH-GPIB1: {self.app.config['ETH_GPIB1_HOST']}:{self.app.config['ETH_GPIB1_PORT']}")
 
             self.register_service('rm', rm)
             logging.warning(f"Instantiated {ResourceManagerClass} resource manager with backend: {visa_backend}")
         except OSError as e:
-            raise ApplicationException(e, f"Could not initialize VISA backend[{ visa_backend }]!")
+            raise ApplicationException(e, f"Could not initialize VISA backend[{visa_backend}]!")
         return rm
 
     def register_service(self, name, service):
-        self.app.logger.info(f"Registered KernelService [{ name }]")
+        self.app.logger.info(f"Registered KernelService services['{name}']")
         if isinstance(service, object):
             self.service_instances[name] = service
             self.services[name] = service.__class__
@@ -466,14 +489,16 @@ class Kernel(Command, LoggableMixin):
             return self.service_instances[name]
 
         except BaseException as e:
-
             self.app.logger.error(str(e))
-            raise ApplicationException(cause=e, message='Missing services, please check your installation.')
+            raise ApplicationException(
+                cause=e,
+                message="Missing services, please check your installation."
+            )
 
     def service_decorator(self, name, **options):
 
         def decorator(f):
-            self.app.logger.warning('Register measurement class %s' % str())
+            self.app.logger.warning(f"Registered service using decorator")
             if 'slug' in options:
                 self.register_service(name, f(name=options['slug']))
             else:
@@ -486,9 +511,8 @@ class Kernel(Command, LoggableMixin):
         pass
 
     def shutdown(self):
-        self.app.logger.info('Manual shutdown')
-        from app.models import db_session
-        db_session.close_all()
+        self.app.logger.warning("Manual shutdown")
+        self.app.extensions['db_handler'].close_all()
 
 
 class Server(Kernel, Command):
@@ -496,7 +520,7 @@ class Server(Kernel, Command):
     db_session = None
     is_working = None
     system_clock = None
-    help = description = 'Run FMeter server.'
+    help = description = "Run FMeter server."
 
     option_list = (
         Option('--env', '-e',
@@ -590,16 +614,16 @@ class Server(Kernel, Command):
         self.app.logger.info('Initialize socket communication')
         self.init_socket_communication()
 
-        self.app.logger.info('Importing measure services')
+        self.app.logger.info("Importing measure services")
         self.import_measurement_services()
 
-        self.app.logger.info('Registering blueprints')
+        self.app.logger.info("Registering blueprints")
         self.register_blueprints()
 
-        self.app.logger.info('Registering Error views')
+        self.app.logger.info("Registering Error views")
         register_error_views(self.app)
 
-        self.app.logger.info('Initialize middlewares')
+        self.app.logger.info("Initialize middlewares")
         self.register_middlewares()
 
         """
@@ -609,7 +633,7 @@ class Server(Kernel, Command):
             self.app.logger.info('Initialize queues')
             self.init_queues()
         else:
-            self.app.logger.warning('Measurement is DISABLED, none of the measurement functionality working')
+            self.app.logger.warning("Measurement is DISABLED, none of the measurement functionality working")
 
         if not self.app.config['DISABLE_SCHEDULER']:
             # To avoid duplicated APScheduler
@@ -669,25 +693,30 @@ class Server(Kernel, Command):
     def init_workstation(self, workstation):
         """
         Állomásvezérlő felállítása, és kapcsolása az adatbázishoz
-        :param workstation: Állomásvezérlő neve (slug)
+        :param workstation: Name of workstation ( slug )
         :return:
         """
         try:
+            from app.models import (
+                Workstation,
+                db_session
+            )
 
-            from app.models import Workstation, db_session
-
-            self.app.logger.info('Set workstation: %s' % workstation)
+            self.app.logger.info(f"Set workstation: { workstation }")
             self.workstation_slug = workstation
 
             self.workstation = db_session.query(Workstation).filter_by(slug=workstation).one_or_none()
 
             if self.workstation is None:
-                raise ApplicationException(message='No workstation found with name "%s"' % workstation)
+                raise ApplicationException(message=f"No workstation found with name '{ workstation }'")
 
         except BaseException as ex:
             self.app.logger.error(str(ex))
             traceback.print_exc()
-            raise ApplicationException(cause=ex, message='Workstation initialization failed')
+            raise ApplicationException(
+                cause=ex,
+                message='Workstation initialization failed'
+            )
 
     def startup_parameter_validation(self, kwargs):
         if 'workstation' not in kwargs.keys():
@@ -769,9 +798,6 @@ class Server(Kernel, Command):
             service=system_diagnostics
         )
 
-        import pprint
-        pprint.pprint(self.app.extensions)
-
     def run_scheduler(self):
         try:
             db = self.service('db')  # type: SQLAlchemy
@@ -816,8 +842,14 @@ class Server(Kernel, Command):
 
     def register_blueprints(self):
         import matplotlib
+
         matplotlib.use('Agg')
-        current_app.logger.info("Set Matplotlib backend: %s" % matplotlib.get_backend())
+        if matplotlib.get_backend() == 'agg':
+            self.app.logger.debug(f"Matplotlib backend is set to {matplotlib.get_backend()}")
+        else:
+            raise ApplicationException(
+                message=f"Unable to set Matplotlib backend to Agg, current is {matplotlib.get_backend()}"
+            )
 
         current_app.logger.info("Registering blueprints ...")
         from app.controllers.workstation_settings.antenna import blueprint as ws_antenna_blueprint
@@ -849,6 +881,7 @@ class Server(Kernel, Command):
         ]
 
         for blueprint in blueprints:
+            self.app.logger.debug(f"<Blueprint[{blueprint.name}]> registered ")
             self.app.register_blueprint(blueprint)
 
     def import_measurement_services(self):
@@ -890,43 +923,45 @@ class Server(Kernel, Command):
         """
         Serving static files directly
         """
-        self.app.wsgi_app = StaticMiddleware(self.app.wsgi_app,
-                                             static_root='static',
-                                             static_dirs=[os.path.join(os.path.dirname(__name__), 'app/static')])
+        self.app.wsgi_app = StaticMiddleware(
+            app=self.app.wsgi_app,
+            static_root='static',
+            static_dirs=[os.path.join(os.path.dirname(__name__), 'app/static')]
+        )
 
         """
-        Debug Tool for SQL Query-s ( localhost:5000/__sqltap__ )
-            
-            docs: https://github.com/inconshreveable/sqltap
-        
+        Debug Tool for SQL Query-s ( localhost:5000/__sqltap__ )    
+        docs: https://github.com/inconshreveable/sqltap
         """
-        self.app.wsgi_app = SQLTapMiddleware(self.app.wsgi_app)
+        self.app.wsgi_app = SQLTapMiddleware(app=self.app.wsgi_app)
 
     def print_startup_info(self):
         import git
         repo = git.Repo()
-        print("""
-            ==================================================================================
-                _________  ___     _            
-                |  ___|  \/  |    | |           
-                | |_  | .  . | ___| |_ ___ _ __ 
-                |  _| | |\/| |/ _ \ __/ _ \ '__|
-                | |   | |  | |  __/ ||  __/ |   
-                \_|   \_|  |_/\___|\__\___|_|   
 
-                Verzió: {}
-                Branch: {}
-                Commit: {}
-        {}
-            =================================================================================
-            """.format(
-            __import__('app').__version__,
-            repo.active_branch.name,
-            repo.head.object.hexsha[:7],
-            "\n".join(["\t\t" + row for row in repo.head.object.message.strip().split("\n")])
-        ))
+        commit_message = "\n".join(["\t\t" + row for row in repo.head.object.message.strip().split("\n")])
 
-        print("Started services:\n")
+        print(f"""
+        \033[0;34m
+        ==================================================================================
+        
+               _____                             ________  ___     __           
+              / ___/____ _____ _____ __  __     / ____/  |/  /__  / /____  _____
+              \__ \/ __ `/ __ `/ __ `/ |/_/    / /_  / /|_/ / _ \/ __/ _ \/ ___/
+             ___/ / /_/ / /_/ / /_/ />  <     / __/ / /  / /  __/ /_/  __/ /    
+            /____/\__,_/\__, /\__,_/_/|_|    /_/   /_/  /_/\___/\__/\___/_/     
+                       /____/                                                   
+
+
+            Verzió: {__import__('app').__version__}
+            Branch: {repo.active_branch.name}
+            Commit: {repo.head.object.hexsha[:7]}
+            {commit_message}
+        =================================================================================
+        \033[0m
+        """)
+
+        print("# Services:\n")
         for key, value in self.service_instances.items():
             print("\t%s[ %s ]" % (str(key).ljust(35), str(value)))
 
@@ -941,7 +976,7 @@ class Server(Kernel, Command):
                 type=EventType.SERVER_STOPPED
             )
 
-            self.app.logger.warning('Application shut down')
+            self.app.logger.warning("Application shut down")
 
             if not self.app.config['DISABLE_SCHEDULER']:
                 scheduler = self.service('scheduler')
@@ -955,7 +990,7 @@ class Server(Kernel, Command):
 
 
 class FmeterShell(FlaskShell, Kernel):
-    help = description = 'Runs a Python shell inside Flask application context, without IPython and BPython.'
+    help = description = "Runs a Python shell inside Flask application context, without IPython and BPython."
 
     option_list = Kernel.option_list
 

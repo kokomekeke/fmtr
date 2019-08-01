@@ -14,9 +14,11 @@ from flask_principal import Permission, RoleNeed
 from simplejson import JSONEncoder
 
 from app.dbseeder import DbSeeder
-from app.kernel import KernelRegistry
-from app.kernel import Server
-from app.kernel import FmeterShell
+from app.kernel import (
+    KernelRegistry,
+    Server,
+    FmeterShell
+)
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +61,6 @@ def _default(self, obj):
         return str(obj)
 
 
-# Add main logger file, from debug log.
 flask_app = Flask(__name__)
 
 EquipmentNeed = namedtuple('equipment', ['method', 'value'])

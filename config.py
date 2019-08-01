@@ -127,7 +127,7 @@ class Config(object):
     DISABLE_IS_WORKING = False
 
     # <DbCleanupService>
-    FMETER_CLEANUP_SERVICE_POOL_SIZE = 5
+    FMETER_CLEANUP_SERVICE_POOL_SIZE = 3
     FMETER_CLEANUP_SERVICE_CHECK_INTERVAL = 30
 
     # <SystemClock>

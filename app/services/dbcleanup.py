@@ -13,7 +13,7 @@ class DbCleanup(FlaskExtension):
     Daemon service deleting marked measures from DataBase
     """
 
-    DEFAULT_POOL_SIZE = 5  # Default number of workers used ( Pool size )
+    DEFAULT_POOL_SIZE = 3  # Default number of workers used ( Pool size )
     DEFAULT_CHECK_INTERVAL = 30  # Searching interval (seconds) for marked measurements
 
     def __init__(self, app):

@@ -6,7 +6,6 @@ from flask_login import current_user
 def register_error_views(app):
     """
     Registering error views, if DEBUG config flag is enabled then these are disabled.
-    :return:
     """
 
     @app.errorhandler(500)
