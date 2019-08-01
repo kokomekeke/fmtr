@@ -6,7 +6,7 @@ from collections import deque
 from datetime import datetime
 
 from .base import FlaskExtension
-from flask_babel import gettext
+from flask_babel import gettext as _
 
 
 class DbCleanup(FlaskExtension):
@@ -33,8 +33,7 @@ class DbCleanup(FlaskExtension):
 
     @property
     def name(self) -> str:
-        # return "Adatbázis takarítás"
-        return gettext("Database cleanup")
+        return _("Database cleanup")
 
     @property
     def info(self) -> dict:
