@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2019-08-02 11:10+0200\n"
+"POT-Creation-Date: 2019-08-02 18:05+0200\n"
 "PO-Revision-Date: 2019-08-01 21:46+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hu\n"
@@ -85,4 +85,8 @@ msgstr "Verzió"
 #: app/templates/layout.html:289
 msgid "Last update"
 msgstr "Utolsó frissítés"
+
+#: app/templates/home/index.html:3
+msgid "Dashboard"
+msgstr "Műszerfal"
 
