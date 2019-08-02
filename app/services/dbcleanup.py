@@ -104,7 +104,7 @@ class DbCleanup(FlaskExtension):
             measure = MeasureFactory.delete(measure_id)
 
             time_took = (datetime.now() - begin_ts).total_seconds()
-            message = f"{measure.name} mérés sikeresen törölve, ( {i} db - {time_took} másodperc )"
+            message = _("%s measure deleted successfully, ( %d qty - %f seconds )" % (measure.name, i, time_took))
             self.app.logger.info(message)
             new_event_log(
                 message=message,

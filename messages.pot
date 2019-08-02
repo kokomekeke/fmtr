@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2019-08-01 22:08+0200\n"
+"POT-Creation-Date: 2019-08-02 11:10+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -32,8 +32,13 @@ msgstr ""
 msgid "Field must be greater than %(value)s."
 msgstr ""
 
-#: app/services/dbcleanup.py:37
+#: app/services/dbcleanup.py:36
 msgid "Database cleanup"
+msgstr ""
+
+#: app/services/dbcleanup.py:107
+#, python-format
+msgid "%s measure deleted successfully, ( %d qty - %f seconds )"
 msgstr ""
 
 #: app/templates/404.html:4
