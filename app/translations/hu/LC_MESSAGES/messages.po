@@ -1,0 +1,88 @@
+# Hungarian translations for PROJECT.
+# Copyright (C) 2019 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2019.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2019-08-02 11:10+0200\n"
+"PO-Revision-Date: 2019-08-01 21:46+0200\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: hu\n"
+"Language-Team: hu <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.7.0\n"
+
+#: app/forms/validators.py:27 app/forms/validators.py:61
+#, python-format
+msgid "Invalid field name '%s'."
+msgstr ""
+
+#: app/forms/validators.py:35 app/forms/validators.py:69
+#, python-format
+msgid "Field must be greater than %(other_name)s."
+msgstr ""
+
+#: app/forms/validators.py:98
+#, python-format
+msgid "Field must be greater than %(value)s."
+msgstr ""
+
+#: app/services/dbcleanup.py:36
+msgid "Database cleanup"
+msgstr "Adatbázis takarítás"
+
+#: app/services/dbcleanup.py:107
+#, python-format
+msgid "%s measure deleted successfully, ( %d qty - %f seconds )"
+msgstr "%s mérés sikeresen törölve, ( %d db - %f másodperc )"
+
+#: app/templates/404.html:4
+msgid "This page does not exists"
+msgstr "Ez a lap nem található"
+
+#: app/templates/base_error.html:16 app/templates/layout.html:290
+msgid "Error reporting"
+msgstr "Hibajelentés"
+
+#: app/templates/base_error.html:18 app/templates/layout.html:290
+msgid "or"
+msgstr "vagy"
+
+#: app/templates/base_error.html:27
+msgid "Back to the dashboard"
+msgstr "Vissza a műszerfalhoz"
+
+#: app/templates/layout.html:166
+msgid "Schedules"
+msgstr "Ütemezések"
+
+#: app/templates/layout.html:167
+msgid "Measures"
+msgstr "Mérések"
+
+#: app/templates/layout.html:185 app/templates/layout.html:189
+msgid "Eventlog"
+msgstr "Eseménynapló"
+
+#: app/templates/layout.html:209
+msgid "Settings"
+msgstr "Beállítások"
+
+#: app/templates/layout.html:221
+msgid "Logout"
+msgstr "Kijelentkezés"
+
+#: app/templates/layout.html:288
+msgid "Version"
+msgstr "Verzió"
+
+#: app/templates/layout.html:289
+msgid "Last update"
+msgstr "Utolsó frissítés"
+

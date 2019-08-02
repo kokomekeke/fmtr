@@ -46,7 +46,7 @@ pip-log.txt
 nosetests.xml
 
 # Translations
-*.mo
+# *.mo
 ### Python template
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -89,7 +89,7 @@ coverage.xml
 .hypothesis/
 
 # Translations
-*.pot
+# *.pot
 
 # Flask stuff:
 instance/
