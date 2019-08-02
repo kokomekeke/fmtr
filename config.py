@@ -139,6 +139,8 @@ class Config(object):
     # FIXME: Egyes funkciók duplikálva indulnak el
     USE_RELOADER = False
 
+    BABEL_DEFAULT_LOCALE = 'hu'
+
 
 class DevelopmentConfig(Config):
     NAME = "DEVELOPMENT"
@@ -159,6 +161,8 @@ class DevelopmentConfig(Config):
 
     # Debug mod
     DEBUG = True
+
+    BABEL_DEFAULT_LOCALE = 'en'
 
 
 class StagingConfig(Config):

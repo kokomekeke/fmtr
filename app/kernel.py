@@ -27,6 +27,7 @@ from flask import session
 from flask import redirect
 from flask import url_for
 from flask import request
+from flask_babel import Babel
 from flask_login import current_user
 from flask_script import Command
 from flask_script import Shell as FlaskShell
@@ -675,6 +676,8 @@ class Server(Kernel, Command):
         self.app.logger.info('Running sockets...')
 
         self.print_startup_info()
+
+        babel = Babel(self.app)
 
         self.socketio.run(
             self.app,

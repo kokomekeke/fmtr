@@ -135,6 +135,32 @@ https://github.com/cztomczak/cefpython/issues/359
 1. install vc_redist.x86.exe for gui
 * taskkill /F /pid <i>process_id</i>
 
+# Fordítás
+Fordítás Flask-Babel használatával történik
+
+bővebben: https://pythonhosted.org/Flask-Babel/
+
+Fordítandó stringek keresése a projektben:
+```bash
+pybabel extract -F babel.cfg -o messages.pot .
+```
+
+Új nyelv felvétele 
+```bash
+pybabel init -i messages.pot -d app/translations -l hu
+```
+
+Új stringek felvétele a fordítandók közé
+```bash
+pybabel update -i messages.pot -d app/translations
+```
+
+Nyelvi fájlok fordítása használathoz:
+```bash
+pybabel compile -d app/translations
+```
+
+
 # Tesztelés
 
 A teszteléshez telepíteni kell:
