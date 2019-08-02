@@ -14,7 +14,7 @@
 
 {% endblock %}
 
-{% block title %}Részletes nézet{% endblock %}
+{% block title %}{{ _('Detailed view') }}{% endblock %}
 
 {% block body %}
 
@@ -33,7 +33,7 @@
             unit="{{ presentation_charts.0.horizontal_unit }}" >
 
         <div slot="header">
-            <h3 class="sgx-title-uppercase">Részletes nézet</h3>
+            <h3 class="sgx-title-uppercase">{{ _('Detailed view') }}</h3>
             <h4>
                 {{ measure.name }} <small>{{ measure.equipment.name }}</small>
             </h4>

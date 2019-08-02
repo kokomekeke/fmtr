@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2019-08-02 18:05+0200\n"
+"POT-Creation-Date: 2019-08-02 18:14+0200\n"
 "PO-Revision-Date: 2019-08-01 21:46+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hu\n"
@@ -62,7 +62,7 @@ msgstr "Vissza a műszerfalhoz"
 msgid "Schedules"
 msgstr "Ütemezések"
 
-#: app/templates/layout.html:167
+#: app/templates/layout.html:167 app/templates/measurements/index.html:14
 msgid "Measures"
 msgstr "Mérések"
 
@@ -90,3 +90,11 @@ msgstr "Utolsó frissítés"
 msgid "Dashboard"
 msgstr "Műszerfal"
 
+#: app/templates/measurements/index.html:35
+msgid "New measure"
+msgstr "Új mérés"
+
+#: app/templates/measurements/results.html:17
+#: app/templates/measurements/results.html:36
+msgid "Detailed view"
+msgstr "Részletes nézet"
