@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2019-08-02 18:14+0200\n"
+"POT-Creation-Date: 2019-08-08 11:09+0200\n"
 "PO-Revision-Date: 2019-08-01 21:46+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hu\n"
@@ -46,11 +46,11 @@ msgstr "%s mérés sikeresen törölve, ( %d db - %f másodperc )"
 msgid "This page does not exists"
 msgstr "Ez a lap nem található"
 
-#: app/templates/base_error.html:16 app/templates/layout.html:290
+#: app/templates/base_error.html:16 app/templates/layout.html:293
 msgid "Error reporting"
 msgstr "Hibajelentés"
 
-#: app/templates/base_error.html:18 app/templates/layout.html:290
+#: app/templates/base_error.html:18 app/templates/layout.html:293
 msgid "or"
 msgstr "vagy"
 
@@ -58,33 +58,141 @@ msgstr "vagy"
 msgid "Back to the dashboard"
 msgstr "Vissza a műszerfalhoz"
 
-#: app/templates/layout.html:166
+#: app/templates/layout.html:169
 msgid "Schedules"
 msgstr "Ütemezések"
 
-#: app/templates/layout.html:167 app/templates/measurements/index.html:14
+#: app/templates/layout.html:170 app/templates/measurements/index.html:14
 msgid "Measures"
 msgstr "Mérések"
 
-#: app/templates/layout.html:185 app/templates/layout.html:189
+#: app/templates/layout.html:188 app/templates/layout.html:192
 msgid "Eventlog"
 msgstr "Eseménynapló"
 
-#: app/templates/layout.html:209
+#: app/templates/layout.html:212
 msgid "Settings"
 msgstr "Beállítások"
 
-#: app/templates/layout.html:221
+#: app/templates/layout.html:224
 msgid "Logout"
 msgstr "Kijelentkezés"
 
-#: app/templates/layout.html:288
+#: app/templates/layout.html:291
 msgid "Version"
 msgstr "Verzió"
 
-#: app/templates/layout.html:289
+#: app/templates/layout.html:292
 msgid "Last update"
 msgstr "Utolsó frissítés"
+
+#: app/templates/translate.html:5
+msgid "measure queue"
+msgstr "mérési sor"
+
+#: app/templates/translate.html:6
+msgid "measure"
+msgstr "mérés"
+
+#: app/templates/translate.html:7
+msgid "status"
+msgstr "státusz"
+
+#: app/templates/translate.html:8
+msgid "type"
+msgstr "típus"
+
+#: app/templates/translate.html:9
+msgid "equipment"
+msgstr "eszköz"
+
+#: app/templates/translate.html:10
+msgid "creator"
+msgstr "indító"
+
+#: app/templates/translate.html:12
+msgid "host diagnostics"
+msgstr "szerver diagnosztika"
+
+#: app/templates/translate.html:13
+msgid "memory"
+msgstr "memória"
+
+#: app/templates/translate.html:14
+msgid "processor"
+msgstr "processzor"
+
+#: app/templates/translate.html:15
+msgid "clock speed"
+msgstr "órajel"
+
+#: app/templates/translate.html:16
+msgid "core count"
+msgstr "magok száma"
+
+#: app/templates/translate.html:17
+msgid "load"
+msgstr "terhelés"
+
+#: app/templates/translate.html:18
+msgid "system"
+msgstr "rendszer"
+
+#: app/templates/translate.html:19
+msgid "database"
+msgstr "adatbázis"
+
+#: app/templates/translate.html:20
+msgid "connections"
+msgstr "kapcsolatok"
+
+#: app/templates/translate.html:21
+msgid "drive"
+msgstr "meghajtó"
+
+#: app/templates/translate.html:22
+msgid "drives"
+msgstr "meghajtók"
+
+#: app/templates/translate.html:23
+msgid "device"
+msgstr "eszköz"
+
+#: app/templates/translate.html:24
+msgid "version"
+msgstr "verzió"
+
+#: app/templates/translate.html:25
+msgid "startup"
+msgstr "indítás"
+
+#: app/templates/translate.html:26
+msgid "uptime"
+msgstr "uptime"
+
+#: app/templates/translate.html:27
+msgid "name"
+msgstr "név"
+
+#: app/templates/translate.html:29
+msgid "services"
+msgstr "szervízek"
+
+#: app/templates/translate.html:30
+msgid "active"
+msgstr "aktív"
+
+#: app/templates/translate.html:31
+msgid "pending"
+msgstr "várakozó"
+
+#: app/templates/translate.html:32
+msgid "job"
+msgstr "feladat"
+
+#: app/templates/translate.html:33
+msgid "jobs"
+msgstr "feladatok"
 
 #: app/templates/home/index.html:3
 msgid "Dashboard"
@@ -98,3 +206,4 @@ msgstr "Új mérés"
 #: app/templates/measurements/results.html:36
 msgid "Detailed view"
 msgstr "Részletes nézet"
+

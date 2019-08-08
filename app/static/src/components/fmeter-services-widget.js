@@ -142,7 +142,7 @@ class FmeterServicesWidget extends LitElement {
   render(){
     return html`
             <div class="slim-card">
-                 <h3 class="card-header">Szervízek</h3>
+                 <h3 class="card-header">${_('services')}</h3>
 
                      <paper-icon-item>
                        <iron-icon
@@ -157,9 +157,9 @@ class FmeterServicesWidget extends LitElement {
                        >
                          ${this.data.db_cleanup.name}
                          <div secondary>
-                            <strong>Aktív: </strong>
+                            <strong>${_('active')}: </strong>
                             ${this.data.db_cleanup.running_job_name}
-                            <strong>Várakozó: </strong>
+                            <strong>${_('pending')}: </strong>
                             ${this.data.db_cleanup.number_of_pending_jobs != 0 ?
                                 this.data.db_cleanup.number_of_pending_jobs
                                   :
@@ -187,11 +187,11 @@ class FmeterServicesWidget extends LitElement {
                               <div slot="content">
                                 <ul>
                                     <li>
-                                        <strong>Aktív feladat: </strong>
+                                        <strong>${_('active')} ${_('job')}: </strong>
                                         ${this.data.db_cleanup.running_job_name}
                                     </li>
                                     <li>
-                                        <strong>Várakozó feladatok: </strong>
+                                        <strong>${_('pending')} ${_('jobs')}: </strong>
                                         ${this.data.db_cleanup.number_of_pending_jobs} db
                                         
                                         <ul>

@@ -98,19 +98,19 @@ class FmeterWorkstationInfo extends LitElement {
   render(){
     return html`
             <div class="slim-card">
-                <h3 class="card-header">Szerver diagnosztika</h3>
+                <h3 class="card-header">${_('host diagnostics')}</h3>
                 
                 <div class="flex-inline">
                 
                     <div class="flex-grow">
-                    
+                 
                       <div class="pd-10">
-                        <label>Processzor</label>
+                        <label>${_('processor')}</label>
                         <div>
                             <ul>
-                                <li><strong>Órajel: </strong>${this.ws.cpu.load_freq} Ghz</li>
-                                <li><strong>Magok száma: </strong>${this.ws.cpu.core_count}</li>
-                                <li><strong>Terhelés: </strong>${this.ws.cpu.load_percent} %</li>
+                                <li><strong>${_('clock speed')}: </strong>${this.ws.cpu.load_freq} Ghz</li>
+                                <li><strong>${_('core count')}: </strong>${this.ws.cpu.core_count}</li>
+                                <li><strong>${_('load')}: </strong>${this.ws.cpu.load_percent} %</li>
                             </ul>
                             <paper-progress
                                       class="${this.ws.load_percent > 65 ? 'danger':'ok'}"
@@ -123,7 +123,7 @@ class FmeterWorkstationInfo extends LitElement {
                       </div>
                       
                       <div class="pd-10">
-                        <label>Memória</label>
+                        <label>${_('memory')}</label>
                         <div>
                             <ul>
                                 <li>${this.ws.memory.used} GB / ${this.ws.memory.total} GB ( ${this.ws.memory.percent} % )</li>
@@ -142,22 +142,22 @@ class FmeterWorkstationInfo extends LitElement {
                     
                     <div class="flex-grow">
                       <div class="pd-10">
-                         <label>Rendszer</label>
+                         <label>${_('system')}</label>
                           <div>
                               <ul>
                                   <li><strong>OS: </strong>${this.ws.os.type}</li>
-                                  <li><strong>Verzió: </strong>${this.ws.os.version}</li>
-                                  <li><strong>Név: </strong>${this.ws.os.name}</li>
-                                  <li><strong>UpTime: </strong>${this.ws.os.uptime}</li>
-                                  <li><strong>Indítás: </strong>${this.ws.os.running_since}</li>
+                                  <li><strong>${_('version')}: </strong>${this.ws.os.version}</li>
+                                  <li><strong>${_('name')}: </strong>${this.ws.os.name}</li>
+                                  <li><strong>${_('uptime')}: </strong>${this.ws.os.uptime}</li>
+                                  <li><strong>${_('startup')}: </strong>${this.ws.os.running_since}</li>
                               </ul>
                           </div>
                       </div>
                       <div class="pd-10">
-                         <label>Adatbázis</label>
+                         <label>${_('database')}</label>
                           <div>
                               <ul>
-                                  <li><strong>Kapcsolatok: </strong>${this.ws.db.pool_usage}</li>
+                                  <li><strong>${_('connections')}: </strong>${this.ws.db.pool_usage}</li>
                               </ul>
                           </div>
                       </div>
@@ -169,13 +169,13 @@ class FmeterWorkstationInfo extends LitElement {
                     
                           
                     <div class="pd-10">
-                      <label>Meghajtók</label>
+                      <label>${_('drives')}</label>
                       <div>
                       ${this.ws.disks.map(disk => {
                             return html`
-                              <div><strong>Eszköz: </strong> ${disk.device} (${disk.fs_type})</div>
+                              <div><strong>${_('device')}: </strong> ${disk.device} (${disk.fs_type})</div>
                              <ul>                           
-                              <li><strong>"${disk.mountpoint}"</strong> meghatjó</li>
+                              <li><strong>"${disk.mountpoint}"</strong> ${_('drive')}</li>
                               <li>${disk.used} / ${disk.total} ( ${disk.usage_percent} % )</li>
                              </ul>
   
