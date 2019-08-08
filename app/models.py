@@ -12,7 +12,6 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import app
 from app.label_map import LabelMap
 from app.common import AddressPeel
-from enum import Enum
 
 
 try:
@@ -43,7 +42,7 @@ equipment_instruments = db.Table(
 )
 
 
-class ModelJsonable():
+class ModelJsonable:
     def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
         result = {}
         for key in self.__mapper__.c.keys():

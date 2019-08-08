@@ -7,10 +7,14 @@ from datetime import datetime
 import json
 import jsonpickle
 import unicodedata
-from flask import request
-from flask import url_for
-from flask import redirect
-from flask import current_app
+
+from flask import (
+    request,
+    url_for,
+    redirect,
+    current_app
+)
+
 from flask_login import current_user
 from werkzeug.routing import BuildError
 
@@ -216,6 +220,11 @@ def inject_now():
     def now():
         return datetime.now()
     return dict(now=now)
+
+
+@kernel.app.context_processor
+def inject_kernel():
+    return dict(kernel=app.kernel())
 
 
 @kernel.app.context_processor

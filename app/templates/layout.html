@@ -157,16 +157,12 @@
                 <div class="col-xs-9">
                     <ul class="nav navbar-nav">
                         <li>
-                            <div class="sgx-font logo">
+                            <div class="sgx-font">
                                 <a class="fmeter-text" href="{{ url_for('home.index') }}">FMeter</a>
+                                <div>{{ kernel.workstation.name }}</div>
                             </div>
                         </li>
-                        <li style="display: none">
-                            <a class="logo" href="{{ url_for('home.index') }}">
-                                <img src="{{ url_for('static',filename='images/sgxcomm-logo-2.jpg') }}" height=32px/>
-                            </a>
-                        </li>
-                        <li><a href="{{ url_for('schedule.index')}}">{{ _('Schedules') }}</a></li>
+                        <li class=""><a href="{{ url_for('schedule.index')}}">{{ _('Schedules') }}</a></li>
                         <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown">{{ _('Measures') }}</a>
                             <ul class="dropdown-menu">
                                 {% for get_equipment in get_equipments() %}
@@ -193,7 +189,6 @@
                             <fmeter-event-log-view slot="content">
                             </fmeter-event-log-view>
                         </fmeter-modal>
-
                         {#  In progress
                         <li>
                             <a onclick="document.getElementById('settings-modal').show()"
@@ -225,7 +220,6 @@
                             </a>
                         </li>
                         {% endif %}
-
 
                     </ul>
                 </div>
