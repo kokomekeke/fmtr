@@ -98,7 +98,8 @@
                         <h1>
                             <span class="title sgx-blue">FMeter</span>
                         </h1>
-                        <small class="small-text">automatikus mérésvezérlő szoftver</small>
+                        <small class="small-text sgx-blue">{{ kernel.workstation.name }} állomás</small>
+
                     </div>
 
                     <hr>
@@ -131,7 +132,7 @@
                                 {{ form.password(class_="form-control") }}
                             </div>
 
-                            <button type="submit" class="sgx-btn sgx-btn-blue btn-block">Bejelentkezés</button>
+                            <button type="submit" class="sgx-btn sgx-btn-blue btn-block">{{ _('Login') }}</button>
                         </form>
                     </div>
 

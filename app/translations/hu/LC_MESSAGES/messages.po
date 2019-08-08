@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2019-08-08 11:09+0200\n"
+"POT-Creation-Date: 2019-08-08 13:55+0200\n"
 "PO-Revision-Date: 2019-08-01 21:46+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hu\n"
@@ -46,11 +46,11 @@ msgstr "%s mérés sikeresen törölve, ( %d db - %f másodperc )"
 msgid "This page does not exists"
 msgstr "Ez a lap nem található"
 
-#: app/templates/base_error.html:16 app/templates/layout.html:293
+#: app/templates/base_error.html:16 app/templates/layout.html:287
 msgid "Error reporting"
 msgstr "Hibajelentés"
 
-#: app/templates/base_error.html:18 app/templates/layout.html:293
+#: app/templates/base_error.html:18 app/templates/layout.html:287
 msgid "or"
 msgstr "vagy"
 
@@ -58,31 +58,31 @@ msgstr "vagy"
 msgid "Back to the dashboard"
 msgstr "Vissza a műszerfalhoz"
 
-#: app/templates/layout.html:169
+#: app/templates/layout.html:165
 msgid "Schedules"
 msgstr "Ütemezések"
 
-#: app/templates/layout.html:170 app/templates/measurements/index.html:14
+#: app/templates/layout.html:166 app/templates/measurements/index.html:14
 msgid "Measures"
 msgstr "Mérések"
 
-#: app/templates/layout.html:188 app/templates/layout.html:192
+#: app/templates/layout.html:184 app/templates/layout.html:188
 msgid "Eventlog"
 msgstr "Eseménynapló"
 
-#: app/templates/layout.html:212
+#: app/templates/layout.html:207
 msgid "Settings"
 msgstr "Beállítások"
 
-#: app/templates/layout.html:224
+#: app/templates/layout.html:219
 msgid "Logout"
 msgstr "Kijelentkezés"
 
-#: app/templates/layout.html:291
+#: app/templates/layout.html:285
 msgid "Version"
 msgstr "Verzió"
 
-#: app/templates/layout.html:292
+#: app/templates/layout.html:286
 msgid "Last update"
 msgstr "Utolsó frissítés"
 
@@ -197,6 +197,10 @@ msgstr "feladatok"
 #: app/templates/home/index.html:3
 msgid "Dashboard"
 msgstr "Műszerfal"
+
+#: app/templates/home/login.html:135
+msgid "Login"
+msgstr "Bejelentkezés"
 
 #: app/templates/measurements/index.html:35
 msgid "New measure"
