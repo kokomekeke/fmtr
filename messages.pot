@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2019-08-02 11:10+0200\n"
+"POT-Creation-Date: 2019-08-08 11:09+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -45,11 +45,11 @@ msgstr ""
 msgid "This page does not exists"
 msgstr ""
 
-#: app/templates/base_error.html:16 app/templates/layout.html:290
+#: app/templates/base_error.html:16 app/templates/layout.html:293
 msgid "Error reporting"
 msgstr ""
 
-#: app/templates/base_error.html:18 app/templates/layout.html:290
+#: app/templates/base_error.html:18 app/templates/layout.html:293
 msgid "or"
 msgstr ""
 
@@ -57,31 +57,152 @@ msgstr ""
 msgid "Back to the dashboard"
 msgstr ""
 
-#: app/templates/layout.html:166
+#: app/templates/layout.html:169
 msgid "Schedules"
 msgstr ""
 
-#: app/templates/layout.html:167
+#: app/templates/layout.html:170 app/templates/measurements/index.html:14
 msgid "Measures"
 msgstr ""
 
-#: app/templates/layout.html:185 app/templates/layout.html:189
+#: app/templates/layout.html:188 app/templates/layout.html:192
 msgid "Eventlog"
 msgstr ""
 
-#: app/templates/layout.html:209
+#: app/templates/layout.html:212
 msgid "Settings"
 msgstr ""
 
-#: app/templates/layout.html:221
+#: app/templates/layout.html:224
 msgid "Logout"
 msgstr ""
 
-#: app/templates/layout.html:288
+#: app/templates/layout.html:291
 msgid "Version"
 msgstr ""
 
-#: app/templates/layout.html:289
+#: app/templates/layout.html:292
 msgid "Last update"
+msgstr ""
+
+#: app/templates/translate.html:5
+msgid "measure queue"
+msgstr ""
+
+#: app/templates/translate.html:6
+msgid "measure"
+msgstr ""
+
+#: app/templates/translate.html:7
+msgid "status"
+msgstr ""
+
+#: app/templates/translate.html:8
+msgid "type"
+msgstr ""
+
+#: app/templates/translate.html:9
+msgid "equipment"
+msgstr ""
+
+#: app/templates/translate.html:10
+msgid "creator"
+msgstr ""
+
+#: app/templates/translate.html:12
+msgid "host diagnostics"
+msgstr ""
+
+#: app/templates/translate.html:13
+msgid "memory"
+msgstr ""
+
+#: app/templates/translate.html:14
+msgid "processor"
+msgstr ""
+
+#: app/templates/translate.html:15
+msgid "clock speed"
+msgstr ""
+
+#: app/templates/translate.html:16
+msgid "core count"
+msgstr ""
+
+#: app/templates/translate.html:17
+msgid "load"
+msgstr ""
+
+#: app/templates/translate.html:18
+msgid "system"
+msgstr ""
+
+#: app/templates/translate.html:19
+msgid "database"
+msgstr ""
+
+#: app/templates/translate.html:20
+msgid "connections"
+msgstr ""
+
+#: app/templates/translate.html:21
+msgid "drive"
+msgstr ""
+
+#: app/templates/translate.html:22
+msgid "drives"
+msgstr ""
+
+#: app/templates/translate.html:23
+msgid "device"
+msgstr ""
+
+#: app/templates/translate.html:24
+msgid "version"
+msgstr ""
+
+#: app/templates/translate.html:25
+msgid "startup"
+msgstr ""
+
+#: app/templates/translate.html:26
+msgid "uptime"
+msgstr ""
+
+#: app/templates/translate.html:27
+msgid "name"
+msgstr ""
+
+#: app/templates/translate.html:29
+msgid "services"
+msgstr ""
+
+#: app/templates/translate.html:30
+msgid "active"
+msgstr ""
+
+#: app/templates/translate.html:31
+msgid "pending"
+msgstr ""
+
+#: app/templates/translate.html:32
+msgid "job"
+msgstr ""
+
+#: app/templates/translate.html:33
+msgid "jobs"
+msgstr ""
+
+#: app/templates/home/index.html:3
+msgid "Dashboard"
+msgstr ""
+
+#: app/templates/measurements/index.html:35
+msgid "New measure"
+msgstr ""
+
+#: app/templates/measurements/results.html:17
+#: app/templates/measurements/results.html:36
+msgid "Detailed view"
 msgstr ""
 

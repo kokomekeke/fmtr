@@ -534,6 +534,14 @@ class Server(Kernel, Command):
                    'production'
                ],
                help="Set the environment, could be 'development' or 'staging' or 'deployment' or 'production'"),
+        Option('--locale',
+               dest='BABEL_DEFAULT_LOCALE',
+               default='hu',
+               choices=[
+                   'hu',
+                   'en'
+               ],
+               help="Set the locale, could be 'en' or 'hu'"),
         Option('--workstation', '-w',
                dest='workstation',
                default='hun_tarnok_khrh',

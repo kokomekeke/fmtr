@@ -55,6 +55,9 @@ class FmeterQueueWidget extends PolymerElement {
                 type: Boolean,
                 value: () => window.current_user.is_admin
             },
+            _: {
+                value: () => window._
+            },
             automaticJobs: {
                 type: Boolean,
                 // value: true
@@ -194,7 +197,7 @@ class FmeterQueueWidget extends PolymerElement {
         </style>
          <div hidden$="[[isHidden]]">
             <div class="queue-widget slim-card">
-                <div class="card-header">Mérési sor <small>( [[queueId]] )</small>
+                <div class="card-header">[[_('measure queue')]] <small>( [[queueId]] )</small>
                     <span class="icons">
                         <paper-toggle-button
                             disabled$="[[ !isAdmin ]]"
@@ -220,11 +223,11 @@ class FmeterQueueWidget extends PolymerElement {
                 </div>
                 <table class="flat-table flat-table-1">
                     <thead>
-                    <th>Eszköz</th>
-                    <th>Mérés</th>
-                    <th>Típus</th>
-                    <th>Státusz</th>
-                    <th>Indító</th>
+                    <th>[[_('equipment')]]</th>
+                    <th>[[_('measure')]]</th>
+                    <th>[[_('type')]]</th>
+                    <th>[[_('status')]]</th>
+                    <th>[[_('creator')]]</th>
                     <th style="width: 75px;"><!--Leallitas--></th>
                     </thead>
                     <tbody>

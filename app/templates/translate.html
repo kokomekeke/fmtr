@@ -1,0 +1,37 @@
+<script>
+    window._ = function (stringToTranslate){
+        const lang = {
+
+            'measure queue': "{{ _('measure queue') }}",
+            'measure': "{{ _('measure') }}",
+            'status': '{{ _('status') }}',
+            'type': '{{ _('type') }}',
+            'equipment': '{{ _('equipment') }}',
+            'creator': '{{ _('creator') }}',
+
+            'host diagnostics': "{{ _('host diagnostics') }}",
+            'memory': "{{ _('memory') }}",
+            'processor': "{{ _('processor') }}",
+            'clock speed': "{{ _('clock speed') }}",
+            'core count': "{{ _('core count') }}",
+            'load': "{{ _('load') }}",
+            'system': "{{ _('system') }}",
+            'database': "{{ _('database') }}",
+            'connections': "{{ _('connections') }}",
+            'drive': "{{ _('drive') }}",
+            'drives': "{{ _('drives') }}",
+            'device': "{{ _('device') }}",
+            'version': "{{ _('version') }}",
+            'startup': "{{ _('startup') }}",
+            'uptime': "{{ _('uptime') }}",
+            'name': "{{ _('name') }}",
+
+            'services': "{{ _('services') }}",
+            'active': "{{ _('active') }}",
+            'pending': "{{ _('pending') }}",
+            'job': "{{ _('job') }}",
+            'jobs': "{{ _('jobs') }}"
+        };
+        return lang[stringToTranslate];
+    };
+</script>

@@ -11,7 +11,7 @@
 {% endblock %}
 
 
-{% block title %}Mérések - {{ equipment.name }}{% endblock %}
+{% block title %}{{ _('Measures') }} - {{ equipment.name }}{% endblock %}
 
 
 {% block body %}
@@ -32,7 +32,7 @@
                         <a href="{{ url_for('measurements.measurements.main_create_measurement', equipment_slug=equipment.slug) }}"
                            class="sgx-btn sgx-btn-blue"
                            target="_blank">
-                            Új mérés
+                            {{ _('New measure') }}
                         </a>
 
                     </div>

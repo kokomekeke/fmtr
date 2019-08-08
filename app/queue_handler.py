@@ -39,7 +39,7 @@ class QueueHandler(LoggableMixin):
         self.logger.info(f"QueueHandler[{ self.que_id }] instance initialized")
 
         self.thread = threading.Thread(
-            name=f"Thread[ { str(self) } ]",
+            name=f"Thread[{ str(self) }]",
             target=self.work,
             daemon=True
         )
@@ -58,7 +58,7 @@ class QueueHandler(LoggableMixin):
     def work(self):
         while True:
             if len(self.queue):
-                self.logger.info('Number of jobs waiting: %d' % len(self.queue))
+                self.logger.info("Number of jobs waiting: %d" % len(self.queue))
 
                 """ Removing upcoming job from Queue and loading into QueueHandler """
                 job = self.queue.pop()

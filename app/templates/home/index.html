@@ -1,6 +1,6 @@
 {% extends "layout.html" %}
 
-{% block title %}Műszerfal{% endblock %}
+{% block title %}{{ _('Dashboard') }}{% endblock %}
 
 {% block head_scripts %}
      <script type="module" src="{{ url_for('static', filename='dist/fmeter-home-view.js') }}"></script>
