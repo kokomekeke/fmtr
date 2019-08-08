@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2019-08-08 11:09+0200\n"
+"POT-Creation-Date: 2019-08-08 13:55+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -45,11 +45,11 @@ msgstr ""
 msgid "This page does not exists"
 msgstr ""
 
-#: app/templates/base_error.html:16 app/templates/layout.html:293
+#: app/templates/base_error.html:16 app/templates/layout.html:287
 msgid "Error reporting"
 msgstr ""
 
-#: app/templates/base_error.html:18 app/templates/layout.html:293
+#: app/templates/base_error.html:18 app/templates/layout.html:287
 msgid "or"
 msgstr ""
 
@@ -57,31 +57,31 @@ msgstr ""
 msgid "Back to the dashboard"
 msgstr ""
 
-#: app/templates/layout.html:169
+#: app/templates/layout.html:165
 msgid "Schedules"
 msgstr ""
 
-#: app/templates/layout.html:170 app/templates/measurements/index.html:14
+#: app/templates/layout.html:166 app/templates/measurements/index.html:14
 msgid "Measures"
 msgstr ""
 
-#: app/templates/layout.html:188 app/templates/layout.html:192
+#: app/templates/layout.html:184 app/templates/layout.html:188
 msgid "Eventlog"
 msgstr ""
 
-#: app/templates/layout.html:212
+#: app/templates/layout.html:207
 msgid "Settings"
 msgstr ""
 
-#: app/templates/layout.html:224
+#: app/templates/layout.html:219
 msgid "Logout"
 msgstr ""
 
-#: app/templates/layout.html:291
+#: app/templates/layout.html:285
 msgid "Version"
 msgstr ""
 
-#: app/templates/layout.html:292
+#: app/templates/layout.html:286
 msgid "Last update"
 msgstr ""
 
@@ -195,6 +195,10 @@ msgstr ""
 
 #: app/templates/home/index.html:3
 msgid "Dashboard"
+msgstr ""
+
+#: app/templates/home/login.html:135
+msgid "Login"
 msgstr ""
 
 #: app/templates/measurements/index.html:35
