@@ -197,7 +197,7 @@ class FmeterQueueWidget extends PolymerElement {
         </style>
          <div hidden$="[[isHidden]]">
             <div class="queue-widget slim-card">
-                <div class="card-header">[[_('measure queue')]] <small>( [[queueId]] )</small>
+                <h3 class="card-header">[[_('measure queue')]] <small>( [[queueId]] )</small>
                     <span class="icons">
                         <paper-toggle-button
                             disabled$="[[ !isAdmin ]]"
@@ -220,7 +220,7 @@ class FmeterQueueWidget extends PolymerElement {
                         ></paper-icon-button>
                         -->
                     </span>
-                </div>
+                </h3>
                 <table class="flat-table flat-table-1">
                     <thead>
                     <th>[[_('equipment')]]</th>

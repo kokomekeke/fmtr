@@ -681,7 +681,7 @@ class Server(Kernel, Command):
         # TODO: rá kell nézni, miért nincs a SIKILL benne
         # signal.signal(signal.SIGKILL, signal_term_handler)
 
-        self.app.logger.info('Running sockets...')
+        self.app.logger.info("Running sockets...")
 
         self.print_startup_info()
 

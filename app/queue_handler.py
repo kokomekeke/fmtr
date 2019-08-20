@@ -39,7 +39,7 @@ class QueueHandler(LoggableMixin):
         self.logger.info(f"QueueHandler[{ self.que_id }] instance initialized")
 
         self.thread = threading.Thread(
-            name=f"Thread[{ str(self) }]",
+            name=f"Thread[{ self }]",
             target=self.work,
             daemon=True
         )
@@ -53,19 +53,19 @@ class QueueHandler(LoggableMixin):
         """
         :return: Textual id of the queue.
         """
-        return f"queue_{self.que_id }"
+        return f"queue_{self.que_id}"
 
     def work(self):
         while True:
             if len(self.queue):
-                self.logger.info("Number of jobs waiting: %d" % len(self.queue))
+                self.logger.info(f"Number of jobs waiting: { len(self.queue) }")
 
                 """ Removing upcoming job from Queue and loading into QueueHandler """
                 job = self.queue.pop()
                 self.emit_state_to_ui()
                 self.run_job(job)
 
-            time.sleep(0.001)
+            time.sleep(0.5)
 
     def add_job(self, schedule_id=None, measure_name=None, measure_data=None, run_type=None, eq_name=None):
         """
@@ -85,20 +85,19 @@ class QueueHandler(LoggableMixin):
             schedule = db_session.query(Schedule).filter_by(id=schedule_id).one_or_none()
 
             if not schedule:
-                self.logger.error("Adding job failed, schedule record does not exists with id: %d" % schedule_id)
+                self.logger.error(f"Adding job failed, schedule record does not exists with id: {schedule_id}")
                 self.emit_state_to_ui()
             else:
-                self.logger.info("Adding a job[%s][%s] to the queue" % (schedule_id,
-                                                                        measure_name))
+                self.logger.info(f"Adding a job[{schedule_id}][{measure_name}] to the queue")
 
-                new_queue_item = dict(
-                    measure_name=measure_name,
-                    schedule_id=schedule_id,
-                    schedule=schedule,
-                    measure_data=measure_data,
-                    run_type=run_type,
-                    equipment_name=equipment.name
-                )
+                new_queue_item = {
+                    'measure_name':   measure_name,
+                    'schedule_id':    schedule_id,
+                    'schedule':       schedule,
+                    'measure_data':   measure_data,
+                    'run_type':       run_type,
+                    'equipment_name': equipment.name
+                }
 
                 if run_type == 'immediate':  # Immediate job added after the running job
                     self.queue.append(new_queue_item)
@@ -116,8 +115,6 @@ class QueueHandler(LoggableMixin):
                     self.logger.warn(event)
 
     def run_job(self, job):
-        self.logger.info("running the job from the queu" + str(job))
-
         with app.flask_app.app_context():
 
             schedule = db_session.query(Schedule).filter_by(id=int(job['schedule_id']))\
@@ -132,9 +129,11 @@ class QueueHandler(LoggableMixin):
                 schedule_id = job.get('schedule_id', default="Schedule ID is None")
                 message = "Could'nt retrieve schedule or equipment from DB (NoneType) %s" % str(schedule_id)
 
-                self.log_event(message=message,
-                               equipment_id=None,
-                               measure_id=None)
+                self.log_event(
+                    message=message,
+                    equipment_id=None,
+                    measure_id=None
+                )
 
             else:
                 eq_name = str(equipment.slug)
@@ -209,7 +208,7 @@ class QueueHandler(LoggableMixin):
                 self.running_job = None
 
                 self.emit_state_to_ui()
-                self.logger.warning("Running Job[%s] killed" % schedule_id)
+                self.logger.warning(f"Running Job[{ schedule_id }] killed")
 
             else:
                 """
@@ -220,7 +219,7 @@ class QueueHandler(LoggableMixin):
                         self.queue.remove(job)
 
                         self.emit_state_to_ui()
-                        self.logger.warning('Job[%s] removed' % schedule_id)
+                        self.logger.warning(f"Job[{ schedule_id }] removed")
 
     def emit_state_to_ui(self):
         """
@@ -248,10 +247,10 @@ class QueueHandler(LoggableMixin):
 
         time.sleep(0.2)
         try:
-            self.socket.emit('process_queue_' + str(self.que_id), dict(
-                running_job=self.running_job,
-                automatic_jobs=self.automatic_jobs,
-                queue=queue_to_emit,
-            ))
+            self.socket.emit(f"process_queue_{self.que_id}", {
+                'running_job':    self.running_job,
+                'automatic_jobs': self.automatic_jobs,
+                'queue':          queue_to_emit
+            })
         except BaseException as ex:
-            self.logger.error("Unable to update UI with Queue changes (%s)" % str(ex))
+            self.logger.error(f"Unable to update UI with Queue changes ({ex})")

@@ -227,14 +227,14 @@
 				<div class="col-xs-1">
 					{% if current_user.is_authenticated %}
 						<fmeter-logged-in-users
-                            loggedInUsers="{{ is_working.logged_in_users }}">
+                            loggedInUsers='{{ services['is_working'].dao.logged_in_users | tojson }}'>
                         </fmeter-logged-in-users>
 					{% endif %}
 				</div>
                 <div class="col-xs-2">
                     <fmeter-system-clock
-                        date="{{ system_clock.date }}"
-                        time="{{ system_clock.time }}">
+                        date="{{ services['system_clock'].date }}"
+                        time="{{ services['system_clock'].time }}">
                     </fmeter-system-clock>
                 </div>
 
@@ -250,7 +250,7 @@
     {# Equipment status nav bar #}
     <div style="height: 65px">
         <fmeter-status-nav-bar
-            equipment-states="{{ equipment_states }}">
+            equipment-states='{{ services['is_working'].dao.equipments | tojson }}'>
         </fmeter-status-nav-bar>
     </div>
 

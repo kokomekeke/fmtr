@@ -1351,7 +1351,7 @@ export const tableStyles = html`
             .sgx-table > thead > tr > th,
             .sgx-table > thead > tr > td {
                 color: #050457;
-                border-bottom: 2px solid #050457;
+                /* border-bottom: 1px solid #050457; */
             }
             
             .sgx-table tr:first-child th {
