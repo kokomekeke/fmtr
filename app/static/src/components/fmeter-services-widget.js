@@ -112,6 +112,11 @@ class FmeterServicesWidget extends LitElement {
     .inline {
       display: inline-block;
     }
+    
+    .log-messages {
+        width: 650px;
+        height: 400px;
+    }
     `;
   }
 
@@ -251,6 +256,13 @@ class FmeterServicesWidget extends LitElement {
                                 </li>
                                 <li>
                                     ${this.data.db_replication.state_message}                            
+                                </li>
+                                <li>
+                                  <textarea class="log-messages">
+                                    ${this.data.db_replication.log_messages.map(item =>
+                                        html`[${item.timestamp}]: ${item.message}\n`
+                                    )}
+                                   </textarea>   
                                 </li>
                             </ul>                           
                           </div>
