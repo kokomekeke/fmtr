@@ -39,7 +39,7 @@ class QueueHandler(LoggableMixin):
         self.logger.info(f"QueueHandler[{ self.que_id }] instance initialized")
 
         self.thread = threading.Thread(
-            name=f"Thread[{ self }]",
+            name=f"{self.__class__.__name__}[{ self.que_id }]",
             target=self.work,
             daemon=True
         )
@@ -161,29 +161,33 @@ class QueueHandler(LoggableMixin):
                     if job['run_type'] == Schedule.RUN_TYPE_IMMEDIATE:
                         raise ex
                     else:
-                        self.logger.error("an error occured %s" % ex)
+                        self.logger.error(f"MeasureException: { str(ex) }")
 
                     self.log_event(message='Mérési hiba: %s' % str(ex))
 
                 except OpenError as ex:
-                    self.logger.error('QueueHandler hiba:' + str(ex))
+                    self.logger.error(f"QueueHandler: { str(ex) }")
                     self.measure_service.set_working(False)
-                    self.log_event(message=str(ex),
-                                   equipment_id=equipment.id,
-                                   measure_id=schedule.measure.id)
+                    self.log_event(
+                        message=str(ex),
+                        equipment_id=equipment.id,
+                        measure_id=schedule.measure.id
+                    )
 
                 except CommunicationError as ex:
-                    self.logger.error('QueueHandler hiba:' + str(ex))
+                    self.logger.error(f"QueueHandler: { str(ex) }")
                     self.measure_service.set_working(False)
-                    self.log_event(message=str(ex),
-                                   equipment_id=equipment.id,
-                                   measure_id=schedule.measure.id)
+                    self.log_event(
+                        message=str(ex),
+                        equipment_id=equipment.id,
+                        measure_id=schedule.measure.id
+                    )
 
                 except BaseException as ex:
                     self.logger.error(str(ex))
                     traceback.print_exc()
                     self.measure_service.set_working(False)
-                    self.log_event(message='Hiba mérés közben: %s' % str(ex))
+                    self.log_event(message=f"Hiba mérés közben: { str(ex) }")
 
                 finally:
                     self.running_job = None
