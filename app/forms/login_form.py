@@ -1,19 +1,18 @@
-from flask import current_app
 from flask_wtf import FlaskForm
+from flask_babel import gettext as _
 from wtforms import PasswordField, StringField
 from wtforms import validators
-from app.models import User, db_session
 
 
 class LoginForm(FlaskForm):
     error_msg = 'Invalid username or password'
 
     username = StringField(
-        'Felhasználónév',
+        label=_('Username'),
         validators=[validators.DataRequired()]
     )
 
     password = PasswordField(
-        'Jelszó',
+        label=_('Password'),
         validators=[validators.DataRequired()]
     )
