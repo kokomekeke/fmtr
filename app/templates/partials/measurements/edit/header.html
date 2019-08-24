@@ -16,22 +16,22 @@
 
         {% if measure.id %}
         <button id="saveMeasurementButton" type="submit" class="save btn btn-success btn-sm btn-block" name="action"
-                value="save">Mentés
+                value="save">{{ _('Save') }}
         </button>
         {% else %}
         <button id="createMeasurementButton" type="submit" class="save btn btn-success btn-sm btn-block" name="action"
-                value="create">Létrehozás
+                value="create">{{ _('Create') }}
         </button>
         {% endif %}
         {% if measure.id %}
         <button id="startMeasurementButton" type="submit" class="start btn btn-success btn-sm btn-block" name="action"
                 value="start">
             <i class="loader hidden gly-spin glyphicon glyphicon-cog"></i>
-            Indítás
+            {{ _('Start') }}
         </button>
         <button id="scheduleMeasurementButton" type="button" class="schedule btn btn-success btn-sm btn-block"
                 name="action" value="schedule">
-            Ütemezés
+            {{ _('Schedule') }}
         </button>
         {% endif %}
 

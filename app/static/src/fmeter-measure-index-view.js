@@ -137,7 +137,7 @@ class FmeterMeasureIndexView extends PolymerElement {
             <div class="flex-10">
                 <!--<slot name="content"></slot>-->
                 <div class="slim-card">
-                    <div class="card-header">Aktuális mérés</div>
+                    <div class="card-header">[[_('running measure')]]</div>
                     <div>
                         <canvas id="chart"
                                 width="500"
@@ -159,25 +159,25 @@ class FmeterMeasureIndexView extends PolymerElement {
                                 <div class="flex" style="position: relative;">
 
                                     <fmeter-datetime-picker
-                                        label="Ettől"
+                                        label="[[_('From')]]"
                                         date="{{beginTimestamp}}">
                                     </fmeter-datetime-picker>
 
                                     <fmeter-datetime-picker
-                                        label="Eddig"
+                                        label="[[_('To')]]"
                                         date="{{endTimestamp}}">
                                     </fmeter-datetime-picker>
 
                                 </div>
                                 <div>
                                     <div class="layout horizontal">
-                                        <paper-button on-tap="onFilter">Szűrés</paper-button>
-                                        <paper-button on-tap="onExport">Exportálás</paper-button>
+                                        <paper-button on-tap="onFilter">[[_('filter')]]</paper-button>
+                                        <paper-button on-tap="onExport">[[_('export')]]</paper-button>
                                     </div>
                                     <div class="layout vertical">
-                                        <paper-checkbox checked="{{generateImages}}">képek generálása</paper-checkbox>
-                                        <paper-checkbox checked="{{concatMeasures}}">összefűzés</paper-checkbox>
-                                        <paper-checkbox checked="{{filterToFilename}}">intervallum hozzáadás fájlnévhez</paper-checkbox>
+                                        <paper-checkbox checked="{{generateImages}}">[[_('generate pictures')]]</paper-checkbox>
+                                        <paper-checkbox checked="{{concatMeasures}}">[[_('concat')]]</paper-checkbox>
+                                        <paper-checkbox checked="{{filterToFilename}}">[[_('include interval in filename')]]</paper-checkbox>
                                     </div>
 
 
@@ -267,6 +267,9 @@ class FmeterMeasureIndexView extends PolymerElement {
   }
   static get properties() {
                 return {
+                    _: {
+                        value: () => window._
+                    },
                     storage: {
                         type: Boolean,
                         value: () => window.storage
