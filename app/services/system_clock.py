@@ -14,7 +14,7 @@ class SystemClock(FlaskExtension):
 
         self.thread = threading.Thread(
             target=self.work,
-            name=f"Thread[{ str(self) }]",
+            name=f"Thread[<{self.__class__.__name__}>]",
             daemon=True
         )
         self.thread.start()

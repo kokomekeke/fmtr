@@ -19,7 +19,7 @@ class ResourceMonitoring(FlaskExtension):
 
         self.thread = threading.Thread(
             target=self.work,
-            name=f"Thread[{ self }]",
+            name=f"Thread[<{ self.__class__.__name__ }>]",
             daemon=True
         )
         self.thread.start()
@@ -38,16 +38,13 @@ class ResourceMonitoring(FlaskExtension):
 
     @property
     def info(self) -> dict:
-        return dict(
-            instruments=self.instruments,
-            devices=self.devices,
-        )
+        return {
+            'instruments': self.instruments,
+            'devices':     self.devices,
+        }
 
     def work(self):
         while True:
-            """
-            Pushing Workstation state to Frontend over SocketIO.
-            """
             try:
                 self.socketio.emit(self.SOCKETIO_CHANNEL, self.info)
             except BaseException as ex:

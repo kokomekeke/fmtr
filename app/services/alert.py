@@ -14,7 +14,7 @@ class Alert(FlaskExtension):
         FlaskExtension.__init__(self, app=app)
 
         self.thread = threading.Thread(
-            name=f"Thread[{self}]",
+            name=f"Thread[<{self.__class__.__name__}>]",
             target=self.work,
             daemon=True
         )
@@ -22,9 +22,7 @@ class Alert(FlaskExtension):
 
     def work(self):
         while True:
-            # self.fetch_backup_jobs()
             if self.enabled:
-                # self.process_job()
                 pass
 
             sleep(self.INTERVAL)

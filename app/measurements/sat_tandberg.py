@@ -4,7 +4,7 @@ from app.measurements.base import *
 
 @kernel.service_decorator('sat_tandberg')
 class MeasureServiceSATTandberg(MeasureService):
-    print("sat measure")
+
     SHIFT_NUMBER = 0
     name = 'sat_tandberg'
     measure_results = []

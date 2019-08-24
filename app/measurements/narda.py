@@ -115,10 +115,9 @@ class MeasureServiceNarda(MeasureService):
             self.min_limit = config['min_limit_f']
             self.max_limit = config['max_limit_f']
         except KeyError:
-            self.min_limit=-60
-            self.max_limit=150
+            self.min_limit = -60
+            self.max_limit = 150
             self.logger.error("%s[%s] Limit error" % (self.name, self.measure.name))
-
 
         super().config_equipment(self.equipment_params)
 

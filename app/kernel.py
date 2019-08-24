@@ -361,7 +361,7 @@ class Kernel(Command, LoggableMixin):
         """
         try:
             self.environment = kwargs['environment']
-            self.app.logger.info('Environment set to %s' % self.environment)
+            self.app.logger.info(f"Environment set to {self.environment}")
             current_configuration_name = 'config.%sConfig' % self.environment.title()
             self.app.config.from_object(current_configuration_name)
             self.app.logger.info('Setup %s configuration variables' % self.environment)
@@ -499,7 +499,7 @@ class Kernel(Command, LoggableMixin):
     def service_decorator(self, name, **options):
 
         def decorator(f):
-            self.app.logger.warning(f"Registered service using decorator")
+            self.app.logger.debug(f"Registered service using decorator")
             if 'slug' in options:
                 self.register_service(name, f(name=options['slug']))
             else:
@@ -615,6 +615,7 @@ class Server(Kernel, Command):
         """
 
         super().run(**kwargs)
+        babel = Babel(self.app)
 
         self.instantiate_resource_manager()
 
@@ -685,10 +686,8 @@ class Server(Kernel, Command):
 
         self.print_startup_info()
 
-        babel = Babel(self.app)
-
         self.socketio.run(
-            self.app,
+            app=self.app,
             host=self.app.config['SOCKET_HOST'],
             port=self.app.config['PORT'],
             use_reloader=self.app.config['USE_RELOADER']
@@ -753,7 +752,9 @@ class Server(Kernel, Command):
             from app.models import Workstation, db_session
             from app.queue_handler import QueueHandler
 
-            """ Creating instances of QueueHandler, one per queue. """
+            """
+             Creating instances of QueueHandler, one per queue.
+            """
             for queue_id in self.workstation.queue_ids:
                 queue_handler = QueueHandler(
                     socketio=self.socketio,
@@ -790,6 +791,8 @@ class Server(Kernel, Command):
                 name=db_replication.slug,
                 service=db_replication
             )
+        else:
+            self.app.logger.warning('DbReplication is disabled')
 
         db_cleanup = DbCleanup(app=self.app)
         self.register_service(
@@ -815,17 +818,17 @@ class Server(Kernel, Command):
 
             # Scheduler configuration
             scheduler = BackgroundScheduler(
-                jobstores=dict(
-                    default=SQLAlchemyJobStore(engine=db.engine, tablename='scheduled_jobs')
-                ),
-                executors=dict(
-                    default=ThreadPoolExecutor(20),
-                    processpool=ProcessPoolExecutor(20)
-                ),
-                job_defaults=dict(
-                    coalesce=False,
-                    max_instances=1
-                ),
+                jobstores={
+                    'default': SQLAlchemyJobStore(engine=db.engine, tablename='scheduled_jobs')
+                },
+                executors={
+                    'default':     ThreadPoolExecutor(20),
+                    'processpool': ProcessPoolExecutor(20)
+                },
+                job_defaults={
+                    'coalesce':      False,
+                    'max_instances': 1
+                },
                 timezone=utc
             )
 
@@ -901,7 +904,6 @@ class Server(Kernel, Command):
         # These imports are necessary for MeasureServices to register, ! DO NOT DELETE !
         from app.measurements import measurement_class_list
         for Class in measurement_class_list:
-            print(Class)
             instance = Class(app=self.app)
             self.register_service(name=instance.name, service=instance)
 
@@ -972,9 +974,12 @@ class Server(Kernel, Command):
         \033[0m
         """)
 
-        print("# Services:\n")
+        services = "Services:\n"
+
         for key, value in self.service_instances.items():
-            print("\t%s[ %s ]" % (str(key).ljust(35), str(value)))
+            services += "\t%s[ %s ]" % (str(key).ljust(35), str(value))
+
+        self.app.logger.info(services)
 
     def shutdown(self):
         try:

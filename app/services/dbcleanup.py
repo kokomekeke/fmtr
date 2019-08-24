@@ -25,7 +25,7 @@ class DbCleanup(FlaskExtension):
         self.running_job = None
 
         self.thread = threading.Thread(
-            name=f"Thread[{ self }]",
+            name=f"Thread[{self.__class__.__name__}]",
             target=self.work,
             daemon=True
         )
@@ -37,16 +37,16 @@ class DbCleanup(FlaskExtension):
 
     @property
     def info(self) -> dict:
-        return dict(
-            name=self.name,
-            running_job=True if self.running_job else False,
-            enabled=self.enabled,
-            running_job_name=self.running_job['name'] if self.running_job else ' - ',
-            number_of_pending_jobs=len(self.queue),
-            pending_jobs=[item['name'] for item in self.queue],
-            pool_size=self.pool_size,
-            check_interval=self.check_interval,
-        )
+        return {
+            'name':                   self.name,
+            'running_job':            True if self.running_job else False,
+            'enabled':                self.enabled,
+            'running_job_name':       self.running_job['name'] if self.running_job else ' - ',
+            'number_of_pending_jobs': len(self.queue),
+            'pending_jobs':           [item['name'] for item in self.queue],
+            'pool_size':              self.pool_size,
+            'check_interval':         self.check_interval,
+        }
 
     @property
     def pool_size(self) -> int:
