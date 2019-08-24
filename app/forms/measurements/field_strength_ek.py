@@ -30,7 +30,7 @@ class FieldStrengthEKFormFactory():
 
 
 class FieldStrengthEKForm(BaseMeasureForm):
-    print("field strength ek measure form")
+
     interval = IntegerField(labels.get_label('interval'), validators=[
         DataRequired('Measurement length is required.'),
         GreaterThan('period', allow_equal=True,

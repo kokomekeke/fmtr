@@ -26,8 +26,6 @@ class MikiSELECTORFormFactory():
 
 
 class MikiSELECTORForm(BaseMeasureForm):
-    print("miki form")
-
 
     interval = IntegerField(
         labels.get_label('interval'), validators=[
