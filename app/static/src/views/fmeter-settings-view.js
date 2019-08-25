@@ -20,6 +20,9 @@ class FmeterSettingsView extends PolymerElement {
             :host {
                 display: block;
                 @apply --layout-horizontal;
+                
+                width: 800px;
+                height: 600px;
             }
 
             .state-box {
@@ -70,6 +73,8 @@ class FmeterSettingsView extends PolymerElement {
                 font-size: 11px !important;
             }
         </style>
+        
+        set
         
     `;
   }

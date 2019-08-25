@@ -178,32 +178,28 @@
 							<a href="{{ url_for('eventlog.index') }}">Eseménynapló</a>
 						</li>
                          #}
-                        <li>
-                            <a onclick="document.getElementById('settings-modal').show()"
-                               class="cursor-pointer"
-                            >{{ _('Eventlog') }}</a>
-                        </li>
 
-                        <fmeter-modal id="settings-modal">
+                        {# Eventlog #}
+                        <li class="cursor-pointer">
+                            <a onclick="document.getElementById('eventlog-modal').show()">{{ _('Eventlog') }}</a>
+                        </li>
+                        <fmeter-modal id="eventlog-modal">
                             <span slot="title">{{ _('Eventlog') }}</span>
                             <fmeter-event-log-view slot="content">
                             </fmeter-event-log-view>
                         </fmeter-modal>
-                        {#  In progress
-                        <li>
-                            <a onclick="document.getElementById('settings-modal').show()"
-                               class="dropdown-toggle"
-                               data-toggle="dropdown"
-                            >Beállítások</a>
-                        </li>
 
+                        {# Settings #}
+                        <li class="cursor-pointer">
+                            <a onclick="document.getElementById('settings-modal').show()">{{ _('Settings') }}</a>
+                        </li>
                         <fmeter-modal id="settings-modal">
-                            <span slot="title">Beállítások</span>
+                            <span slot="title">{{ _('Settings') }}</span>
                             <fmeter-settings-view slot="content">
                             </fmeter-settings-view>
                         </fmeter-modal>
-                        #}
 
+                        {# Settings legacy #}
                         <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown">{{ _('Settings') }}</a>
                             <ul class="dropdown-menu">
                                 <li><a href="{{ url_for('workstation_settings.antenna.index') }}">Antennák</a>

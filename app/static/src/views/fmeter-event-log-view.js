@@ -23,6 +23,7 @@ class FmeterEventLogView extends PolymerElement {
                 display: block;
                 @apply --layout-vertical;
                 width: 800px;
+                height: 600px;
             }
             ${tableStyles}
         </style>
