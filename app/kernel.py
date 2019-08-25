@@ -46,7 +46,7 @@ from app.services import (
     DbCleanup,
     SystemClock,
     DbHandler,
-    SystemDiagnostics,
+    HostDiagnostics,
     AutoExport,
     DbReplication
 )
@@ -806,10 +806,10 @@ class Server(Kernel, Command):
             service=auto_export
         )
 
-        system_diagnostics = SystemDiagnostics(app=self.app)
+        host_diagnostics = HostDiagnostics(app=self.app)
         self.register_service(
-            name=system_diagnostics.slug,
-            service=system_diagnostics
+            name=host_diagnostics.slug,
+            service=host_diagnostics
         )
 
     def run_scheduler(self):

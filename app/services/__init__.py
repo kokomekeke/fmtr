@@ -5,5 +5,5 @@ from .dbcleanup import DbCleanup
 from .auto_export import AutoExport
 from .db_replication import DbReplication
 from .dbhandler import DbHandler
-from .system_diagnostics import SystemDiagnostics
+from .host_diagnostics import HostDiagnostics
 from .resource_monitoring import ResourceMonitoring

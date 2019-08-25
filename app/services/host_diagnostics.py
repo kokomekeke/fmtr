@@ -9,8 +9,8 @@ import psutil
 from .base import FlaskExtension
 
 
-class SystemDiagnostics(FlaskExtension):
-    DEFAULT_INTERVAL = 2
+class HostDiagnostics(FlaskExtension):
+    DEFAULT_INTERVAL = 5
     SOCKETIO_CHANNEL = 'system_diagnostics'
 
     def __init__(self, app=None):
