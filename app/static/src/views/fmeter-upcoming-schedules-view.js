@@ -26,6 +26,7 @@ class FmeterUpcomingSchedulesView extends LitElement {
     return css`
         :host {
             width: 800px;
+            height: 400px;
         }
         a,
         span,

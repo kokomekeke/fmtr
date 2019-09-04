@@ -816,7 +816,6 @@ class Server(Kernel, Command):
         try:
             db = self.service('db')  # type: SQLAlchemy
 
-            # Scheduler configuration
             scheduler = BackgroundScheduler(
                 jobstores={
                     'default': SQLAlchemyJobStore(engine=db.engine, tablename='scheduled_jobs')

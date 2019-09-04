@@ -2,6 +2,7 @@ import { PolymerElement, html } from '@polymer/polymer';
 import '@polymer/paper-item/paper-item.js';
 import '@polymer/paper-item/paper-icon-item.js'
 import '@polymer/paper-item/paper-item-body.js';
+import '@polymer/paper-input/paper-input.js';
 import '@polymer/iron-icon/iron-icon.js';
 
 import '../components/fmeter-queue-widget.js';
@@ -73,8 +74,7 @@ class FmeterSettingsView extends PolymerElement {
                 font-size: 11px !important;
             }
         </style>
-        
-        set
+       
         
     `;
   }

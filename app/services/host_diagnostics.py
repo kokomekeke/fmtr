@@ -11,7 +11,7 @@ from .base import FlaskExtension
 
 class HostDiagnostics(FlaskExtension):
     DEFAULT_INTERVAL = 5
-    SOCKETIO_CHANNEL = 'system_diagnostics'
+    SOCKETIO_CHANNEL = 'host_diagnostics'
 
     def __init__(self, app=None):
         FlaskExtension.__init__(self, app=app)
