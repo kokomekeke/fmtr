@@ -55,6 +55,10 @@ class QueueHandler(LoggableMixin):
         """
         return f"queue_{self.que_id}"
 
+    @property
+    def overflow_handling_trigger_value(self):
+        return app.kernel().app.config.get('MEASURE_QUEUE_OVERFLOW') or 10
+
     def work(self):
         while True:
             if len(self.queue):
@@ -88,31 +92,33 @@ class QueueHandler(LoggableMixin):
                 self.logger.error(f"Adding job failed, schedule record does not exists with id: {schedule_id}")
                 self.emit_state_to_ui()
             else:
-                self.logger.info(f"Adding a job[{schedule_id}][{measure_name}] to the queue")
-
-                new_queue_item = {
-                    'measure_name':   measure_name,
-                    'schedule_id':    schedule_id,
-                    'schedule':       schedule,
-                    'measure_data':   measure_data,
-                    'run_type':       run_type,
-                    'equipment_name': equipment.name
-                }
-
-                if run_type == 'immediate':  # Immediate job added after the running job
-                    self.queue.append(new_queue_item)
-
-                else:  # Scheduled jobs to the end of the Queue
-                    self.queue.appendleft(new_queue_item)
-
-                self.emit_state_to_ui()
-
                 """
                 Checking if the length of the Queue is over the limit set in the config
                 """
-                if len(self.queue) > app.kernel().app.config['MEASURE_QUEUE_OVERFLOW']:
-                    event = self.log_event('Mérés torlódás a "%s" mérésben' % eq_name)
+                if len(self.queue) + 1 > self.overflow_handling_trigger_value:
+                    event = self.log_event(f"Measure overflow in {eq_name} measure")
                     self.logger.warn(event)
+                else:
+
+                    self.logger.info(f"Adding a job[{schedule_id}][{measure_name}] to the queue")
+
+                    new_queue_item = {
+                        'measure_name':   measure_name,
+                        'schedule_id':    schedule_id,
+                        'schedule':       schedule,
+                        'measure_data':   measure_data,
+                        'run_type':       run_type,
+                        'equipment_name': equipment.name
+                    }
+
+                    if run_type == 'immediate':  # Immediate job added after the running job
+                        self.queue.append(new_queue_item)
+
+                    else:  # Scheduled jobs to the end of the Queue
+                        self.queue.appendleft(new_queue_item)
+
+                self.emit_state_to_ui()
+
 
     def run_job(self, job):
         with app.flask_app.app_context():
