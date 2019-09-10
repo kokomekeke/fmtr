@@ -4,10 +4,13 @@ import '@polymer/paper-toggle-button/paper-toggle-button.js';
 import '@polymer/paper-item/paper-item.js';
 import '@polymer/paper-item/paper-icon-item.js'
 import '@polymer/paper-item/paper-item-body.js';
+import '@polymer/paper-tabs/paper-tabs.js';
+import '@polymer/paper-tabs/paper-tab.js';
+import '@polymer/iron-pages/iron-pages.js';
 import '@polymer/paper-progress/paper-progress.js';
 import '@polymer/iron-icon/iron-icon.js';
 import { cardStyles } from "../common/shared-styles.js";
-import { spinnerStyle } from "../common/shared-styles.js";
+import { spinnerStyle, sharedStyles } from "../common/shared-styles.js";
 import '../common/icons.js';
 
 import '../components/fmeter-modal.js';
@@ -16,7 +19,8 @@ import { errorNotification, successNotification } from "../common/notifications"
 class FmeterServicesWidget extends LitElement {
   static get properties() {
     return {
-      data: { type: Object }
+      data: { type: Object },
+      selectedTab: { type: Number }
     };
   }
 
@@ -25,7 +29,7 @@ class FmeterServicesWidget extends LitElement {
 
     this.URL = '/api/services';
     this.TIMEOUT = 2000;  // ms
-
+    this.selectedTab = 0;
     this.data = {
       db_replication: {
         enabled: true,
@@ -63,7 +67,7 @@ class FmeterServicesWidget extends LitElement {
 
   static get styles() {
     return css`
-      ${spinnerStyle}  
+      ${spinnerStyle}
       ${cardStyles}
       paper-progress {
         width: 100%;
@@ -125,9 +129,16 @@ class FmeterServicesWidget extends LitElement {
     }
     
      .cleanup_service_modal {
-        width: 320px;
+        width: 620px;
         height 240px;
     };
+    
+    legend {
+        background-color: #050457;
+        color: #fff;
+        padding: 3px 6px;
+    }
+
     `;
   }
 
@@ -157,6 +168,7 @@ class FmeterServicesWidget extends LitElement {
 
   render(){
     return html`
+            ${sharedStyles}
             <div class="slim-card">
                  <h3 class="card-header">${_('services')}</h3>
 
@@ -203,6 +215,7 @@ class FmeterServicesWidget extends LitElement {
                               </paper-toggle-button>
                               </span>
                               <div slot="content" class="cleanup_service_modal">
+                              
                                 <ul>
                                     <li>
                                         <strong>${_('active')} ${_('job')}: </strong>
@@ -218,7 +231,11 @@ class FmeterServicesWidget extends LitElement {
                                             `))}
                                         </ul>
                                   </li>
-                              </ul>
+                                </ul>   
+                                <fieldset>
+                                    <legend>${ _('Settings') }</legend>
+                                    ${ _('delete older than') } <input type="number">${ _('days') } <button>${ _('Save') }</button>
+                                </fieldset>                      
                             </div>
                        </fmeter-modal>
 
