@@ -142,6 +142,10 @@ class DbCleanup(FlaskExtension):
                 self.app.logger.error(str(e))
 
     def load_measures_to_delete(self):
+        """
+        Filter and load the marked measures into self.queue
+        :return:
+        """
         from app.models import db_session
         from app.models import Measure
 
@@ -151,7 +155,7 @@ class DbCleanup(FlaskExtension):
         measures_to_be_deleted = db_session.query(Measure).filter_by(can_be_deleted=True).all()
 
         for measure in measures_to_be_deleted:
-            self.queue.appendleft(dict(
-                id=measure.id,
-                name=measure.name
-            ))
+            self.queue.appendleft({
+                'id':   measure.id,
+                'name': measure.name
+            })

@@ -44,15 +44,15 @@ class Config(object):
     PORT = 5000
     STORAGE_HOST = ['10.0.2.3', '10.0.2.3', '172.17.11.18']  # first elem not used due our id ordering
     ETH_GPIB2_HOST = '10.0.1.5'  # sarga eth-gpib interfesz, ezen van a HP a fahazban
-    ETH_GPIB2_RESOURCES=[2, 3]  # from the point of status request, put here the eq id
+    ETH_GPIB2_RESOURCES = [2, 3]  # from the point of status request, put here the eq id
     ETH_GPIB1_HOST = '10.0.1.8'  # sarga eth-gpib interfesz, ezen van az FFT a fahazban
     ETH_GPIB2_PORT = '1234'
     ETH_GPIB1_PORT = '1234'
     ETH_GPIB1_RESOURCES = [6, 8]  # from the point of status request, put here the eq id
     com_ports = serial.tools.list_ports.comports()
 
-    usb_i=0
-    USB_ADAPTERS=[]
+    usb_i = 0
+    USB_ADAPTERS = []
     USB_GPIB_PORT1 = 'ASRL/dev/ttyUSB0'  # set by default
     USB_GPIB_PORT2 = 'ASRL/dev/ttyUSB1'  # set by default
 

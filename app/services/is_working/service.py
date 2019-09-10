@@ -120,21 +120,6 @@ class IsWorking(FlaskExtension):
         if self.stopwatch > self.INSTRUMENT_REFRESH_INTERVAL:
             self.update_logged_in_users()
             self.update_instruments()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             self.update_devices()
             self.stopwatch = 0
 
