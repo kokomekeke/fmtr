@@ -37,10 +37,10 @@ class SystemClock(FlaskExtension):
         """
         while True:
             try:
-                self.socketio.emit(self.SOCKETIO_CHANNEL, dict(
-                    date=self.date,
-                    time=self.time
-                ))
+                self.socketio.emit(self.SOCKETIO_CHANNEL, {
+                        'date': self.date,
+                        'time': self.time
+                })
             except BaseException as ex:
                 self.logger.error('Emitting system_clock failed... %s' % str(ex))
 

@@ -139,9 +139,11 @@ class FmeterHomeView extends PolymerElement {
 
   constructor() {
     super();
-    window.addEventListener('is_working', (event) => {
-        this.set('devices', event.detail.devices);
-        this.set('instruments', event.detail.instruments);
+
+
+    window.socketIO.on('is_working', (payload) => {
+        this.set('devices', payload.devices);
+        this.set('instruments', payload.instruments);
     });
   }
 

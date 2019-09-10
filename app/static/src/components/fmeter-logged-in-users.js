@@ -12,10 +12,9 @@ class FmeterLoggedInUsers extends LitElement {
     super();
     this.loggedInUsers = [];
 
-    window.addEventListener('logged_in_users_updated', (event) => {
-        this.loggedInUsers = event.detail.users;
+    window.socketIO.on('is_working', (payload) => {
+        this.loggedInUsers = payload.logged_in_users;
     });
-
   }
 
   static get styles() {
