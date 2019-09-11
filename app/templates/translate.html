@@ -50,6 +50,11 @@
             'days': "{{ _('days') }}"
 
         };
-        return lang[stringToTranslate];
+
+        if (stringToTranslate in lang) {
+            return lang[stringToTranslate];
+        } else {
+            return `__${stringToTranslate}__`;
+        }
     };
 </script>
