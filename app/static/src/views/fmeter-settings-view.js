@@ -1,102 +1,90 @@
-import { PolymerElement, html } from '@polymer/polymer';
-import '@polymer/paper-item/paper-item.js';
-import '@polymer/paper-item/paper-icon-item.js'
-import '@polymer/paper-item/paper-item-body.js';
-import '@polymer/paper-input/paper-input.js';
-import '@polymer/iron-icon/iron-icon.js';
+import { LitElement, html, css } from 'lit-element';
+import '@polymer/iron-pages/iron-pages.js';
 
-import '../components/fmeter-queue-widget.js';
-import '../components/fmeter-workstation-info.js';
-
-import '../common/icons.js';
-import { sharedStyles } from "../common/shared-styles";
+/* Views */
+import './fmeter-password-modify-view.js';
+import './fmeter-global-variables-view.js';
+import './fmeter-antennas-view.js';
 
 
-class FmeterSettingsView extends PolymerElement {
 
-  static get template() {
-    return html`
-         ${sharedStyles}
-         <style>
+class FmeterSettingsView extends LitElement {
+    constructor() {
+        super();
+        this.selected = 1;
+    }
+
+    static get properties() {
+        return {
+            selected: { type: Number }
+        };
+    }
+
+    static get styles() {
+        return css`
             :host {
-                display: block;
-                @apply --layout-horizontal;
-                
+                display: flex;
                 width: 800px;
                 height: 600px;
             }
-
-            .state-box {
-                @apply --layout-horizontal;
-                margin-top: 16px;
-                margin-bottom: 16px;
-                width: 100%
+            
+            .nav {
+                flex-basis: auto;
+                padding: 10px;
+                border-right: 1px solid #050457;
             }
-
-            .error {
-                 --iron-icon-fill-color: red;
-            } 
-            .code {
-                 --iron-icon-fill-color: blue;
-            }
-
-            .check-circle {
-                 --iron-icon-fill-color: green;
+           
+            
+            .content {
+              padding: 10px;
+              flex-grow: 2;
             }
             
-            .flex-stretch {
-                @apply --layout-flex;
+            
+            ul {
+              list-style-type: none;
+              margin: 0;
+              padding: 0;
+              width: 200px;
+              background-color: #f1f1f1;
             }
             
-            .flex-3 {
-              @apply --layout-flex-3;
+            li {
+              display: block;
+              color: #000;
+              padding: 8px 16px;
+              text-decoration: none;
             }
             
-            .flex-2 {
-               @apply --layout-flex-2;
+            /* Change the link color on hover */
+            li:hover {
+              background-color: #555;
+              color: white;
             }
             
-            .flex-5 {
-              @apply --layout-flex-5;
-            }
-            
-            .flex-6 {
-              @apply --layout-flex-6;
-            }
-            
-            .list-item {
-                padding: 7px 5px 5px 7px;
-                --paper-item-body-two-line-min-height: 10px;
-            }
-            
-            .font-12 {
-                color: black;
-                font-size: 11px !important;
-            }
-        </style>
-       
+        `
+    }
+  render() {
+    return html`
+        <ul class="nav">
+            <li @click=${() => this.selected = 0}>${_("antennas")}</li>
+            <li @click=${() => this.selected = 1}>${_("instruments")}</li>
+            <li @click=${() => this.selected = 1}>${_("global variables")}</li>
+            <li @click=${() => this.selected = 2}>${_("modify password")}</li>
+        </ul>
+        <iron-pages selected="${this.selected}" class="content">
+            <fmeter-antennas-view
+            ></fmeter-antennas-view>
+                 
+            <fmeter-global-variables-view
+            ></fmeter-global-variables-view>
         
+            <fmeter-password-modify-view
+            ></fmeter-password-modify-view>
+        </iron-pages>
+
     `;
   }
-
-  static get properties() {
-    return {
-        devices: {
-            type: Array
-        },
-        instruments: {
-            type: Array
-        },
-        queueIds: {
-            type: Array
-        }
-    }
-  }
-
-  constructor() {
-    super();
-  }
-
 }
 
 customElements.define('fmeter-settings-view', FmeterSettingsView);

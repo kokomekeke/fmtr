@@ -2,6 +2,70 @@ import { html } from '@polymer/polymer/polymer-element.js';
 import { css } from 'lit-element';
 import '@polymer/iron-flex-layout/iron-flex-layout-classes.js';
 
+
+
+export const formCss = css`
+        paper-button {
+        color: #fff;
+        background-color: #050457;
+        border-color: #050457;
+
+        display: inline-block;
+        padding: 6px 12px;
+        margin-bottom: 0;
+        font-size: 14px;
+        font-weight: normal;
+        line-height: 1.42857143;
+        text-align: center;
+        white-space: nowrap;
+        vertical-align: middle;
+
+        touch-action: manipulation;
+        cursor: pointer;
+
+        user-select: none;
+        background-image: none;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        /*font-family: 'Roboto', 'Noto', sans-serif;*/
+        /*font-weight: normal;*/
+        /*font-size: 12px;*/
+        /*-webkit-font-smoothing: antialiased;*/
+    }
+    
+    paper-checkbox {
+      --paper-checkbox-checked-color: #050457;
+      --paper-checkbox-checked-ink-color: #050457;
+    }
+
+    div.layout-load {
+        @apply --layout-vertical;
+        @apply --layout-center;
+        margin: 16px;
+    }
+
+    /*paper-icon-button,*/
+    /*paper-checkbox {*/
+        /*color: black;*/
+    /*}*/
+
+    paper-icon-button.btn-danger {
+        color: #d9534f;
+        background-color: transparent;
+        border: none;
+    }
+
+    paper-button.small {
+        padding: 3px 3px;
+        font-size: 12px;
+    }
+
+    paper-button.small iron-icon {
+        width: 12px;
+        height: 12px;
+    }
+`;
+
 export const sharedStyles = html`
     <style include="iron-flex iron-flex-reverse iron-flex-alignment"></style>
     <style>
@@ -45,66 +109,7 @@ export const sharedStyles = html`
                 font-size: 12px;
             }
 
-            paper-button {
-                color: #fff;
-                background-color: #050457;
-                border-color: #050457;
-
-                display: inline-block;
-                padding: 6px 12px;
-                margin-bottom: 0;
-                font-size: 14px;
-                font-weight: normal;
-                line-height: 1.42857143;
-                text-align: center;
-                white-space: nowrap;
-                vertical-align: middle;
-
-                touch-action: manipulation;
-                cursor: pointer;
-
-                user-select: none;
-                background-image: none;
-                border: 1px solid transparent;
-                border-radius: 4px;
-                /*font-family: 'Roboto', 'Noto', sans-serif;*/
-                /*font-weight: normal;*/
-                /*font-size: 12px;*/
-                /*-webkit-font-smoothing: antialiased;*/
-            }
             
-            paper-checkbox {
-              --paper-checkbox-checked-color: #050457;
-              --paper-checkbox-checked-ink-color: #050457;
-            }
-
-            div.layout-load {
-                @apply --layout-vertical;
-                @apply --layout-center;
-                margin: 16px;
-            }
-
-            /*paper-icon-button,*/
-            /*paper-checkbox {*/
-                /*color: black;*/
-            /*}*/
-
-            paper-icon-button.btn-danger {
-                color: #d9534f;
-                background-color: transparent;
-                border: none;
-            }
-
-            paper-button.small {
-                padding: 3px 3px;
-                font-size: 12px;
-            }
-
-            paper-button.small iron-icon {
-                width: 12px;
-                height: 12px;
-            }
-
             span.label.label-info {
                 background-color: #5bc0de;
                 display: inline;
@@ -175,6 +180,65 @@ export const sharedStyles = html`
                     padding-left: 0 !important;
                     padding-bottom: 0 !important;
                 }
+            }
+                paper-button {
+        color: #fff;
+        background-color: #050457;
+        border-color: #050457;
+
+        display: inline-block;
+        padding: 6px 12px;
+        margin-bottom: 0;
+        font-size: 14px;
+        font-weight: normal;
+        line-height: 1.42857143;
+        text-align: center;
+        white-space: nowrap;
+        vertical-align: middle;
+
+        touch-action: manipulation;
+        cursor: pointer;
+
+        user-select: none;
+        background-image: none;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        /*font-family: 'Roboto', 'Noto', sans-serif;*/
+        /*font-weight: normal;*/
+        /*font-size: 12px;*/
+        /*-webkit-font-smoothing: antialiased;*/
+    }
+            
+            paper-checkbox {
+              --paper-checkbox-checked-color: #050457;
+              --paper-checkbox-checked-ink-color: #050457;
+            }
+        
+            div.layout-load {
+                @apply --layout-vertical;
+                @apply --layout-center;
+                margin: 16px;
+            }
+        
+            /*paper-icon-button,*/
+            /*paper-checkbox {*/
+                /*color: black;*/
+            /*}*/
+        
+            paper-icon-button.btn-danger {
+                color: #d9534f;
+                background-color: transparent;
+                border: none;
+            }
+        
+            paper-button.small {
+                padding: 3px 3px;
+                font-size: 12px;
+            }
+        
+            paper-button.small iron-icon {
+                width: 12px;
+                height: 12px;
             }
 
             form .loader.hidden {
@@ -1159,10 +1223,11 @@ export const sharedStyles = html`
             .btn-block + .btn-block {
                 margin-top: 5px;
             }
-
+           
+             
             .table {
                 table-layout: fixed;
-            }
+            }   
 
             .badge {
                 display: inline-block;
@@ -1378,6 +1443,51 @@ export const tableStyles = html`
             }
 `;
 
+export const tableStylesCss = css`
+     .sgx-table {
+        border: 0;
+        border-collapse: collapse;
+    }
+
+    .sgx-table > thead > tr > th,
+    .sgx-table > tbody > tr > th,
+    .sgx-table > tfoot > tr > th,
+    .sgx-table > thead > tr > td,
+    .sgx-table > tbody > tr > td,
+    .sgx-table > tfoot > tr > td {
+        border: 1px solid #ddd;
+    }
+
+    .sgx-table > thead > tr > th,
+    .sgx-table > thead > tr > td {
+        color: #050457;
+        /* border-bottom: 1px solid #050457; */
+    }
+    
+    .sgx-table tr:first-child th {
+        border-top: 0;
+    }
+    
+    .sgx-table tr:last-child td {
+        border-bottom: 0;
+    }
+    
+    .sgx-table tr td:first-child,
+    .sgx-table tr th:first-child {
+        border-left: 0;
+    }
+    
+    .sgx-table tr td:last-child,
+    .sgx-table tr th:last-child {
+        border-right: 0;
+    }
+
+    .center-in-cell {
+        text-align: center;
+        vertical-align: middle;
+    }
+`;
+
 export const spinnerStyle = css`
     
         @-moz-keyframes spin {
@@ -1426,6 +1536,8 @@ export const spinnerStyle = css`
         animation-timing-function: linear;
     }
 `;
+
+
 
 export const cardStyles = css`
             .card {
