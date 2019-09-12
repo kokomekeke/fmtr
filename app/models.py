@@ -267,11 +267,6 @@ class Antenna(db.Model, ModelJsonable):
         return db_session.query(Antenna).filter_by(workstation_id=app.kernel().workstation.id).order_by(
             desc(Antenna.id)).first()
 
-    def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
-        result = super().to_json(additional_attributes, blacklisted_attributes)
-        result['equipments'] = self.equipments
-        return result
-
 
 class Instrument(db.Model, ModelJsonable):
     __tablename__ = 'instruments'

@@ -35,7 +35,7 @@ class FmeterPasswordModifyView extends LitElement {
          
          <paper-button
             @click=${this.onSubmit}
-         >${_("Modify password")}!</paper-button>
+         >${_("modify password")}!</paper-button>
     `;
   }
 

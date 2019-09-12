@@ -18,4 +18,4 @@ def index():
     workstation_id = kernel().workstation.id
 
     antennas = db_session.query(Antenna).filter_by(workstation_id=workstation_id).all()
-    return jsonify([antenna.to_json() for antenna in antennas])
+    return jsonify([antenna.to_json(additional_attributes=['equipments']) for antenna in antennas])
