@@ -34,6 +34,7 @@ from flask_script import Shell as FlaskShell
 from flask_script import Option
 from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
+from flask_caching import Cache
 from pytz import utc
 
 
@@ -946,6 +947,14 @@ class Server(Kernel, Command):
         docs: https://github.com/inconshreveable/sqltap
         """
         self.app.wsgi_app = SQLTapMiddleware(app=self.app.wsgi_app)
+
+        cache = Cache(
+            app=self.app,
+            config={
+                'CACHE_TYPE': "simple",  # Flask-Caching related configs
+                'CACHE_DEFAULT_TIMEOUT':  300
+            }
+        )
 
     def print_startup_info(self):
         import git

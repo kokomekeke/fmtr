@@ -5,121 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{# Page Title #}{% endblock %} — FMeter</title>
 
+    {% cache None %}
     {% include 'translate.html' %}
-
-    <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
-
-    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/bootstrap/dist/css/bootstrap.css') }}"/>
-    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/c3/c3.css') }}"/>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap-datetimepicker.min.css') }}"/>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}"/>
-    {#
-    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/jquery_easyui/themes/color.css') }}" />
-    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/jquery_easyui/themes/icon.css') }}" />
-    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/jquery_easyui/themes/black/easyui.css') }} " />
-    <script type="text/javascript" src="{{ url_for('static', filename='node_modules/jquery_easyui/jquery.easyui.min.js') }}"></script>
-    #}
-
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='node_modules/nouislider/distribute/nouislider.min.css') }}"
-    />
-
-
-    {# Noty notification lib ( https://ned.im/noty ) #}
-    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/noty/lib/noty.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/noty/lib/themes/semanticui.css') }}">
-
-    {# 3rd Party JavaScript #}
-    <script 
-            type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/jquery/dist/jquery.min.js') }}">
-    </script>
-    <script 
-            type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/bootstrap/dist/js/bootstrap.min.js') }}">
-    </script>
-    <script 
-            type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/socket.io-client/dist/socket.io.slim.js') }}">
-    </script>
-    <script 
-            type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/moment/min/moment.min.js') }}">
-    </script>
-    <script 
-            type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/chart.js/dist/Chart.bundle.js') }}">
-    </script>
-    <script 
-            type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/chartjs-plugin-datalabels/dist/chartjs-plugin-datalabels.js') }}">
-    </script>
-    <script 
-            type="text/javascript"
-            src="{{ url_for('static', filename='js/bootstrap-datetimepicker.min.js') }}">
-    </script>
-    <script 
-            type="text/javascript"
-            src="{{ url_for('static', filename='js/hu.js') }}">
-    </script>
-    <script 
-            type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/cleave.js/dist/cleave.min.js') }}">
-    </script>
-    <script 
-            type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/axios/dist/axios.min.js') }}">
-    </script>
-
-    {# Noty notification lib ( https://ned.im/noty ) #}
-    <script
-            type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/noty/lib/noty.min.js') }}">
-    </script>
-
-    {# HammerJS gesture lib, dep of ChartJS Zoom ( https://hammerjs.github.io ) #}
-    <script
-            type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/hammerjs/hammer.min.js') }}">
-    </script>
-
-    {# ChartJS zoom plugin ( https://github.com/chartjs/chartjs-plugin-zoom ) #}
-    <script
-            type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/chartjs-plugin-zoom/dist/chartjs-plugin-zoom.min.js') }}">
-    </script>
-
-    {# NoUiSlider ( https://github.com/chartjs/chartjs-plugin-zoom ) #}
-    <script
-            type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/nouislider/distribute/nouislider.min.js') }}">
-    </script>
-
-    {# Leaflet map plugin ( https://leafletjs.com ) #}
-    <script src="{{ url_for('static', filename='node_modules/leaflet/dist/leaflet.js') }}"></script>
-
-
-    {# Application specfifc JavaScript #}
-    <script type="text/javascript" src="{{ url_for('static', filename='js/charts/measure_chart.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/charts/measure_result.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/base.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/schedulehandler.js') }}"></script>
-	<script type="text/javascript" src="{{ url_for('static', filename='js/eventlog_handler.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/app.js') }}"></script>
-
-    {# Global registered WebComponents #}
-    <script type="module" src="{{ url_for('static', filename='dist/fmeter-logged-in-users.js') }}"></script>
-    <script type="module" src="{{ url_for('static', filename='dist/fmeter-system-clock.js') }}"></script>
-    <script type="module" src="{{ url_for('static', filename='dist/fmeter-modal.js') }}"></script>
-    <script type="module" src="{{ url_for('static', filename='dist/fmeter-status-nav-bar.js') }}"></script>
-    <script type="module" src="{{ url_for('static', filename='dist/fmeter-std-err-popup.js') }}"></script>
-    <script type="module" src="{{ url_for('static', filename='dist/fmeter-settings-view.js') }}"></script>
-    <script type="module" src="{{ url_for('static', filename='dist/fmeter-event-log-view.js') }}"></script>
-
-
+    {% include 'assets.html' %}
+    {% endcache %}
     {% block head_scripts %}{# JavaScript code injected here on subpages #}{% endblock %}
-
 
     {#
         Window level variable to hide or show componets based on enviroment 
@@ -134,161 +24,55 @@
             };
         {% endif %}
     </script>
-
 </head>
 <body>
 
 {# Top main navbar #}
-<nav class="navbar navbar-default navbar-sgx navbar-static-top">
-    <div class="container">
-        <div class="navbar-header">
-            <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar"
-                    aria-expanded="false" aria-controls="navbar">
-                <span class="sr-only">Toggle navigation</span>
-                <span class="icon-bar"></span>
-                <span class="icon-bar"></span>
-                <span class="icon-bar"></span>
-            </button>
-        </div>
-        <div id="navbar" class="navbar-collapse collapse">
-            <div class="row">
-                <div class="col-xs-9">
-                    <ul class="nav navbar-nav">
-                        <li>
-                            <div class="sgx-font">
-                                <a class="fmeter-text" href="{{ url_for('home.index') }}">FMeter</a>
-                                <div>{{ kernel.workstation.name }}</div>
-                            </div>
-                        </li>
-                        <li class=""><a href="{{ url_for('schedule.index')}}">{{ _('Schedules') }}</a></li>
-                        <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown">{{ _('Measures') }}</a>
-                            <ul class="dropdown-menu">
-                                {% for get_equipment in get_equipments() %}
-                                <li>
-                                    <a href="{{ url_for('measurements.measurements.index', equipment_slug=get_equipment.slug) }}">{{
-                                        get_equipment.name }}</a></li>
-                                {% endfor %}
-
-                            </ul>
-                        </li>
-                        {#
-						<li>
-							<a href="{{ url_for('eventlog.index') }}">Eseménynapló</a>
-						</li>
-                         #}
-
-                        {# Eventlog #}
-                        <li class="cursor-pointer">
-                            <a onclick="document.getElementById('eventlog-modal').show()">{{ _('Eventlog') }}</a>
-                        </li>
-                        <fmeter-modal id="eventlog-modal">
-                            <span slot="title">{{ _('Eventlog') }}</span>
-                            <fmeter-event-log-view slot="content">
-                            </fmeter-event-log-view>
-                        </fmeter-modal>
-
-                        {# Settings #}
-                        <li class="cursor-pointer">
-                            <a onclick="document.getElementById('settings-modal').show()">{{ _('Settings') }}</a>
-                        </li>
-                        <fmeter-modal id="settings-modal">
-                            <span slot="title">{{ _('Settings') }}</span>
-                            <fmeter-settings-view slot="content">
-                            </fmeter-settings-view>
-                        </fmeter-modal>
-
-                        {# Settings legacy #}
-                        <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown">{{ _('Settings') }}</a>
-                            <ul class="dropdown-menu">
-                                <li><a href="{{ url_for('workstation_settings.antenna.index') }}">Antennák</a>
-                                <li><a href="{{ url_for('workstation_settings.equipment.index') }}">Műszerek</a>
-                                <li><a href="{{ url_for('workstation_settings.globalvar.index') }}">Változók</a>
-                                <li><a href="{{ url_for('workstation_settings.user.index') }}">Felhasználó</a>
-                            </ul>
-                        </li>
-                    
-                        {% if current_user.is_authenticated %}
-                        <li>
-                            <a href="{{ url_for('auth.logout') }}">
-                                {{ _('Logout') }}<small>( {{ current_user.username }} )</small>
-                            </a>
-                        </li>
-                        {% endif %}
-
-                    </ul>
-                </div>
-
-				<div class="col-xs-1">
-					{% if current_user.is_authenticated %}
-						<fmeter-logged-in-users
-                            loggedInUsers='{{ services['is_working'].dao.logged_in_users | tojson }}'>
-                        </fmeter-logged-in-users>
-					{% endif %}
-				</div>
-                <div class="col-xs-2">
-                    <fmeter-system-clock
-                        date="{{ services['system_clock'].date }}"
-                        time="{{ services['system_clock'].time }}">
-                    </fmeter-system-clock>
-                </div>
-
-            </div>
-
-        </div>
-    </div>
-</nav>
-
+{% include 'nav.html' %}
 
 {% if current_user.is_authenticated %}
 
     {# Equipment status nav bar #}
-    <div style="height: 65px">
-        <fmeter-status-nav-bar
-            equipment-states='{{ services['is_working'].dao.equipments | tojson }}'>
-        </fmeter-status-nav-bar>
-    </div>
-
+    <fmeter-status-nav-bar
+        style="height: 65px"
+        equipment-states='{{ services['is_working'].dao.equipments | tojson }}'>
+    </fmeter-status-nav-bar>
 
 {% endif %}
-
 
 <div class="container content">
     {% block body %}{# Main content #}{% endblock %}
     {% block modals %}
     <fmeter-std-err-popup>
-
         <div slot="error_reporting_contact">
             <span class="pd-10">
-                <strong>Hibajelentés: </strong>
+                <strong>{{ _('Error reporting') }}: </strong>
                 {{ base.error_reporting_tel }}
-                vagy
+                {{ _('or') }}
                 {{ base.error_reporting_email }}
             </span>
         </div>
-
     </fmeter-std-err-popup>
     {% endblock %}
 </div>
 
-
 <hr>
+{% cache None %}
 <footer class="container">
     <a class="logo" href="https://sagaxcommunications.com" target="_blank">
-        <img src="{{ url_for('static',filename='images/sgxcomm-logo-2.jpg') }}" height=32px/>
+        <img alt="sagax-logo" src="{{ url_for('static',filename='images/sgxcomm-logo-2.jpg') }}" height=32px/>
     </a>
     <span class="pd-10"><strong>{{ _('Version') }}: </strong>{{ base.version }}</span>
     <span class="pd-10"><strong>{{ _('Last update') }}: </strong>{{ base.last_update }}</span>
     <span class="pd-10"><strong>{{ _('Error reporting') }}: </strong> {{ base.error_reporting_tel }}  {{ _('or') }} {{ base.error_reporting_email }}</span>
 </footer>
-
+{% endcache %}
 
 <script type=text/javascript>
   $SCRIPT_ROOT = {{ request.script_root|tojson|safe }};
 </script>
 
 {% block scripts %}{% endblock %}
-
-
 
 </body>
 </html>
