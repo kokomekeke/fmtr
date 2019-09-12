@@ -93,3 +93,17 @@ def logout():
 
     logout_user()
     return redirect(url_for('home.index'))
+
+
+@blueprint.route("/api/user/modify-password", methods=['GET'])
+def modify_password():
+    """
+
+    """
+    user = current_user
+
+    user.password = ''
+
+    db_session.commit()
+
+    return jsonify(message='success')
