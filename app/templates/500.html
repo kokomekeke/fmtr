@@ -1,5 +1,5 @@
 {% extends "base_error.html" %}
 
 {% block error_code %}500{% endblock %}
-{% block error_name %}belső szerver hiba{% endblock %}
+{% block error_name %}{{ _('internal server error') }}{% endblock %}
 {% block error_content %}<pre>{{ e }}</pre>{% endblock %}

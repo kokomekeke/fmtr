@@ -1,5 +1,5 @@
 {% extends "base_error.html" %}
 
 {% block error_code %}403{% endblock %}
-{% block error_name %}hozzáférés megtagadva{% endblock %}
+{% block error_name %}{{ _('access forbidden') }}{% endblock %}
 {% block error_content %}{% endblock %}
