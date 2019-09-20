@@ -9,16 +9,16 @@ import psutil
 from .base import FlaskExtension
 
 
-class SystemDiagnostics(FlaskExtension):
-    DEFAULT_INTERVAL = 2
-    SOCKETIO_CHANNEL = 'system_diagnostics'
+class HostDiagnostics(FlaskExtension):
+    DEFAULT_INTERVAL = 5
+    SOCKETIO_CHANNEL = 'host_diagnostics'
 
     def __init__(self, app=None):
         FlaskExtension.__init__(self, app=app)
 
         self.thread = threading.Thread(
             target=self.work,
-            name=f"Thread[{ self }]",
+            name=f"Thread[<{self.__class__.__name__}>]",
             daemon=True
         )
         self.thread.start()
@@ -40,25 +40,25 @@ class SystemDiagnostics(FlaskExtension):
                     continue
             usage = psutil.disk_usage(part.mountpoint)
             if (usage.total / (1024.0 ** 3)) > 50:  # Only consider disk larger than 50GB
-                disks.append(dict(
-                    device=part.device,
-                    total=self.bytes2human(usage.total),
-                    used=self.bytes2human(usage.used),
-                    free=self.bytes2human(usage.free),
-                    usage_percent=int(usage.percent),
-                    fs_type=part.fstype,
-                    mountpoint=part.mountpoint
-                ))
+                disks.append({
+                   'device':        part.device,
+                   'total':         self.bytes2human(usage.total),
+                   'used':          self.bytes2human(usage.used),
+                   'free':          self.bytes2human(usage.free),
+                   'usage_percent': int(usage.percent),
+                   'fs_type':       part.fstype,
+                   'mountpoint':    part.mountpoint
+                })
 
         return disks
 
     @property
     def cpu(self) -> dict:
-        return dict(
-            core_count=psutil.cpu_count(),
-            load_percent=psutil.cpu_percent(),
-            load_freq=round(psutil.cpu_freq().current / 1000, 2)
-        )
+        return {
+            'core_count':   psutil.cpu_count(),
+            'load_percent': psutil.cpu_percent(),
+            'load_freq':    round(psutil.cpu_freq().current / 1000, 2)
+        }
 
     @property
     def os(self) -> dict:
@@ -69,22 +69,22 @@ class SystemDiagnostics(FlaskExtension):
 
         operating_system, name, version, _, _, _ = platform.uname()
         version = version.split('-')[0]
-        return dict(
-            type=operating_system,
-            version=version,
-            name=name,
-            uptime=uptime_formatted,
-            running_since=running_since
-        )
+        return {
+            'type':          operating_system,
+            'version':       version,
+            'name':          name,
+            'uptime':        uptime_formatted,
+            'running_since': running_since
+        }
 
     @property
     def memory(self) -> dict:
         memory = psutil.virtual_memory()
-        return dict(
-            used=memory.used >> 30,
-            total=memory.total >> 30,
-            percent=memory.percent
-        )
+        return {
+            'used':    memory.used >> 30,
+            'total':   memory.total >> 30,
+            'percent': memory.percent
+        }
 
     @property
     def db(self) -> dict:
@@ -96,13 +96,13 @@ class SystemDiagnostics(FlaskExtension):
         Endpoint provide information about the server, polled by <fmeter-workstation-info>
         :return:
         """
-        return dict(
-            os=self.os,
-            cpu=self.cpu,
-            memory=self.memory,
-            disks=self.disks,
-            db=self.db
-        )
+        return {
+            'os':      self.os,
+            'cpu':     self.cpu,
+            'memory':  self.memory,
+            'disks':   self.disks,
+            'db':      self.db
+        }
 
     def work(self):
         while True:

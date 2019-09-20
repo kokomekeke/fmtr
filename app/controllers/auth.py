@@ -1,18 +1,29 @@
-from flask import render_template, redirect, request, url_for, current_app, Blueprint, flash
-from flask_login import login_user, logout_user, current_user
-from flask_principal import Identity, identity_changed
-from datetime import datetime
-
-from app.models import db_session
+from flask import (
+    render_template,
+    jsonify,
+    redirect,
+    request,
+    url_for,
+    current_app,
+    Blueprint
+)
+from flask_login import (
+    login_user,
+    logout_user,
+    current_user
+)
+from flask_principal import (
+    Identity,
+    identity_changed
+)
 from app.models import (
     User,
     EventLog,
     EventType,
     db_session
 )
-from app.models import User, EventLog
 from app.service_requests import new_event_log
-
+from flask_babel import gettext as _
 
 from app.forms.login_form import LoginForm
 from app.utils import public_route
@@ -93,3 +104,29 @@ def logout():
 
     logout_user()
     return redirect(url_for('home.index'))
+
+
+@blueprint.route("/api/user/modify-password", methods=['PUT'])
+def modify_password():
+    user = current_user
+    current_password = request.data.get('current_password')
+    new_password = request.data.get('new_password')
+    confirm_new_password = request.data.get('confirm_new_password')
+
+    if user.check_password(current_password):
+
+        if new_password == confirm_new_password:
+
+            user.set_password(new_password)
+            db_session.commit()
+
+            return jsonify(message=_('password successfully modified'))
+
+        else:
+
+            return jsonify(message=_('confirmation does not match password'))
+
+    else:
+
+        return jsonify(message=_('invalid password'))
+

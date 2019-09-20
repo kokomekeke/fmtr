@@ -34,18 +34,17 @@ class IsWorkingDataAccessObject:
             ).order_by(asc(Equipment.name)).all()
 
             for equipment in equipments_query:
-                self.equipments.append(dict(
-                    id=equipment.id,
-                    slug=equipment.slug,
-                    name=dict(code=equipment.code,
-                              detail=equipment.detailed_name),
-                    que_id=equipment.que_id,
-                    visa_addr=equipment.visa_addr,
-                    running_measure=None,
-                    is_running=None,
-                    alert_level=None,
-                    audio=True,
-                ))
+                self.equipments.append({
+                    'id':              equipment.id,
+                    'slug':            equipment.slug,
+                    'name':            {'code': equipment.code, 'detail': equipment.detailed_name},
+                    'que_id':          equipment.que_id,
+                    'visa_addr':       equipment.visa_addr,
+                    'running_measure': None,
+                    'is_running':      None,
+                    'alert_level':     None,
+                    'audio':           True,
+                })
 
             """
             Loading instruments from DB
@@ -55,14 +54,14 @@ class IsWorkingDataAccessObject:
             ).order_by(asc(Instrument.name)).all()
 
             for instrument in instruments_query:
-                self.instruments.append(dict(
-                    slug=instrument.slug,
-                    name=instrument.name,
-                    type="NaN",
-                    visa_addr=instrument.visa_addr,
-                    state=0,
-                    parameters=instrument.parameters
-                ))
+                self.instruments.append({
+                    'slug':       instrument.slug,
+                    'name':       instrument.name,
+                    'type':       "NaN",
+                    'visa_addr':  instrument.visa_addr,
+                    'state':      0,
+                    'parameters': instrument.parameters
+                })
 
             # TODO: Valami kevésbé beégetett megoldás...
             '''
@@ -71,29 +70,37 @@ class IsWorkingDataAccessObject:
             - ETH-GPIB converters
             '''
             if workstation_id == 1:  # AH-KHRH allomas
-                self.devices.append(dict(slug="eth_gpib1",
-                                         name="ETH-GPIB-1",
-                                         type="IP",
-                                         address=str(config.Config.ETH_GPIB1_HOST),
-                                         state=0))
+                self.devices.append({
+                    'slug':    "eth_gpib1",
+                    'name':    "ETH-GPIB-1",
+                    'type':    "IP",
+                    'address': str(config.Config.ETH_GPIB1_HOST),
+                    'state':   0
+                })
 
-                self.devices.append(dict(slug="eth_gpib2",
-                                         name="ETH-GPIB-2",
-                                         type="IP",
-                                         address=str(config.Config.ETH_GPIB2_HOST),
-                                         state=0))
+                self.devices.append({
+                    'slug':    "eth_gpib2",
+                    'name':    "ETH-GPIB-2",
+                    'type':    "IP",
+                    'address': str(config.Config.ETH_GPIB2_HOST),
+                    'state':   0
+                })
 
-                self.devices.append(dict(slug="storage",
-                                         name="STORAGE szerver",
-                                         type="IP",
-                                         address=str(config.Config.STORAGE_HOST[workstation_id]),
-                                         state=0))
+                self.devices.append({
+                    'slug':    "storage",
+                    'name':    "STORAGE szerver",
+                    'type':    "IP",
+                    'address': str(config.Config.STORAGE_HOST[workstation_id]),
+                    'state':   0
+                })
             else:
-                self.devices.append(dict(slug="storage",
-                                         name="STORAGE szerver",
-                                         type="IP",
-                                         address=str(config.Config.STORAGE_HOST[workstation_id]),
-                                         state=0))
+                self.devices.append({
+                    'slug':    "storage",
+                    'name':    "STORAGE szerver",
+                    'type':    "IP",
+                    'address': str(config.Config.STORAGE_HOST[workstation_id]),
+                    'state':   0
+                })
 
     @property
     def json(self) -> str:
@@ -106,7 +113,9 @@ class IsWorkingDataAccessObject:
             for example: current_app.is_working['system_clock']
         :return: dict of instances current values
         """
-        return dict(logged_in_users=self.logged_in_users,
-                    equipments=self.equipments,
-                    devices=self.devices,
-                    instruments=self.instruments)
+        return {
+            'logged_in_users': self.logged_in_users,
+            'equipments':      self.equipments,
+            'devices':         self.devices,
+            'instruments':     self.instruments
+        }

@@ -4,10 +4,13 @@ import '@polymer/paper-toggle-button/paper-toggle-button.js';
 import '@polymer/paper-item/paper-item.js';
 import '@polymer/paper-item/paper-icon-item.js'
 import '@polymer/paper-item/paper-item-body.js';
+import '@polymer/paper-tabs/paper-tabs.js';
+import '@polymer/paper-tabs/paper-tab.js';
+import '@polymer/iron-pages/iron-pages.js';
 import '@polymer/paper-progress/paper-progress.js';
 import '@polymer/iron-icon/iron-icon.js';
 import { cardStyles } from "../common/shared-styles.js";
-import { spinnerStyle } from "../common/shared-styles.js";
+import { spinnerStyle, sharedStyles } from "../common/shared-styles.js";
 import '../common/icons.js';
 
 import '../components/fmeter-modal.js';
@@ -16,7 +19,8 @@ import { errorNotification, successNotification } from "../common/notifications"
 class FmeterServicesWidget extends LitElement {
   static get properties() {
     return {
-      data: { type: Object }
+      data: { type: Object },
+      selectedTab: { type: Number }
     };
   }
 
@@ -25,7 +29,7 @@ class FmeterServicesWidget extends LitElement {
 
     this.URL = '/api/services';
     this.TIMEOUT = 2000;  // ms
-
+    this.selectedTab = 0;
     this.data = {
       db_replication: {
         enabled: true,
@@ -63,7 +67,7 @@ class FmeterServicesWidget extends LitElement {
 
   static get styles() {
     return css`
-      ${spinnerStyle}  
+      ${spinnerStyle}
       ${cardStyles}
       paper-progress {
         width: 100%;
@@ -75,6 +79,10 @@ class FmeterServicesWidget extends LitElement {
       
       paper-progress.danger {
         --paper-progress-active-color: red;
+      }
+      
+      .cursor-pointer {
+        cursor: pointer;
       }
       
       .pd-10 {
@@ -112,6 +120,25 @@ class FmeterServicesWidget extends LitElement {
     .inline {
       display: inline-block;
     }
+    
+    .log-messages {
+        width: 650px;
+        height: 400px;
+        background-color: black;
+        color: #4caf50;
+    }
+    
+     .cleanup_service_modal {
+        width: 620px;
+        height 240px;
+    };
+    
+    legend {
+        background-color: #050457;
+        color: #fff;
+        padding: 3px 6px;
+    }
+
     `;
   }
 
@@ -141,10 +168,13 @@ class FmeterServicesWidget extends LitElement {
 
   render(){
     return html`
+            ${sharedStyles}
             <div class="slim-card">
                  <h3 class="card-header">${_('services')}</h3>
 
-                     <paper-icon-item>
+                     <paper-icon-item
+                        class="cursor-pointer"
+                     >
                        <iron-icon
                           icon="fmeter-icons:settings"
                           slot="item-icon"
@@ -163,7 +193,7 @@ class FmeterServicesWidget extends LitElement {
                             ${this.data.db_cleanup.number_of_pending_jobs != 0 ?
                                 this.data.db_cleanup.number_of_pending_jobs
                                   :
-                            ' - '} db
+                            ' - '} ${_('qty')}
                           </div>
                        </paper-item-body>
                        <paper-toggle-button
@@ -172,9 +202,9 @@ class FmeterServicesWidget extends LitElement {
                               @click=${this.toggleCleanupService}
                               class="green float-right">
                        </paper-toggle-button>
-                       
-                                            
-                        <fmeter-modal id="cleanup_service_modal">
+                       </paper-icon-item>
+                                  
+                       <fmeter-modal id="cleanup_service_modal">
                               <span slot="title">
                               ${this.data.db_cleanup.name}   
                               <paper-toggle-button
@@ -184,7 +214,8 @@ class FmeterServicesWidget extends LitElement {
                                   class="green float-right">
                               </paper-toggle-button>
                               </span>
-                              <div slot="content">
+                              <div slot="content" class="cleanup_service_modal">
+                              
                                 <ul>
                                     <li>
                                         <strong>${_('active')} ${_('job')}: </strong>
@@ -192,7 +223,7 @@ class FmeterServicesWidget extends LitElement {
                                     </li>
                                     <li>
                                         <strong>${_('pending')} ${_('jobs')}: </strong>
-                                        ${this.data.db_cleanup.number_of_pending_jobs} db
+                                        ${this.data.db_cleanup.number_of_pending_jobs} ${_('qty')}
                                         
                                         <ul>
                                             ${this.data.db_cleanup.pending_jobs.map((job => html`
@@ -200,14 +231,18 @@ class FmeterServicesWidget extends LitElement {
                                             `))}
                                         </ul>
                                   </li>
-                              </ul>
+                                </ul>   
+                                <fieldset>
+                                    <legend>${ _('Settings') }</legend>
+                                    ${ _('delete older than') } <input type="number">${ _('days') } <button>${ _('Save') }</button>
+                                </fieldset>                      
                             </div>
-                        </fmeter-modal>
-
-                       </paper-icon-item>
+                       </fmeter-modal>
 
                      ${this.data.db_replication ? html`
-                       <paper-icon-item>
+                       <paper-icon-item
+                        class="cursor-pointer"
+                       >
                        <iron-icon 
                         icon="fmeter-icons:settings"
                         slot="item-icon"
@@ -230,8 +265,9 @@ class FmeterServicesWidget extends LitElement {
                           @click=${this.toggleBackupService}
                           class="green float-right">
                       </paper-toggle-button>
-                      
-                      <fmeter-modal id="backup_service_modal">
+                     </paper-icon-item>
+                     
+                     <fmeter-modal id="backup_service_modal">
                           <span slot="title">
                           ${this.data.db_replication.name}
                           <paper-toggle-button
@@ -252,11 +288,12 @@ class FmeterServicesWidget extends LitElement {
                                 <li>
                                     ${this.data.db_replication.state_message}                            
                                 </li>
+                                <li>
+                                  <textarea class="log-messages">${this.data.db_replication.log_messages.map(item => html`[${item.timestamp}]: ${item.message}\n`)}</textarea>
+                                </li>
                             </ul>                           
                           </div>
                       </fmeter-modal>
-                      
-                     </paper-icon-item>
                      `:html``}
                       
             </div>

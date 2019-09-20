@@ -12,7 +12,7 @@ class FmeterWorkstationInfo extends LitElement {
   constructor() {
     super();
 
-    fetch(`/api/services/system_diagnostics/info`)
+    fetch(`/api/services/host_diagnostics/info`)
       .then(response => response.json())
       .then(json => {
 
@@ -21,7 +21,7 @@ class FmeterWorkstationInfo extends LitElement {
       })
       .catch(error => console.log(error));
 
-    window.socketIO.on('system_diagnostics', (payload) => {
+    window.socketIO.on('host_diagnostics', (payload) => {
         this.ws = payload;
     });
 

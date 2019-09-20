@@ -25,7 +25,7 @@ class DbCleanup(FlaskExtension):
         self.running_job = None
 
         self.thread = threading.Thread(
-            name=f"Thread[{ self }]",
+            name=f"Thread[{self.__class__.__name__}]",
             target=self.work,
             daemon=True
         )
@@ -37,16 +37,16 @@ class DbCleanup(FlaskExtension):
 
     @property
     def info(self) -> dict:
-        return dict(
-            name=self.name,
-            running_job=True if self.running_job else False,
-            enabled=self.enabled,
-            running_job_name=self.running_job['name'] if self.running_job else ' - ',
-            number_of_pending_jobs=len(self.queue),
-            pending_jobs=[item['name'] for item in self.queue],
-            pool_size=self.pool_size,
-            check_interval=self.check_interval,
-        )
+        return {
+            'name':                   self.name,
+            'running_job':            True if self.running_job else False,
+            'enabled':                self.enabled,
+            'running_job_name':       self.running_job['name'] if self.running_job else ' - ',
+            'number_of_pending_jobs': len(self.queue),
+            'pending_jobs':           [item['name'] for item in self.queue],
+            'pool_size':              self.pool_size,
+            'check_interval':         self.check_interval,
+        }
 
     @property
     def pool_size(self) -> int:
@@ -142,6 +142,10 @@ class DbCleanup(FlaskExtension):
                 self.app.logger.error(str(e))
 
     def load_measures_to_delete(self):
+        """
+        Filter and load the marked measures into self.queue
+        :return:
+        """
         from app.models import db_session
         from app.models import Measure
 
@@ -151,7 +155,7 @@ class DbCleanup(FlaskExtension):
         measures_to_be_deleted = db_session.query(Measure).filter_by(can_be_deleted=True).all()
 
         for measure in measures_to_be_deleted:
-            self.queue.appendleft(dict(
-                id=measure.id,
-                name=measure.name
-            ))
+            self.queue.appendleft({
+                'id':   measure.id,
+                'name': measure.name
+            })

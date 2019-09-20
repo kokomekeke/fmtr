@@ -1,97 +1,112 @@
-import { PolymerElement, html } from '@polymer/polymer';
-import '@polymer/paper-item/paper-item.js';
-import '@polymer/paper-item/paper-icon-item.js'
-import '@polymer/paper-item/paper-item-body.js';
-import '@polymer/iron-icon/iron-icon.js';
+import { LitElement, html, css } from 'lit-element';
+import '@polymer/iron-pages/iron-pages.js';
+import {styleMap} from "lit-html/directives/style-map";
 
-import '../components/fmeter-queue-widget.js';
-import '../components/fmeter-workstation-info.js';
-
-import '../common/icons.js';
-import { sharedStyles } from "../common/shared-styles";
+/* Views */
+import './fmeter-password-modify-view.js';
+import './fmeter-global-variables-view.js';
+import './fmeter-antennas-view.js';
+import './fmeter-equipments-view.js';
 
 
-class FmeterSettingsView extends PolymerElement {
 
-  static get template() {
-    return html`
-         ${sharedStyles}
-         <style>
+class FmeterSettingsView extends LitElement {
+    constructor() {
+        super();
+        this.selected = 1;
+    }
+
+    static get properties() {
+        return {
+            selected: { type: Number }
+        };
+    }
+
+    static get styles() {
+        return css`
             :host {
-                display: block;
-                @apply --layout-horizontal;
-            }
-
-            .state-box {
-                @apply --layout-horizontal;
-                margin-top: 16px;
-                margin-bottom: 16px;
-                width: 100%
-            }
-
-            .error {
-                 --iron-icon-fill-color: red;
-            } 
-            .code {
-                 --iron-icon-fill-color: blue;
-            }
-
-            .check-circle {
-                 --iron-icon-fill-color: green;
+                display: flex;
+                width: 800px;
+                height: 600px;
             }
             
-            .flex-stretch {
-                @apply --layout-flex;
+            .nav {
+                flex-basis: auto;
+                padding: 10px;
+                border-right: 1px solid #050457;
+                border-top-left-radius: 6px;
+                border-bottom-left-radius: 6px;
+            }
+           
+            
+            .content {
+              padding: 10px;
+              flex-grow: 2;
             }
             
-            .flex-3 {
-              @apply --layout-flex-3;
+            
+            ul {
+              list-style-type: none;
+              margin: 0;
+              padding: 0;
+              width: 200px;
+              background-color: #f8f8f8;
             }
             
-            .flex-2 {
-               @apply --layout-flex-2;
+            li {
+              display: block;
+              color: #000;
+              padding: 8px 16px;
+              text-decoration: none;
             }
             
-            .flex-5 {
-              @apply --layout-flex-5;
+            /* Change the link color on hover */
+            li:hover {
+              background-color: #050457;
+              border-radius: 6px;
+              color: white;
             }
             
-            .flex-6 {
-              @apply --layout-flex-6;
+            .active {
+                font-weight: 600;
             }
-            
-            .list-item {
-                padding: 7px 5px 5px 7px;
-                --paper-item-body-two-line-min-height: 10px;
-            }
-            
-            .font-12 {
-                color: black;
-                font-size: 11px !important;
-            }
-        </style>
+        `
+    }
+  render() {
+    return html`
+        <ul class="nav">
+            <li style=${styleMap(this.selected === 0 ? {'font-weight': 600} : {})}
+                @click=${() => this.selected = 0}
+            >${_("equipments")}</li>
         
+            <li style=${styleMap(this.selected === 1 ? {'font-weight': 600} : {})}
+                @click=${() => this.selected = 1}
+            >${_("antennas")}</li>
+            
+            <li style=${styleMap(this.selected === 2 ? {'font-weight': 600} : {})}
+                @click=${() => this.selected = 2}
+            >${_("global variables")}</li>
+            
+            <li style=${styleMap(this.selected === 3 ? {'font-weight': 600} : {})}
+                @click=${() => this.selected = 3}
+            >${_("modify password")}</li>
+        </ul>
+        <iron-pages selected="${this.selected}" class="content">
+            <fmeter-equipments-view
+            ></fmeter-equipments-view>
+        
+            <fmeter-antennas-view
+            ></fmeter-antennas-view>
+                 
+            <fmeter-global-variables-view
+            ></fmeter-global-variables-view>
+        
+            <fmeter-password-modify-view
+            ></fmeter-password-modify-view>
+        </iron-pages>
+
     `;
   }
-
-  static get properties() {
-    return {
-        devices: {
-            type: Array
-        },
-        instruments: {
-            type: Array
-        },
-        queueIds: {
-            type: Array
-        }
-    }
-  }
-
-  constructor() {
-    super();
-  }
-
 }
 
 customElements.define('fmeter-settings-view', FmeterSettingsView);

@@ -75,7 +75,7 @@ class FmeterHomeView extends PolymerElement {
             <div class="flex-3">
             
                 <div class="slim-card">
-                    <h3 class="card-header">Eszözök</h3>
+                    <h3 class="card-header">[[_('devices')]]</h3>
                     <template role="listbox" id="equipment-info-list" is="dom-repeat" items="[[devices]]" as="device">
                           <paper-icon-item disabled class="list-item">
                             <iron-icon class$="[[_computeStatusIcon(device.state)]]"
@@ -89,7 +89,7 @@ class FmeterHomeView extends PolymerElement {
                 </div>
                 
                  <div class="slim-card">
-                    <h3 class="card-header">Műszerek</h3>
+                    <h3 class="card-header">[[_('instruments')]]</h3>
                     <template role="listbox" id="instrument-list" is="dom-repeat" items="[[instruments]]" as="instrument">
                         <paper-icon-item disabled class="list-item">
                           <iron-icon class$="[[_computeStatusIcon(instrument.state)]]"
@@ -111,10 +111,10 @@ class FmeterHomeView extends PolymerElement {
                 </template>
             </div>
             <div class="flex-5">
-                <fmeter-workstation-info>
-                </fmeter-workstation-info>
                 <fmeter-services-widget>
                 </fmeter-services-widget>
+                <fmeter-workstation-info>
+                </fmeter-workstation-info>
             </div>
         </div>
     `;
@@ -122,6 +122,9 @@ class FmeterHomeView extends PolymerElement {
 
   static get properties() {
     return {
+        _: {
+            value: () => window._
+        },
         devices: {
             type: Array
         },
@@ -136,9 +139,11 @@ class FmeterHomeView extends PolymerElement {
 
   constructor() {
     super();
-    window.addEventListener('is_working', (event) => {
-        this.set('devices', event.detail.devices);
-        this.set('instruments', event.detail.instruments);
+
+
+    window.socketIO.on('is_working', (payload) => {
+        this.set('devices', payload.devices);
+        this.set('instruments', payload.instruments);
     });
   }
 

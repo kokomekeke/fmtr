@@ -12,7 +12,6 @@ class MeasureServiceFieldStrengthEK(MeasureService):
     # Data calculation precision
     DATA_PRECISION = 2
 
-    print("field strength measure class")
     SHIFT_NUMBER = 0
     name = 'field_strength_ek'
     measure_results = []

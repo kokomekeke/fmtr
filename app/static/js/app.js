@@ -2,44 +2,6 @@ const socket = io.connect('http://' + document.domain + ':' + location.port);
 
 window.socketIO = socket;
 
-socket.on('is_working', function (data) {
-    /* Handled by fmeter-home-view */
-    dispatchEvent(
-        new CustomEvent("is_working",
-            { compose: true,
-              bubbles: true,
-              detail: {
-                devices: data.devices,
-                instruments: data.instruments
-              }
-            }
-        )
-    );
-
-    /* Handled by fmeter-eq_statenavbar */
-    dispatchEvent(
-        new CustomEvent("equipments_updated",
-            { compose: true,
-                bubbles: true,
-                detail: {
-                    equipments: data.equipments
-                }
-            }
-        )
-    );
-
-    dispatchEvent(
-        new CustomEvent("logged_in_users_updated",
-            { compose: true,
-              bubbles: true,
-              detail: {
-                users: data.logged_in_users
-              }
-            }
-        )
-    );
-});
-
 (function( $ ){
     $.fn.serializeJSON=function() {
         var json = {};

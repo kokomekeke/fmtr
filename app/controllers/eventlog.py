@@ -9,32 +9,40 @@ from app.models import db_session
 from app.models import EventType
 
 blueprint = Blueprint(
-    'eventlog',
-    __name__,
+    name='eventlog',
+    import_name=__name__,
     template_folder='../templates'
 )
 
 
 @blueprint.route('/api/eventlog/<int:page>')
 def api_event_log(page: int = 1):
+
     begin = request.args.get('from')
-    end = request.args.get('end')
+    end = request.args.get('to')
+
+    print(begin)
+    print(end)
 
     type = int(request.args.get('type', default=EventType.DEFAULT))
 
     if type != 0:
-        q = db_session.query(EventLog).filter_by(type=type).order_by(desc(EventLog.timestamp))
+        q = db_session.query(EventLog)\
+            .filter_by(type=type)\
+            .filter(EventLog.timestamp.between(begin, end))\
+            .order_by(desc(EventLog.timestamp))
     else:
-        q = db_session.query(EventLog).order_by(desc(EventLog.timestamp))
+        q = db_session.query(EventLog) \
+            .filter(EventLog.timestamp.between(begin, end)) \
+            .order_by(desc(EventLog.timestamp))
 
     items = q.paginate(page, 15, False).items
 
-    return jsonify(dict(
-            total_count=q.count(),
-            per_page=15,
-            items=[item.to_json() for item in items]
-        )
-    )
+    return jsonify({
+        'total_count': q.count(),
+        'per_page': 15,
+        'items': [item.to_json() for item in items]
+    })
 
 
 def get_event_log_body(event_log, column_separator, line_separator):

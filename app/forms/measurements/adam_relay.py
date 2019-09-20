@@ -26,9 +26,6 @@ class AdamRELAYFormFactory():
 
 
 class AdamRELAYForm(BaseMeasureForm):
-    print("adam form")
-
-
 
     interval = IntegerField(
         labels.get_label('interval'), validators=[

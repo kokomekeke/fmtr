@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2019-08-08 13:55+0200\n"
+"POT-Creation-Date: 2019-09-12 19:49+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,26 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.7.0\n"
+
+#: app/controllers/measurements/measurements.py:901
+msgid "Measure does not exist"
+msgstr ""
+
+#: app/controllers/measurements/measurements.py:1115
+msgid "Measure saved successfully, and scheduled."
+msgstr ""
+
+#: app/controllers/measurements/measurements.py:1150
+msgid "Measure saved successfully."
+msgstr ""
+
+#: app/forms/login_form.py:11
+msgid "Username"
+msgstr ""
+
+#: app/forms/login_form.py:16
+msgid "Password"
+msgstr ""
 
 #: app/forms/validators.py:27 app/forms/validators.py:61
 #, python-format
@@ -41,15 +61,31 @@ msgstr ""
 msgid "%s measure deleted successfully, ( %d qty - %f seconds )"
 msgstr ""
 
+#: app/services/db_replication/service.py:44
+msgid "Database replication"
+msgstr ""
+
+#: app/templates/403.html:4
+msgid "access forbidden"
+msgstr ""
+
 #: app/templates/404.html:4
 msgid "This page does not exists"
 msgstr ""
 
-#: app/templates/base_error.html:16 app/templates/layout.html:287
+#: app/templates/500.html:4
+msgid "internal server error"
+msgstr ""
+
+#: app/templates/501.html:4
+msgid "resource not found"
+msgstr ""
+
+#: app/templates/base_error.html:16
 msgid "Error reporting"
 msgstr ""
 
-#: app/templates/base_error.html:18 app/templates/layout.html:287
+#: app/templates/base_error.html:18
 msgid "or"
 msgstr ""
 
@@ -57,32 +93,29 @@ msgstr ""
 msgid "Back to the dashboard"
 msgstr ""
 
-#: app/templates/layout.html:165
+#: app/templates/nav.html:22
 msgid "Schedules"
 msgstr ""
 
-#: app/templates/layout.html:166 app/templates/measurements/index.html:14
+#: app/templates/measurements/index.html:14 app/templates/nav.html:23
 msgid "Measures"
 msgstr ""
 
-#: app/templates/layout.html:184 app/templates/layout.html:188
+#: app/templates/nav.html:41 app/templates/nav.html:44
 msgid "Eventlog"
 msgstr ""
 
-#: app/templates/layout.html:207
+#: app/templates/nav.html:51 app/templates/nav.html:54
+#: app/templates/nav.html:60 app/templates/translate.html:47
 msgid "Settings"
 msgstr ""
 
-#: app/templates/layout.html:219
+#: app/templates/nav.html:72
 msgid "Logout"
 msgstr ""
 
-#: app/templates/layout.html:285
-msgid "Version"
-msgstr ""
-
-#: app/templates/layout.html:286
-msgid "Last update"
+#: app/templates/translate.html:4
+msgid "qty"
 msgstr ""
 
 #: app/templates/translate.html:5
@@ -193,12 +226,125 @@ msgstr ""
 msgid "jobs"
 msgstr ""
 
+#: app/templates/translate.html:35
+msgid "devices"
+msgstr ""
+
+#: app/templates/translate.html:36
+msgid "instruments"
+msgstr ""
+
+#: app/templates/translate.html:38
+msgid "running measure"
+msgstr ""
+
+#: app/templates/translate.html:39
+msgid "From"
+msgstr ""
+
+#: app/templates/translate.html:40
+msgid "To"
+msgstr ""
+
+#: app/templates/translate.html:41
+msgid "filter"
+msgstr ""
+
+#: app/templates/translate.html:42
+msgid "export"
+msgstr ""
+
+#: app/templates/translate.html:43
+msgid "generate pictures"
+msgstr ""
+
+#: app/templates/translate.html:44
+msgid "concat"
+msgstr ""
+
+#: app/templates/translate.html:45
+msgid "include interval in filename"
+msgstr ""
+
+#: app/templates/translate.html:48
+msgid "delete older than"
+msgstr ""
+
+#: app/templates/partials/measurements/edit/header.html:19
+#: app/templates/translate.html:49
+msgid "Save"
+msgstr ""
+
+#: app/templates/translate.html:50
+msgid "days"
+msgstr ""
+
+#: app/templates/translate.html:52
+msgid "global variables"
+msgstr ""
+
+#: app/templates/translate.html:53
+msgid "modify password"
+msgstr ""
+
+#: app/templates/translate.html:54
+msgid "antennas"
+msgstr ""
+
+#: app/templates/translate.html:55
+msgid "value"
+msgstr ""
+
+#: app/templates/translate.html:56
+msgid "k factor"
+msgstr ""
+
+#: app/templates/translate.html:57
+msgid "assigned equipments"
+msgstr ""
+
+#: app/templates/translate.html:59
+msgid "current password"
+msgstr ""
+
+#: app/templates/translate.html:60
+msgid "new password"
+msgstr ""
+
+#: app/templates/translate.html:61
+msgid "confirm password"
+msgstr ""
+
+#: app/templates/translate.html:62
+msgid "visa addres"
+msgstr ""
+
+#: app/templates/translate.html:63
+msgid "antenna"
+msgstr ""
+
 #: app/templates/home/index.html:3
 msgid "Dashboard"
 msgstr ""
 
-#: app/templates/home/login.html:135
+#: app/templates/home/login.html:55
 msgid "Login"
+msgstr ""
+
+#: app/templates/home/login.html:61
+msgid "Version"
+msgstr ""
+
+#: app/templates/home/login.html:62
+msgid "Last update"
+msgstr ""
+
+#: app/templates/measurements/edit.html:49
+msgid "Results"
+msgstr ""
+
+#: app/templates/measurements/edit.html:79
+msgid "Configuration"
 msgstr ""
 
 #: app/templates/measurements/index.html:35
@@ -208,5 +354,17 @@ msgstr ""
 #: app/templates/measurements/results.html:17
 #: app/templates/measurements/results.html:36
 msgid "Detailed view"
+msgstr ""
+
+#: app/templates/partials/measurements/edit/header.html:23
+msgid "Create"
+msgstr ""
+
+#: app/templates/partials/measurements/edit/header.html:30
+msgid "Start"
+msgstr ""
+
+#: app/templates/partials/measurements/edit/header.html:34
+msgid "Schedule"
 msgstr ""
 

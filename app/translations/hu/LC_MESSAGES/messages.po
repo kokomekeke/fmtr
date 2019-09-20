@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2019-08-08 13:55+0200\n"
+"POT-Creation-Date: 2019-09-12 19:49+0200\n"
 "PO-Revision-Date: 2019-08-01 21:46+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hu\n"
@@ -17,6 +17,26 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.7.0\n"
+
+#: app/controllers/measurements/measurements.py:901
+msgid "Measure does not exist"
+msgstr "A mérés nem létezik"
+
+#: app/controllers/measurements/measurements.py:1115
+msgid "Measure saved successfully, and scheduled."
+msgstr "Mérés sikeresen mentve, és ütemezve."
+
+#: app/controllers/measurements/measurements.py:1150
+msgid "Measure saved successfully."
+msgstr "Mérés sikeresen mentve"
+
+#: app/forms/login_form.py:11
+msgid "Username"
+msgstr "Felhasználónév"
+
+#: app/forms/login_form.py:16
+msgid "Password"
+msgstr "Jelszó"
 
 #: app/forms/validators.py:27 app/forms/validators.py:61
 #, python-format
@@ -42,15 +62,31 @@ msgstr "Adatbázis takarítás"
 msgid "%s measure deleted successfully, ( %d qty - %f seconds )"
 msgstr "%s mérés sikeresen törölve, ( %d db - %f másodperc )"
 
+#: app/services/db_replication/service.py:44
+msgid "Database replication"
+msgstr "Adatbázis replikáció"
+
+#: app/templates/403.html:4
+msgid "access forbidden"
+msgstr "hozzáférés megtagadva"
+
 #: app/templates/404.html:4
 msgid "This page does not exists"
 msgstr "Ez a lap nem található"
 
-#: app/templates/base_error.html:16 app/templates/layout.html:287
+#: app/templates/500.html:4
+msgid "internal server error"
+msgstr "belső szerver hiba"
+
+#: app/templates/501.html:4
+msgid "resource not found"
+msgstr "erőforrás nem található"
+
+#: app/templates/base_error.html:16
 msgid "Error reporting"
 msgstr "Hibajelentés"
 
-#: app/templates/base_error.html:18 app/templates/layout.html:287
+#: app/templates/base_error.html:18
 msgid "or"
 msgstr "vagy"
 
@@ -58,33 +94,30 @@ msgstr "vagy"
 msgid "Back to the dashboard"
 msgstr "Vissza a műszerfalhoz"
 
-#: app/templates/layout.html:165
+#: app/templates/nav.html:22
 msgid "Schedules"
 msgstr "Ütemezések"
 
-#: app/templates/layout.html:166 app/templates/measurements/index.html:14
+#: app/templates/measurements/index.html:14 app/templates/nav.html:23
 msgid "Measures"
 msgstr "Mérések"
 
-#: app/templates/layout.html:184 app/templates/layout.html:188
+#: app/templates/nav.html:41 app/templates/nav.html:44
 msgid "Eventlog"
 msgstr "Eseménynapló"
 
-#: app/templates/layout.html:207
+#: app/templates/nav.html:51 app/templates/nav.html:54
+#: app/templates/nav.html:60 app/templates/translate.html:47
 msgid "Settings"
 msgstr "Beállítások"
 
-#: app/templates/layout.html:219
+#: app/templates/nav.html:72
 msgid "Logout"
 msgstr "Kijelentkezés"
 
-#: app/templates/layout.html:285
-msgid "Version"
-msgstr "Verzió"
-
-#: app/templates/layout.html:286
-msgid "Last update"
-msgstr "Utolsó frissítés"
+#: app/templates/translate.html:4
+msgid "qty"
+msgstr "db"
 
 #: app/templates/translate.html:5
 msgid "measure queue"
@@ -194,13 +227,126 @@ msgstr "feladat"
 msgid "jobs"
 msgstr "feladatok"
 
+#: app/templates/translate.html:35
+msgid "devices"
+msgstr "eszközök"
+
+#: app/templates/translate.html:36
+msgid "instruments"
+msgstr "műszerek"
+
+#: app/templates/translate.html:38
+msgid "running measure"
+msgstr "futó mérések"
+
+#: app/templates/translate.html:39
+msgid "From"
+msgstr "Ettől"
+
+#: app/templates/translate.html:40
+msgid "To"
+msgstr "Eddig"
+
+#: app/templates/translate.html:41
+msgid "filter"
+msgstr "szűrés"
+
+#: app/templates/translate.html:42
+msgid "export"
+msgstr "exportálás"
+
+#: app/templates/translate.html:43
+msgid "generate pictures"
+msgstr "képek generálása"
+
+#: app/templates/translate.html:44
+msgid "concat"
+msgstr "összefűzés"
+
+#: app/templates/translate.html:45
+msgid "include interval in filename"
+msgstr "intervallum hozzáadás fájlnévhez"
+
+#: app/templates/translate.html:48
+msgid "delete older than"
+msgstr "régebbiek törlése"
+
+#: app/templates/partials/measurements/edit/header.html:19
+#: app/templates/translate.html:49
+msgid "Save"
+msgstr "Mentés"
+
+#: app/templates/translate.html:50
+msgid "days"
+msgstr "napok"
+
+#: app/templates/translate.html:52
+msgid "global variables"
+msgstr "globális változók"
+
+#: app/templates/translate.html:53
+msgid "modify password"
+msgstr "jelszó módosítása"
+
+#: app/templates/translate.html:54
+msgid "antennas"
+msgstr "antennák"
+
+#: app/templates/translate.html:55
+msgid "value"
+msgstr "érték"
+
+#: app/templates/translate.html:56
+msgid "k factor"
+msgstr "k faktor"
+
+#: app/templates/translate.html:57
+msgid "assigned equipments"
+msgstr "hozzárendelt eszközök"
+
+#: app/templates/translate.html:59
+msgid "current password"
+msgstr "jelenlegi jelszó"
+
+#: app/templates/translate.html:60
+msgid "new password"
+msgstr "új jelszó"
+
+#: app/templates/translate.html:61
+msgid "confirm password"
+msgstr "jelszó megerősítése"
+
+#: app/templates/translate.html:62
+msgid "visa addres"
+msgstr "visa cím"
+
+#: app/templates/translate.html:63
+msgid "antenna"
+msgstr "antenna"
+
 #: app/templates/home/index.html:3
 msgid "Dashboard"
 msgstr "Műszerfal"
 
-#: app/templates/home/login.html:135
+#: app/templates/home/login.html:55
 msgid "Login"
 msgstr "Bejelentkezés"
+
+#: app/templates/home/login.html:61
+msgid "Version"
+msgstr "Verzió"
+
+#: app/templates/home/login.html:62
+msgid "Last update"
+msgstr "Utolsó frissítés"
+
+#: app/templates/measurements/edit.html:49
+msgid "Results"
+msgstr "Eredmények"
+
+#: app/templates/measurements/edit.html:79
+msgid "Configuration"
+msgstr "Konfiguráció"
 
 #: app/templates/measurements/index.html:35
 msgid "New measure"
@@ -210,4 +356,16 @@ msgstr "Új mérés"
 #: app/templates/measurements/results.html:36
 msgid "Detailed view"
 msgstr "Részletes nézet"
+
+#: app/templates/partials/measurements/edit/header.html:23
+msgid "Create"
+msgstr "Létrehozás"
+
+#: app/templates/partials/measurements/edit/header.html:30
+msgid "Start"
+msgstr "Start"
+
+#: app/templates/partials/measurements/edit/header.html:34
+msgid "Schedule"
+msgstr "Ütemezés"
 

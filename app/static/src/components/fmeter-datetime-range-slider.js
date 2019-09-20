@@ -1,5 +1,6 @@
 import {LitElement, html, css} from 'lit-element';
 import { afterNextRender } from "@polymer/polymer/lib/utils/render-status";
+import '../components/fmeter-datetime-picker.js';
 
 class FmeterDatetimeRangeSlider extends LitElement {
     static get properties() {
@@ -45,9 +46,18 @@ class FmeterDatetimeRangeSlider extends LitElement {
             />
             
             <div class="content">
-
-              <div class="slider-wrapper">
-                <header>
+              <div class="flex-1">
+                      <fmeter-datetime-picker
+                        label='Ettől'
+                        date="${this.from}">
+                      </fmeter-datetime-picker>
+                      <fmeter-datetime-picker
+                        label='Eddig'
+                        date="${this.to}"
+                      </fmeter-datetime-picker>
+                  </div>
+            
+              <div class="slider-wrapper flex-2">
                   <ul class="shortcuts">
                     <li data-min-range="86400000">24 óra</li>
                     <li data-min-range="43200000">12 óra</li>
@@ -58,9 +68,7 @@ class FmeterDatetimeRangeSlider extends LitElement {
                     <li data-min-range="600000">10 perc</li>
                     <li class="active" data-min-range="300000">5 perc</li>
                   </ul>
-                  <!--<h3>Date range:</h3>-->
-                </header>
-                <div id="slider-div" class="slider"></div>
+                  <div id="slider-div" class="slider"></div>
               </div>
               
               <div class="sample-submit-data">
@@ -74,8 +82,7 @@ class FmeterDatetimeRangeSlider extends LitElement {
                   <input name="month-range-max" type="text" value="" />
                 </p>
               </div>
-              ${this.from}<br>
-              ${this.to}
+        
             </div>
             
         `;
@@ -83,6 +90,18 @@ class FmeterDatetimeRangeSlider extends LitElement {
 
     static get styles() {
         return css`
+            .content {
+                display: flex; /* or inline-flex */
+            }
+            
+            .flex-1 {
+                flex-grow: 1; 
+            }
+            
+            .flex-2 {
+                flex-grow: 2;
+            }
+            
             .slider-wrapper {
               padding: 0 30px;
               border: 1px solid transparent;
@@ -207,7 +226,7 @@ class FmeterDatetimeRangeSlider extends LitElement {
             animationDuration: 600,
             pips: {
                 mode: 'positions',
-                values: [10, 20, 30, 40, 50, 60, 70, 80, 90],
+                values: [10, 30, 50, 70, 90],
                 density: 5,
                 format: {
                     to: function (value) {

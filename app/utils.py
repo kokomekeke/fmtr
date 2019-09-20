@@ -266,21 +266,25 @@ def inject_base():
 
 
 @kernel.app.context_processor
-def inject_equipment_states():
+def inject_is_working():
     if current_app.config['DISABLE_IS_WORKING']:
-        return dict(equipment_states=None)
+        return {'is_working': None}
     else:
-        return dict(equipment_states=json.dumps(current_app.extensions['is_working'].dao.equipments))
+        return {
+            'is_working': {
+                'instruments':     json.dumps(current_app.extensions['is_working'].dao.instruments),
+                'devices':         json.dumps(current_app.extensions['is_working'].dao.devices),
+                'logged_in_users': json.dumps(current_app.extensions['is_working'].dao.logged_in_users)
+            }
+        }
 
 
 @kernel.app.context_processor
-def inject_is_working():
-    if current_app.config['DISABLE_IS_WORKING']:
-        return dict(is_working=None)
-    else:
-        return dict(is_working=dict(instruments=json.dumps(current_app.extensions['is_working'].dao.instruments),
-                                    devices=json.dumps(current_app.extensions['is_working'].dao.devices),
-                                    logged_in_users=json.dumps(current_app.extensions['is_working'].dao.logged_in_users)))
+def inject_services():
+    return {
+        'services':  kernel.app.extensions,
+        'extensions': kernel.app.extensions
+    }
 
 
 @kernel.app.context_processor

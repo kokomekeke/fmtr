@@ -5,6 +5,7 @@ import '@polymer/paper-item/paper-item-body.js';
 import '@polymer/iron-icon/iron-icon.js';
 
 import '../components/fmeter-queue-widget.js';
+import '../components/fmeter-datetime-range-slider.js';
 import '../fmeter-pagination.js';
 import '../components/fmeter-workstation-info.js';
 
@@ -22,9 +23,18 @@ class FmeterEventLogView extends PolymerElement {
                 display: block;
                 @apply --layout-vertical;
                 width: 800px;
+                height: 600px;
             }
             ${tableStyles}
         </style>
+      
+        <fmeter-datetime-range-slider
+            min="[[slider.min]]"
+            max="[[slider.max]]"
+            from="{{selectedInterval.from}}"
+            to="{{selectedInterval.to}}"
+        ></fmeter-datetime-range-slider>
+        
         <select class="sgx-select" on-change="onSelectChange">
             <option value="0">---</option>
             <option value="1000">FMeter indítás</option>
@@ -32,6 +42,7 @@ class FmeterEventLogView extends PolymerElement {
             <option value="5000">DB takarítás</option>
         </select>
         <hr>
+        
         <fmeter-pagination
            id="paginator"
            total="[[totalCount]]"
@@ -83,9 +94,27 @@ class FmeterEventLogView extends PolymerElement {
         type: {
             type: Number,
             value: () => 0
+        },
+        slider: {
+            type: Object,
+            value: () => {
+                return {
+                    min: moment().format('YYYY-MM-DD 00:00:00'),
+                    max: moment().add(1, "days").format('YYYY-MM-DD 00:00:00')
+                }
+            }
+        },
+        selectedInterval: {
+            type: Object,
+            value: () => {
+                return {
+                    from: moment().format('YYYY-MM-DD 00:00:00'),
+                    to: moment().add(1, "days").format('YYYY-MM-DD 00:00:00')
+                }
+            }
         }
-    }
-  }
+
+  }}
 
   constructor() {
     super();
@@ -93,7 +122,7 @@ class FmeterEventLogView extends PolymerElement {
   }
 
   loadData() {
-      fetch(`/api/eventlog/${this.get('page')}?type=${this.get('type')}`)
+      fetch(`/api/eventlog/${this.get('page')}?type=${this.get('type')}&from=${this.get('selectedInterval.from')}&to=${this.get('selectedInterval.to')}`)
         .then(response => response.json())
         .then(json => {
 
@@ -109,7 +138,7 @@ class FmeterEventLogView extends PolymerElement {
 
   onSelectChange(event) {
       this.set('type', event.path[0].value);
-      this.set('page', 0);
+      this.set('page', 1);
       this.set('totalCount', 0);
       this.loadData();
   }

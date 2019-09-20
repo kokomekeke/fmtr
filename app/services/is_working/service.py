@@ -29,6 +29,18 @@ class IsWorking(FlaskExtension):
         )
         self.thread.start()
 
+    @property
+    def devices(self):
+        return self.dao.devices
+
+    @property
+    def instruments(self):
+        return self.dao.instruments
+
+    @property
+    def logged_in_users(self):
+        return self.dao.logged_in_users
+
     def update_logged_in_users(self):
         """
         Update the list of the currently active users
@@ -108,21 +120,6 @@ class IsWorking(FlaskExtension):
         if self.stopwatch > self.INSTRUMENT_REFRESH_INTERVAL:
             self.update_logged_in_users()
             self.update_instruments()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             self.update_devices()
             self.stopwatch = 0
 

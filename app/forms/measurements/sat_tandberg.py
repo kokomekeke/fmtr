@@ -25,7 +25,6 @@ class SATTandbergFormFactory():
 
 
 class SATTandbergForm(BaseMeasureForm):
-    print("sat form")
 
     '''
     print("used args:self.check_parameters:ip_addr_f", "port_f", "symbol_rate_f", "fec_rate_f", "freq_set_f", "lnb_freq_f",

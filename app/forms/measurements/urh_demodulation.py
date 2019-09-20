@@ -28,7 +28,6 @@ class URHDemodulationFormFactory():
 
 
 class URHDemodulationForm(BaseMeasureForm):
-    print("esmb fft form")
 
     esmb_id = IntegerField()
     rotator_id = IntegerField()

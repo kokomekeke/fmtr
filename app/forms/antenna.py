@@ -7,6 +7,7 @@ from wtforms.validators import DataRequired, InputRequired
 from app.models import Equipment
 from app.models import db_session
 
+
 def equipments():
     return db_session.query(Equipment).all()
 
@@ -20,11 +21,16 @@ def equipments():
 
 class AntennaForm(FlaskForm):
 
-    name = StringField('Name', validators=[DataRequired('Name field is required')])
-
+    name = StringField(label='Name', validators=[DataRequired('Name field is required')])
     k_factor = StringField('K factor', validators=[InputRequired('K factor field is required')])
-    equipments = QuerySelectMultipleField('Equipments', validators=[],
-                               query_factory=equipments, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
+    equipments = QuerySelectMultipleField(
+                    label='Equipments',
+                    validators=[],
+                    query_factory=equipments,
+                    get_pk=lambda x: x.id,
+                    get_label=lambda x: x.name,
+                    default=1
+                 )
 
 
 

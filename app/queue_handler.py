@@ -39,7 +39,7 @@ class QueueHandler(LoggableMixin):
         self.logger.info(f"QueueHandler[{ self.que_id }] instance initialized")
 
         self.thread = threading.Thread(
-            name=f"Thread[{ str(self) }]",
+            name=f"{self.__class__.__name__}[{ self.que_id }]",
             target=self.work,
             daemon=True
         )
@@ -53,19 +53,23 @@ class QueueHandler(LoggableMixin):
         """
         :return: Textual id of the queue.
         """
-        return f"queue_{self.que_id }"
+        return f"queue_{self.que_id}"
+
+    @property
+    def overflow_handling_trigger_value(self):
+        return app.kernel().app.config.get('MEASURE_QUEUE_OVERFLOW') or 10
 
     def work(self):
         while True:
             if len(self.queue):
-                self.logger.info("Number of jobs waiting: %d" % len(self.queue))
+                self.logger.info(f"Number of jobs waiting: { len(self.queue) }")
 
                 """ Removing upcoming job from Queue and loading into QueueHandler """
                 job = self.queue.pop()
                 self.emit_state_to_ui()
                 self.run_job(job)
 
-            time.sleep(0.001)
+            time.sleep(0.5)
 
     def add_job(self, schedule_id=None, measure_name=None, measure_data=None, run_type=None, eq_name=None):
         """
@@ -85,39 +89,38 @@ class QueueHandler(LoggableMixin):
             schedule = db_session.query(Schedule).filter_by(id=schedule_id).one_or_none()
 
             if not schedule:
-                self.logger.error("Adding job failed, schedule record does not exists with id: %d" % schedule_id)
+                self.logger.error(f"Adding job failed, schedule record does not exists with id: {schedule_id}")
                 self.emit_state_to_ui()
             else:
-                self.logger.info("Adding a job[%s][%s] to the queue" % (schedule_id,
-                                                                        measure_name))
-
-                new_queue_item = dict(
-                    measure_name=measure_name,
-                    schedule_id=schedule_id,
-                    schedule=schedule,
-                    measure_data=measure_data,
-                    run_type=run_type,
-                    equipment_name=equipment.name
-                )
-
-                if run_type == 'immediate':  # Immediate job added after the running job
-                    self.queue.append(new_queue_item)
-
-                else:  # Scheduled jobs to the end of the Queue
-                    self.queue.appendleft(new_queue_item)
-
-                self.emit_state_to_ui()
-
                 """
                 Checking if the length of the Queue is over the limit set in the config
                 """
-                if len(self.queue) > app.kernel().app.config['MEASURE_QUEUE_OVERFLOW']:
-                    event = self.log_event('Mérés torlódás a "%s" mérésben' % eq_name)
+                if len(self.queue) + 1 > self.overflow_handling_trigger_value:
+                    event = self.log_event(f"Measure overflow in {eq_name} measure")
                     self.logger.warn(event)
+                else:
+
+                    self.logger.info(f"Adding a job[{schedule_id}][{measure_name}] to the queue")
+
+                    new_queue_item = {
+                        'measure_name':   measure_name,
+                        'schedule_id':    schedule_id,
+                        'schedule':       schedule,
+                        'measure_data':   measure_data,
+                        'run_type':       run_type,
+                        'equipment_name': equipment.name
+                    }
+
+                    if run_type == 'immediate':  # Immediate job added after the running job
+                        self.queue.append(new_queue_item)
+
+                    else:  # Scheduled jobs to the end of the Queue
+                        self.queue.appendleft(new_queue_item)
+
+                self.emit_state_to_ui()
+
 
     def run_job(self, job):
-        self.logger.info("running the job from the queu" + str(job))
-
         with app.flask_app.app_context():
 
             schedule = db_session.query(Schedule).filter_by(id=int(job['schedule_id']))\
@@ -132,9 +135,11 @@ class QueueHandler(LoggableMixin):
                 schedule_id = job.get('schedule_id', default="Schedule ID is None")
                 message = "Could'nt retrieve schedule or equipment from DB (NoneType) %s" % str(schedule_id)
 
-                self.log_event(message=message,
-                               equipment_id=None,
-                               measure_id=None)
+                self.log_event(
+                    message=message,
+                    equipment_id=None,
+                    measure_id=None
+                )
 
             else:
                 eq_name = str(equipment.slug)
@@ -162,29 +167,33 @@ class QueueHandler(LoggableMixin):
                     if job['run_type'] == Schedule.RUN_TYPE_IMMEDIATE:
                         raise ex
                     else:
-                        self.logger.error("an error occured %s" % ex)
+                        self.logger.error(f"MeasureException: { str(ex) }")
 
                     self.log_event(message='Mérési hiba: %s' % str(ex))
 
                 except OpenError as ex:
-                    self.logger.error('QueueHandler hiba:' + str(ex))
+                    self.logger.error(f"QueueHandler: { str(ex) }")
                     self.measure_service.set_working(False)
-                    self.log_event(message=str(ex),
-                                   equipment_id=equipment.id,
-                                   measure_id=schedule.measure.id)
+                    self.log_event(
+                        message=str(ex),
+                        equipment_id=equipment.id,
+                        measure_id=schedule.measure.id
+                    )
 
                 except CommunicationError as ex:
-                    self.logger.error('QueueHandler hiba:' + str(ex))
+                    self.logger.error(f"QueueHandler: { str(ex) }")
                     self.measure_service.set_working(False)
-                    self.log_event(message=str(ex),
-                                   equipment_id=equipment.id,
-                                   measure_id=schedule.measure.id)
+                    self.log_event(
+                        message=str(ex),
+                        equipment_id=equipment.id,
+                        measure_id=schedule.measure.id
+                    )
 
                 except BaseException as ex:
                     self.logger.error(str(ex))
                     traceback.print_exc()
                     self.measure_service.set_working(False)
-                    self.log_event(message='Hiba mérés közben: %s' % str(ex))
+                    self.log_event(message=f"Hiba mérés közben: { str(ex) }")
 
                 finally:
                     self.running_job = None
@@ -209,7 +218,7 @@ class QueueHandler(LoggableMixin):
                 self.running_job = None
 
                 self.emit_state_to_ui()
-                self.logger.warning("Running Job[%s] killed" % schedule_id)
+                self.logger.warning(f"Running Job[{ schedule_id }] killed")
 
             else:
                 """
@@ -220,7 +229,7 @@ class QueueHandler(LoggableMixin):
                         self.queue.remove(job)
 
                         self.emit_state_to_ui()
-                        self.logger.warning('Job[%s] removed' % schedule_id)
+                        self.logger.warning(f"Job[{ schedule_id }] removed")
 
     def emit_state_to_ui(self):
         """
@@ -248,10 +257,10 @@ class QueueHandler(LoggableMixin):
 
         time.sleep(0.2)
         try:
-            self.socket.emit('process_queue_' + str(self.que_id), dict(
-                running_job=self.running_job,
-                automatic_jobs=self.automatic_jobs,
-                queue=queue_to_emit,
-            ))
+            self.socket.emit(f"process_queue_{self.que_id}", {
+                'running_job':    self.running_job,
+                'automatic_jobs': self.automatic_jobs,
+                'queue':          queue_to_emit
+            })
         except BaseException as ex:
-            self.logger.error("Unable to update UI with Queue changes (%s)" % str(ex))
+            self.logger.error(f"Unable to update UI with Queue changes ({ex})")

@@ -189,8 +189,9 @@ class FmeterStatusNavBar extends PolymerElement {
 
     connectedCallback() {
         super.connectedCallback();
-        window.addEventListener('equipments_updated', (event) => {
-            this.set('equipmentStates', event.detail.equipments);
+
+        window.socketIO.on('equipments_updated', (payload) => {
+            this.set('equipmentStates', payload.equipments)
         });
     }
 

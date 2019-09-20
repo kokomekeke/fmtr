@@ -306,7 +306,7 @@ class MeasureService(FlaskExtension):
         self.frontend_enabled = frontend_enabled
         self.session = None
 
-        self.logger.warning(f"{self} instance created")
+        self.logger.debug(f"{self} instance created")
 
         if equipment_entity is None:
             self.equipment_db = db_session.query(EquipmentModel).filter_by(slug=self.name).one()
@@ -885,14 +885,19 @@ class MeasureService(FlaskExtension):
             )
         except KeyError as e:
             message = f"Hiba a '{ self.name }' mérési szkriptben: nem található a '{ str(e) }'"
-            kernel.app.logger.error(message)
+            self.logger.error(message)
             traceback.print_exc()
-            socket.emit('std_err', dict(message=message, traceback=traceback.format_exc()))
+            self.socketio.emit('std_err', {
+                'message':   message,
+                'traceback': traceback.format_exc()
+            })
         except BaseException as e:
-            kernel.app.logger.warning('An error occured in equipment %s, measure step skipped' % self.name)
+            self.logger.error(f"Error during measure {self.name}: { str(e) }")
             traceback.print_exc()
-            kernel.app.logger.error(str(e))
-            socket.emit('std_err', dict(message=str(e), traceback=traceback.format_exc()))
+            self.socketio.emit('std_err', {
+                'message':   str(e),
+                'traceback': traceback.format_exc()
+            })
         finally:
             self.session.close()
             self.measure = None

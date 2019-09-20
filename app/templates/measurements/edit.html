@@ -46,7 +46,7 @@
                     <!--</table>-->
                     <!--</div>-->
                     <div class="slim-card">
-                        <div class="card-header">Eredmények</div>
+                        <div class="card-header">{{ _('Results') }}</div>
                         <!--<div class="tab-pane active panel panel-default" >-->
                         <table class="table table-striped table-hover">
                             <tbody></tbody>
@@ -76,7 +76,7 @@
 
                 <div class="slim-card measurement-filters">
                     <div class="card-header">
-                        Paraméterek
+                        {{ _('Configuration') }}
                     </div>
                     <div id="dashboard" class="row pd-10">
                         {% include 'measurements/' + equipment.slug + '/dashboard.html' ignore missing %}

@@ -1063,11 +1063,15 @@ class User(db.Model, UserMixin, ModelJsonable):
     api_key = db.Column(db.String(), nullable=True, default=None)
     active = db.Column(db.Boolean())
 
-    def set_password(self, password):
-        self.password = generate_password_hash(password)
+    def set_password(self, password: str):
+        # Removed because we use plain-text passwords
+        # self.password = generate_password_hash(password)
+        self.password = password
 
-    def check_password(self, value):
-        return check_password_hash(self.password, value)
+    def check_password(self, password_to_check: str) -> bool:
+        # Removed because we use plain-text passwords
+        # return check_password_hash(self.password, value)
+        return self.password == password_to_check
 
     def is_active(self):
         return self.active

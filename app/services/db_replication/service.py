@@ -1,8 +1,13 @@
 import threading
 import eventlet
 import time
+import psycopg2
+from psycopg2.extras import execute_values
 from datetime import datetime
+from datetime import timedelta
 from collections import deque
+
+from flask_babel import gettext as _
 
 from ..base import FlaskExtension
 
@@ -16,6 +21,7 @@ class DbReplication(FlaskExtension):
     DEFAULT_POOL_SIZE = 10
     DEFAULT_INTERVAL = 120  # seconds
     BULK_SIZE = 1000
+    UI_LOG_MAX_LENGTH = 500
 
     def __init__(self, app=None):
         FlaskExtension.__init__(self, app=app)
@@ -23,10 +29,11 @@ class DbReplication(FlaskExtension):
         self.working = False
         self.queue = deque()
         self.pool = eventlet.GreenPool(size=self.pool_size)
+        self.log_messages = deque(maxlen=self.UI_LOG_MAX_LENGTH)
         self.state_message = ''
 
         self.thread = threading.Thread(
-            name=f"Thread[{self}]",
+            name=f"Thread[<{self.__class__.__name__}>]",
             target=self.work,
             daemon=True
         )
@@ -34,7 +41,7 @@ class DbReplication(FlaskExtension):
 
     @property
     def name(self) -> str:
-        return 'Adatbázis replikáció'
+        return _("Database replication")
 
     @property
     def info(self) -> dict:
@@ -45,7 +52,8 @@ class DbReplication(FlaskExtension):
             measure_run_state=self.measure_run_state,
             measure_result_percent=self.measure_result_percent,
             pool_size=self.pool_size,
-            state_message=self.state_message
+            state_message=self.state_message,
+            log_messages=list(self.log_messages)
         )
 
     @property
@@ -81,7 +89,15 @@ class DbReplication(FlaskExtension):
     @property
     def target_dsn(self) -> str:
         from app.models import Setting
-        return Setting.get('db_replication_target_dsn')
+        # return Setting.get('db_replication_target_dsn')
+        return 'postgresql://fmeter:qwe123@localhost/fmeter_backup'
+
+    def log(self, message="Empty message"):
+        self.state_message = message
+        self.log_messages.append({
+            'timestamp': datetime.now(),
+            'message': message
+        })
 
     def get_schedules(self, older_than) -> list:
         from app.models import db_session
@@ -89,7 +105,7 @@ class DbReplication(FlaskExtension):
             Schedule,
             BackupState
         )
-        self.state_message = 'Ütemezeések betöltése folyamatban'
+        self.log("Ütemezeések betöltése folyamatban")
         return (
             db_session.query(Schedule)
             .filter_by(backup_state=BackupState.DEFAULT)
@@ -104,7 +120,7 @@ class DbReplication(FlaskExtension):
             MeasureRun,
             BackupState
         )
-        self.state_message = 'Mérési futások betöltése folyamatban'
+        self.log("Mérési futások betöltése folyamatban")
         return (
             db_session.query(MeasureRun)
             .filter_by(backup_state=BackupState.DEFAULT)
@@ -119,7 +135,11 @@ class DbReplication(FlaskExtension):
             MeasureResult,
             BackupState
         )
-        self.state_message = "Mérési eredmények betöltése folyamatban"
+        self.log("Mérési eredmények betöltése folyamatban")
+
+        # Add some extra time to make sure that run exists in replication db
+        older_than = older_than - timedelta(minutes=15)
+
         return (
             db_session.query(MeasureResult)
             .filter_by(backup_state=BackupState.DEFAULT)
@@ -134,8 +154,8 @@ class DbReplication(FlaskExtension):
 
     def replicate(self):
         with self.app.app_context():
-            from app.models import db_session
             from app.models import (
+                db_session,
                 Measure,
                 BackupState
             )
@@ -145,7 +165,8 @@ class DbReplication(FlaskExtension):
             if measures.count() > 0:
                 for measure in measures:
 
-                    self.state_message = 'Inserting measures'
+                    self.log("Inserting measures")
+
                     while self.pool.free() <= 0:
                         time.sleep(1)  # Release GIL to let other threads work
 
@@ -221,12 +242,10 @@ class DbReplication(FlaskExtension):
             time.sleep(self.DEFAULT_INTERVAL)
 
     def insert(self, type, sql, get_items, min_items=0):
-        import psycopg2
-        from psycopg2.extras import execute_values
         from app.models import (
             db_session,
+            BackupState
         )
-        from app.models import BackupState
 
         start_time = datetime.now()
 
@@ -234,7 +253,8 @@ class DbReplication(FlaskExtension):
         while len(items) > min_items:
             try:
 
-                self.state_message = f'{type} replikáció folyamatban'
+                self.log(f"{type} replikáció folyamatban, elemek száma { len(items) }")
+
                 connection = psycopg2.connect(self.target_dsn)
                 cursor = connection.cursor()
 
@@ -254,8 +274,8 @@ class DbReplication(FlaskExtension):
                 except BaseException as ex:
 
                     connection.rollback()
-                    self.state_message = f'Hiba történt {type} replikáció közben: {ex}'
-                    self.logger.error(f'Could not replicate {type} {ex}')
+                    self.log(f"Hiba történt {type} replikáció közben: {ex}")
+                    self.logger.error(f"Could not replicate {type} {ex}")
                     for item in items:
                         item.backup_state = BackupState.DEFAULT
 
@@ -266,6 +286,7 @@ class DbReplication(FlaskExtension):
                     items = get_items(older_than=start_time)
 
             except BaseException as ex:
+                self.log(f"Hiba történt {type} replikáció közben: {ex}")
                 self.logger.error(f'Could not replicate {type} {ex}')
 
         self.state_message = ' - '
