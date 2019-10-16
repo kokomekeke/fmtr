@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2019-09-12 19:49+0200\n"
+"POT-Creation-Date: 2019-10-16 18:19+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,16 +17,69 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.7.0\n"
 
-#: app/controllers/measurements/measurements.py:901
+#: app/controllers/auth.py:123
+msgid "password successfully modified"
+msgstr ""
+
+#: app/controllers/auth.py:127
+msgid "confirmation does not match password"
+msgstr ""
+
+#: app/controllers/auth.py:131
+msgid "invalid password"
+msgstr ""
+
+#: app/controllers/measurements/measurements.py:918
 msgid "Measure does not exist"
 msgstr ""
 
-#: app/controllers/measurements/measurements.py:1115
+#: app/controllers/measurements/measurements.py:1132
 msgid "Measure saved successfully, and scheduled."
 msgstr ""
 
-#: app/controllers/measurements/measurements.py:1150
+#: app/controllers/measurements/measurements.py:1167
 msgid "Measure saved successfully."
+msgstr ""
+
+#: app/exporters/base_measurement.py:255
+msgid "Exporting..."
+msgstr ""
+
+#: app/exporters/base_measurement.py:266
+#, python-format
+msgid "Exporting completed, took %(time)lf seconds"
+msgstr ""
+
+#: app/exporters/base_measurement.py:273
+#, python-format
+msgid "Server side exception during export ( %(excp)s )"
+msgstr ""
+
+#: app/exporters/base_measurement.py:279
+msgid "Packing..."
+msgstr ""
+
+#: app/exporters/base_measurement.py:290
+#, python-format
+msgid "Packing completed, took %(time)lf seconds"
+msgstr ""
+
+#: app/exporters/base_measurement.py:294
+msgid "Cleanup started"
+msgstr ""
+
+#: app/exporters/base_measurement.py:315
+msgid "Sending file"
+msgstr ""
+
+#: app/exporters/base_measurement.py:590
+#, python-format
+msgid "%(m_name)s:%(ts)s measure exported"
+msgstr ""
+
+#: app/exporters/base_measurement.py:603
+#, python-format
+msgid "%(m_name)s:%(ts)s exception during measure export ( %(excp)s )"
 msgstr ""
 
 #: app/forms/login_form.py:11
@@ -106,11 +159,11 @@ msgid "Eventlog"
 msgstr ""
 
 #: app/templates/nav.html:51 app/templates/nav.html:54
-#: app/templates/nav.html:60 app/templates/translate.html:47
+#: app/templates/translate.html:47
 msgid "Settings"
 msgstr ""
 
-#: app/templates/nav.html:72
+#: app/templates/nav.html:73
 msgid "Logout"
 msgstr ""
 
@@ -321,6 +374,10 @@ msgstr ""
 
 #: app/templates/translate.html:63
 msgid "antenna"
+msgstr ""
+
+#: app/templates/translate.html:64
+msgid "equipments"
 msgstr ""
 
 #: app/templates/home/index.html:3

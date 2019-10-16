@@ -11,6 +11,8 @@ from mimetypes import MimeTypes
 
 import eventlet
 from flask import send_file
+from flask_babel import gettext as _
+
 from sqlalchemy import asc
 
 import app
@@ -139,6 +141,10 @@ class ExportFeedback(LoggableMixin):
     def log_name(self) -> str:
         return 'export-feedback'
 
+    @staticmethod
+    def generate_timestamp() -> str:
+        return datetime.now().strftime("[%Y-%m-%d %H:%M:%S]")
+
     def emit_state(self, text=None, finished=False):
         """
         Allapot frissites.
@@ -147,14 +153,15 @@ class ExportFeedback(LoggableMixin):
         :return:
         """
         if text is None:
-            socket.emit("export_state", dict(
-                finished=finished
-            ))
+            kernel.socketio.emit("export_state", {
+                'finished': finished
+            })
         else:
-            socket.emit("export_state", dict(
-                text_log=text,
-                finished=finished
-            ))
+            kernel.socketio.emit("export_state", {
+                'timestamp': self.generate_timestamp(),
+                'text_log': text,
+                'finished': finished
+            })
 
     def emit_number_of_runs(self, size_of_volume):
         """
@@ -162,9 +169,9 @@ class ExportFeedback(LoggableMixin):
         :param size_of_volume: Maximum leptek
         :return:
         """
-        socket.emit("export_state", dict(
-            num_of_runs=size_of_volume
-        ))
+        kernel.socketio.emit("export_state", {
+            'num_of_runs': size_of_volume
+        })
 
 
 class BaseExporter(LoggableMixin):
@@ -244,25 +251,34 @@ class BaseExporter(LoggableMixin):
 
             if self.working_directory is not None:
                 os.makedirs(self.working_directory, exist_ok=True)
-            self.feedback.emit_state(text='Exportálás ...')
+
+            self.feedback.emit_state(text=_("Exporting..."))
             try:
+                export_start_time = time.time()
 
                 pile = eventlet.GreenPile(size_or_pool=self.pool)
 
                 self.export(pile=pile)
                 # time.sleep(5)
                 self.pool.waitall()
+
+                export_time_took = time.time() - export_start_time
+                self.feedback.emit_state(text=_("Exporting completed, took %(time)lf seconds", time=export_time_took))
+
                 self.finish()
+
             except BaseException as e:
                 self.logger.error(e)
                 traceback.print_exc()
-                self.feedback.emit_state(text='Szerver oldali kivétel történt export közben.')
+                self.feedback.emit_state(text=_("Server side exception during export ( %(excp)s )", excp=e))
 
     def export(self, pile: eventlet.GreenPile):
-        raise NotImplementedError('Method export should overridden')
+        raise NotImplementedError("Method export should overridden")
 
     def finish(self):
-        self.feedback.emit_state(text='Csomagolás ...')
+        self.feedback.emit_state(text=_("Packing..."))
+        packing_start_time = time.time()
+
         compressor = ExportCompressor(
             working_directory=self.export_root_directory_name,
             input_root=self.working_directory,
@@ -270,11 +286,13 @@ class BaseExporter(LoggableMixin):
         )
         compressor.compress()
 
-        self.feedback.emit_state(text='Csomagolás sikeresen befejezve.')
+        packing_time_took = time.time() - packing_start_time
+        self.feedback.emit_state(text=_("Packing completed, took %(time)lf seconds", time=packing_time_took))
 
     def clean_up(self):
 
-        self.feedback.emit_state(text='Letöltött adatok takarítása ...')
+        self.feedback.emit_state(text=_("Cleanup started"))
+
         if kernel.app.config['CLEANUP_AFTER_EXPORT']:
             # Toroljuk a munka konyvtarat
             shutil.rmtree(self.working_directory)  # , onerror=onerror)
@@ -294,7 +312,7 @@ class BaseExporter(LoggableMixin):
         :return:
         """
         self.logger.warning('Download compressed export output "%s"' % self.final_output_file_with_extension)
-        self.feedback.emit_state(text='Letöltés ...')
+        self.feedback.emit_state(text=_("Sending file"))
 
         if os.path.exists(os.path.realpath(self.final_output_path)):
             return send_file(
@@ -565,20 +583,27 @@ class BatchMeasurementExporter(BaseExporter):
                                                                       measure=run_exporter.measure)
                 run_exporter.working_directory = self.working_directory
                 run_exporter.export(pile=pile)
-                self.feedback.emit_state(text='[%s:%s] mérés exportálva' % (
-                    run_exporter.measure.name,
-                    datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_FEEDBACK),
+
+                self.feedback.emit_state(text=_(
+                    "%(m_name)s:%(ts)s measure exported",
+                    m_name=run_exporter.measure.name,
+                    ts=datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_FEEDBACK),
                 ))
+
                 # time.sleep(0.000001)
                 self.feedback.emit_state(finished=True)
                 db_session.close_session(thread_id=threading.get_ident())
             except BaseException as e:
                 self.logger.error(str(e))
                 traceback.print_exc()
-                self.feedback.emit_state(text='[%s:%s] hiba a mérés exportálásakor' % (
-                    self.dao.fetch_measure_by_measure_run(measure_run=measure_run).name,
-                    datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_FEEDBACK),
+
+                self.feedback.emit_state(text=_(
+                    "%(m_name)s:%(ts)s exception during measure export ( %(excp)s )",
+                    m_name=self.dao.fetch_measure_by_measure_run(measure_run=measure_run).name,
+                    ts=datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_FEEDBACK),
+                    excp=e
                 ))
+
             finally:
                 pass
 
@@ -613,7 +638,6 @@ class BatchMeasurementExporter(BaseExporter):
                             self.dao.fetch_measure_by_measure_run(measure_run=measure_run).name,
                             datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_FEEDBACK),
                         ))
-
 
 
 class PartMeasurementExporter(SingleMeasurementExporter):

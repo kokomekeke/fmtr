@@ -99,6 +99,15 @@ class FmeterMeasureIndexView extends PolymerElement {
                 flex-grow: 6;
             }
             
+            .log-area {
+                height: 250px;
+                color: white;
+                font-size: 10px;
+                border-radius: 7px;
+                padding: 10px;
+                background-color: black;            
+            }
+            
             .filter-box {
                 padding: 15px;
             }
@@ -127,7 +136,6 @@ class FmeterMeasureIndexView extends PolymerElement {
                 method="POST"
                 content-type="application/json"
                 handle-as="blob"
-                loading="{{exporting}}"
                 body="[[exportModel]]">
         </iron-ajax>
         
@@ -179,10 +187,10 @@ class FmeterMeasureIndexView extends PolymerElement {
                                         <paper-checkbox checked="{{concatMeasures}}">[[_('concat')]]</paper-checkbox>
                                         <paper-checkbox checked="{{filterToFilename}}">[[_('include interval in filename')]]</paper-checkbox>
                                     </div>
-
-
                                 </div>
                             </div>
+                            
+                            <!---
                             <div hidden="[[!exporting]]">
                                 <label>[[exportStateText]]</label>
                                 <paper-progress
@@ -192,6 +200,11 @@ class FmeterMeasureIndexView extends PolymerElement {
                                         max$="[[numberOfExports]]">
                                 </paper-progress>
                             </div>
+                            -->
+                            <textarea id="export_log" hidden="[[!exporting]]" class="log-area">
+                            [[exportStateText]]
+                            </textarea>
+                            
                         </div>
                     </div>
                     
@@ -466,6 +479,11 @@ class FmeterMeasureIndexView extends PolymerElement {
                     handlerName: {
                         type: String,
                         notify: true
+                    },
+
+                    exportStateText: {
+                        type: String,
+                        value: () => ""
                     }
                 };
             }
@@ -513,18 +531,34 @@ class FmeterMeasureIndexView extends PolymerElement {
 
 
                 let self = this;
-                window.socketIO.on('export_state', function (data) {
-                    console.debug('on export-state', data);
-                    if (data.finished) {
-                        self.set('finishedExportCount', self.get('finishedExportCount') + 1);
-                    }
-                    if (data.text_log) {
-                        self.set('exportStateText', data.text_log);
+                window.socketIO.on('export_state', (payload) => {
+                    console.debug('on export-state', payload);
+
+                    if (payload.finished) {
+                        this.set('finishedExportCount', self.get('finishedExportCount') + 1);
                     }
 
-                    if (data.num_of_runs !== undefined) {
-                        self.set('finishedExportCount', 0);
-                        self.set('numberOfExports', data.num_of_runs);
+                    if (payload.text_log) {
+
+                        let textarea = this.shadowRoot.getElementById('export_log');
+                        textarea.scrollTop = textarea.scrollHeight;
+
+                        if (payload.timestamp) {
+                            this.set('exportStateText',
+                                this.get('exportStateText') + `${payload.timestamp}: ${payload.text_log}\n`
+                            )
+                        } else {
+                            this.set('exportStateText',
+                                this.get('exportStateText') + `\n\t${payload.text_log}\n\n`
+                            )
+                        }
+
+
+                    }
+
+                    if (payload.num_of_runs !== undefined) {
+                        this.set('finishedExportCount', 0);
+                        this.set('numberOfExports', payload.num_of_runs);
                     }
                 });
             }
@@ -626,6 +660,12 @@ class FmeterMeasureIndexView extends PolymerElement {
             }
 
             onExport(event) {
+                if (this.get('selectedMeasures').length === 0) {
+                    alert("Kérlek válassz ki legalább egy mérést az exportáláshoz!");
+                    return;
+                }
+
+                this.set('exporting', true);
 
                 let self = this;
 

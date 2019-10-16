@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2019-09-12 19:49+0200\n"
+"POT-Creation-Date: 2019-10-16 18:19+0200\n"
 "PO-Revision-Date: 2019-08-01 21:46+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hu\n"
@@ -18,17 +18,70 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.7.0\n"
 
-#: app/controllers/measurements/measurements.py:901
+#: app/controllers/auth.py:123
+msgid "password successfully modified"
+msgstr "jelszó sikeresen módosítva"
+
+#: app/controllers/auth.py:127
+msgid "confirmation does not match password"
+msgstr "a megadott jelszavak nem egyeznek"
+
+#: app/controllers/auth.py:131
+msgid "invalid password"
+msgstr "érvénytelen jelszó"
+
+#: app/controllers/measurements/measurements.py:918
 msgid "Measure does not exist"
 msgstr "A mérés nem létezik"
 
-#: app/controllers/measurements/measurements.py:1115
+#: app/controllers/measurements/measurements.py:1132
 msgid "Measure saved successfully, and scheduled."
 msgstr "Mérés sikeresen mentve, és ütemezve."
 
-#: app/controllers/measurements/measurements.py:1150
+#: app/controllers/measurements/measurements.py:1167
 msgid "Measure saved successfully."
 msgstr "Mérés sikeresen mentve"
+
+#: app/exporters/base_measurement.py:255
+msgid "Exporting..."
+msgstr "Exportlálás..."
+
+#: app/exporters/base_measurement.py:266
+#, python-format
+msgid "Exporting completed, took %(time)lf seconds"
+msgstr "Exportálás befejzve, %(time)lf másodperc alatt"
+
+#: app/exporters/base_measurement.py:273
+#, python-format
+msgid "Server side exception during export ( %(excp)s )"
+msgstr "Szerver oldali hiba export közben ( %(excp)s )"
+
+#: app/exporters/base_measurement.py:279
+msgid "Packing..."
+msgstr "Csomagolás..."
+
+#: app/exporters/base_measurement.py:290
+#, python-format
+msgid "Packing completed, took %(time)lf seconds"
+msgstr "Csomagolás befejezve, %(time)lf másodperc alatt"
+
+#: app/exporters/base_measurement.py:294
+msgid "Cleanup started"
+msgstr "Takarítás ..."
+
+#: app/exporters/base_measurement.py:315
+msgid "Sending file"
+msgstr "Fájl küldése"
+
+#: app/exporters/base_measurement.py:590
+#, python-format
+msgid "%(m_name)s:%(ts)s measure exported"
+msgstr "%(m_name)s:%(ts)s mérés exportálva"
+
+#: app/exporters/base_measurement.py:603
+#, python-format
+msgid "%(m_name)s:%(ts)s exception during measure export ( %(excp)s )"
+msgstr "%(m_name)s:%(ts)s hiba mérés export közben ( %(excp)s )"
 
 #: app/forms/login_form.py:11
 msgid "Username"
@@ -107,11 +160,11 @@ msgid "Eventlog"
 msgstr "Eseménynapló"
 
 #: app/templates/nav.html:51 app/templates/nav.html:54
-#: app/templates/nav.html:60 app/templates/translate.html:47
+#: app/templates/translate.html:47
 msgid "Settings"
 msgstr "Beállítások"
 
-#: app/templates/nav.html:72
+#: app/templates/nav.html:73
 msgid "Logout"
 msgstr "Kijelentkezés"
 
@@ -324,6 +377,10 @@ msgstr "visa cím"
 msgid "antenna"
 msgstr "antenna"
 
+#: app/templates/translate.html:64
+msgid "equipments"
+msgstr "eszközök"
+
 #: app/templates/home/index.html:3
 msgid "Dashboard"
 msgstr "Műszerfal"
@@ -368,4 +425,7 @@ msgstr "Start"
 #: app/templates/partials/measurements/edit/header.html:34
 msgid "Schedule"
 msgstr "Ütemezés"
+
+#~ msgid "%(m_name):%(ts)s measure exported"
+#~ msgstr "%(m_name):%(ts)s mérés exportálva"
 
