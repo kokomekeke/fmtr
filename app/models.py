@@ -13,9 +13,10 @@ import app
 from app.label_map import LabelMap
 from app.common import AddressPeel
 
+
 try:
     db = app.kernel().service('db')  # type: SQLAlchemy
-    db_session = app.kernel().service('db_session')
+    db_session = app.kernel().service('db_session')  # type: DbHandler
 except:
     db = SQLAlchemy(app.flask_app)
     session_factory = db.create_session(options={
@@ -41,7 +42,7 @@ equipment_instruments = db.Table(
 )
 
 
-class ModelJsonable():
+class ModelJsonable:
     def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
         result = {}
         for key in self.__mapper__.c.keys():
@@ -53,6 +54,15 @@ class ModelJsonable():
                 result[key] = getattr(self, key)
 
         return result
+
+
+class BackupState:
+    """
+    Used for indicating the backup state of a given record
+    """
+    DEFAULT = 0
+    SUCCESS = 1
+    FAILED = 2
 
 
 class EquipmentRoles(db.Model, ModelJsonable):
@@ -81,6 +91,18 @@ class Workstation(db.Model, ModelJsonable):
     measures = relationship('Measure')
     equipments = relationship('Equipment', lazy='joined')
     location_name = db.Column(db.String(255))
+    error_reporting_email = db.Column(db.String(255))
+    error_reporting_tel = db.Column(db.String(255))
+
+    @property
+    def queue_ids(self):
+        queues = []
+
+        for equipment in self.equipments:
+            if equipment.que_id not in queues:
+                queues.append(equipment.que_id)
+
+        return queues
 
 
 class Equipment(db.Model, ModelJsonable):
@@ -92,9 +114,11 @@ class Equipment(db.Model, ModelJsonable):
     name = db.Column(db.String(255))
     slug = db.Column(db.String(255))
     permissions = relationship('EquipmentRoles', backref='equiment', primaryjoin=id == EquipmentRoles.equipment_id)
-    is_working = db.Column(Boolean(), default=False)
+    is_working = db.Column(db.Boolean(), default=False)
     visa_addr = db.Column(db.String(52))  # TODO: Migrálni a Instrument táblába
     port = db.Column(db.String(20))
+    visible = db.Column(db.Boolean(), default=True)
+
     antennas = relationship(
         "Antenna",
         secondary=equipment_antennas,
@@ -120,6 +144,10 @@ class Equipment(db.Model, ModelJsonable):
             return first_measure_time
         else:
             return not datetime.datetime.now()
+
+    @property
+    def number_of_measures(self):
+        return db_session.query(Measure).filter_by(major=True).join(Equipment).filter(Equipment.id == self.id).count()
 
     def filter_measure_runs(self, measure_seq, from_time: datetime, to_time: datetime, run_order_by=None):
         """
@@ -248,6 +276,7 @@ class Instrument(db.Model, ModelJsonable):
     slug = db.Column(db.String(128))
     name = db.Column(db.String(255))
     visa_addr = db.Column(db.String(52))  # Ide migrálni
+    parameters = db.Column(db.String(255))
     equipments = relationship(
         "Equipment",
         secondary=equipment_instruments,
@@ -276,7 +305,7 @@ class GlobalVar(db.Model, ModelJsonable):
     k_factor = db.Column(db.Float(precision=11))
 
     slug = db.Column(db.String())
-    value = db.Column(db.Float(precision=11, default=0, null=True))
+    value = db.Column(db.Float(precision=11), default=0, nullable=True)
 
     @staticmethod
     def get(key):
@@ -306,6 +335,9 @@ class Measure(db.Model, ModelJsonable):
     # schedule = relationship("ScheduleMeasure", back_populates="measure")
     equipment = relationship("Equipment")
     schedules = relationship("Schedule", cascade="all,delete-orphan")
+
+    can_be_deleted = db.Column(Boolean(), default=False)
+    backup_state = db.Column(db.Integer, default=BackupState.DEFAULT)
 
     # __table_args__ = (
     #     UniqueConstraint('name', 'equipment_id', name='_measurement_uc'),
@@ -466,6 +498,7 @@ class MeasureRun(db.Model, ModelJsonable):
     measure = relationship('Measure')
     results = relationship('MeasureResult', backref='measure', lazy='dynamic', cascade="all,delete-orphan")
     serialized_parameters = db.Column(db.TEXT(convert_unicode=True))
+    backup_state = db.Column(db.Integer, default=BackupState.DEFAULT)
 
     @property
     def ended_at(self):
@@ -524,7 +557,6 @@ class MeasureRun(db.Model, ModelJsonable):
 
 
 import logging
-
 logger = logging.getLogger(__name__)
 
 
@@ -538,6 +570,7 @@ class MeasureResult(db.Model, ModelJsonable):
     serialized_additional_calculation = db.Column(db.TEXT(convert_unicode=True), default='[]')
     serialized_markers = db.Column(db.TEXT(convert_unicode=True), default='[]')
     created_at = db.Column(db.DateTime(timezone=False))
+    backup_state = db.Column(db.Integer, default=BackupState.DEFAULT)
 
     @property
     def additional_calculation(self) -> list:
@@ -557,6 +590,16 @@ class MeasureResult(db.Model, ModelJsonable):
                 value=value[key]['value'],
             ))
         self.serialized_additional_calculation = jsonpickle.encode(data)
+
+    def additional_calculation_data(self, slug):
+        for fragment in self.additional_calculation:
+            try:
+                if fragment["slug"] == slug:
+                    return fragment["value"]
+            except:
+                continue
+                
+        return None
 
     @property
     def timestamp(self):
@@ -650,6 +693,36 @@ class MeasureResult(db.Model, ModelJsonable):
             return results
         except KeyError as keye:
             logger.warning('%s is missing (available keys: %s)', str(keye), ';'.join(self.data.keys()))
+
+
+class Setting(db.Model):
+    """
+    'settings' is a KeyValue style store
+    """
+    __tablename__ = 'settings'
+    query = db_session.query_property()
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    key = db.Column(db.TEXT(convert_unicode=True))
+    value = db.Column(db.TEXT(convert_unicode=True))
+
+    @staticmethod
+    def get(key):
+        record = db_session.query(Setting).filter_by(key=key).one_or_none()
+
+        if not record:
+            return None
+
+        return record.value
+
+    @staticmethod
+    def set(key, value):
+        record = db_session.query(Setting).filter_by(key=key).one_or_none()
+
+        if not record:
+            raise KeyError
+
+        record.value = value
+        db_session.commit()
 
 
 class Segmentation:
@@ -848,6 +921,9 @@ class Dataset:
 
 
 class ScheduledJob(db.Model, ModelJsonable):
+    """
+    'scheduled_jobs' stable holds the state for the APScheduler
+    """
     __tablename__ = 'scheduled_jobs'
     query = db_session.query_property()
     id = db.Column(Unicode(191, _warn_on_bytestring=False), primary_key=True)
@@ -877,6 +953,7 @@ class Schedule(db.Model, ModelJsonable):
     creator = db.Column(db.Integer, db.ForeignKey('users.id'))
     # measures = relationship("Measure", secondary="schedule_measures")
     measure = relationship("Measure")
+    backup_state = db.Column(db.Integer, default=BackupState.DEFAULT)
 
     TYPE_INFINITE = 'infinite'
     TYPES = [
@@ -924,16 +1001,22 @@ class Schedule(db.Model, ModelJsonable):
 
     def to_json(self):
         result = super().to_json()
-
+        result['measure_name'] = self.measure.name
+        result['equipment_name'] = self.equipment.name
         result['next_run_time'] = datetime.datetime.fromtimestamp(
-            self.job.next_run_time).isoformat() if self.job and self.job.next_run_time else None
+            self.job.next_run_time).isoformat(sep=" ") if self.job and self.job.next_run_time else None
         result['statusable'] = result['next_run_time'] is not None
         result['deleteable'] = self.start_date.timestamp() > datetime.datetime.now().timestamp()
         result['start_date'] = self.start_date.isoformat()
         result['end_date'] = self.end_date.isoformat() if self.end_date is not None else None
         result['type_meta_text'] = self.get_type_meta()
         result['type_translated'] = self.get_type()
-        result['creator'] = db_session.query(User).filter_by(id=self.creator).one_or_none()
+
+        creator = db_session.query(User).filter_by(id=self.creator).one_or_none()
+        if creator:
+            result['creator'] = creator.info
+        else:
+            result['creator'] = None
 
         return result
 
@@ -980,11 +1063,15 @@ class User(db.Model, UserMixin, ModelJsonable):
     api_key = db.Column(db.String(), nullable=True, default=None)
     active = db.Column(db.Boolean())
 
-    def set_password(self, password):
-        self.password = generate_password_hash(password)
+    def set_password(self, password: str):
+        # Removed because we use plain-text passwords
+        # self.password = generate_password_hash(password)
+        self.password = password
 
-    def check_password(self, value):
-        return check_password_hash(self.password, value)
+    def check_password(self, password_to_check: str) -> bool:
+        # Removed because we use plain-text passwords
+        # return check_password_hash(self.password, value)
+        return self.password == password_to_check
 
     def is_active(self):
         return self.active
@@ -1002,7 +1089,29 @@ class User(db.Model, UserMixin, ModelJsonable):
     def logged_in_users() -> list:
         users = db_session.query(User).filter_by(authenticated=True).all()
         return [user.username for user in users]
-        
+
+    def validate_password(self, password: str):
+        """
+        Plain text jelszavak ellenorzese
+        #FIXME Don't use PLAIN TEXT PW
+        :param password:
+        :return:
+        """
+        return self.password == password
+
+    @property
+    def info(self):
+        return dict(
+            username=self.username,
+        )
+
+    def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
+        blacklisted_attributes.append(['password'])
+        blacklisted_attributes.append(['api_key'])
+
+        return super().to_json(additional_attributes=additional_attributes,
+                               blacklisted_attributes=blacklisted_attributes)
+
 
 # Define the Role data-model
 class Role(db.Model, ModelJsonable):
@@ -1022,20 +1131,68 @@ class UserRoles(db.Model, ModelJsonable):
     user_id = db.Column(db.Integer(), db.ForeignKey('users.id', ondelete='CASCADE'))
     role_id = db.Column(db.Integer(), db.ForeignKey('roles.id', ondelete='CASCADE'))
 
+#
+# class EventLogCategory(db.Model):
+#     __tablename__ = "event_log_categories"
+#     query = db_session.query_property()
+#     id = db.Column(db.Integer, primary_key=True)
+#     slug = db.Column(db.String(255))
+#
+#
+# class EventLogType(db.Model):
+#     __tablename__ = "event_log_types"
+#     query = db_session.query_property()
+#     id = db.Column(db.Integer, primary_key=True)
+#     slug = db.Column(db.String(255))
+#     category_id = db.Column(db.Integer, db.ForeignKey('event_log_categories.id'))
+#
 
-class EventLogCategory(db.Model):
-    __tablename__ = "event_log_categories"
-    query = db_session.query_property()
-    id = db.Column(db.Integer, primary_key=True)
-    slug = db.Column(db.String(255))
+
+class EventType:
+    DEFAULT = 0
+
+    # System
+    SERVER_STARTED = 1000
+    SERVER_STOPPED = 1001
+    USER_LOGGED_IN = 1002
+    USER_LOGGED_OUT = 1003
+
+    # Measure errors
+    MEASURE_EXCEPTION = 2000
+
+    # Limit errors
+    LIMIT_OVER = 3000
+    LIMIT_UNDER = 3001
+
+    # Resource errors
+    OPEN_RESOURCE_ERROR = 4001
+    COMMUNICATION_ERROR = 4002
+
+    # Services
+    DB_CLEANUP_MEASURE_DELETED = 5000
 
 
-class EventLogType(db.Model):
-    __tablename__ = "event_log_types"
-    query = db_session.query_property()
-    id = db.Column(db.Integer, primary_key=True)
-    slug = db.Column(db.String(255))
-    category_id = db.Column(db.Integer, db.ForeignKey('event_log_categories.id'))
+class Category:
+    SYSTEM = [
+        EventType.SERVER_STARTED,
+        EventType.SERVER_STOPPED,
+        EventType.USER_LOGGED_IN,
+        EventType.USER_LOGGED_OUT
+    ]
+
+    RESOURCE_ERRORS = [
+        EventType.OPEN_RESOURCE_ERROR,
+        EventType.COMMUNICATION_ERROR
+    ]
+
+    LIMIT_ERRORS = [
+        EventType.LIMIT_OVER,
+        EventType.LIMIT_UNDER
+    ]
+
+    MEASURE_ERRORS = [
+        EventType.MEASURE_EXCEPTION
+    ]
 
 
 class EventLog(db.Model, ModelJsonable):
@@ -1045,20 +1202,25 @@ class EventLog(db.Model, ModelJsonable):
     __tablename__ = 'event_logs'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True)
+
     serialized_alert = db.Column(db.TEXT(convert_unicode=True), default=None, nullable=True)
     message = db.Column(db.String(255), nullable=True)
     timestamp = db.Column(db.DateTime(timezone=False))
     approved = db.Column(db.Boolean(), default=False)
 
-    category_id = db.Column(db.Integer, db.ForeignKey('event_log_categories.id'), index=True)
-    type_id = db.Column(db.Integer, db.ForeignKey('event_log_types.id'), index=True)
+    type = db.Column(db.Integer, default=EventType.DEFAULT)
+    # category_id = db.Column(db.Integer, db.ForeignKey('event_log_categories.id'), index=True)
+    # type_id = db.Column(db.Integer, db.ForeignKey('event_log_types.id'), index=True)
 
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     equipment = relationship('Equipment', backref=backref("events", cascade="all,delete"))
+
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
     measure = relationship('Measure', backref=backref("events", cascade="all,delete"))
+
     run_id = db.Column(db.Integer, db.ForeignKey('measure_runs.id'))
     run = relationship('MeasureRun', backref=backref("events", cascade="all,delete"))
+
     result_id = db.Column(db.Integer, db.ForeignKey('measure_results.id'))
     result = relationship(MeasureResult, backref=backref("events", cascade="all,delete"))
 
@@ -1073,6 +1235,7 @@ class EventLog(db.Model, ModelJsonable):
     def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
         d = super().to_json(additional_attributes=additional_attributes,
                             blacklisted_attributes=blacklisted_attributes)
+        d['timestamp'] = self.timestamp.strftime('%Y-%m-%d %H:%M:%S')
         d['alert'] = self.alert
         d['measure'] = self.measure
         d['equipment'] = self.equipment

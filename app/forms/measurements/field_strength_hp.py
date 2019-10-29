@@ -28,7 +28,7 @@ class FieldStrengthHPFormFactory():
 
 
 class FieldStrengthHPForm(BaseMeasureForm):
-    print("hp field strength form")
+
     center_f = IntegerField(
         labels.get_label('center_f'),
         validators=[

@@ -1,6 +1,10 @@
 from equipments.equipment_base import *
 import time
-
+from threading import *
+from threading import BoundedSemaphore
+lock_miki=BoundedSemaphore()
+#event_threading=threading.Event()
+#event_threading.set()
 
 @kernel.service_decorator('miki_selector_eq')
 class EquipmentMikiSELECTOR(Equipment):
@@ -8,7 +12,14 @@ class EquipmentMikiSELECTOR(Equipment):
         super().__init__()
 
     def config(self, parameters):
-        super().config(parameters)
+        print('CURR MIKI reserv BEFORE LOCK:'+str(lock_miki))
+
+        #TODO try to using semaphores for mutex
+        lock_miki.acquire()
+
+        print('GET into miki set OVER LOCK:'+str(lock_miki))
+
+        #super().config(parameters)
         '''
         self.check_parameters([
 
@@ -33,35 +44,41 @@ class EquipmentMikiSELECTOR(Equipment):
         inst_addr_first = str(parameters['inst_addr_first_f'])
 
 
-        self.instance = self.resource_manager.open_resource('GPIB3::' + ip_addr + '::INSTR', read_termination='\n',
-                                                            write_termination='\n')
+        self.instance = self.resource_manager.open_resource(ip_addr, read_termination='\n',
+                                                            write_termination='\n', use_eoi=True)
         self.logger.debug('[%s] addressing %s' % (app.kernel().environment, str(ant_addr_first)))
 
-        print('miki addr:'+str(ip_addr))
+
         #delete all levels
 
+        #time.sleep(2)
+        self.write_instance('000\n200\n400\n'+str(ant_addr_first) + str(inst_addr_first)+'\n')
         time.sleep(2)
-        self.write_instance('000')
-        time.sleep(2)
+        '''
+        #self.write_instance(0x0d)
+        #time.sleep(2)
         self.write_instance('200')
-        time.sleep(2)
+        time.sleep(1)
+        #self.write_instance(0x0d)
+        #time.sleep(2)
         self.write_instance('400')
+        time.sleep(1)
+        #self.write_instance(0x0d)
+        #time.sleep(2)
+        #self.write_instance('303\n')
+        '''
+        self.write_instance(str(ant_addr_first) + str(inst_addr_first)+'\n') #SEND THE ADDRESS AGAIN TO MIKI
         time.sleep(2)
-        #self.write_instance('303')
-
-        self.write_instance(str(ant_addr_first) + str(inst_addr_first))
-        print('inst addr:' + str(ant_addr_first) + str(inst_addr_first))
+        self.write_instance(str(ant_addr_first) + str(inst_addr_first) + '\n')  # SEND THE ADDRESS AGAIN TO MIKI
+        #self.write_instance(0x0d)
+        print('inst addr in miki: ' + str(ant_addr_first) + str(inst_addr_first))
 
 
     def measure(self, parameters):
 
+
         self.check_parameters([
-            "gpib_addr_miki_f",
-            "interval",
-            "ant_addr_first_f",
-
-            "inst_addr_first_f",
-
+            "interval"
             "period"
         ], parameters)
 
@@ -71,7 +88,9 @@ class EquipmentMikiSELECTOR(Equipment):
         period = int(parameters["period"])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB3::' + ip_addr + '::INSTR')
+            self.instance = self.resource_manager.open_resource(ip_addr, read_termination='\n',
+                                                            write_termination='\n', use_eoi=True)
+
 
         for x in range(0, int(interval / period)):
             start_time = time.time()
@@ -89,3 +108,11 @@ class EquipmentMikiSELECTOR(Equipment):
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
+
+        lock_miki.release()
+
+
+    def release_miki(self):
+        lock_miki.release()
+
+        print('CURR miki released:' + str(lock_miki))

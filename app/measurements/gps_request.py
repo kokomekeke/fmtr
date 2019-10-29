@@ -6,13 +6,12 @@ from app.measurements.base import *
 from app.common import Alert
 
 
-@kernel.service_decorator('gps_request')
 class MeasureServiceGPSRequest(MeasureService):
+    name = 'gps_request'
     # Data calculation precision
     DATA_PRECISION = 8
 
     SHIFT_NUMBER = 0
-    name = 'gps_request'
     measure_results = []
     amp_k_fact = 0
     min_limit=0
@@ -31,8 +30,8 @@ class MeasureServiceGPSRequest(MeasureService):
         ),
     ]
 
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    def __init__(self, app=None):
+        super().__init__(app=app, frontend_enabled=False)
 
     @property
     def horizontal_title(self):
@@ -49,7 +48,7 @@ class MeasureServiceGPSRequest(MeasureService):
         pass
 
     def config_equipment(self, config):
-        print("configin eq in gps"+str(config))
+
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.visa_addr
@@ -58,12 +57,30 @@ class MeasureServiceGPSRequest(MeasureService):
             self.min_limit = config['min_limit_f']
             self.max_limit = config['max_limit_f']
         except KeyError:
-            self.min_limit=0
-            self.max_limit=2
-            self.logger.error("%s[%s] Limit error" % (self.name, self.measure.name))
-
+            self.min_limit = 0
+            self.max_limit = 2
+            self.logger.error(f"{self.name}[{self.measure.name}] Limits not set using defaults")
 
         super().config_equipment(self.equipment_params)
+
+    @property
+    def presentation(self):
+        return [
+            dict(
+                id='chart',
+                type='map',
+                slug=self.name,
+                result_name=self.client_result_name,
+                handler_name=self.client_handler_name,
+                data_key='data',
+                labels_key='labels',
+                horizontal_title=self.horizontal_title,
+                vertical_title=self.vertical_title,
+                additional_label=self.additional_label,
+                horizontal_unit='s',
+                vertical_unit='s',
+            )
+        ]
 
     def get_representable_value(self, value, time_zero=None):
         if isinstance(value, list):
@@ -95,29 +112,21 @@ class MeasureServiceGPSRequest(MeasureService):
             chart_n=self.optimize_data_for_height_chart(**kwargs)
         )
 
-    def optimize_data_for_width_chart(self, **kwargs):
-        print("optimizing data for chart in gps")
+    def optimize_data_for_width_chart(self, **kwargs) -> dict:
         data = kwargs['result_n'].strip("\r\n\t")
-        # data=row
 
-        print('gps data' + str(data))
+        return {
+            'x': datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            'y': float(data)
+        }
 
-        return dict(
-            x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=float(data)
-        )
-
-    def optimize_data_for_height_chart(self, **kwargs):
-        print("optimizing data for chart in gps")
+    def optimize_data_for_height_chart(self, **kwargs) -> dict:
         data = kwargs['result_e'].strip("\r\n\t")
-        # data=row
 
-        print('gps data' + str(data))
-
-        return dict(
-            x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=float(data)
-        )
+        return {
+            'x': datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            'y': float(data)
+        }
 
     def get_labels_for_chart(self):
         print("getting labels for chart in gps")
@@ -184,8 +193,7 @@ class MeasureServiceGPSRequest(MeasureService):
     def map_live_data(self, **kwargs):
         values_e = [float(d['y']) for d in self.session.data['chart_e']]
         values_n = [float(d['y']) for d in self.session.data['chart_n']]
-        values=values_e+values_n
-        #print('CURR min:'+str(min(values)))
+        values = values_e + values_n
         return dict(
             **kwargs,
             min=min(values),

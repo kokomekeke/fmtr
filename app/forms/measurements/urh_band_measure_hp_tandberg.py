@@ -7,7 +7,6 @@ from app.forms.validators import *
 import app
 from app.label_map import TypeLabelMap
 from app.measurements.urh_band_measure_hp_tandberg import MeasureURHBandMeasureServiceHPTandberg
-from datetime import datetime
 
 kernel = app.kernel()
 measure = kernel.service('urh_band_measure_hp_tandberg')  # type: MeasureURHBandMeasureServiceHPTandberg
@@ -28,12 +27,10 @@ def antennas():
 
 
 class URHBandMeasureHPTandbergForm(BaseMeasureForm):
-    print("urh hp form")
 
     #four secondary meas
     adam_id = IntegerField()
-
-    tandberg_id=IntegerField()
+    tandberg_id = IntegerField()
 
     start_f = IntegerField(labels.get_label('start_f'), validators=[
         DataRequired('Start is required.'),

@@ -61,6 +61,7 @@ form .help-block {
   margin-bottom: 0;
 }
 
+.sgx-title-uppercase,
 .measure-title {
   color: #050457;
   text-transform: uppercase;
@@ -69,6 +70,21 @@ form .help-block {
  
 .navbar {
   background-color: #FFFFFF;
+}
+
+.navbar-default .navbar-nav > li > a {
+    text-transform: uppercase;
+}
+
+.fmeter-text {
+    color: #050457;
+    font-size: 2.1em;
+    font-weight: 500;
+    text-decoration: none !important;
+}
+
+.fmeter-text:hover{
+    color: #050457;
 }
 
 @media (min-width: 768px ) {
@@ -170,10 +186,6 @@ table tr td:last-child.text-right{
   padding-bottom: 0;
 }
 
-.queue-widget {
-
-}
-
 .queue-widget .job-late {
   background: rgba(255, 0, 0, 0.3);
 }
@@ -241,21 +253,6 @@ table tr td:last-child.text-right{
   background-color: red;
 }
 
-.index-table {
-
-
-
-
-}
-.index-table-row {
-
-
-}
-.index-table-column{
-
-
-
-}
 .succes-fmeter{
     background-color: lightgreen;
 }
@@ -265,8 +262,8 @@ table tr td:last-child.text-right{
 }
 
 .rotate {
-                animation: 1.5s linear spin infinite;
-            }
+    animation: 1.5s linear spin infinite;
+}
 
 select[readonly]{
   background: #eee;
@@ -411,8 +408,8 @@ fieldset[disabled] .sgx-btn-blue.focus {
 .slim-card {
     border: 1px solid #e3e3e3;
     margin: 5px;
-    color: #757575;
-    border-radius: 3px;
+    color: #000000;
+    border-radius: 9px;
     background-color: #fff;
     box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12), 0 3px 1px -2px rgba(0, 0, 0, 0.2);
 }
@@ -440,11 +437,6 @@ body {
   background-color: #f8f8f8;
 }
 
-.fix_measure_index_view_margin {
-    margin-left: -15px;
-    margin-right: -10px;
-}
-
 .navbar-sgx {
   border-color: #050457;
 }
@@ -455,4 +447,27 @@ body {
 
 .bg-gray {
     background-color: #f5f5f5;
+}
+
+.sgx-font {
+    color: rgb(5, 4, 87);
+    font-family: font-dotmatrix;
+}
+
+.darkred-color {
+    color: darkred;
+}
+
+.dropdown-menu > li > a:hover, .dropdown-menu > li > a:focus {
+    color: #262626;
+    text-decoration: none;
+    background-color: rgba(127, 127, 127, 0.2);
+}
+
+.content {
+  min-height: calc(100vh - 65px - 56px - 90px);
+}
+
+.cursor-pointer {
+    cursor: pointer;
 }

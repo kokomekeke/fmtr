@@ -27,14 +27,12 @@ labels = TypeLabelMap(MEASUREMENT_SLUG)
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class EsmbURHFormFactory():
     def create_form(self, data=None):
-        print("creating esmb urh form")
         return EsmbURHForm(data=data)
 
 
 class EsmbURHForm(BaseMeasureForm):
     miki_id = IntegerField()
     rotator_id = IntegerField()
-    print("create only esmb form")
     det_f = SelectField(
         labels.get_label('det_f'),
         validators=[DataRequired('Detector is required.')],
@@ -69,7 +67,6 @@ class EsmbURHForm(BaseMeasureForm):
         get_pk=lambda x: x.id,
         get_label=lambda x: x.name,
         default=2)  # TODO: check when dbseed is changed
-
 
     frequency_f = IntegerField(
         labels.get_label('frequency_f'),
@@ -109,9 +106,9 @@ class EsmbURHForm(BaseMeasureForm):
     divider_f = SelectField(
         labels.get_label('divider_f'),
         validators=[DataRequired('Divider mode is required.')], choices=[
-            ('LOW NOISE', 'LOW NOISE'),
-            ('NORMAL', 'NORMAL'),
-            ('LOW DISTORSION', 'LOW DISTORSION')
+            ('LOWN', 'LOW NOISE'),
+            ('NORM', 'NORMAL'),
+            ('LOWD', 'LOWD')
         ], default='NORMAL')
 
     meas_time_f = IntegerField(
@@ -143,7 +140,7 @@ class EsmbURHForm(BaseMeasureForm):
         labels.get_label('ant_addr_first_f'),
         validators=[DataRequired('Antenna1 is required.')], default='01',
         choices=[
-            ('00', 'Torles 1'),
+            ('00', 'Torles 1 [00]'),
             ('01', '---'),
             ('02', '---'),
             ('03', '---'),
@@ -156,31 +153,31 @@ class EsmbURHForm(BaseMeasureForm):
             ('10', '---'),
             ('11', '---'),
             ('12', '---'),
-            ('20', 'Torles 2'),
+            ('20', 'Torles 2 [20]'),
             ('21', '---'),
             ('22', '---'),
             ('23', '---'),
-            ('24', 'URH Yagi H033'),
-            ('25', 'URH Yagi H225'),
+            ('24', 'URH Yagi H033 [24]'),
+            ('25', 'URH Yagi H225 [25]'),
             ('26', '---'),
-            ('27', 'URH Logp Hforg'),
+            ('27', 'URH Logp Hforg [26]'),
             ('28', '---'),
             ('29', '---'),
-            ('30', 'URH LT Bot Vkor'),
-            ('31', 'DAB LT Yagi V033'),
+            ('30', 'URH LT Bot Vkor [30]'),
+            ('31', 'DAB LT Yagi V033 [31]'),
             ('32', '---'),
-            ('40', 'Toreles 4'),
+            ('40', 'Toreles 4 [40]'),
             ('41', '---'),
             ('42', '---'),
-            ('43', 'UHF LT Panel H033'),
-            ('44', 'UHF Kathrein H225'),
-            ('45', 'UHF Kathrein H180'),
-            ('46', 'UHF Kathrein H330'),
+            ('43', 'UHF LT Panel H033 [43]'),
+            ('44', 'UHF Kathrein H225 [44]'),
+            ('45', 'UHF Kathrein H180 [45]'),
+            ('46', 'UHF Kathrein H330 [46]'),
             ('47', '---'),
             ('48', '---'),
-            ('49', 'UHF LT Yagi H225'),
+            ('49', 'UHF LT Yagi H225 [49]'),
             ('50', '---'),
-            ('51', 'UHF Kathrein H058'),
+            ('51', 'UHF Kathrein H058 [51]'),
             ('52', '---')
 
         ])

@@ -1,0 +1,292 @@
+/*
+  A Polymer element to parse, validate, manipulate, and display dates using Moment.js.
+  Example:
+      <moment-js
+        format="YYYY-MM-DD HH:mm:ss"></moment-js>
+  Example:
+      <moment-js
+        date="2016-01-10 14:30"
+        date-format="YYYY-MM-DD HH:mm"
+        format="LLLL"></moment-js>
+  Example:
+      <moment-js
+        date="2016-01-10 14:30"
+        date-format="YYYY-MM-DD HH:mm"
+        format="LLLL"
+        formatted-date="{{myDate}}"
+        hide></moment-js>
+  Example:
+      <moment-js
+        date="19:33"
+        date-format="HH:mm"
+        start-of="hour"></moment-js>
+  Example:
+      <moment-js
+        date="23:30"
+        date-format="HH:mm"
+        from-now></moment-js>
+  Example:
+      <moment-js
+        date="2016-01-10 14:30"
+        calendar-time></moment-js>
+  @demo demo/index.html
+  @hero hero.svg
+
+  Forked from https://github.com/lordoftheflies/moment-js
+    Changelog:
+        - Upgraded to Polymer3 ( using es6 modules instead of HTML imports (deprecated) )
+*/
+
+import {PolymerElement, html} from '@polymer/polymer';
+/* import 'moment/src/moment.js' # We area already loading moment under window */
+
+class MomentJsSpan extends PolymerElement {
+
+    static get template() {
+        return html`
+         <style>
+           :host {
+                display: inline-block;
+           }
+         </style>
+         <span hidden$="[[hide]]">[[output]]</span>
+    `;
+    }
+
+    static get observers() {
+        return [
+            '_updateFormattedDate(format)',
+            '_startOfChanged(startOf)',
+            '_endOfChanged(endOf)',
+            '_updateRelativeTime(fromNow)',
+            '_updateRelativeTime(toNow)',
+            '_updateRelativeTime(calendarTime)',
+            '_updateIsValid(date, dateFormat)',
+            '_updateFormattedDateMoment(dateFormat)',
+            '_dateChanged(date)',
+            '_updateFormattedDateMoment(utc)'
+        ]
+    }
+
+    static get properties() {
+        return {
+            /**
+             * Date parameter
+             */
+            date: {
+                type: String
+            },
+            /**
+             * Format for parsing the date parameter.
+             */
+            dateFormat: {
+                type: String,
+                value: null
+            },
+            /**
+             * Format for setting the formattedDate.
+             */
+            format: String,
+            /**
+             * Output formatted date.
+             */
+            formattedDate: {
+                type: String,
+                readOnly: true,
+                notify: true
+            },
+            /**
+             * Moment object of formatted date.
+             */
+            formattedDateMoment: {
+                type: String,
+                readOnly: true,
+                notify: true
+            },
+            /**
+             * Enable UTC Mode.
+             */
+            utc: {
+                type: Boolean,
+                value: false
+            },
+            /**
+             * Hide showing the output.
+             */
+            hide: {
+                type: Boolean,
+                value: false
+            },
+            /**
+             * Set True if date is valid.
+             */
+            isValid: {
+                type: Boolean,
+                value: false
+            },
+            /**
+             * Mutates the original moment by setting it to the start of a unit of time.
+             */
+            startOf: String,
+            /**
+             * Mutates the original moment by setting it to the end of a unit of time.
+             */
+            endOf: String,
+            /**
+             * Relative time output. e.g. a day ago, in 4 years.
+             */
+            relativeTime: {
+                type: String,
+                readOnly: true,
+                notify: true
+            },
+            /**
+             * Calculate relativeTime from now.
+             */
+            fromNow: Boolean,
+            /**
+             * Calendar time output. e.g. Last Monday at 2:30 AM, Today at 2:30 AM.
+             */
+            calendarTime: Boolean,
+            /**
+             * Calculate relativeTime to now.
+             * This is similar to fromNow, but gives the opposite interval: fromNow() = - toNow().
+             */
+            toNow: Boolean,
+            /**
+             * Output result to display.
+             * It could be date time or relative time.
+             */
+            output:
+                {
+                    type: String,
+                    readOnly:
+                        true,
+                    notify:
+                        true
+                }
+            ,
+            /**
+             * Indicate moment is loaded and ready to use.
+             */
+            isMomentReady: {
+                type: Boolean,
+                value: false,
+                notify: true
+            }
+        };
+    }
+
+//      ready() {
+//        super.ready();
+//        this.addEventListener('moment-is-ready', e => {
+//          this._momentIsReady(e)
+//        });
+//        console.debug('Register moment-is-ready event listener');
+//      }
+    _dateChanged(newVal) {
+        if (this.isMomentReady === true) {
+            if (isNaN(newVal)) {
+                this.set('date', this.date);
+            } else {
+                this.set('date', Number(this.date));
+            }
+            this._updateFormattedDateMoment();
+        }
+    }
+
+    _updateFormattedDateMoment() {
+        if (this.isMomentReady === true) {
+            if (this.dateFormat) {
+                if (this.utc) {
+                    this._setFormattedDateMoment(moment.utc(this.date, this.dateFormat));
+                } else {
+                    this._setFormattedDateMoment(moment(this.date, this.dateFormat));
+                }
+            } else {
+                if (this.utc) {
+                    this._setFormattedDateMoment(moment.utc(this.date));
+                } else {
+                    this._setFormattedDateMoment(moment(this.date));
+                }
+            }
+            this._updateFormattedDate();
+            this._updateRelativeTime();
+        }
+    }
+
+    _updateFormattedDate() {
+        if (this.formattedDateMoment) {
+            this._setFormattedDate(this.formattedDateMoment.format(this.format));
+            if (!this.relativeTime) {
+                this._setOutput(this.formattedDate);
+            }
+        }
+    }
+
+    _updateRelativeTime() {
+        if (this.formattedDateMoment) {
+            if (this.fromNow) {
+                this._setRelativeTime(this.formattedDateMoment.fromNow());
+            } else if (this.toNow) {
+                this._setRelativeTime(this.formattedDateMoment.toNow());
+            } else if (this.calendarTime) {
+                this._setRelativeTime(this.formattedDateMoment.calendar());
+            }
+            if (this.relativeTime) {
+                this._setOutput(this.relativeTime);
+            }
+        }
+    }
+
+    _updateIsValid() {
+        if (this.dateFormat) {
+            /**
+             * Moment will show a warning for invalid dates. e.g. 14:30.
+             * The warning will be removed in next major version of moment.
+             */
+            this.set('isValid', moment(this.date, this.dateFormat).isValid());
+        } else {
+            this.set('isValid', moment(this.date).isValid());
+        }
+    }
+
+    _startOfChanged() {
+        this._setFormattedDateMoment(this.formattedDateMoment.startOf(this.startOf));
+        this._updateFormattedDate();
+    }
+
+    _endOfChanged() {
+        this._setFormattedDateMoment(this.formattedDateMoment.endOf(this.endOf));
+        this._updateFormattedDate();
+    }
+
+    ready() {
+        super.ready();
+        this.set('isMomentReady', true);
+        if (typeof this.format === 'undefined') {
+            this.set('format', moment.defaultFormat);
+        }
+        /**
+         * We can't use multi-property observer for _updateFormattedDateMoment(date, dateFormat, utc).
+         * Because one of them could be undefined. So, the observer won't call.
+         */
+//        this.observers = [
+//          '_updateFormattedDate(format)',
+//          '_startOfChanged(startOf)',
+//          '_endOfChanged(endOf)',
+//          '_updateRelativeTime(fromNow)',
+//          '_updateRelativeTime(toNow)',
+//          '_updateRelativeTime(calendarTime)',
+//          '_updateIsValid(date, dateFormat)'
+//        ];
+        // TODO: run only needed observer function (for first time.)
+        this._dateChanged(this.date);
+        this._updateFormattedDate(this.format);
+        this._startOfChanged(this.startOf);
+        this._endOfChanged(this.endOf);
+        this._updateIsValid(this.date, this.dateFormat);
+    }
+}
+
+customElements.define('moment-js', MomentJsSpan);

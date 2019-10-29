@@ -3,10 +3,10 @@ from app.measurements.base import *
 from app.models import Equipment as Equipment_db, Measure
 
 
-@kernel.service_decorator('frequency_ek_fft')
 class MeasureServiceFrequencyEKFFT(MeasureService):
     # Data calculation precision
     DATA_PRECISION = 6
+    ek_freq=0
 
     SHIFT_NUMBER = 120
     name = 'frequency_ek_fft'
@@ -76,8 +76,8 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         ),
     ]
 
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    def __init__(self, app=None):
+        super().__init__(app=app, frontend_enabled=False)
 
     def resolve_minor_configurations(self, run: MeasureRun):
         """
@@ -89,12 +89,20 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
             run.measure.esmb_measure = db_session.query(Measure).get(run.measure.configuration['ek_id'])
 
     @property
+    def additional_label(self):
+        # TODO returns smtg extra
+        print('aval ek freq')
+        print('ek freq:'+str(self.config))
+        print('eq freq:' + str(self.equipment_params))
+        return self.ek_freq
+
+    @property
     def horizontal_title(self):
-        return 'Frekvencia'
+        return 'Frekvencia [Hz]'
 
     @property
     def vertical_title(self):
-        return 'Térerősség [dBuV/m]'
+        return 'Térerősség [dBuV]'
 
     @property
     def presentation(self):
@@ -252,9 +260,9 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
-        right_freq = round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq))
-        left_freq = round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq))
-        seek_freq = round(kwargs['highest']['seek_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq))
+        right_freq = round((kwargs['obw_data']['right_freq']) - (self.config['frequency_f'] - float(self.ek_freq)),3)
+        left_freq = round((kwargs['obw_data']['left_freq']) - (self.config['frequency_f'] - float(self.ek_freq)),3)
+        seek_freq = round((kwargs['highest']['seek_freq']) - (self.config['frequency_f'] - float(self.ek_freq)),3)
 
         # Frekvencia korrekció a kimért változóból
         frequency_corrected_left_freq = left_freq -self.equipment_params['ek895_fft_freq_error']
@@ -271,14 +279,14 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
             data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
             delay_time=self.equipment_params['delay_time'],
-            seek_level=round(kwargs['highest']['seek_level'], 6),
+            seek_level=round(kwargs['highest']['seek_level'], 2),
             seek_freq=frequency_corrected_seek_freq,
             obw=frequency_corrected_right_freq - frequency_corrected_left_freq,
             right_freq=frequency_corrected_right_freq,
             left_freq=frequency_corrected_left_freq,
             obw_curve=kwargs['chart_obw'],
 
-            band=round(kwargs['obw_data']['band'], 6),
+            band=round(kwargs['obw_data']['band'], 3),
         )
 
     def map_live_data(self, **kwargs):
@@ -299,21 +307,21 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         #print('ek freq correction:'+str(self.equipment_params['ek895_fft_freq_error']))
         calculation = dict(
             # freq_error=self.equipment_params['ek895_fft_freq_error'],
-            left_freq=round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)) -
-                      self.equipment_params['ek895_fft_freq_error'],
-            right_freq=round(kwargs['obw_data']['right_freq'], 6) - (
-            self.config['frequency_f'] - float(self.ek_freq)) - self.equipment_params['ek895_fft_freq_error'],
-            obw=(round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)) - self.equipment_params['ek895_fft_freq_error'])-(round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)) -self.equipment_params['ek895_fft_freq_error']),
-            seek_freq=kwargs['seek_freq'],
-            seek_level=kwargs['seek_level'],
+            left_freq=round((kwargs['obw_data']['left_freq']) - (self.config['frequency_f'] - float(self.ek_freq)) -
+                      self.equipment_params['ek895_fft_freq_error'],3),
+            right_freq=round((kwargs['obw_data']['right_freq']) - (
+            self.config['frequency_f'] - float(self.ek_freq)) - self.equipment_params['ek895_fft_freq_error'],3),
+            obw=(round((kwargs['obw_data']['right_freq']) - (self.config['frequency_f'] - float(self.ek_freq)) - self.equipment_params['ek895_fft_freq_error'])-((kwargs['obw_data']['left_freq']) - (self.config['frequency_f'] - float(self.ek_freq)) -self.equipment_params['ek895_fft_freq_error']),3),
+            seek_freq=round(kwargs['seek_freq'], 3),
+            seek_level=round(kwargs['seek_level'],2),
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('left_freq').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('right_freq').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append()
+            .physical_value('right_freq').set_value_from_owner().set_unit(unit='Hz').append()
+            #.physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 

@@ -8,12 +8,10 @@ from app.models import Antenna
 from app.models import Equipment as Equipment_db
 
 
-@kernel.service_decorator('field_strength_ek')
 class MeasureServiceFieldStrengthEK(MeasureService):
     # Data calculation precision
     DATA_PRECISION = 2
 
-    print("field strength measure class")
     SHIFT_NUMBER = 0
     name = 'field_strength_ek'
     measure_results = []
@@ -50,12 +48,12 @@ class MeasureServiceFieldStrengthEK(MeasureService):
         ),
     ]
 
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    def __init__(self, app=None):
+        super().__init__(app=app, frontend_enabled=False)
 
     @property
     def horizontal_title(self):
-        return 'Idő'
+        return 'Idő [HH:MM:SS]'
 
     @property
     def vertical_title(self):

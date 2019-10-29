@@ -4,21 +4,24 @@
 
 {% block head_scripts %}
 <script type="text/javascript"
-        src="{{ url_for('static', filename='js/measurements/' + measure.equipment.slug + '.js') }}"></script>
-<link rel="import" href="{{ url_for('static', filename='src/fmeter-measure-detail-view.html') }}">
-<link rel="import" href="{{ url_for('static', filename='src/fmeter-marker-view.html') }}">
-<link rel="import" href="{{ url_for('static', filename='src/fmeter-chart-view.html') }}">
+        src="{{ url_for('static', filename='js/measurements/' + measure.equipment.slug + '.js') }}">
+</script>
+
+    <script type="module" src="{{ url_for('static', filename='dist/fmeter-measure-detail-view.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='dist/fmeter-marker-view.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='dist/fmeter-chart-view.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='dist/fmeter-map-visualization.js') }}"></script>
+
 {% endblock %}
 
-{% block title %} Mérés Eredmény {% endblock %}
+{% block title %}{{ _('Detailed view') }}{% endblock %}
 
 {% block body %}
 
 <div class="measure-result-chart">
-    <!--<div class="panel-body">-->
     <fmeter-measure-detail-view
             id="visualizationContainer"
-
+            equipment-slug="{{ measure.equipment.slug }}"
             run-id="{{ measure_run.id }}"
             measure-id="{{ measure.id }}"
             prefix-label="{{ presentation_charts.0.horizontal_title }}"
@@ -30,16 +33,12 @@
             unit="{{ presentation_charts.0.horizontal_unit }}" >
 
         <div slot="header">
-            <!--<h3 class="panel-title">Mérés eredmények</h3>-->
-            <div>
-                <h2 class="title">Mérés Eredmény</h2>
-                <h4>Név: {{ measure.name }} </h4>
-                <h5>Típus: {{ measure.equipment.name }}</h5>
-            </div>
-            <!--<div class="text-right" stlyle="float: left">-->
-
-
+            <h3 class="sgx-title-uppercase">{{ _('Detailed view') }}</h3>
+            <h4>
+                {{ measure.name }} <small>{{ measure.equipment.name }}</small>
+            </h4>
         </div>
+
         {# issue 1085
             <div slot="back">
                 <a href="{{ origin }}" class="btn btn-default">Vissza</a>
@@ -47,19 +46,38 @@
         #}
         <!--<div slot="content">-->
         {% for c in presentation_charts %}
-            <fmeter-chart-view
-                    slot="content"
-                    visualization-id="{{ c.id }}"
-                    slug="{{ c.slug }}"
-                    result-name="{{ c.result_name }}"
-                    handler-name="{{ c.handler_name }}"
-                    data-key="{{ c.data_key }}"
-                    labels-key="{{ c.labels_key }}"
-                    horizontal-title="{{ c.horizontal_title }}"
-                    vertical-title="{{ c.vertical_title }}"
-                    horizontal-unit="{{ c.horizontal_unit }}"
-                    vertical-unit="{{ c.vertical_unit }}">
-            </fmeter-chart-view>
+
+            {% if c.type and c.type == 'map' %}
+                <fmeter-map-visualization
+                        slot="content"
+                        class="pd-10"
+                        visualization-id="{{ c.id }}"
+                        slug="{{ c.slug }}"
+                        result-name="{{ c.result_name }}"
+                        handler-name="{{ c.handler_name }}"
+                        data-key="{{ c.data_key }}"
+                        labels-key="{{ c.labels_key }}"
+                        horizontal-title="{{ c.horizontal_title }}"
+                        vertical-title="{{ c.vertical_title }}"
+                        horizontal-unit="{{ c.horizontal_unit }}"
+                        vertical-unit="{{ c.vertical_unit }}">
+                </fmeter-map-visualization>
+            {% else %}
+                <fmeter-chart-view
+                        slot="content"
+                        class="pd-10"
+                        visualization-id="{{ c.id }}"
+                        slug="{{ c.slug }}"
+                        result-name="{{ c.result_name }}"
+                        handler-name="{{ c.handler_name }}"
+                        data-key="{{ c.data_key }}"
+                        labels-key="{{ c.labels_key }}"
+                        horizontal-title="{{ c.horizontal_title }}"
+                        vertical-title="{{ c.vertical_title }}"
+                        horizontal-unit="{{ c.horizontal_unit }}"
+                        vertical-unit="{{ c.vertical_unit }}">
+                </fmeter-chart-view>
+            {% endif %}
         {% endfor %}
         <!--</div>-->
 

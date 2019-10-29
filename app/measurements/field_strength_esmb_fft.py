@@ -5,7 +5,6 @@ from app.models import Equipment as Equipment_db
 from equipments.equipment_base import Equipment
 
 
-@kernel.service_decorator('field_strength_esmb_fft')
 class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     # Data calculation precision
     DATA_PRECISION = 6
@@ -86,8 +85,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         ),
     ]
 
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    def __init__(self, app=None):
+        super().__init__(app=app, frontend_enabled=False)
 
     def resolve_minor_configurations(self, run: MeasureRun):
         """
@@ -100,12 +99,18 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             run.measure.esmb_measure = db_session.query(Measure).get(run.measure.configuration['esmb_id'])
 
     @property
+    def additional_label(self):
+        #TODO returns smtg extra
+        return self.equipment_params['frequency_f']
+
+    @property
     def horizontal_title(self):
-        return 'Frekvencia'
+        return 'Frekvencia [Hz]'
 
     @property
     def vertical_title(self):
         return 'Térerősség [dBuV/m]'
+
 
     def apply_horizontal_axis(self, figurine):
         pass
@@ -152,9 +157,9 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.equipment_params['ip_addr_f'] = additional_eq_db.visa_addr
 
         try:
-            self.equipment_params['ch_selector_f'] = self.config['ch_selector_f']
+            self.equipment_params['ch_selector_f'] = 'A'#self.config['ch_selector_f']
         except:
-            self.equipment_params['ch_selector_f'] ='B'
+            self.equipment_params['ch_selector_f'] ='A'
         #print('act db:' + str(additional_eq_db))
 
         self.logger.info("full esmb fft config:" + str(self.config))
@@ -171,7 +176,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
     def tolerance_decision(self, **kwargs):
         # TODO decide by whole span max, looking for the max
-        self.seek_level = float(round(kwargs['highest']['seek_level'], 6))
+        self.seek_level = float(round(kwargs['highest']['seek_level'], 2))
         #print('data from fft:' + str(self.seek_level))
 
         # TODO do dBuV/m calculation, use seek level!!!!
@@ -316,11 +321,11 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         calculation = dict(
             # freq_error=self.equipment_params['esmb_fft_freq_error'],
             #seek_freq=kwargs['seek_freq']+float(self.equipment_params['esmb_fft_freq_error']),
-            left_freq=round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)) - self.equipment_params['esmb_fft_freq_error'],
-            right_freq=round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)) - self.equipment_params['esmb_fft_freq_error'],
-            obw=(round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)) - self.equipment_params['esmb_fft_freq_error'])-(round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)) - self.equipment_params['esmb_fft_freq_error']),
-            seek_freq=kwargs['seek_freq'],
-            seek_level=kwargs['seek_level'],
+            left_freq=round(((kwargs['obw_data']['left_freq']) - (self.config['frequency_f'] - float(self.esmb_freq)) - self.equipment_params['esmb_fft_freq_error']),3),
+            right_freq=round(((kwargs['obw_data']['right_freq']) - (self.config['frequency_f'] - float(self.esmb_freq)) - self.equipment_params['esmb_fft_freq_error']),3),
+            obw=round(((kwargs['obw_data']['right_freq']) - (self.config['frequency_f'] - float(self.esmb_freq)) - self.equipment_params['esmb_fft_freq_error'])-((kwargs['obw_data']['left_freq']) - (self.config['frequency_f'] - float(self.esmb_freq)) - self.equipment_params['esmb_fft_freq_error']),3),
+            seek_freq=round(kwargs['seek_freq'], 3),
+            seek_level=round(kwargs['seek_level'],2),
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
@@ -357,9 +362,9 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
-        right_freq = round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq))
-        left_freq = round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq))
-        seek_freq = round(kwargs['highest']['seek_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq))
+        right_freq = round((kwargs['obw_data']['right_freq']) - (self.config['frequency_f'] - float(self.esmb_freq)),3)
+        left_freq = round((kwargs['obw_data']['left_freq']) - (self.config['frequency_f'] - float(self.esmb_freq)),3)
+        seek_freq = round((kwargs['highest']['seek_freq']) - (self.config['frequency_f'] - float(self.esmb_freq)),3)
 
         # Frekvencia korrekció a kimért változóból
         frequency_corrected_left_freq = left_freq - self.equipment_params['esmb_fft_freq_error']
@@ -376,7 +381,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             labels=self.get_labels_for_chart(),
 
 
-            seek_level=round(kwargs['highest']['seek_level'], 6),
+            seek_level=round(kwargs['highest']['seek_level'], 2),
             seek_freq=frequency_corrected_seek_freq,
 
             right_freq=frequency_corrected_right_freq,
@@ -386,7 +391,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             data_limit_min=kwargs['chart_limit_min'],
             alert=self.alert_status,
             obw_curve=kwargs['chart_obw'],
-            band=round(kwargs['obw_data']['band'], 6),
+            band=round(kwargs['obw_data']['band'], 3),
         )
 
     def map_live_data(self, **kwargs):

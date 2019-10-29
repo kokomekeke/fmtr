@@ -2,17 +2,14 @@
 
 
 {% block head_scripts %}
-<link rel="import" href="{{ url_for('static', filename='src/fmeter-marker-view.html') }}">
+<script type="module" src="{{ url_for('static', filename='dist/fmeter-marker-view.js') }}"></script>
 <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/' + equipment.slug + '.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='dist/fmeter-queue-widget.js') }}"></script>
 {% endblock %}
 
 {% block title %} {% if measure.id %} {{ measure.name  }} {% else %} {{ equipment.name }} {% endif %} {% endblock %}
 
 {% block body %}
-
-<fmeter-status-nav-bar
-    equipment-states="{{ equipment_states }}">
-</fmeter-status-nav-bar>
 
 <form id="form" method="post"
       data-validate-action="{{ url_for('measurements.measurements.main_validate_measurement', equipment_slug = measure.equipment.slug) }}"
@@ -29,7 +26,7 @@
     <div class="row">
         <div class="col-sm-9">
             <div class="slim-card">
-                <fmeter-marker-view id="markers" slug="{{ equipment.slug }}" canvas-id="{{ equipment.slug }}_chart"></fmeter-marker-view>
+                <fmeter-marker-view id="markers" slug="{{ equipment.slug }}" canvas-id="{{ equipment.slug }}_chart" measure-name="{{ measure.name }}"></fmeter-marker-view>
                 <canvas id="{{ equipment.slug }}_chart" width="500" height="300"></canvas>
              </div>
             <div class="row">
@@ -49,7 +46,7 @@
                     <!--</table>-->
                     <!--</div>-->
                     <div class="slim-card">
-                        <div class="card-header">Eredmények</div>
+                        <div class="card-header">{{ _('Results') }}</div>
                         <!--<div class="tab-pane active panel panel-default" >-->
                         <table class="table table-striped table-hover">
                             <tbody></tbody>
@@ -58,7 +55,12 @@
                     <!--</div>-->
                     <!--</div>-->
                 </div>
-                <div id="{{ service.name }}_queue" class="col-sm-6"></div>
+
+                <div class="col-sm-6">
+                    <fmeter-queue-widget
+                        queue-id="{{ que_id }}">
+                    </fmeter-queue-widget>
+                </div>
             </div>
         </div>
         <div class="col-sm-3">
@@ -72,8 +74,11 @@
                 {% include 'partials/measurements/edit/base_properties.html' %}
                 {% endwith %}
 
-                <div class="slim-card pd-10 measurement-filters">
-                    <div id="dashboard" class="row">
+                <div class="slim-card measurement-filters">
+                    <div class="card-header">
+                        {{ _('Configuration') }}
+                    </div>
+                    <div id="dashboard" class="row pd-10">
                         {% include 'measurements/' + equipment.slug + '/dashboard.html' ignore missing %}
                     </div>
                 </div>
@@ -99,20 +104,14 @@
                 }
                 input.value = x1 + x2;
             }
-        let queue = new QueueWidget('{{ que_id }}',
-                                    '{{ equipment.slug }}',
-                                    '#{{ service.name }}_queue',
-                                     socket);
-        console.debug('{{ equipment.slug }}', 'create socket client to' , '#{{ service.name }}_queue')
-        queue.init();
 
         let chart = new {{ handler_name }}('{{ equipment.slug }}', '{{ equipment.slug }}_chart', '#form', '#results', socket);
         console.debug('{{ equipment.slug }}', 'create socket client to' , '#{{ equipment.slug }}_chart')
         chart.init();
         chart.setChannelBound(true);
 
-        $('#markers')[0]._chart = chart.chart;
-        $('#markers')[0].observePoints([]);
+        /* $('#markers')[0]._chart = chart.chart;
+           $('#markers')[0].observePoints([]); */
 
         $('#det_f').change(function() {
             if ($(this).val() == 'OFF') {

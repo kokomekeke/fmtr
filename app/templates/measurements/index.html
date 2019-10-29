@@ -1,44 +1,54 @@
-{% from '_helpers.html' import render_pagination with context %}
 {% extends "layout.html" %}
 
-
 {% block head_scripts %}
-<link rel="import" href="{{ url_for('static', filename='src/fmeter-measure-index-view.html') }}">
-<link rel="import" href="{{ url_for('static', filename='src/fmeter-marker-view.html') }}">
+
+<script type="module" src="{{ url_for('static', filename='dist/fmeter-measure-index-view.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='dist/fmeter-marker-view.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='dist/fmeter-queue-widget.js') }}"></script>
+
 <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/' + equipment.slug + '.js') }}"></script>
 <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/measurement_list.js') }}"></script>
 {% endblock %}
 
 
-{% block title %}Mérések - {{ equipment.name }}{% endblock %}
+{% block title %}{{ _('Measures') }} - {{ equipment.name }}{% endblock %}
 
 
 {% block body %}
 
-<fmeter-status-nav-bar
-    equipment-states="{{ equipment_states }}">
-</fmeter-status-nav-bar>
-
-<div id="alerts">
-    {% include 'partials/flashes.html' %}
-</div>
-
-{% if current_user.has_role(role='administrator') or current_user.has_equipment_permission(equipment_id=equipment.id) %}
-<div>
-    <div class="form-inline pull-right">
-        <div class="form-group text-right">
-            <a href="{{ url_for('measurements.measurements.main_create_measurement', equipment_slug=equipment.slug) }}"
-               class="sgx-btn sgx-btn-blue"
-               target="_blank">Új mérés</a>
-        </div>
+    <div id="alerts">
+        {% include 'partials/flashes.html' %}
     </div>
-    <h3 class="measure-title">
-        {{ equipment.name }}
-    </h3>
-</div>
-{% endif %}
 
-<div class="fix_measure_index_view_margin">
+
+    <div>
+
+        {% if current_user.has_role(role='administrator') or current_user.has_equipment_permission(equipment_id=equipment.id) %}
+            {% if not storage %}
+
+                <div class="form-inline pull-right">
+                    <div class="form-group text-right">
+                        
+                        <a href="{{ url_for('measurements.measurements.main_create_measurement', equipment_slug=equipment.slug) }}"
+                           class="sgx-btn sgx-btn-blue"
+                           target="_blank">
+                            {{ _('New measure') }}
+                        </a>
+
+                    </div>
+                </div>
+
+            {% endif %}
+        {% endif %}
+
+        <h3 class="measure-title">
+            {{ equipment.name }}
+        </h3>
+
+    </div>
+
+
+<div>
     <fmeter-measure-index-view
             id="measureIndexView"
             fake-measure-schedule-index-endpoint="{{ url_for('measurements.measurements.api_schedule_index', measure_id=0) }}"
@@ -53,18 +63,26 @@
             measurement-index-endpoint="{{ url_for('measurements.measurements.api_measure_index', equipment_slug=equipment.slug) }}"
             equipment-detail-endpoint="{{ url_for('measurements.measurements.api_equipment_detail', equipment_slug=equipment.slug) }}"
             batch-export-endpoint="{{ url_for('measurements.measurements.export_batch', equipment_slug=equipment.slug) }}"
-            total-count="{{ total_count }}">
+            total-count="{{ equipment.number_of_measures }}"
+            handler-name="{{ handler_name }}">
+        {#
         <div slot="content">
+
             <div class="slim-card">
                 <div class="card-header">Aktuális mérés</div>
                 <div>
-                    <canvas id="{{ equipment.slug }}_chart" width=500" height="300"></canvas>
+                    <canvas id="{{ equipment.slug }}_chart"
+                            width="500"
+                            height="300">
+                    </canvas>
                 </div>
             </div>
-            <div id="live-queue"></div>
+            <fmeter-queue-widget
+                queue-id="{{ equipment.que_id }}">
+            </fmeter-queue-widget>
+
         </div>
-        <div slot="well">
-        </div>
+        #}
     </fmeter-measure-index-view>
 </div>
 {% endblock %}
@@ -72,29 +90,15 @@
 
 {% block scripts %}
 <script type="text/javascript">
+    {#
         console.debug('loaded from index template script', new Date());
-
-        let queue = new QueueWidget('{{ que_id }}',
-                                    '{{ equipment.slug }}',
-                                    '#live-queue',
-                                    socket);
-        queue.init();
 
         let chart = new {{ handler_name }}('{{ equipment.slug }}', '{{ equipment.slug }}_chart', null, null, socket);
         console.debug('{{ equipment.slug }}', 'create socket client to', '#{{ equipment.slug }}_chart');
         chart.init();
-
-        let measureList = new MeasurementList(
-            '.measure-record',
-            '{{ url_for('measurements.measurements.measurement_schedules', measure_id='__id__') }}',
-            '{{ url_for('schedule.edit', schedule_id='__id__') }}',
-
-        );
-
+    #}
 </script>
 {% endblock %}
 
 {% block modals %}
-{% include 'partials/schedule_modal.html' %}
-{% include 'partials/delete_confirm_modal.html' %}
 {% endblock %}

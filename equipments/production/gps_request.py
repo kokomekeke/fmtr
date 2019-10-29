@@ -81,7 +81,7 @@ class EquipmentGPSRequest(Equipment):
             print("tibbo converter finished with:" + str(stringdata))
             print('TIBBO finished')
 
-            time.sleep(5)
+            time.sleep(15)
             #-----------------------------------------------------------------------
 
             #print("config gps")
@@ -89,8 +89,7 @@ class EquipmentGPSRequest(Equipment):
             self.instance = self.resource_manager.open_resource(ip_addr,
                                                                 write_termination='\r', read_termination='\r')
 
-            self.instance.timeout=2000
-
+            self.instance.timeout=20000
             #print('gps conf succeded')
             #print('gps coordinates' + str(self.instance.query('CCGPQ,RMC')))
         except Exception as ex:
@@ -125,7 +124,7 @@ class EquipmentGPSRequest(Equipment):
             self.instance = self.resource_manager.open_resource(ip_addr,
                                                                 write_termination='\r', read_termination='\r')
 
-            self.instance.timeout=3000
+            self.instance.timeout=30000
 
             for x in range(0, int(interval / period)):
                 start_time = time.time()

@@ -7,10 +7,11 @@ const visualization = {
                 return (tooltipItems[0].xLabel);
             },
             title: function (tooltipItems, data) {
-                return (tooltipItems[0].xLabel);
+                return `Frekvencia: ${tooltipItems[0].xLabel.toFixed(3)} Hz`;
             },
             label: function (tooltipItem, data) {
-                return tooltipItem.yLabel + ' dBuV/m';
+                let label = data.datasets[tooltipItem.datasetIndex].label;
+                return `${label}: ${tooltipItem.yLabel} dBuV/m`;
             }
 
         };

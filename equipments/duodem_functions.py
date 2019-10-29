@@ -273,13 +273,15 @@ def all_chanel_stop(port):
 
 def triggered_if2_measure(start, stop, port):
     duodem_serial = duodem_phy.duodem()
-    duodem_serial.send_message('1F', port)
+    if2_cmd_framed = duodem_serial.framing('1F0000')  # req
+    duodem_serial = duodem_phy.duodem()
+    duodem_serial.send_message(if2_cmd_framed, port)
 
     return 0
 
 def cont_if2_measure(port):
     duodem_serial = duodem_phy.duodem()
-    if2_cmd_framed = duodem_serial.framing( '1E')  # req
+    if2_cmd_framed = duodem_serial.framing('1E')  # req
     duodem_serial=duodem_phy.duodem()
     duodem_serial.send_message(if2_cmd_framed, port)
     #response is the results from th ch2
@@ -317,8 +319,8 @@ def nbfm_noise_dam_set(port, nbfm_noise_dam_f):
 
 
 
-#print(temperature_request('ttyS1')) #operate
-#print(version_request('ttyS1')) #operate
+#print(temperature_request('/dev/ttyS7')) #operate
+#print(version_request('/dev/ttyS7')) #operate
 #print(port_request('ttyS1')) #operate
 #print(ch2_results('ttyS1')) #operate
 #cont_if2_measure('1')

@@ -1,5 +1,69 @@
 var interpolation_choose = 0;
 
+const zoomPluginOptions = {
+    // Container for pan options
+    pan: {
+        // Boolean to enable panning
+        enabled: true,
+
+        // Panning directions. Remove the appropriate direction to disable
+        // Eg. 'y' would only allow panning in the y direction
+        mode: 'xy',
+        rangeMin: {
+            // Format of min pan range depends on scale type
+            x: null,
+            y: null
+        },
+        rangeMax: {
+            // Format of max pan range depends on scale type
+            x: null,
+            y: null
+        },
+        // Function called once panning is completed
+        // Useful for dynamic data loading
+        onPan: null
+    },
+
+    // Container for zoom options
+    zoom: {
+        // Boolean to enable zooming
+        enabled: true,
+
+        // Enable drag-to-zoom behavior
+        drag: false,
+
+        // Drag-to-zoom rectangle style can be customized
+        /* drag: {
+               borderColor: 'rgba(225,225,225,0.3)',
+             borderWidth: 5,
+             backgroundColor: 'rgb(225,225,225)'
+        }, */
+
+        // Zooming directions. Remove the appropriate direction to disable
+        // Eg. 'y' would only allow zooming in the y direction
+        mode: 'xy',
+
+        rangeMin: {
+            // Format of min zoom range depends on scale type
+            x: null,
+            y: null
+        },
+        rangeMax: {
+            // Format of max zoom range depends on scale type
+            x: null,
+            y: null
+        },
+
+        // Speed of zoom via mouse wheel
+        // (percentage of zoom on a wheel event)
+        speed: 0.1,
+
+        // Function called once zooming is completed
+        // Useful for dynamic data loading
+        onZoom: null
+    }
+}
+
 
 const general_chartable = {
     default_options: {
@@ -27,6 +91,11 @@ const general_chartable = {
                 intersect: false,
                 enabled: true,
                 mode: 'nearest',
+                displayColors: false,
+                titleFontSize: 14,
+                titleFontStyle: 'normal',
+                bodyFontSize: 14,
+                backgroundColor: 'rgba(0,0,0,1)',
                 callbacks: {
 
                     title: function (tooltipItems, data) {
@@ -46,11 +115,15 @@ const general_chartable = {
                 duration: 0
             },
             plugins: {
+
                 datalabels: {
                     formatter: function (data) {
                         return (null);
                     }
-                }
+                },
+                
+                zoom: zoomPluginOptions
+
             },
              scales: {
                 yAxes: [{
@@ -201,69 +274,50 @@ const base_initiable = {
 
 
 const sat_tandberg_initiable = {
+
     initChart(element, options) {
-//        console.debug('sat_tandberg_initiable init chart');
-//        let ctx = this.getCanvasContext(element);
-//
-//
-//        options.options.tooltips.callbacks = {
-//
-//            title: function (tooltipItems, data) {
-//                return (tooltipItems[0].xLabel);
-//            },
-//            label: function (tooltipItem, data) {
-//                current_line_index = tooltipItem.datasetIndex; //only those measurement required this which has more than 1 data
-//                max_curve_num = 4; //each measure define the max markerable
-//                interpolation_choose = 0;
-//                let label = data.datasets[tooltipItem.datasetIndex].label;
-//                //let value = data.datasets[tooltipItem.datasetIndex].data[tooltipItem.index];
-//                return [label + ':' + tooltipItem.yLabel];
-//            }
-//
-//        };
-//
-//
-//        options.data.datasets[0].type = 'line';
-//        general_chartable.setXAxisAsTime(options.options);
-//
-//        options.data.datasets[0].type = 'line';
-//        options.data.datasets[0].yAxisID = 'left_axis';
-//
-//
-//        options.data.datasets =
-//            options.data.datasets.concat(
-//                [
-//                    {
-//                        yAxisID: "right_axis",
-//                        type: 'line',
-//                        borderColor: "purple",
-//                        label: 'CN',
-//                        fill: false,
-//                        radius: 0,
-//                        data: [],
-//                        xValueType: "dateTime"
-//                    }
-//                ]);
-//
-//
-//        options.options.scales.yAxes = [{
-//            id: "left_axis",
-//            scaleLabel: {
-//                display: true,
-//                labelString: 'Bemeneti jelszint [dBm]'
-//            },
-//            position: 'left'
-//
-//        }, {
-//            id: "right_axis",
-//            scaleLabel: {
-//                display: true,
-//                labelString: 'CN,CN-margin, BER [dB]'
-//            },
-//            position: 'right'
-//        }];
-//        delete options.options.type;
-//        this.chart = this.createChart(ctx, options);
+        console.debug('sat_tandberg_initiable init chart');
+        let ctx = this.getCanvasContext(element);
+
+        options.data.datasets = [
+            {
+                label: '',
+                type: 'line',
+                fill: false,
+                lineTension: 0,
+                pointRadius: 0,
+                pointBorderWidth: 0,
+                borderWidth: 1,
+                pointBorderColor: 'transparent',
+                pointBackgroundColor: 'transparent',
+                borderColor: 'rgba(0, 76, 153, 0.9)',
+            }
+        ];
+
+
+        options.options.scales = {
+            yAxes: [{
+                scaleLabel: {
+                    display: true,
+                    labelString: 'Bemeneti szint [ dBm ]',
+                },
+            }],
+            xAxes: [{
+                type: "time",
+                ticks: {
+                    autoSkip: true,
+                    maxTicksLimit: 20
+                },
+                time: {
+                    displayFormats: {
+                        second: "HH:mm:ss"
+                    },
+                    unit: "second"
+                }
+            }]
+        };
+
+        this.chart = this.createChart(ctx, options);
 
         return this.chart;
     }
@@ -310,21 +364,18 @@ const occupancy_hp_initiable = {
 
 const urh_band_measure_hp_initiable = {
     initChart(element, options) {
-        console.debug('urh_band_measure_hp_initiable init chart');
+        let ctx = this.getCanvasContext(element);
         current_line_index = 0; //only those measurement required this which has more than 1 data
         max_curve_num = 1; //each measure define the max markerable
-        interpolation_choose = 0;
-        let ctx = this.getCanvasContext(element);
-        options.options.tooltips.callbacks = {
-            label: function (tooltipItem, data) {
-                return tooltipItem.yLabel + ' dBuV/m';
-            }
-        };
+        interpolation_choose = 1;
         options.data.datasets[0].type = 'line';
+        //options.data.datasets[0].label = 'dBuV';
+
+
+
         options.data.datasets =
             options.data.datasets.concat(
                 [{
-
                     type: 'line',
                     label: 'OBW',
                     fill: true,
@@ -337,10 +388,43 @@ const urh_band_measure_hp_initiable = {
                     pointBackgroundColor: 'transparent',
                     borderColor: 'rgba(228, 122, 15, 0.9)',
                     data: []
+                }, {
+                    type: 'line',
+                    label: 'Interpolált érték',
+                    fill: false,
+                    lineTension: 0,
+                    pointRadius: 5,
+                    pointBorderWidth: 0,
+                    pointHoverRadius: 5,
+                    borderWidth: 1,
+                    pointBorderColor: 'transparent',
+                    pointBackgroundColor: 'rgba(228, 50, 30, 0.9)',
+                    backgroundColor: 'rgba(228, 50, 30, 0.9)',
+                    data: []
                 }]);
-//        general_chartable.setXAxisAsTime(options.options);
+
+        console.debug('urh_band_measure_hp_initiable init chart');
+        options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' dBuV';
+            }
+        };
+
+        delete options.options.type;
         this.chart = this.createChart(ctx, options);
-        return this.chart;
+         options.options.scales.yAxes = [
+
+            {
+
+                scaleLabel: {
+                    display: true,
+                    labelString: 'Jelszint [dBuV]'
+                },
+
+
+            }];
+        //return this.chart;
+        return general_chartable.initChart(element, options);
     }
 };
 
@@ -479,7 +563,7 @@ const miki_selector_initiable = {
         return this.chart;
     }
 };
-
+/*
 const esmb_urh_initiable = {
     initChart(element, options) {
         console.debug('esmb_urh_initiable init chart');
@@ -497,6 +581,47 @@ const esmb_urh_initiable = {
         return this.chart;
     }
 };
+*/
+const esmb_urh_initiable = {
+    initChart(element, options) {
+        console.debug('esmb_urh_initiable init chart');
+        let ctx = this.getCanvasContext(element);
+        current_line_index = 0; //only those measurement required this which has more than 1 data
+        max_curve_num = 1; //each measure define the max markerable
+        interpolation_choose = 0;
+        options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' dBuV';
+            }
+        };
+        general_chartable.setXAxisAsTime(options.options);
+        this.chart = this.createChart(ctx, options);
+
+
+        options.options.scales.yAxes = [
+
+            {
+
+                scaleLabel: {
+                    display: true,
+                    labelString: 'Jelszint [dBuV]'
+                },
+
+
+            }];
+
+        console.log('creat default chart');
+
+        delete options.options.type;
+
+
+        general_chartable.setXAxisAsTime(options.options);
+
+        return general_chartable.initChart(element, options);
+
+    }
+};
+
 
 const field_strength_ek_initiable = {
     initChart(element, options) {
@@ -551,14 +676,6 @@ const duodem_initiable = {
         console.debug('duodem_initiable init chart');
 
 
-
-        options.options.tooltips.callbacks = {
-            label: function (tooltipItem, data) {
-                return tooltipItem.yLabel;
-            }
-        };
-
-
         options.options.tooltips.callbacks = {
             title: function (tooltipItems, data) {
                 return (tooltipItems[0].xLabel);
@@ -575,6 +692,8 @@ const duodem_initiable = {
         };
 
 
+
+
         options.options.scales.xAxes = [{
 
             scaleLabel: {
@@ -586,6 +705,7 @@ const duodem_initiable = {
 
         options.data.datasets[0].type = 'line';
         options.data.datasets[0].yAxisID = 'left_axis';
+        options.data.datasets[0].label = 'kHz';
 
 
         options.data.datasets =

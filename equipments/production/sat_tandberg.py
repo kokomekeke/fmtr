@@ -5,6 +5,8 @@ from pysnmp.hlapi import *
 from equipments.equipment_base import *
 from pprint import pprint
 import json
+from app.common import AddressPeel as peel
+from app.exceptions import CommunicationError
 
 
 SNMP_PORT = 161
@@ -17,8 +19,8 @@ class EquipmentSATTandberg(Equipment):
 
     def config(self, parameters):
         print('config init pars:'+str(parameters))
-        ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+        visa_addr = str(parameters['ip_addr_f'])
+        #port = str(parameters['port_f'])
         symbol_rate =int(parameters['symbol_rate_f'])
         fec_rate = int(parameters['fec_rate_f'])
         freq_set = int(parameters['freq_set_f'])
@@ -31,8 +33,12 @@ class EquipmentSATTandberg(Equipment):
         inp_roll_off = int(parameters['inp_roll_off_f'])
         inp_mod_type = int(parameters['inp_mod_type_f'])
         input_no=int(parameters['input_no_f'])
-        ip_addr='10.0.1.10'
-        port=161
+
+        peel_proc = peel(visa_addr)
+        ip_addr = peel_proc.addr_peel()
+        port = peel_proc.get_ip_port()
+        #ip_addr='10.0.1.10'
+        #port=161
 
         self.check_parameters(["ip_addr_f", "port_f", "symbol_rate_f", "fec_rate_f", "freq_set_f", "lnb_freq_f",
                                "freq_search_range_f", "pol_select_f", "lnb_switch_f", "lnb_22khz_f",
@@ -70,8 +76,11 @@ class EquipmentSATTandberg(Equipment):
     def measure(self, parameters):
         self.check_parameters(["ip_addr_f", "port_f", "interval", "period"], parameters)
 
-        ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+        visa_addr = str(parameters['ip_addr_f'])
+        peel_proc = peel(visa_addr)
+        ip_addr = peel_proc.addr_peel()
+        port = peel_proc.get_ip_port()
+
         interval = int(parameters["interval"])
         period = int(parameters["period"])
         port=161
@@ -114,12 +123,15 @@ class EquipmentSATTandberg(Equipment):
                                ObjectType(ObjectIdentity(f)))
                     #print(g)
                     meas_result = (next(g))
-                    #print('current full:'+str(meas_result))
+                    print('current full:'+str(meas_result))
 
                     value = str(meas_result[3])
                     value_sp = value.split('payload')
-                    value_data = (value_sp[2]).split('>')
-                    value_data = value_data[0]
+                    try:
+                        value_data = (value_sp[2]).split('>')
+                        value_data = value_data[0]
+                    except IndexError:
+                        raise CommunicationError
                     #print(value_data)
                     forwarded_data = value_data.replace(']', ' ')
                     forwarded_data = forwarded_data.replace('[', ' ')
@@ -141,8 +153,12 @@ class EquipmentSATTandberg(Equipment):
 
                 #print('dicted in tandberg:'+str((datas)))
 
-                current_lock=datas['lock_state']
-                if int(current_lock)==2:
+                current_lock = datas['lock_state']
+                datas['ber'] = self.ber_conversion(int(datas['ber']))  # transform BER
+                datas['ebn_margin'] = self.margin_conversion(int(datas['ebn_margin']))  # transform BER
+                datas['cn_ratio'] = self.cnr_conversion(int(datas['cn_ratio']))  # transform BER
+
+                if int(current_lock) == 2:
                     yield dict(time=start_time, result=datas)
                 else:
                     result = dict(signal_level=int(0),
@@ -158,4 +174,29 @@ class EquipmentSATTandberg(Equipment):
                 if sl > 0:
                     time.sleep(sl)
 
+    @staticmethod
+    def ber_conversion(input_ber, ber_start=10**-8, ber_step=10**-9):
+        """
+        Converts the BER in the following rules
+        Bit Error Rate of input signal (units =1E-9), 0.. 4294967295
+        BER interval 1E-8 -->
 
+        :param input_ber:
+        :param ber_start: lowest BER sensitivity
+        :param ber_step:
+        :return: converted ber value
+        """
+
+        return (ber_step * int(input_ber)) + ber_start
+
+    @staticmethod
+    def cnr_conversion(input_cnr):
+
+
+        return (input_cnr/100)
+
+    @staticmethod
+    def margin_conversion(inp_margin):
+
+
+        return (inp_margin/100)

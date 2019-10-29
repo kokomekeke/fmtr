@@ -1,9 +1,8 @@
 from app.measurements.base import *
+from app.models import Equipment as Equipment_db
 
 
-@kernel.service_decorator('antenna_rotator')
 class MeasureServiceAntennaROTATOR(MeasureService):
-    print("antenna measure")
     SHIFT_NUMBER = 0
     name = 'antenna_rotator'
     measure_results = []
@@ -31,8 +30,8 @@ class MeasureServiceAntennaROTATOR(MeasureService):
         'set_pos_f'
     ]
 
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    def __init__(self, app=None):
+        super().__init__(app=app, frontend_enabled=False)
 
     @property
     def horizontal_title(self):
@@ -52,7 +51,7 @@ class MeasureServiceAntennaROTATOR(MeasureService):
         print("configin eq in ant rot" + str(config))
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
-        self.equipment_params['port_rotator_f'] = self.equipment_db.port
+        self.equipment_params['port_rotator_f'] =db_session.query(Equipment_db).get(self.equipment_db.id).peeled_addr
 
         super().config_equipment(self.equipment_params)
 
@@ -63,6 +62,11 @@ class MeasureServiceAntennaROTATOR(MeasureService):
 
     def optimize_data_for_chart(self, **kwargs):
         print("optimizing data for chart in ant rot")
+        rotator_coeff = kwargs['result']
+        rotator_start = kwargs['rotator_start']
+        #print('curr rotator start:'+str(rotator_start))
+        self.save_globals(rotator_start=rotator_start)
+        self.save_globals(rotator_coeff=rotator_coeff)  # put rotator correction value into globvar
         data = kwargs['result'].strip("\r\n\t")
 
         return dict(chart=dict(
@@ -99,14 +103,23 @@ class MeasureServiceAntennaROTATOR(MeasureService):
 
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
+
+
+        print('CURR rot data:'+str(self.session.data['chart']))
         return dict(
             **kwargs,
             data=self.session.data['chart'],
             labels=self.get_labels_for_chart()
+
         )
 
     def map_live_data(self, **kwargs):
-        return self.map_chart_data(**kwargs)
+        #values = [float(d['y']) for d in self.session.data['chart']]
+        return dict(
+            **kwargs,
+            #min=min(values),
+            #max=max(values),
+        )
 
     def map_end_status(self, **kwargs):
         base_kwargs = super().map_end_status(**kwargs)

@@ -8,22 +8,21 @@ class RegisterForm(Form):
     error_msg = 'Invalid username or password'
 
     username = StringField(
-        'Username',
+        label='Username',
         validators=[validators.DataRequired(), validators.Length(max=255)]
     )
 
     password = PasswordField(
-        'Password',
+        label='Password',
         validators=[validators.DataRequired(), validators.Length(min=8)]
     )
 
     confirm = PasswordField(
-        'Password',
+        label='Password',
         validators=[validators.DataRequired(), validators.EqualTo('password')]
     )
 
     def validate(self):
-        print("validating register form")
         check_validate = super(RegisterForm, self).validate()
 
         if not check_validate:

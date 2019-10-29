@@ -3,11 +3,14 @@ from app.common import Alert
 from app.measurements.base import *
 from app.models import Antenna
 from app.models import Equipment as Equipment_db
+from app.label_map import TypeLabelMap
+from statistics import median
+import numpy as np
 
 
-@kernel.service_decorator('esmb_urh')
 class MeasureServiceEsmbURH(MeasureService):
     SHIFT_NUMBER = 0
+    ADDITIONAL_CALCULATION_PRECISION = 1
     name = 'esmb_urh'
     measure_results = []
     amp_k_fact = 0
@@ -24,10 +27,32 @@ class MeasureServiceEsmbURH(MeasureService):
         'rot_req_f',
     ]
 
-    export_type = 'BANDSCAN'
+    export_type = 'Field strength'
 
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    export_header_labelmap = 'esmb_urh_export'
+    # Exported parameter order override
+    export_header_order_map = {
+        'export_type': 0,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'antenna': 4,
+        'frequency_f': 5,
+        'det_f': 6,
+        'interval': 7,
+        'period': 8,
+        'dem_f': 9,
+        'bw_f': 10,
+        'divider_f': 11,
+        'meas_time_f': 12,
+        'level_units': 13,
+        'offs_unit': 14,
+        'band_unit': 15
+
+    }
+
+    def __init__(self, app=None):
+        super().__init__(app=app,frontend_enabled=False)
 
     alerts = [
         Alert(
@@ -39,19 +64,17 @@ class MeasureServiceEsmbURH(MeasureService):
 
     @property
     def horizontal_title(self):
-        return 'Idő'
+        return 'Idő [s]'
 
     @property
     def vertical_title(self):
-        return 'Térerősség [dBuV/m]'
+        return 'Jelszint [dBuV]'
 
 
     def apply_horizontal_axis(self, figurine):
         figurine.autofmt_xdate()
 
-    @property
-    def vertical_title(self):
-        return ''
+
 
     def apply_vertical_axis(self, figurine):
         pass
@@ -82,7 +105,7 @@ class MeasureServiceEsmbURH(MeasureService):
         self.antenna_rotator_inst_id = 11  # Additional eq address
         antenna_rotator_eq_db = db_session.query(Equipment_db).get(int(self.antenna_rotator_inst_id))  #
 
-        self.equipment_params['port_rotator_f'] = antenna_rotator_eq_db.port
+        self.equipment_params['port_rotator_f'] = db_session.query(Equipment_db).get(self.antenna_rotator_inst_id).peeled_addr
 
         print('rot port:'+str(self.equipment_params['port_rotator_f']))
         # -------------------End of Additional instrument params-------------------------------------------#
@@ -97,10 +120,22 @@ class MeasureServiceEsmbURH(MeasureService):
         data = kwargs['result'].strip("\r\n\t")
         data_limit_min = self.min_limit
         data_limit_max = self.max_limit
+        bandw = kwargs['bandw']
+        offset_freq = kwargs['offset_freq']
+
+
         return dict(
             chart=dict(
                 x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
                 y=self.do_calculation(data, 0, 0)
+            ),
+            chart_offset_freq=dict(
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                y=self.do_calculation(offset_freq, 0, 0)
+            ),
+            chart_bandw=dict(
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                y=self.do_calculation(bandw, 0, 0)
             ),
             chart_limit_max=dict(
                 x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
@@ -119,22 +154,41 @@ class MeasureServiceEsmbURH(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         print("doing addtiional calculations in ant rot")
-        level =  kwargs['result']
+        level =  float(kwargs['result'])
         bandw = kwargs['bandw']
         offset_freq = kwargs['offset_freq']
 
+        values = [float(d['y']) for d in self.session.data['chart']]
+        offset_freq_values = [float(d['y']) for d in self.session.data['chart_offset_freq']]
+        bandw_values = [float(d['y']) for d in self.session.data['chart_bandw']]
+
+        min_value = min(values)
+        max_value = max(values)
+        median_value = median(values)
+        range_value = max_value - min_value
+        bandw_avg=np.sum(bandw_values)/len(bandw_values)
+        offset_freq_avg=np.sum(offset_freq_values)/len(offset_freq_values)
+
 
         calculation = dict(
-            lev=level,
+
+            result=level,
             bandw=bandw,
-            offset_freq=offset_freq
+            offset_freq=offset_freq,
+            esmb_median=median_value,
+            offset_freq_avg=offset_freq_avg,
+            bandw_avg=bandw_avg
+
 
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-            .physical_value('lev').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('result').set_value_from_owner().set_unit(unit='dBuV').append() \
+            .physical_value('esmb_median').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('bandw').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('offset_freq').set_value_from_owner().set_unit(unit='Hz').append()
+            .physical_value('offset_freq').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('bandw_avg').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('offset_freq_avg').set_value_from_owner().set_unit(unit='Hz').append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
@@ -158,7 +212,7 @@ class MeasureServiceEsmbURH(MeasureService):
 
     def map_chart_data(self, **kwargs):
         #super().map_chart_data(**kwargs)
-        print('act data to chart esmb urh:' + str(self.session.data['chart_limit_max']))
+        #print('act data to chart esmb urh:' + str(self.session.data))
         return dict(
             **kwargs,
             data=self.session.data['chart'],
@@ -182,17 +236,45 @@ class MeasureServiceEsmbURH(MeasureService):
             **base_kwargs
         )
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun,
+                               antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
+                                                    antenna=antenna)
+        print('esmb header map:' + str(header_map))
+        try:
+            header_map['antenna']['value'] = antenna.name
+            # Set mapping to detector value
+            mapper = TypeLabelMap('det_f')
+            detector_value = mapper.get_label(header_map['det_f']['value'], header_map['det_f']['value'])
+            header_map['det_f']['value'] = detector_value
+            #header_map['interval']['value'] = str(header_map['interval']['value']) + " s"
+            header_map['frequency_f']['value'] = str(header_map['frequency_f']['value']) + " Hz"
+            header_map['period']['value'] = str(header_map['period']['value']) + " s"
+            header_map['meas_time_f']['value'] = str(header_map['meas_time_f']['value']) + " ms"
+            header_map['level_units']['value'] = "Időbélyeg, Jelszint [dBuV],  Frekvencia eltérés [Hz], Sávszélesség [Hz]" #TODO all unit in urh "dBuV"
+            #header_map['offs_unit']['value'] ="Hz"
+            #header_map['band_unit']['value'] ="Hz"
+
+        except BaseException:
+            traceback.print_exc()
 
         return header_map
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
+
         return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
             measure_result=measure_result,
-            k_factor=0,
-            value=data['result'])]
+            k_factor=k_factor,
+            value=data['result'])]+[data['offset_freq']]+[data['bandw']]
+            #+[self._calculate_actual_value(
+            #measure_result=measure_result,
+            #k_factor=k_factor,
+            #value=data['median'])]
+
+
+
+
     #
     # def optimize_data_for_chart(self, row):
     #     print("optimizing data for chart in esmb")

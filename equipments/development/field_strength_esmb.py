@@ -6,8 +6,7 @@ import random
 class EquipmentFieldStrengthESMB(Equipment):
 
     def config(self, parameters):
-        self.check_parameters(["frequency_f", "ip_addr_f", "port_f", "det_f", "meas_time_f", "bw_f", "dem_f",
-                               "divider_f"], parameters)
+        self.check_parameters(["frequency_f", "ip_addr_f", "det_f", "meas_time_f", "bw_f", "dem_f"], parameters)
         time.sleep(1)
 
     def measure(self, parameters):

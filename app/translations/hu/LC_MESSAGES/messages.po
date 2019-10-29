@@ -1,0 +1,431 @@
+# Hungarian translations for PROJECT.
+# Copyright (C) 2019 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2019.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2019-10-16 18:19+0200\n"
+"PO-Revision-Date: 2019-08-01 21:46+0200\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: hu\n"
+"Language-Team: hu <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.7.0\n"
+
+#: app/controllers/auth.py:123
+msgid "password successfully modified"
+msgstr "jelszó sikeresen módosítva"
+
+#: app/controllers/auth.py:127
+msgid "confirmation does not match password"
+msgstr "a megadott jelszavak nem egyeznek"
+
+#: app/controllers/auth.py:131
+msgid "invalid password"
+msgstr "érvénytelen jelszó"
+
+#: app/controllers/measurements/measurements.py:918
+msgid "Measure does not exist"
+msgstr "A mérés nem létezik"
+
+#: app/controllers/measurements/measurements.py:1132
+msgid "Measure saved successfully, and scheduled."
+msgstr "Mérés sikeresen mentve, és ütemezve."
+
+#: app/controllers/measurements/measurements.py:1167
+msgid "Measure saved successfully."
+msgstr "Mérés sikeresen mentve"
+
+#: app/exporters/base_measurement.py:255
+msgid "Exporting..."
+msgstr "Exportlálás..."
+
+#: app/exporters/base_measurement.py:266
+#, python-format
+msgid "Exporting completed, took %(time)lf seconds"
+msgstr "Exportálás befejzve, %(time)lf másodperc alatt"
+
+#: app/exporters/base_measurement.py:273
+#, python-format
+msgid "Server side exception during export ( %(excp)s )"
+msgstr "Szerver oldali hiba export közben ( %(excp)s )"
+
+#: app/exporters/base_measurement.py:279
+msgid "Packing..."
+msgstr "Csomagolás..."
+
+#: app/exporters/base_measurement.py:290
+#, python-format
+msgid "Packing completed, took %(time)lf seconds"
+msgstr "Csomagolás befejezve, %(time)lf másodperc alatt"
+
+#: app/exporters/base_measurement.py:294
+msgid "Cleanup started"
+msgstr "Takarítás ..."
+
+#: app/exporters/base_measurement.py:315
+msgid "Sending file"
+msgstr "Fájl küldése"
+
+#: app/exporters/base_measurement.py:590
+#, python-format
+msgid "%(m_name)s:%(ts)s measure exported"
+msgstr "%(m_name)s:%(ts)s mérés exportálva"
+
+#: app/exporters/base_measurement.py:603
+#, python-format
+msgid "%(m_name)s:%(ts)s exception during measure export ( %(excp)s )"
+msgstr "%(m_name)s:%(ts)s hiba mérés export közben ( %(excp)s )"
+
+#: app/forms/login_form.py:11
+msgid "Username"
+msgstr "Felhasználónév"
+
+#: app/forms/login_form.py:16
+msgid "Password"
+msgstr "Jelszó"
+
+#: app/forms/validators.py:27 app/forms/validators.py:61
+#, python-format
+msgid "Invalid field name '%s'."
+msgstr ""
+
+#: app/forms/validators.py:35 app/forms/validators.py:69
+#, python-format
+msgid "Field must be greater than %(other_name)s."
+msgstr ""
+
+#: app/forms/validators.py:98
+#, python-format
+msgid "Field must be greater than %(value)s."
+msgstr ""
+
+#: app/services/dbcleanup.py:36
+msgid "Database cleanup"
+msgstr "Adatbázis takarítás"
+
+#: app/services/dbcleanup.py:107
+#, python-format
+msgid "%s measure deleted successfully, ( %d qty - %f seconds )"
+msgstr "%s mérés sikeresen törölve, ( %d db - %f másodperc )"
+
+#: app/services/db_replication/service.py:44
+msgid "Database replication"
+msgstr "Adatbázis replikáció"
+
+#: app/templates/403.html:4
+msgid "access forbidden"
+msgstr "hozzáférés megtagadva"
+
+#: app/templates/404.html:4
+msgid "This page does not exists"
+msgstr "Ez a lap nem található"
+
+#: app/templates/500.html:4
+msgid "internal server error"
+msgstr "belső szerver hiba"
+
+#: app/templates/501.html:4
+msgid "resource not found"
+msgstr "erőforrás nem található"
+
+#: app/templates/base_error.html:16
+msgid "Error reporting"
+msgstr "Hibajelentés"
+
+#: app/templates/base_error.html:18
+msgid "or"
+msgstr "vagy"
+
+#: app/templates/base_error.html:27
+msgid "Back to the dashboard"
+msgstr "Vissza a műszerfalhoz"
+
+#: app/templates/nav.html:22
+msgid "Schedules"
+msgstr "Ütemezések"
+
+#: app/templates/measurements/index.html:14 app/templates/nav.html:23
+msgid "Measures"
+msgstr "Mérések"
+
+#: app/templates/nav.html:41 app/templates/nav.html:44
+msgid "Eventlog"
+msgstr "Eseménynapló"
+
+#: app/templates/nav.html:51 app/templates/nav.html:54
+#: app/templates/translate.html:47
+msgid "Settings"
+msgstr "Beállítások"
+
+#: app/templates/nav.html:73
+msgid "Logout"
+msgstr "Kijelentkezés"
+
+#: app/templates/translate.html:4
+msgid "qty"
+msgstr "db"
+
+#: app/templates/translate.html:5
+msgid "measure queue"
+msgstr "mérési sor"
+
+#: app/templates/translate.html:6
+msgid "measure"
+msgstr "mérés"
+
+#: app/templates/translate.html:7
+msgid "status"
+msgstr "státusz"
+
+#: app/templates/translate.html:8
+msgid "type"
+msgstr "típus"
+
+#: app/templates/translate.html:9
+msgid "equipment"
+msgstr "eszköz"
+
+#: app/templates/translate.html:10
+msgid "creator"
+msgstr "indító"
+
+#: app/templates/translate.html:12
+msgid "host diagnostics"
+msgstr "szerver diagnosztika"
+
+#: app/templates/translate.html:13
+msgid "memory"
+msgstr "memória"
+
+#: app/templates/translate.html:14
+msgid "processor"
+msgstr "processzor"
+
+#: app/templates/translate.html:15
+msgid "clock speed"
+msgstr "órajel"
+
+#: app/templates/translate.html:16
+msgid "core count"
+msgstr "magok száma"
+
+#: app/templates/translate.html:17
+msgid "load"
+msgstr "terhelés"
+
+#: app/templates/translate.html:18
+msgid "system"
+msgstr "rendszer"
+
+#: app/templates/translate.html:19
+msgid "database"
+msgstr "adatbázis"
+
+#: app/templates/translate.html:20
+msgid "connections"
+msgstr "kapcsolatok"
+
+#: app/templates/translate.html:21
+msgid "drive"
+msgstr "meghajtó"
+
+#: app/templates/translate.html:22
+msgid "drives"
+msgstr "meghajtók"
+
+#: app/templates/translate.html:23
+msgid "device"
+msgstr "eszköz"
+
+#: app/templates/translate.html:24
+msgid "version"
+msgstr "verzió"
+
+#: app/templates/translate.html:25
+msgid "startup"
+msgstr "indítás"
+
+#: app/templates/translate.html:26
+msgid "uptime"
+msgstr "uptime"
+
+#: app/templates/translate.html:27
+msgid "name"
+msgstr "név"
+
+#: app/templates/translate.html:29
+msgid "services"
+msgstr "szervízek"
+
+#: app/templates/translate.html:30
+msgid "active"
+msgstr "aktív"
+
+#: app/templates/translate.html:31
+msgid "pending"
+msgstr "várakozó"
+
+#: app/templates/translate.html:32
+msgid "job"
+msgstr "feladat"
+
+#: app/templates/translate.html:33
+msgid "jobs"
+msgstr "feladatok"
+
+#: app/templates/translate.html:35
+msgid "devices"
+msgstr "eszközök"
+
+#: app/templates/translate.html:36
+msgid "instruments"
+msgstr "műszerek"
+
+#: app/templates/translate.html:38
+msgid "running measure"
+msgstr "futó mérések"
+
+#: app/templates/translate.html:39
+msgid "From"
+msgstr "Ettől"
+
+#: app/templates/translate.html:40
+msgid "To"
+msgstr "Eddig"
+
+#: app/templates/translate.html:41
+msgid "filter"
+msgstr "szűrés"
+
+#: app/templates/translate.html:42
+msgid "export"
+msgstr "exportálás"
+
+#: app/templates/translate.html:43
+msgid "generate pictures"
+msgstr "képek generálása"
+
+#: app/templates/translate.html:44
+msgid "concat"
+msgstr "összefűzés"
+
+#: app/templates/translate.html:45
+msgid "include interval in filename"
+msgstr "intervallum hozzáadás fájlnévhez"
+
+#: app/templates/translate.html:48
+msgid "delete older than"
+msgstr "régebbiek törlése"
+
+#: app/templates/partials/measurements/edit/header.html:19
+#: app/templates/translate.html:49
+msgid "Save"
+msgstr "Mentés"
+
+#: app/templates/translate.html:50
+msgid "days"
+msgstr "napok"
+
+#: app/templates/translate.html:52
+msgid "global variables"
+msgstr "globális változók"
+
+#: app/templates/translate.html:53
+msgid "modify password"
+msgstr "jelszó módosítása"
+
+#: app/templates/translate.html:54
+msgid "antennas"
+msgstr "antennák"
+
+#: app/templates/translate.html:55
+msgid "value"
+msgstr "érték"
+
+#: app/templates/translate.html:56
+msgid "k factor"
+msgstr "k faktor"
+
+#: app/templates/translate.html:57
+msgid "assigned equipments"
+msgstr "hozzárendelt eszközök"
+
+#: app/templates/translate.html:59
+msgid "current password"
+msgstr "jelenlegi jelszó"
+
+#: app/templates/translate.html:60
+msgid "new password"
+msgstr "új jelszó"
+
+#: app/templates/translate.html:61
+msgid "confirm password"
+msgstr "jelszó megerősítése"
+
+#: app/templates/translate.html:62
+msgid "visa addres"
+msgstr "visa cím"
+
+#: app/templates/translate.html:63
+msgid "antenna"
+msgstr "antenna"
+
+#: app/templates/translate.html:64
+msgid "equipments"
+msgstr "eszközök"
+
+#: app/templates/home/index.html:3
+msgid "Dashboard"
+msgstr "Műszerfal"
+
+#: app/templates/home/login.html:55
+msgid "Login"
+msgstr "Bejelentkezés"
+
+#: app/templates/home/login.html:61
+msgid "Version"
+msgstr "Verzió"
+
+#: app/templates/home/login.html:62
+msgid "Last update"
+msgstr "Utolsó frissítés"
+
+#: app/templates/measurements/edit.html:49
+msgid "Results"
+msgstr "Eredmények"
+
+#: app/templates/measurements/edit.html:79
+msgid "Configuration"
+msgstr "Konfiguráció"
+
+#: app/templates/measurements/index.html:35
+msgid "New measure"
+msgstr "Új mérés"
+
+#: app/templates/measurements/results.html:17
+#: app/templates/measurements/results.html:36
+msgid "Detailed view"
+msgstr "Részletes nézet"
+
+#: app/templates/partials/measurements/edit/header.html:23
+msgid "Create"
+msgstr "Létrehozás"
+
+#: app/templates/partials/measurements/edit/header.html:30
+msgid "Start"
+msgstr "Start"
+
+#: app/templates/partials/measurements/edit/header.html:34
+msgid "Schedule"
+msgstr "Ütemezés"
+
+#~ msgid "%(m_name):%(ts)s measure exported"
+#~ msgstr "%(m_name):%(ts)s mérés exportálva"
+

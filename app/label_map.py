@@ -95,7 +95,7 @@ labels = {
         'wbfm_noise_dam_f': 'Aktuális pozíció',
         'interval': 'Mérés hossza',
         'period': 'Mintavételi idő',
-
+        'median': 'Median',
         'nbfm_noise_dam_f': 'Detektor',
         'nbfm_vol_f': 'Mérés hossza',
         'ch2_meas_mod_f': 'Mintavételi idő',
@@ -337,6 +337,10 @@ labels = {
         'set_pos_f':'Forgatási pozíció',
         'ant_addr_f':'Plisch cím',
         'rot_req_f':'Antenna Forgatás',
+        'ch_power':'Csatorna teljesítmény',
+        'left_freq':'OBW min',
+        'right_freq':'OBW max',
+        'obw_val':'Elfoglat sáv'
     },
     'urh_band_measure_hp_tandberg': {
         'start_f': 'Start frekvencia',
@@ -406,7 +410,11 @@ labels = {
         'range_cn': 'Range',
         'ebn_margin': 'Jel/Zaj viszony tartalék',
         'ber': 'BER',
+
         # Duodem
+        'esmb_median_value': 'Median',
+        'esmb_level': 'RF szint',
+        'esmb_median': 'RF median',
         'inputval': 'ESMB jelszint',
         'last_max_index': 'Csúcslöket érték',
         'max_index': 'Csúcslöket maximum',
@@ -414,23 +422,116 @@ labels = {
         'avg_index': '60sec atlag (ITU) modulációs teljesitmény',
         'pilot_index': 'Pilot löket',
         'rds_index': 'RDS löket',
+        'max_pilot_index': 'Pilot löket maximum',
+        'max_rds_index': 'RDS löket maximum',
         'decoded_ps': 'RDS PS',
         'pi_bytes': 'RDS PI',
         'ps_bytes':'Műsorazonosító',
         'esmb_freq':'Offszet frekvencia',
         'lev':'Duodem szint',
-        'esmb_lev:':'Bemeneti esmb jelszint',
+        'esmb_level:': 'Bemeneti esmb jelszint',
         'mpx_itu_avg':'Modulációs teljesítmény',
         'mpx_fast_avg':'Pillanatnyi MPX teljesítmény',
         'real_frequency':'ESMB vételi frekvencia',
         'calc_over':'Túllépés arány',
+        'index_calc_max': 'Maximális löket',
+        'itu_calc_max': 'Modulációs teljesítmény maximum',
 
 
         # HP 8591
         'attenuator': 'Csillapító',
 
         # GPS
-        'locked': 'LOCK'
+        'locked': 'LOCK',
+
+        # URH HP
+        'left_freq': 'OBW alsó határ',
+        'right_freq': 'OBW felső határ',
+        'ch_power': 'Csatorna teljesítmény',
+        'calc_cf': 'OBW számított középfrekvencia',
+        'obw_val': 'Csatorna sávszélesség',
+
+        'result': 'Eredmény',
+        'offset_freq': 'Frekvencia eltérés',
+        'offset_freq_avg': 'Frekvencia eltérés átlag',
+        'bandw_avg': 'Sávszélesség átlag'
+
+
+
+    },
+    'additional_calculations_units': {
+
+        'median': 'dBuV/m',
+        'obw_left': 'Hz',
+        'obw_right': 'Hz',
+        'obw': 'Hz',
+        'seek_freq': 'Hz',
+        'seek_level': 'dBuV/m',
+        'amp_k_fact': 'dB',
+        'freq_error': 'Hz',
+        'delay_time': 's',
+        'bandw': 'Hz',
+        'offset_frequency': 'Hz',
+        'alert':'',
+
+        'sweep_time': 's',
+
+        # Tandberg
+        'signal_level': 'dBm',
+        'cn_ratio': 'dB',
+        'max_cn': 'dB',
+        'median_cn': 'dB',
+        'min_cn': 'dB',
+        'range_cn': 'dB',
+        'ebn_margin': 'dB',
+        'ber': 'Ratio',
+
+        # Duodem
+        'esmb_median_value': 'dBuV',
+        'esmb_level': 'dBuV',
+        'esmb_median': 'dBuV',
+        'inputval': 'dBuV',
+        'last_max_index': 'kHz',
+        'max_index': 'kHz',
+        'fast_avg': 'dBr',
+        'avg_index': 'dBr',
+        'pilot_index': 'kHz',
+        'rds_index': 'kHz',
+        'max_pilot_index': 'kHz',
+        'max_rds_index': 'kHz',
+        'decoded_ps': '',
+        'pi_bytes': 'RDS PI',
+        'ps_bytes':'',
+        'esmb_freq':'Hz',
+        'lev':'dBuV',
+        'esmb_level:': 'dBuV',
+        'mpx_itu_avg':'dBr',
+        'mpx_fast_avg':'dBr',
+        'real_frequency':'Hz',
+        'calc_over':'Ratio',
+        'index_calc_max': 'kHz',
+        'itu_calc_max': 'dBr',
+
+
+        # HP 8591
+        'attenuator': 'dB',
+
+        # GPS
+        'locked': '',
+
+        # URH HP
+        'left_freq': 'Hz',
+        'right_freq': 'Hz',
+        'ch_power': 'dBm',
+        'calc_cf': 'Hz',
+        'obw_val': 'Hz',
+
+        'result': 'dBuV',
+        'offset_freq': 'Hz',
+        'offset_freq_avg': 'Hz',
+        'bandw_avg': 'Hz'
+
+
 
     },
     'variables': {
@@ -483,6 +584,23 @@ labels = {
         'divider_f': 'Bemeneti osztó',
         'meas_time_f': 'Detektor időállandó',
         'PAV': 'AVG',
+        'level_units': 'LevelUnits'
+    },
+
+    'esmb_urh_export': {
+        'antenna': 'Antenna',
+        'frequency_f': 'Vételi frekvencia',
+        'det_f': 'Detektor',
+        'interval': 'Mérés hossza',
+        'period': 'Mintavételi idő',
+        'dem_f': 'Demodulátor mód',
+        'bw_f': 'Sávszélesség',
+        'divider_f': 'Bemeneti osztó',
+        'meas_time_f': 'Detektor időállandó',
+        'PAV': 'AVG',
+        'level_units': 'LevelUnits',
+        'offs_unit':'OFFset frek',
+        'band_unit':'Sávszél. unit'
     },
     'fft_spectrum': {
         'antenna': 'Antenna típus',

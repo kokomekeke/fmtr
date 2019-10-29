@@ -9,6 +9,7 @@ app/static/node_modules/
 .eslintrc.js
 process.id
 process.pid
+app/static/package-lock.json
 
 *.py[cod]
 .*.swp
@@ -45,7 +46,7 @@ pip-log.txt
 nosetests.xml
 
 # Translations
-*.mo
+# *.mo
 ### Python template
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -88,7 +89,7 @@ coverage.xml
 .hypothesis/
 
 # Translations
-*.pot
+# *.pot
 
 # Flask stuff:
 instance/

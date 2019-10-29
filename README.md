@@ -36,20 +36,18 @@ A telepítés alatt stabil internetkapcsolatra van szükség!
 ### Felhasználói felület
 
 13. Be kell lépni a statikus gyökérkönyvtárba: `cd app/static`, ha az forrrás gyökér mappájában vagyunk
-14. Ha még nem tettük meg, akkor telepíteni kell a *Bower* parancssori alkalmazást: `sudo npm install -g bower
-15. Ha már volt előző telepítés, amely megszakadt, akkor törölni kell a `bower_components` mappát
-16. Telepíteni kell a *Bower* csomagokat: `bower install`
+14. Buildelni kell a JS frontend-et `npm run rollup:linux` Windows rendszer esetén pedig `npm run rollup:windows`
 
 
-17. `python manage.py dbseed --env=[environment]` - lefuttatja az adatbázis migrálását. Létrehozza a schemákat. FONTOS: ha az adatbázis már migrálva lett, és vannak benne adatok, akkor ez a parancs kérdés nélkül törli őket, és egy teljesen új, üres adatbázist hoz létre. 
+15. `python manage.py dbseed --env=[environment]` - lefuttatja az adatbázis migrálását. Létrehozza a schemákat. FONTOS: ha az adatbázis már migrálva lett, és vannak benne adatok, akkor ez a parancs kérdés nélkül törli őket, és egy teljesen új, üres adatbázist hoz létre. 
 
 ### Szerver indítás
 
-18. `python manage.py runserver --env=[environment] --workstation=[workstation_slug]` - Elindítja a lokális webservert a `http://127.0.0.1:5000/` címen. 
+16. `python manage.py runserver --env=[environment] --workstation=[workstation_slug]` - Elindítja a lokális webservert a `http://127.0.0.1:5000/` címen. 
     Böngészőben a böngészősávba beillesztve a címet, már be kell, hogy töltődjön a felület.
-13. /a amikor pycharmból futtatjuk 'runserver --env=developement --workstation=tarnok -q=5 (khrh-->5, urh-->2, default=5)'
+17. /a amikor pycharmból futtatjuk 'runserver --env=developement --workstation=tarnok -q=5 (khrh-->5, urh-->2, default=5)'
 
-#PostgreSQL
+# PostgreSQL
 
 ## Beüzemelés - Linux rendszereken
 1. Ubuntu 18.10-on elöször hozzá kell adni a PostgreSQL Apt Repository-t:
@@ -136,6 +134,32 @@ Ez a file tartalmazza az adatbázis kapcsolódásához szükséges beállításo
 https://github.com/cztomczak/cefpython/issues/359
 1. install vc_redist.x86.exe for gui
 * taskkill /F /pid <i>process_id</i>
+
+# Fordítás
+Fordítás Flask-Babel használatával történik
+
+bővebben: https://pythonhosted.org/Flask-Babel/
+
+Fordítandó stringek keresése a projektben:
+```bash
+pybabel extract -F babel.cfg -o messages.pot .
+```
+
+Új nyelv felvétele 
+```bash
+pybabel init -i messages.pot -d app/translations -l hu
+```
+
+Új stringek felvétele a fordítandók közé
+```bash
+pybabel update -i messages.pot -d app/translations
+```
+
+Nyelvi fájlok fordítása használathoz:
+```bash
+pybabel compile -d app/translations
+```
+
 
 # Tesztelés
 

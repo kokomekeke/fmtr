@@ -13,15 +13,21 @@ from flask import Flask
 from flask_principal import Permission, RoleNeed
 from simplejson import JSONEncoder
 
-from app.dbhandler import DbHandler
 from app.dbseeder import DbSeeder
-from app.kernel import KernelRegistry
-from app.kernel import Server
-from app.kernel import FmeterShell
+from app.kernel import (
+    KernelRegistry,
+    Server,
+    FmeterShell
+)
 
 logger = logging.getLogger(__name__)
 
+
 def kernel():
+    """
+    Used for retrieving Kernel instance
+    :return: Kernel instance
+    """
     return kernel_registry.get_current_kernel()
 
 
@@ -55,7 +61,6 @@ def _default(self, obj):
         return str(obj)
 
 
-# Add main logger file, from debug log.
 flask_app = Flask(__name__)
 
 EquipmentNeed = namedtuple('equipment', ['method', 'value'])
@@ -86,6 +91,20 @@ class EquipmentPermission(Permission):
             EquipmentModifyNeed(str(equipment_id)),
             EquipmentDeleteNeed(str(equipment_id)),
             EquipmentExportNeed(str(equipment_id)),
+        )
+
+
+class EquipmentViewPermission(Permission):
+    def __init__(self, equipment_id):
+        super(EquipmentViewPermission, self).__init__(
+            EquipmentViewNeed(str(equipment_id))
+        )
+
+
+class EquipmentSchedulePermission(Permission):
+    def __init__(self, equipment_id):
+        super(EquipmentSchedulePermission, self).__init__(
+            EquipmentScheduleNeed(str(equipment_id))
         )
 
 

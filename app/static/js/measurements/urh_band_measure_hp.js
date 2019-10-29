@@ -1,141 +1,153 @@
+const visualization = {
+    changeOptions(options, element) {
+        console.debug('change chart[urh_band_measure_hp] configuration');
+
+
+        let callbacks = {
+            button: function (tooltipItems, data) {
+                return (tooltipItems[0].xLabel);
+            },
+            title: function (tooltipItems, data) {
+                return `${tooltipItems[0].xLabel.toFixed(0)} ${element.horizontalUnit}`;
+            },
+            label: function (tooltipItem, data) {
+                return `${tooltipItem.yLabel.toFixed(2)} ${element.verticalUnit}`;
+            }
+
+        };
+        element.set('options.tooltips.callbacks', callbacks);
+
+        let scales = {
+            yAxes: [{
+                scaleLabel: {
+                    display: true,
+                    labelString: `${element.verticalTitle} [ ${element.verticalUnit} ]`
+                },
+            }],
+            xAxes: [{
+                scaleLabel: {
+                    display: true,
+                    labelString: `${element.horizontalTitle} [ ${element.horizontalUnit} ]`
+                },
+                type: 'linear',
+                    ticks: {
+                        autoSkip: true,
+                        maxTicksLimit: 20,
+                        callback: function (value, index, values) {
+                            return formatHertz(value);
+                    }
+                }
+            }]
+        };
+
+        element.set('options.scales', scales);
+    },
+
+
+    changeData(data, frame, element) {
+        console.debug('change chart[field_strength_esmb_fft] data');
+        let datasets = [
+            {
+                label: 'Térerősség',
+                type: 'line',
+                fill: false,
+                lineTension: 0,
+                pointRadius: 0,
+                pointBorderWidth: 0,
+                borderWidth: 1,
+                pointBorderColor: 'transparent',
+                pointBackgroundColor: 'transparent',
+                borderColor: 'rgba(0, 76, 153, 0.9)',
+            },
+            {
+                label: "Felső határ",
+                type: 'line',
+                fill: false,
+                lineTension: 0,
+                pointRadius: 0,
+                pointBorderWidth: 0,
+                borderWidth: 1,
+                pointBorderColor: 'transparent',
+                pointBackgroundColor: 'transparent',
+                borderColor: 'red',
+            },
+            {
+                label: "Alsó határ",
+                type: 'line',
+                fill: false,
+                lineTension: 0,
+                pointRadius: 0,
+                pointBorderWidth: 0,
+                borderWidth: 1,
+                pointBorderColor: 'transparent',
+                pointBackgroundColor: 'transparent',
+                borderColor: 'yellow',
+            },
+            {
+                label: "OBW",
+                type: 'line',
+                fill: false,
+                lineTension: 0,
+                pointRadius: 0,
+                pointBorderWidth: 0,
+                borderWidth: 1,
+                pointBorderColor: 'transparent',
+                pointBackgroundColor: 'transparent',
+                borderColor: 'orange',
+            }
+        ];
+
+
+        datasets[0].data = frame.visualization_data[element.dataKey];
+        datasets[1].data = frame.visualization_data.chart_limit_max;
+        datasets[2].data = frame.visualization_data.chart_limit_min;
+        //datasets[3].data = frame.visualization_data.obw_curve;
+        datasets[3].data = frame.visualization_data['chart_obw'];
+
+        element.set('data.datasets', datasets);
+    }
+};
+
 class UrhBandMeasureHpMeasureHandler extends MeasureHandler {
     constructor(name, element, form_element, results_element, socket) {
         super(name, element, form_element, results_element, socket);
-        this.dataset_label = 'Térerősség [dBuV/m]';
+        this.dataset_label = 'Térerősség [dBuV]';
     }
-
 
     postProcessData(data) {
-        console.debug('FieldStrengthEsmbFftMeasureHandler.postProcessData', data);
+        console.debug('URHBandMeasureHPMeasureHandler.postProcessData', data);
 
-        let t = this;
+        console.log('current min setting:'+data.min);
+
         let chart_min = data.min;
         let chart_max = data.max;
-        let d = data;
 
-        t.chart_data = d;
+        this.chart_data = data;
 
-        this.chart.data.datasets[0].data = d.data;
-        this.chart.data.datasets[1].data = d.obw_curve;
-        /*
-        this.chart.data.datasets[1].data = [
-                    {
-                        x: parseFloat(d.obw_data.left_freq),
-                        y: 0
-                    },
-                    {
-                        x: parseFloat(d.obw_data.left_freq),
-                        y: 140
-                    },
-                    {
-                        x: parseFloat(d.obw_data.right_freq),
-                        y: 140
-                    },
-                    {
-                        x: parseFloat(d.obw_data.right_freq),
-                        y: 0
-                    }
-                ];
-                */
-
-
-//
-       /*
-        this.chart.data.datasets[1].data = [
-           {
-                x: d.seek_freq,
-               y: d.seek_level
-            }
-        ];
-        */
-
+        //var max_value = this.getMaxOfJson(data.data, "y");
+        //var min_value = this.getMinOfJson(data.data, "y");
         this.chart.options.scales.yAxes[0].ticks.min = data.min;
         this.chart.options.scales.yAxes[0].ticks.max = data.max;
-        this.initAndSetDataset(2, data.data_limit_max, this.unit, 'MAX limit', 'red');
-        this.initAndSetDataset(3, data.data_limit_min, this.unit, 'MIN limit', 'yellow');
 
 
-        $('#parameters tbody').html(data.config);
+        this.chart.data.datasets[0].data = data.data;
+
+
+        // Riasztasi tolerancia also es felso hatara
+        this.initAndSetDataset(3, data.obw_curve, this.unit, 'OBW', 'orange');
+        this.initAndSetDataset(1, data.data_limit_max, this.unit, 'MAX limit', 'red');
+        this.initAndSetDataset(2, data.data_limit_min, this.unit, 'MIN limit', 'yellow');
+        console.log('current min value:');
+
+        console.log('current min setting duodem:'+data.min);
+
+
     }
 
-//
-//    initStream() {
-//        let t = this;
-//
-//
-////        this.socket.on('m_' + this.name + '_status', function (data) {
-////            if (data.status == 'stop') {
-////                t.setStatus(false);
-////            } else if (data.status == 'start') {
-////                t.calibrateChart(data);
-////                t.setStatus(true);
-////            } else if (data.status == 'error') {
-////                t.handleErrors(data.errors);
-////            }
-////
-////
-////        });
-//
-//
-//        this.socket.on('m_' + this.name, function (d) {
-//
-//
-//
-//            if (typeof d.additional_calculation !== 'undefined') {
-//
-////                if(d.delay_time){
-////                    d.additional_calculation['delay_time'] = {
-////                        'label': 'Delay time',
-////                        'value': d.delay_time + ' ms',
-////                    };
-////                }
-//                t.showCalculations(d.additional_calculation);
-//
-//            }
-//            t.chart_data = d;
-//            t.chart.data.datasets[0].data = d.data;
-//
-//
-//            if (typeof d.seek_level !== 'undefined') {
-//                t.chart.data.datasets[2].data = [
-//                    {
-//                        x: d.seek_level.seek_freq,
-//                        y: d.seek_level.seek_level
-//                    }
-//                ]
-//            }
-//
-//            if (typeof d.obw_data !== 'undefined') {
-//                let chart_min = t.chart.scales['y-axis-0'].min;
-//                let chart_max = t.chart.scales['y-axis-0'].max;
-//
-//                t.chart.data.datasets[1].data = [
-//                    {
-//                        x: parseFloat(d.obw_data.left_freq),
-//                        y: chart_min
-//                    },
-//                    {
-//                        x: parseFloat(d.obw_data.left_freq),
-//                        y: chart_max
-//                    },
-//                    {
-//                        x: parseFloat(d.obw_data.right_freq),
-//                        y: chart_max
-//                    },
-//                    {
-//                        x: parseFloat(d.obw_data.right_freq),
-//                        y: chart_min
-//                    }
-//                ];
-//            }
-//
-//
-//            t.chart.update();
-//
-//        });
-//    }
 
 }
+
+
 
 Object.assign(UrhBandMeasureHpMeasureHandler.prototype, general_chartable);
 Object.assign(UrhBandMeasureHpMeasureHandler.prototype, urh_band_measure_hp_initiable);

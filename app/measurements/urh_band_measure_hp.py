@@ -9,9 +9,10 @@ from app.models import Antenna, Measure
 from app.models import Equipment as Equipment_db
 
 
-@kernel.service_decorator('urh_band_measure_hp')
 class MeasureURHBandMeasureServiceHP(MeasureService):
     name = 'urh_band_measure_hp'
+
+    ADDITIONAL_CALCULATION_PRECISION = 0
 
     equipment_param_keys = [
         'start_f',
@@ -44,10 +45,26 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
 
     adam_measure = None
 
-    export_type = 'BANDSCAN'
+    export_type = 'OBW'
+    export_header_labelmap = 'narda_export'
+    export_header_keys_blacklist = [
+        'period',
+        'interval',
+        'ref_level_f',
+        'vbw_f',
+        'vbw_mode_f'
+    ]
+    export_header_order_map = {
+        'export_type': 0,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'start_f': 4,
+        'stop_f': 5,
+    }
 
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    def __init__(self, app=None):
+        super().__init__(app=app, frontend_enabled=False)
 
     def resolve_minor_configurations(self, run: MeasureRun):
         """
@@ -124,7 +141,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
     def optimize_data_for_chart(self, **kwargs):
         #print("optimizng data for charts in urh hp")
 
-
+        lo_freq=float(self.config['lo_freq_f'])
         # row = row.strip("\r\n\t")
         # data = row.split(',')
         data = kwargs['result']
@@ -135,8 +152,8 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         self.config['no_val_f'] = data_len = int(len(data))
         self.calculate_chunk_len(data_len)
 
-        start = int(self.config['start_f'])
-        step = int(self.config['step'])
+        start = float(self.config['start_f'])
+        step = float(self.config['step'])
 
         current_adam_ant_addr = self.adam_measure.measure_results
         print('current left freq:'+str(left_freq))
@@ -144,46 +161,45 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         print('current antenna:' + str(current_adam_ant_addr))
 
         chart_data = []
-        obw_data=[]
+        obw_data = []
 
-
+        # TODO shift the frequency scale
         index = 0
         if data_len < self.data_target_len * 2:
             for v in data:
                 chart_data.append(dict(
-                    x=(start + (step * index)),
+                    x=(start + (step * index))+lo_freq,
                     y=self.do_calculation(v, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
                 ))
-                if float(start + (step * index * self.config['data_chunks_len']))>=left_freq and float(start + (step * index * self.config['data_chunks_len']))<=right_freq:
+                if float(start+lo_freq + (step * index * self.config['data_chunks_len']))>=left_freq and float(start+lo_freq + (step * index * self.config['data_chunks_len']))<=right_freq:
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=(start+lo_freq + (step * index * self.config['data_chunks_len'])),
                         y=self.max_limit
                     ))
                 else:
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=(start+lo_freq + (step * index * self.config['data_chunks_len'])),
                         y=self.min_limit
                     ))
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
                 chart_data.append(dict(
-                    x=(start + (step * index * self.config['data_chunks_len'])),
+                    x=(start+lo_freq + (step * index * self.config['data_chunks_len'])),
                     y=self.do_calculation(max([float(i) for i in chunk]), self.equipment_params['k_factor'],
                                           self.SHIFT_NUMBER)
                 ))
-                if float(start + (step * index * self.config['data_chunks_len']))>=left_freq and float(start + (step * index * self.config['data_chunks_len']))<=right_freq:
+                if float(start+lo_freq + (step * index * self.config['data_chunks_len']))>=left_freq and float(start+lo_freq + (step * index * self.config['data_chunks_len']))<=right_freq:
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=(start+lo_freq + (step * index * self.config['data_chunks_len'])),
                         y=self.max_limit
                     ))
                 else:
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=(start+lo_freq + (step * index * self.config['data_chunks_len'])),
                         y=self.min_limit
                     ))
                 index += 1
-
         return dict(chart=chart_data, chart_obw=obw_data)
 
     def get_additional_calculation(self, **kwargs):
@@ -192,16 +208,37 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
             sweep_time=kwargs['sweep_time'],
             left_freq=round(kwargs['obw_data']['left_freq'], 6),
             right_freq=round(kwargs['obw_data']['right_freq'], 6),
+            calc_cf=round(kwargs['obw_data']['calc_cf'], 6),
             obw_val=round(kwargs['obw_data']['band'], 6),
+            ch_power=round(kwargs['obw_data']['ch_power'], 6),
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation)\
             .physical_value('sweep_time').set_value_from_owner().set_unit(unit='s').append() \
             .physical_value('left_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('right_freq').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('obw_val').set_value_from_owner().set_unit(unit='Hz').append()
+            .physical_value('calc_cf').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('obw_val').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('ch_power').set_value_from_owner().set_unit(unit='dBm').append()
 
         return calculation_representation_builder.build()
+
+    @property
+    def presentation(self):
+        return [
+            dict(
+                id='chart',
+                slug=self.name,
+                result_name=self.client_result_name,
+                handler_name=self.client_handler_name,
+                data_key='chart',
+                labels_key='labels',
+                horizontal_title='Frekvencia',
+                vertical_title='Jelszint',
+                horizontal_unit='Hz',
+                vertical_unit='dBuV',
+            )
+        ]
 
     def get_indicators(self, **kwargs):
 
@@ -244,6 +281,8 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
             **kwargs,
             right_freq=round(kwargs['obw_data']['right_freq'], 6),
             left_freq=round(kwargs['obw_data']['left_freq'], 6),
+            ch_power=round(kwargs['obw_data']['ch_power'], 6),
+            calc_cf=round(kwargs['obw_data']['calc_cf'], 6),
             data=kwargs['chart'],
             obw_curve=kwargs['chart_obw'],
             labels=self.get_labels_for_chart()
@@ -304,26 +343,49 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
     #
     #     socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
-
-        # Start frequency conversion to kHz
-        self._header_map_scale_divide(header_map, 'start_f', 1000)
-        # Stop frequency conversion to kHz
-        self._header_map_scale_divide(header_map, 'stop_f', 1000)
-
-        header_map['antenna']['value'] = antenna.name
-
-        # Update sweep_time from last result and conversion to second
-        header_map['sweep_time']['value'] = float(measure_run.results.order_by(desc(MeasureResult.created_at)).first().data['sweep_time'])
-        # header_map['sweep_time']['value'] = 183.2
-        self._header_map_scale_divide(header_map, 'sweep_time', 1, 3)
-
-        return header_map
-
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
-        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
-            measure_result=measure_result,
-            k_factor=k_factor,
-            value=d) for d in data['result']]
+        data_str=''.join(data['result'])
+        #print('CURR data res:'+str(data_str))
+        return [datetime.fromtimestamp(data['time']).strftime('%H:%M:%S'),
+                data['result']]
+
+    def map_markers(self, index, marker):
+        return [
+            str(index),  # Index
+            str(self._convert_data(self.strip_unit(marker['title']) / 1000)),  # Frekvencia
+            str(self._convert_data(self.strip_unit(marker['label']))),  # Tererosseg
+            str(marker['text']),  # Comment
+        ]
+
+    def generate_plot(self, measure_result: MeasureResult, ax):
+        points = measure_result.visualization_data['chart']
+
+        x_values = [self.get_representable_value(p['x'], measure_result.created_at) for p in points]
+        y_values = [self.get_representable_value(p['y'], measure_result.created_at) for p in points]
+
+        ax.plot(x_values, y_values)
+
+    def save_result(self, data, chart_data, additional_calculation):
+        self.logger.info("%s saving results for run[%s]" % (self.name, self.measure_run_id))
+
+        # FIXME: miért nem az entitás property-ja kodolja?
+        measure_result = MeasureResult(
+            created_at=datetime.now(),
+            chart_data=jsonpickle.encode(chart_data),
+            additional_calculation=additional_calculation,
+            measure_run_id=self.measure_run_id,
+        )
+
+        # Processing raw data before commit to DB.
+        data['result'] = ",".join([self._calculate_actual_value(
+                                    k_factor=0,
+                                    measure_result=measure_result,
+                                    value=d) for d in data['result']])
+
+        measure_result.results = jsonpickle.encode(data)
+
+        db_session.add(measure_result)
+        db_session.commit()
+
+        return measure_result

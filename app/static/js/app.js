@@ -1,42 +1,6 @@
 const socket = io.connect('http://' + document.domain + ':' + location.port);
 
-socket.on('is_working', function (data) {
-    /* Handled by fmeter-home-view */
-    dispatchEvent(
-        new CustomEvent("is_working",
-            { compose: true,
-              bubbles: true,
-              detail: {
-                devices: data.devices,
-                instruments: data.instruments
-              }
-            }
-        )
-    );
-
-    /* Handled by fmeter-eq_statenavbar */
-    dispatchEvent(
-        new CustomEvent("equipments_updated",
-            { compose: true,
-                bubbles: true,
-                detail: {
-                    equipments: data.equipments
-                }
-            }
-        )
-    );
-
-    dispatchEvent(
-        new CustomEvent("logged_in_users_updated",
-            { compose: true,
-              bubbles: true,
-              detail: {
-                users: data.logged_in_users
-              }
-            }
-        )
-    );
-});
+window.socketIO = socket;
 
 (function( $ ){
     $.fn.serializeJSON=function() {
@@ -125,3 +89,18 @@ window.addEventListener('current_meas_state_changed', function (e) {
     console.log('current_meas_state_changed');
 });
 
+/* Class Lookup by string */
+let _cls_ = {}; // serves as a cache, speed up later lookups
+function getClass(name){
+  if (!_cls_[name]) {
+    // cache is not ready, fill it up
+    if (name.match(/^[a-zA-Z0-9_]+$/)) {
+      // proceed only if the name is a single word string
+      _cls_[name] = eval(name);
+    } else {
+      // arbitrary code is detected
+      throw new Error("Who let the dogs out?");
+    }
+  }
+  return _cls_[name];
+}

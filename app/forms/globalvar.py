@@ -12,7 +12,17 @@ def equipments():
 
 
 class GlobalVarForm(FlaskForm):
-    name = StringField('Name', validators=[DataRequired('Name field is required')])
-    k_factor = DecimalField('K factor', validators=[ InputRequired('K factor field is required'), NumberRange(min=-10000, max=30000000)])
+    name = StringField(
+              label="Name",
+              validators=[DataRequired('Name field is required')]
+           )
+
+    k_factor = DecimalField(
+                  label="K factor",
+                  validators=[
+                      InputRequired('K factor field is required'),
+                      NumberRange(min=-10000, max=30000000)
+                  ]
+               )
 
 

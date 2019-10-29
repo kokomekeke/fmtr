@@ -47,10 +47,13 @@ class EquipmentOccupancyHP(Equipment):
 
             #print('query instance')
 
-            self.write_instance('IP')
+            #self.write_instance('IP') #push reset
+            self.write_instance('CLS')
 
-            time.sleep(5)
-            #self.write_instance('ST AUTO')
+            self.write_instance('RQS 4')
+
+            #time.sleep(8)
+            self.write_instance('ST AUTO')
 
             start_freq = start_freq / 1000  # start freq in kHz
             if start_freq < 1000:
@@ -90,9 +93,10 @@ class EquipmentOccupancyHP(Equipment):
             else:
                 self.write_instance('CLRW TRA')
 
-            #print('amp unit'+str(self.query_instance('AUNIT?')))
+            #print('amp unit'+str(self.query_instance('AUNITS DBM')))
 
-            #self.write_instance('AUNIT 1')
+
+            self.write_instance('AUNITS DBM')
 
             #self.write_instance('MEASOFF')
 
@@ -108,17 +112,54 @@ class EquipmentOccupancyHP(Equipment):
             # input impedance config to 50 OHm
             self.write_instance('INZ 50')
 
-            self.write_instance('AT 10')
+            self.write_instance('AT 10DB')
 
-            self.write_instance('RL 20')
+            self.write_instance('RL 0DB')
             #TODO set RL proper
+            self.write_instance('MEASOFF')
+            # self.write_instance('CONTS')
+            self.write_instance('SNGLS')
+            self.write_instance('TS')
+            bef_srq = time.time()
+
+            #self.instance.wait_for_srq()
+            aft_srq = time.time()
+            print('waiting time for srq:' + str(aft_srq - bef_srq))
 
             st_num = float(self.query_instance('ST?'))
             sweep_time = float(('%f' % st_num))
+            time.sleep(1.5 * sweep_time)
             #print('Sweep time1........:' + str(sweep_time))
 
-            #varunk egy kicsit h biztosan valid spektrum legzyen a kepernyon
-            time.sleep(sweep_time)
+            self.write_instance('MKPK HI')
+
+            mk_lev = measurement = float(self.query_instance('MKA?'))
+            self.write_instance('MKOFF ALL')
+
+
+            if -10<=float(mk_lev)<10:
+                self.write_instance('RL 20DB')
+            if -30<=float(mk_lev)<-10:
+                self.write_instance('RL 0DB')
+            if -50 <= float(mk_lev) < -30:
+                self.write_instance('RL -20DB')
+            if -70 <= float(mk_lev) < -50:
+                self.write_instance('RL -40DB')
+            if float(mk_lev)<-70:
+                self.write_instance('RL -60DB')
+
+            time.sleep(2)
+
+                # auto attenuation setting
+            if float(mk_lev) >= 0:
+                    self.write_instance('AT 20DB')
+                    attenuator = 20
+            elif float(mk_lev) >= -10:
+                    self.write_instance('AT 10DB')
+                    attenuator = 10
+            else:
+                    self.write_instance('AT 0DB')
+                    attenuator = 0
 
 
             app.kernel().app.logger.warning("HP occupancy CONFIG took {} s"
@@ -166,27 +207,8 @@ class EquipmentOccupancyHP(Equipment):
         for x in range(0, (int(interval / period)+1)):
             start_time = time.time()
             try:
-                self.write_instance('MKPK HI')
 
-                mk_lev = int(round(float(str(self.query_instance("MKA?"))), 0))
-                print('Marker level........:' + str(mk_lev))
-                self.write_instance('MKOFF ALL')
 
-                self.write_instance('RL ' + str(mk_lev + 10))  # set the required reference level
-                self.instance.timeout = 20000
-                reference=float(self.query_instance("RL?"))
-                #print('Reference level.....:' + str(reference))
-
-                #auto attenuation setting
-                if float(mk_lev)>=0:
-                    self.write_instance('AT 20')
-                    attenuator=20
-                elif float(mk_lev)>=-10:
-                    self.write_instance('AT 10')
-                    attenuator=10
-                else:
-                    self.write_instance('AT 0')
-                    attenuator=0
 
                 st_num = float(self.query_instance('ST?'))
                 sweep_time = float(('%f' % st_num))
@@ -194,9 +216,15 @@ class EquipmentOccupancyHP(Equipment):
 
                 #print('curr resp trac:'+str(self.query_instance('TRA?')))
                 #TODO waiting for srq event
-                #self.wait_for_srq()
-
-                time.sleep(2*sweep_time)
+                self.write_instance('MEASOFF')
+                # self.write_instance('CONTS')
+                self.write_instance('SNGLS')
+                self.write_instance('TS')
+                bef_srq = time.time()
+                time.sleep(1.5 * int(sweep_time))
+                #self.instance.wait_for_srq()
+                aft_srq = time.time()
+                print('waiting time for srq in readout:' + str(aft_srq - bef_srq))
 
 
                 trac = self.query_instance('TRA?')
@@ -220,7 +248,31 @@ class EquipmentOccupancyHP(Equipment):
                             trac = str(act_elem)
                         else:
                             trac = trac + ',' + str(act_elem)
+                if -10 <= float(max(trac_elem)) < 10:
+                    self.write_instance('RL 20DB')
+                    reference=20
+                if -30 <= float(max(trac_elem)) < -10:
+                    self.write_instance('RL 0DB')
+                    reference=0
+                if -50 <= float(max(trac_elem)) < -30:
+                    self.write_instance('RL -20DB')
+                    reference = -20
+                if -70 <= float(max(trac_elem)) < -50:
+                    self.write_instance('RL -40DB')
+                    reference = -40
+                if float(max(trac_elem)) < -70:
+                    self.write_instance('RL -60DB')
+                    reference = -60
 
+                if float(max(trac_elem)) >= 0:
+                    self.write_instance('AT 20DB')
+                    attenuator = 20
+                elif float(max(trac_elem)) >= -10:
+                    self.write_instance('AT 10DB')
+                    attenuator = 10
+                else:
+                    self.write_instance('AT 0DB')
+                    attenuator = 0
 
                 result=trac
 

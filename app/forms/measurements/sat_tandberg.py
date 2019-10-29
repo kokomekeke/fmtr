@@ -25,7 +25,6 @@ class SATTandbergFormFactory():
 
 
 class SATTandbergForm(BaseMeasureForm):
-    print("sat form")
 
     '''
     print("used args:self.check_parameters:ip_addr_f", "port_f", "symbol_rate_f", "fec_rate_f", "freq_set_f", "lnb_freq_f",
@@ -111,6 +110,21 @@ class SATTandbergForm(BaseMeasureForm):
         validators=[
             Optional(strip_whitespace=True),
             validate_max_limit_f,
+        ],
+        default=140)
+    min_limit_cnr_margin = IntegerField(
+        labels.get_label('min_limit_cnr_margin'),
+        validators=[
+            Optional(strip_whitespace=True),
+            #validate_min_limit_f,
+        ],
+        default=0)
+
+    max_limit_cnr_margin = IntegerField(
+        labels.get_label('max_limit_cnr_margin'),
+        validators=[
+            Optional(strip_whitespace=True),
+            #validate_max_limit_f,
         ],
         default=140)
 

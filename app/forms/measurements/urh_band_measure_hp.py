@@ -53,21 +53,20 @@ class URHBandMeasureHPForm(BaseMeasureForm):
         GreaterThan('start_f', message='Stop frequency bust be larger than Start frequency.')
     ], default=90000000)
 
-    rbw_f = SelectField(labels.get_label('rbw_f'), validators=[DataRequired('RBW is required.')], default=1000,
+    rbw_f = SelectField(labels.get_label('rbw_f'), validators=[DataRequired('RBW is required.')], default=100,
                         choices=[
-                            ('1000', '1 kHz'), ('3000', '3 kHz'), ('10000', '10 kHz'), ('30000', '30 kHz'),
+                            ('1', '1 Hz'), ('3', '3 Hz'), ('10', '10 Hz'),('30', '3 Hz'), ('100', '100 Hz'), ('300', '300 Hz'),('1000', '1 kHz'), ('3000', '3 kHz'), ('10000', '10 kHz'), ('30000', '30 kHz'),
                             ('100000', '100 kHz'), ('300000', '300 kHz'), ('1000000', '1 MHz'), ('3000000', '3 MHz')
                         ])
 
-    det_f = SelectField(labels.get_label('det_f'), validators=[DataRequired('Detector is required.')], default='PEAK',
-                        choices=[
-                            ('PEAK', 'PEAK'), ('NEG', 'NEG'), ('POS', 'POS'), ('SAMP', 'SAMP')
+    det_f = SelectField(labels.get_label('det_f'), validators=[DataRequired('Detector is required.')], default='RMS',
+                        choices=[ ('NEG', 'NEG'), ('POS', 'POS'), ('SAMP', 'SAMP'), ('AVER', 'AVER'),('RMS', 'RMS')
                         ])
 
     no_val_f = IntegerField(labels.get_label('no_val_f'), validators=[
         DataRequired('Number of values is required'),
-        NumberRange(min=101, max=8192, message='Number of values must be between 101 and 8192'),
-    ], default=401)
+        NumberRange(min=101, max=1001, message='Number of values must be between 101 and 1001'),
+    ], default=501)
 
     avg_number_f = IntegerField(labels.get_label('avg_number_f'), validators=[
         DataRequired('Number of values is required'),
@@ -124,7 +123,7 @@ class URHBandMeasureHPForm(BaseMeasureForm):
             ('3', '3'),
             ('10', '10')
         ],
-        default='3')
+        default='-1')
 
     ref_level_f = SelectField(
         label=labels.get_label('ref_level_f'),
@@ -132,6 +131,10 @@ class URHBandMeasureHPForm(BaseMeasureForm):
             DataRequired('Reference level is required.')
         ],
         choices=[
+            ('-80', '27'),
+            ('-70', '37'),
+            ('-60', '47'),
+            ('-50', '57'),
             ('-40', '67'),
             ('-30', '77'),
             ('-20', '87'),
@@ -139,7 +142,7 @@ class URHBandMeasureHPForm(BaseMeasureForm):
             ('0', '107'),
             ('10', '117'),
             ('0', '127')
-        ], default='97')
+        ], default='-50')
 
     inp_att_f = SelectField(
         label=labels.get_label('inp_att_f'),
@@ -147,7 +150,7 @@ class URHBandMeasureHPForm(BaseMeasureForm):
             DataRequired('Input damping is required.')
         ],
         choices=[
-            ('-1 (AUTO)', '-1 (AUTO)'),
+            ('-1', '-1 (AUTO)'),
             ('0', '0'),
             ('10', '10'),
             ('20', '20'),
@@ -163,53 +166,37 @@ class URHBandMeasureHPForm(BaseMeasureForm):
 
     ant_addr_first_f = SelectField(
         labels.get_label('ant_addr_first_f'),
-        validators=[DataRequired('Antenna1 is required.')], default='01',
+        validators=[DataRequired('Antenna1 is required.')], default='21',
         choices=[
-            ('00', 'Torles 1'),
-            ('01', '---'),
-            ('02', '---'),
-            ('03', '---'),
-            ('04', '---'),
-            ('05', '---'),
-            ('06', '---'),
-            ('07', '---'),
-            ('08', '---'),
-            ('09', '---'),
-            ('10', '---'),
-            ('11', '---'),
-            ('12', '---'),
-            ('20', 'Torles 2'),
-            ('21', '---'),
-            ('22', '---'),
-            ('23', '---'),
-            ('24', 'URH Yagi H033'),
-            ('25', 'URH Yagi H225'),
-            ('26', '---'),
-            ('27', 'URH Logp Hforg'),
-            ('28', '---'),
-            ('29', '---'),
-            ('30', 'URH LT Bot Vkor'),
-            ('31', 'DAB LT Yagi V033'),
-            ('32', '---'),
-            ('40', 'Toreles 4'),
-            ('41', '---'),
-            ('42', '---'),
-            ('43', 'UHF LT Panel H033'),
-            ('44', 'UHF Kathrein H225'),
-            ('45', 'UHF Kathrein H180'),
-            ('46', 'UHF Kathrein H330'),
-            ('47', '---'),
-            ('48', '---'),
-            ('49', 'UHF LT Yagi H225'),
-            ('50', '---'),
-            ('51', 'UHF Kathrein H058'),
-            ('52', '---')
-
+            ('21', '21'),
+            ('22', '22'),
+            ('23', '23'),
+            ('24', '24'),
+            ('25', '25'),
+            ('26', '26'),
+            ('27', '27'),
+            ('28', '28'),
+            ('29', '29'),
+            ('30', '30'),
+            ('31', '31'),
+            ('32', '32'),
+            ('41', '41'),
+            ('42', '42'),
+            ('43', '43'),
+            ('44', '44'),
+            ('45', '45'),
+            ('46', '46'),
+            ('47', '47'),
+            ('48', '48'),
+            ('49', '49'),
+            ('50', '50'),
+            ('51', '51'),
+            ('52', '52')
         ])
 
     inst_addr_first_f = SelectField(
         labels.get_label('inst_addr_first_f'),
-        validators=[DataRequired('Equipment is required.')], default='0',
+        validators=[DataRequired('Equipment is required.')], default='5',
         choices=[
             ('0', '---'),
             ('1', '---'),
@@ -222,17 +209,24 @@ class URHBandMeasureHPForm(BaseMeasureForm):
 
     ant_addr_f = SelectField(
         labels.get_label('ant_addr_f'),
-        validators=[DataRequired('Antenna is required.')], default='5',
+        validators=[DataRequired('Antenna is required.')], default='6',
         choices=[
             ('1', 'SAT 1'),
             ('2', 'SAT 2'),
             ('3', 'SAT 3'),
             ('4', 'SAT 4'),
             ('5', 'MIKI ant. szelektor'),
-            ('6', '---')
+            ('6', 'RH')
 
         ], coerce=str)
 
+    lo_freq_f = IntegerField(
+        label=labels.get_label('lo_freq_f'),
+        validators=[
+            # DataRequired(message='%s megadása szükséges' % labels.get_label('set_pos_f')),
+            NumberRange(min=0, max=3000000000, message='Frekvencia értéke 0 és 3 GHz között kell legyen.')
+        ],
+        default=0)
 
     set_pos_f = IntegerField(
         label=labels.get_label('set_pos_f'),
@@ -255,12 +249,17 @@ class URHBandMeasureHPForm(BaseMeasureForm):
 
         default=False)
 
+    miki_req_f = BooleanField(
+        label=labels.get_label('miki_req_f'),
+
+        default=False)
+
     min_limit_f = IntegerField(
         labels.get_label('min_limit_f'),
         validators=[
             Optional(strip_whitespace=True),
         ],
-        default=-20)
+        )
 
     max_limit_f = IntegerField(
         labels.get_label('max_limit_f'),
@@ -268,7 +267,7 @@ class URHBandMeasureHPForm(BaseMeasureForm):
             Optional(strip_whitespace=True),
             validate_max_limit_f,
         ],
-        default=140)
+        )
 
     obw = DecimalField(
         labels.get_label('obw'),

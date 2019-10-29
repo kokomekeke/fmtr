@@ -26,8 +26,6 @@ class MikiSELECTORFormFactory():
 
 
 class MikiSELECTORForm(BaseMeasureForm):
-    print("miki form")
-
 
     interval = IntegerField(
         labels.get_label('interval'), validators=[
@@ -47,47 +45,32 @@ class MikiSELECTORForm(BaseMeasureForm):
 
     ant_addr_first_f = SelectField(
         labels.get_label('ant_addr_first_f'),
-        validators=[DataRequired('Antenna1 is required.')], default='01',
+        validators=[DataRequired('Antenna1 is required.')], default='21',
         choices=[
-            ('00', 'Torles 1'),
-            ('01', '---'),
-            ('02', '---'),
-            ('03', '---'),
-            ('04', '---'),
-            ('05', '---'),
-            ('06', '---'),
-            ('07', '---'),
-            ('08', '---'),
-            ('09', '---'),
-            ('10', '---'),
-            ('11', '---'),
-            ('12', '---'),
-            ('20', 'Torles 2'),
-            ('21', '---'),
-            ('22', '---'),
-            ('23', '---'),
-            ('24', 'URH Yagi H033'),
-            ('25', 'URH Yagi H225'),
-            ('26', '---'),
-            ('27', 'URH Logp Hforg'),
-            ('28', '---'),
-            ('29', '---'),
-            ('30', 'URH LT Bot Vkor'),
-            ('31', 'DAB LT Yagi V033'),
-            ('32', '---'),
-            ('40', 'Toreles 4'),
-            ('41', '---'),
-            ('42', '---'),
-            ('43', 'UHF LT Panel H033'),
-            ('44', 'UHF Kathrein H225'),
-            ('45', 'UHF Kathrein H180'),
-            ('46', 'UHF Kathrein H330'),
-            ('47', '---'),
-            ('48', '---'),
-            ('49', 'UHF LT Yagi H225'),
-            ('50', '---'),
-            ('51', 'UHF Kathrein H058'),
-            ('52', '---')
+            ('21', '21'),
+            ('22', '22'),
+            ('23', '23'),
+            ('24', '24'),
+            ('25', '25'),
+            ('26', '26'),
+            ('27', '27'),
+            ('28', '28'),
+            ('29', '29'),
+            ('30', '30'),
+            ('31', '31'),
+            ('32', '32'),
+            ('41', '41'),
+            ('42', '42'),
+            ('43', '43'),
+            ('44', '44'),
+            ('45', '45'),
+            ('46', '46'),
+            ('47', '47'),
+            ('48', '48'),
+            ('49', '49'),
+            ('50', '50'),
+            ('51', '51'),
+            ('52', '52')
 
         ])
 

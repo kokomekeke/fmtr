@@ -13,21 +13,21 @@ DEFAULT_ALERT_FILE = 'measure-sound.wav'
 
 class AlertPlayer(pyaudio.PyAudio):
     """
-        Usage:
-            1. Put your alert file into the :base_path
-            2. create a AlertPlayer instance 
+    Usage:
+        1. Put your alert file into the :base_path
+        2. create a AlertPlayer instance
 
-                eg.:
-                alerter = AlertPlayer(base_path="/media/other_alerts")
+            eg.:
+            alerter = AlertPlayer(base_path="/media/other_alerts")
 
-                    (you can provide different base_path)
-                    This is where the class looks for the .wav files.
+                (you can provide different base_path)
+                This is where the class looks for the .wav files.
 
-            3. call the instance with the file name
+        3. call the instance with the file name
 
-                alerter("example.wav")
+            alerter("example.wav")
 
-            * 4. Use play_alert function defiened below.
+        * 4. Use play_alert function defined below.
     """
     def __init__(self, base_path=AUDIO_ALERTS_BASE_PATH):
         super(AlertPlayer, self).__init__()

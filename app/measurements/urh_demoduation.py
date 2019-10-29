@@ -1,15 +1,13 @@
 from app.measurements.base import *
 
 
-@kernel.service_decorator('urh_demodulation')
 class MeasureServiceURHDemodulation(MeasureService):
-    print("dem measure class")
-    SHIFT_NUMBER = 120
     name = 'urh_demodulation'
+    SHIFT_NUMBER = 120
+
     FREQ_FFT = 75000
     NO_VAL = 801
     esmb_measure = None
-    print('begin the fft config in param')
 
     equipment_param_keys = [
         'period',
@@ -22,13 +20,12 @@ class MeasureServiceURHDemodulation(MeasureService):
         'miki_selector':'miki_id'
     }
 
-
     export_header_keys_blacklist = [
         'esmb_id'
     ]
 
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    def __init__(self, app=None):
+        super().__init__(app=app, frontend_enabled=False)
 
     def config_equipment(self, config):
         print("configin eq in esmb_fft" + str(config))

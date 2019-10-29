@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+
+{% block title %}{% block error_code %}{% endblock %} - Oooops! {% endblock %}
+{% block body %}
+
+    <div style="margin:0px auto">
+      <h1 class="sgx-font darkred-color">
+          {{ self.error_code() }} <small> {% block error_name %}{% endblock %}</small>
+      </h1>
+
+        <div>
+            {% block error_info %}{% endblock %}
+
+            <div class="pd-10">
+                {% if base.error_reporting_tel or base.error_reporting_email %}
+                    <strong>{{ _('Error reporting') }}</strong>
+                    {{ base.error_reporting_tel }}
+                    {{ _('or') }}
+                    <a href="mailto:{{ base.error_reporting_email }}">{{ base.error_reporting_email }}</a>
+                {% endif %}
+            </div>
+        </div>
+
+
+        <img src="{{ url_for('static',filename='images/panda.png') }}"/>
+
+        <a class="sgx-btn sgx-btn-blue" href="{{ url_for('home.index') }}">{{ _('Back to the dashboard') }}</a>
+
+    </div>
+
+{% endblock %}

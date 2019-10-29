@@ -1,167 +1,78 @@
 <!DOCTYPE html>
-<html lang="en" xmlns="http://www.w3.org/1999/html">
+<html lang="hu" xmlns="http://www.w3.org/1999/html">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}{% endblock %}</title>
-    <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+    <title>{% block title %}{# Page Title #}{% endblock %} — FMeter</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/bootstrap/dist/css/bootstrap.css') }}"/>
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='node_modules/datatables.net-dt/css/jquery.dataTables.css') }}"/>
-    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/c3/c3.css') }}"/>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap-datetimepicker.min.css') }}"/>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}"/>
+    {% cache None %}
+    {% include 'translate.html' %}
+    {% include 'assets.html' %}
+    {% endcache %}
+    {% block head_scripts %}{# JavaScript code injected here on subpages #}{% endblock %}
 
-    {# <!-- Legacy waterfall megjelenito maradvany TODO: remove? -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/sgx_waterfall.css') }}" />
-    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/jquery_easyui/themes/color.css') }}" />
-    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/jquery_easyui/themes/icon.css') }}" />
-    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/jquery_easyui/themes/black/easyui.css') }}" />
-    <script type="text/javascript" src="{{ url_for('static', filename='node_modules/jquery_easyui/jquery.easyui.min.js') }}"></script>
+    {#
+        Window level variable to hide or show componets based on enviroment 
+            # TODO: Conside using some sort of state managment
     #}
+    <script>
+        window.storage = {% if storage %}true{% else %}false{% endif %};
 
-    <script type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/jquery/dist/jquery.min.js') }}"></script>
-    <script type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/datatables.net/js/jquery.dataTables.js') }}"></script>
-    <script type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/bootstrap/dist/js/bootstrap.min.js') }}"></script>
-    <script type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/socket.io-client/dist/socket.io.slim.js') }}"></script>
-    <script type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/moment/min/moment.min.js') }}"></script>
-    <script type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/chart.js/dist/Chart.bundle.js') }}"></script>
-    <script type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/chartjs-plugin-datalabels/dist/chartjs-plugin-datalabels.js') }}"></script>
-    <script type="text/javascript"
-            src="{{ url_for('static', filename='js/bootstrap-datetimepicker.min.js') }}"></script>
-    <script type="text/javascript"
-            src="{{ url_for('static', filename='js/hu.js') }}"></script>
-    <script type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/cleave.js/dist/cleave.min.js') }}"></script>
-
-    <script type="text/javascript" src="{{ url_for('static', filename='js/charts/measure_chart.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/charts/measure_result.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/base.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/schedulehandler.js') }}"></script>
-	<script type="text/javascript" src="{{ url_for('static', filename='js/eventlog_handler.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/queues/base.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/export/logger.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/export/widget.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/app.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/std_err.js') }}"></script>
-
-    {#  <!-- Legacy waterfall megjelenito maradvany TODO: remove? -->
-    <script type="text/javascript" src="{{ url_for('static', filename='js/sgx_cwaterfall.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/sgx_cwaterfall_fileinputstream.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/sgx_cwaterfall_reader.js') }}"></script>
-    #}
-
-
-    <link rel="import" href="{{ url_for('static', filename='src/fmeter-logged-in-users-element.html') }}">
-    <link rel="import" href="{{ url_for('static', filename='src/fmeter-system-clock-element.html') }}">
-    <link rel="import" href="{{ url_for('static', filename='src/fmeter-status-nav-bar.html') }}">
-
-    {% block head_scripts %}{% endblock %}
+        {% if current_user.is_authenticated %}
+            window.current_user = {
+                is_admin: {% if current_user.has_role(role='administrator') %}true{% else %}false{% endif %}
+            };
+        {% endif %}
+    </script>
 </head>
 <body>
 
-<!-- Static navbar -->
-<nav class="navbar navbar-default navbar-sgx navbar-static-top">
-    <div class="container">
-        <div class="navbar-header">
-            <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar"
-                    aria-expanded="false" aria-controls="navbar">
-                <span class="sr-only">Toggle navigation</span>
-                <span class="icon-bar"></span>
-                <span class="icon-bar"></span>
-                <span class="icon-bar"></span>
-            </button>
+{# Top main navbar #}
+{% include 'nav.html' %}
+
+{% if current_user.is_authenticated %}
+
+    {# Equipment status nav bar #}
+    <fmeter-status-nav-bar
+        style="height: 65px"
+        equipment-states='{{ services['is_working'].dao.equipments | tojson }}'>
+    </fmeter-status-nav-bar>
+
+{% endif %}
+
+<div class="container content">
+    {% block body %}{# Main content #}{% endblock %}
+    {% block modals %}
+    <fmeter-std-err-popup>
+        <div slot="error_reporting_contact">
+            <span class="pd-10">
+                <strong>{{ _('Error reporting') }}: </strong>
+                {{ base.error_reporting_tel }}
+                {{ _('or') }}
+                {{ base.error_reporting_email }}
+            </span>
         </div>
-        <div id="navbar" class="navbar-collapse collapse">
-            <div class="row">
-                <div class="col-xs-9">
-                    <ul class="nav navbar-nav">
-                        <li>
-                            <a class="logo" href="{{ url_for('home.index') }}"><img
-                                    src="{{ url_for('static',filename='images/sgxcomm-logo-2.jpg') }}" height=32px/> </a>
-                            <!--  width=43px> -->
-                        </li>
-                        <li><a href="{{ url_for('schedule.index')}}">Ütemezések</a></li>
-                        <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown">Mérések</a>
-                            <ul class="dropdown-menu">
-                                {% for get_equipment in get_equipments() %}
-                                <li>
-                                    <a href="{{ url_for('measurements.measurements.index', equipment_slug=get_equipment.slug) }}">{{
-                                        get_equipment.name }}</a></li>
-                                {% endfor %}
-
-                            </ul>
-                        </li>
-						<li>
-							<a href="{{ url_for('eventlog.index') }}">Eseménynapló</a>
-						</li>
-                        <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown">Beállítások</a>
-                            <ul class="dropdown-menu">
-                                <li><a href="{{ url_for('workstation_settings.antenna.index') }}">Antennák</a>
-                                <li><a href="{{ url_for('workstation_settings.equipment.index') }}">Műszerek</a>
-                                <li><a href="{{ url_for('workstation_settings.globalvar.index') }}">Változók</a>
-
-
-                            </ul>
-                        </li>
-						
-                        {% if current_user.is_authenticated %}
-                        <li>
-                            <a href="{{ url_for('auth.logout') }}">Kijelentkezés ({{ current_user.username }})</a>
-                        </li>
-                        {% endif %}
-
-
-                    </ul>
-                </div>
-
-				<div class="col-xs-1">
-					{% if current_user.is_authenticated %}
-						<fmeter-logged-in-users-element logged-in-users="{{ is_working.logged_in_users }}"></fmeter-logged-in-users-element>
-					{% endif %}
-				</div>
-                <div class="col-xs-2">
-                    <fmeter-system-clock-element
-                        version="{{ fmeter_info.version }}"
-                        last-update="{{ fmeter_info.last_update }}"
-                        system-clock-date="{{ system_clock.date }}"
-                        system-clock-time="{{ system_clock.time }}">
-                    </fmeter-system-clock-element>
-                </div>
-
-            </div>
-
-        </div><!--/.nav-collapse -->
-    </div>
-</nav>
-<script type=text/javascript>
-  $SCRIPT_ROOT = {{ request.script_root|tojson|safe }};
-
-</script>
-
-<div class="container">
-    {% block body %}{% endblock %}
-
+    </fmeter-std-err-popup>
+    {% endblock %}
 </div>
 
-{% block scripts %}{% endblock %}
+<hr>
+{% cache None %}
+<footer class="container">
+    <a class="logo" href="https://sagaxcommunications.com" target="_blank">
+        <img alt="sagax-logo" src="{{ url_for('static',filename='images/sgxcomm-logo-2.jpg') }}" height=32px/>
+    </a>
+    <span class="pd-10"><strong>{{ _('Version') }}: </strong>{{ base.version }}</span>
+    <span class="pd-10"><strong>{{ _('Last update') }}: </strong>{{ base.last_update }}</span>
+    <span class="pd-10"><strong>{{ _('Error reporting') }}: </strong> {{ base.error_reporting_tel }}  {{ _('or') }} {{ base.error_reporting_email }}</span>
+</footer>
+{% endcache %}
 
-<script type="text/javascript">
-    $(function() {
-        let stdErrWidget = new StdErrWidget(socket);
-        stdErrWidget.init();
-    });
+<script type=text/javascript>
+  $SCRIPT_ROOT = {{ request.script_root|tojson|safe }};
 </script>
 
-{% block modals %}{% endblock %}
+{% block scripts %}{% endblock %}
 
 </body>
 </html>

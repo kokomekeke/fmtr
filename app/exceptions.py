@@ -12,18 +12,14 @@ class MeasureException(Exception):
 
     def __init__(self, *args, **kwargs):
         Exception.__init__(self, args, kwargs)
-        # TODO: remove
-        print(args)
-        print(kwargs)
+        
         if 'message' not in kwargs.keys():
             self.message = 'Kivétel történt a mérés végrehajtása közben'
         else:
             self.message = kwargs['message']
 
-    def to_dict(self):
-        rv = dict()
-        rv['message'] = self.message
-        return rv
+    def to_dict(self) -> dict:
+        return dict(message=self.message)
 
     def __str__(self):
         return self.message

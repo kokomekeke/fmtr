@@ -1,10 +1,5 @@
-{% extends "layout.html" %}
+{% extends "base_error.html" %}
 
-{% block title %} Oooops! {% endblock %}
-{% block body %}
-  <h1>404!</h1>
-<p>Ez az oldal nem létezik!</p>
-<img src="{{ url_for('static',filename='images/panda.png') }}"/>
-  <p><a href="{{ url_for('home.index') }}">Próbálj meg visszamenni a főoldalra!</a>
-  </p>
-{% endblock %}
+{% block error_code %}404{% endblock %}
+{% block error_name %}{{ _('This page does not exists') }}{% endblock %}
+{% block error_content %}{% endblock %}

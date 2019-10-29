@@ -4,12 +4,10 @@ from app.measurements.base import *
 
 @kernel.service_decorator('sat_tandberg')
 class MeasureServiceSATTandberg(MeasureService):
-    print("sat measure")
+
     SHIFT_NUMBER = 0
     name = 'sat_tandberg'
     measure_results = []
-
-
 
     equipment_param_keys = [
 
@@ -30,18 +28,38 @@ class MeasureServiceSATTandberg(MeasureService):
 
     ]
 
+    export_type = 'SAT Tandberg'
+
+    export_header_labelmap = 'sat_tandberg_export'
+    # Exported parameter order override
+    export_header_order_map = {
+        'export_type': 0,
+        'location_name': 1,
+        'latitude': 2,
+        'lnd_freq':3,
+        'level_units': 4,
+
+    }
+
     alerts = [
         Alert(
             name='chart.y',
             min_param='min_limit_f',
             max_param='max_limit_f'
         ),
+        Alert(
+            name='chart_margin.y',
+            min_param='min_limit_cnr_margin',
+            max_param='max_limit_cnr_margin',
+            wo_chart=True,
+        ),
     ]
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+
+    def __init__(self, app=None):
+        super().__init__(app=app, frontend_enabled=False)
 
     def config_equipment(self, config):
-        print("configin tandberg"+str(config))
+
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
@@ -64,6 +82,7 @@ class MeasureServiceSATTandberg(MeasureService):
                 color='red',
                 horizontal_title='Idő',
                 vertical_title='Bemeneti szint [dBm]',
+                vertical_unit='dBm'
             ),
             dict(
                 id='chart2',
@@ -74,6 +93,7 @@ class MeasureServiceSATTandberg(MeasureService):
                 color='green',
                 horizontal_title='Idő',
                 vertical_title='C/N [dB]',
+                vertical_unit='dB'
             ),
             dict(
                 id='chart3',
@@ -84,6 +104,7 @@ class MeasureServiceSATTandberg(MeasureService):
                 color='blue',
                 horizontal_title='Idő',
                 vertical_title='C/N tartalék [dB]',
+                vertical_unit='dB'
             ),
             dict(
                 id='chart4',
@@ -93,7 +114,8 @@ class MeasureServiceSATTandberg(MeasureService):
                 title='BER',
                 color='yellow',
                 horizontal_title='Idő',
-                vertical_title='BER []',
+                vertical_title='BER',
+                vertical_unit=''
             ),
         ]
 
@@ -101,9 +123,11 @@ class MeasureServiceSATTandberg(MeasureService):
         data = kwargs['result']
         print('tandberg data:'+str(data))
         data_level = int(data['signal_level'])
-        data_cn = int(data['cn_ratio']) / 100
-        data_margin = int(data['ebn_margin']) / 100
-        ber=int(data['ber'])
+        data_cn = int(data['cn_ratio'])
+        data_margin = int(data['ebn_margin'])
+        ber = float(data['ber'])
+        print('curr ber:'+str(ber))
+
         data_limit_min = self.min_limit
         data_limit_max = self.max_limit
 
@@ -130,30 +154,28 @@ class MeasureServiceSATTandberg(MeasureService):
             ),
             chart_ber=dict(
                 x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
-                y=self.do_calculation(ber, 0, 0)
+                y=ber
             )
 
         )
-
-
 
     def get_labels_for_chart(self):
         print("getting labels for chart in sat")
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
-
     def get_additional_calculation(self, **kwargs):
         data = kwargs['result']
-        lock_state=str(data['lock_state'])
+        lock_state = str(data['lock_state'])
 
-        if float(lock_state)==2:
-            lock_state_bool=('Locked')
+        if float(lock_state) == 2:
+            lock_state_bool = ('Locked')
         else:
-            lock_state_bool=('Unlocked')
+            lock_state_bool = ('Unlocked')
         signal_level = int(data['signal_level'])
-        data_cn = int(data['cn_ratio']) / 100
-        data_margin = int(data['ebn_margin']) / 100
+        cn_ratio = int(data['cn_ratio'])  # / 100
+        ebn_margin = int(data['ebn_margin'])  # / 100
+        ber = int(data['ber'])
         '''
         values = [d['y'] for d in data]
 
@@ -165,16 +187,19 @@ class MeasureServiceSATTandberg(MeasureService):
         min_value_cn = min(values_cn)
         max_value_cn = max(values_cn)
         '''
-        calculation = {
-
-            'signal_level': signal_level,
-            'lock_state':lock_state_bool,
-
-        }
-
+        calculation = dict(
+            signal_level=signal_level,
+            lock_state=lock_state_bool,
+            cn_ratio=cn_ratio,
+            ebn_margin=ebn_margin,
+            ber=ber
+        )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('signal_level').set_value_from_owner().set_unit(unit='dBm').append() \
+            .physical_value('cn_ratio').set_value_from_owner().set_unit(unit='dB').append() \
+            .physical_value('ebn_margin').set_value_from_owner().set_unit(unit='dB').append() \
+            .physical_value('ber').set_value_from_owner().append() \
             .physical_value('lock_state').set_value_from_owner().append() \
 
         app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
@@ -197,6 +222,7 @@ class MeasureServiceSATTandberg(MeasureService):
 
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
+        
         return dict(
             **kwargs,
             data=self.session.data['chart'],
@@ -275,9 +301,12 @@ class MeasureServiceSATTandberg(MeasureService):
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
     '''
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
-
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun,
+                               antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
+                                                    antenna=antenna)
+        header_map['level_units'][
+            'value'] = "Időbélyeg, Jelszint [dBm], CNR [dB], EBN tartalék [dB], BER"  # TODO all unit in urh "dBuV"
 
         return header_map
 
@@ -285,5 +314,14 @@ class MeasureServiceSATTandberg(MeasureService):
         data = measure_result.data
         return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
             measure_result=measure_result,
-
-            value=d) for d in data['result']]
+            k_factor=k_factor,
+            value=data['result']['signal_level'])] + [self._calculate_actual_value(
+            measure_result=measure_result,
+            k_factor=k_factor,
+            value=data['result']['cn_ratio'])] + [self._calculate_actual_value(
+            measure_result=measure_result,
+            k_factor=k_factor,
+            value=data['result']['ebn_margin'])]+ [self._calculate_actual_value(
+            measure_result=measure_result,
+            k_factor=k_factor,
+            value=data['result']['ber'])]

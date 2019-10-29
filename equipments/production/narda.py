@@ -36,39 +36,38 @@ class EquipmentNarda(Equipment):
         avg_mode_f = str(parameters['avg_mode_f'])
         avg_f = str(parameters['avg_f'])
         avg_time_f = str(parameters['avg_time_f'])
-
         ip_addr = str(parameters['ip_addr_f'])
 
+        self.instance = self.resource_manager.open_resource(
+            ip_addr,
+            write_termination=';',
+            read_termination=';'
+        )
 
-        self.instance = self.resource_manager.open_resource(ip_addr,
-                                                            write_termination=';', read_termination=';')
-
-
-
-        spect_setup = 'SPECTRUM_CONFIG ' + center_freq + ',' + span + ',' + rbw_f + ',' + (
-            'ON' if vbw_mode else 'OFF') + ',' + vbw + ',' + reference_level
-
+        # 'SPECTRUM_CONFIG':
         try:
-            sp_resp=self.query_instance(spect_setup)
+            sc_parameters = f"{center_freq},{span},{rbw_f},{'ON' if vbw_mode else 'OFF'},{vbw},{reference_level}"
+            sc_response = self.query_instance(f"SPECTRUM_CONFIG {sc_parameters}")
+            self.logger.info(f"Narda 'SPECTRUM_CONFIG' response: {str(sc_response)}")
         except visa.VisaIOError:
-            self.logger.warning('narda tmo occured in conf')
+            self.logger.error("Narda timeout during 'SPECTRUM_CONFIG' aborting config!")
             return 0
-        self.logger.info('narda setup spect:'+str(sp_resp))
 
+        # 'SPECTRUM_AVG_CONFIG':
+        try:
+            sac_response = self.query_instance(f"SPECTRUM_AVG_CONFIG {avg_mode_f},{avg_f},{avg_time_f}")
+            self.logger.info(f"Narda 'SPECTRUM_AVG_CONFIG' response: {str(sac_response)}")
+        except visa.VisaIOError:
+            self.logger.error("Narda timeout during 'SPECTRUM_AVG_CONFIG', aborting config!")
+            return 0
 
-        config = 'SPECTRUM_AVG_CONFIG ' + avg_mode_f + ',' + avg_f + ',' + avg_time_f
-        conf_resp=self.query_instance(config)
-        self.logger.info('narda config:'+str(conf_resp))
-
-
+        # Blocking code until 'SWEEP_STATE' is set.
         swe_stat = 0
         max_query = 1000
         while swe_stat == 0 and max_query > 0:
             stat = self.query_instance('SWEEP_STATE?')
             swe_stat = int(stat.strip('\r\n\t')[0])
             max_query -= 1
-
-
 
     def measure(self, parameters):
         self.check_parameters([
@@ -80,91 +79,79 @@ class EquipmentNarda(Equipment):
             "period"
         ], parameters)
 
-        self.logger.info('narda meas begin in prod')
+        self.logger.info("Narda measurement started")
 
+        # Getting the parameters
         no_of_values = str(parameters['no_val_f'])
         detector = str(parameters['det_f'])
         tracemode = str(parameters['tracemode_f'])
         interval = int(parameters['interval'])
         period = float(parameters['period'])
         reference_level = str(parameters['ref_level_f'])
-
         ip_addr = str(parameters['ip_addr_f'])
 
-
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource(ip_addr,
-                                                                write_termination=';', read_termination=';')
-
-        start_time = time.time()
-        for x in range(0, int(interval / period)):
-
-            start_time = start_time + (int(period))
-
-            if detector == 'OFF':
-                det = 'SPECTRUM? ' + tracemode
-            else:
-                det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
-
-            try:
-                results = self.query_instance(det)
-            except visa.VisaIOError:
-                # TODO end from the function
-                self.logger.warning('narda tmo occured in request')
-                return 0
-
-            #print('narda_res' + str(results))
-            # print(det)
-            measurement = results.split("\r")
-            #print(measurement[2])
-
-            if (str(measurement[1])) == str('401'):
-                while (1):
-                    time.sleep(0.2)
-                    if detector == 'OFF':
-                        det = 'SPECTRUM? ' + tracemode
-
-                    else:
-                        det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
-
-                    try:
-                        results = self.query_instance(det)
-                    except visa.VisaIOError:
-                        # TODO end from the function
-                        self.logger.warning('narda tmo occured in req')
-                        return 0
-
-                    measurement = results.split("\r")
-                    # print(measurement[1])
-                    time.sleep(1)
-
-            if len(measurement) < 4:
-                raise MeasureException(message='No result.')
-
-
-            sweep_req = self.query_instance('SWEEP_STATE?')
-            #print('sweep_stat' + str(sweep_req))
-            sweep = sweep_req.split(',')
-
-            sweep_time = int(sweep[1])
-
-            reference=(round(float(reference_level), 0))+107
-
-            attenuator=float(10)
-
-            # print('meas_results' + str(measurement[3]))
-
-            yield dict(
-                time=start_time,
-                result=measurement[3].rstrip(',').strip("\r\n\t").split(','),
-                sweep_time=float(sweep_time),
-                attenuator = attenuator,
-                reference = reference
+            self.instance = self.resource_manager.open_resource(
+                ip_addr,
+                write_termination=';',
+                read_termination=';'
             )
 
-            end_time = time.time()
-            sl = period - (end_time - start_time)
-            if sl > 0:
-                time.sleep(sl)
+        # Build the query command
+        if detector == 'OFF':
+            query_command = f"SPECTRUM? {tracemode}"
+        else:
+            query_command = f"SPECTRUM_DETECTOR? 1,{tracemode},1,{detector},{no_of_values}"
 
-        self.logger.info('narda finished in prod')
+        start_time = time.time()
+
+        for x in range(0, int(interval / period)):
+            start_time = start_time + (int(period))
+
+            try:
+                results = self.query_instance(query_command)
+            except visa.VisaIOError:
+                self.logger.warning('Narda timeout during spectrum request, aborting measurement!')
+                return 0
+
+            measurement = results.split("\r")
+
+            # TODO: Gyanús hpgy ez a rész totál felesleges és leginkább veszélyes a program müködésére
+            # if (str(measurement[1])) == str('401'):
+            #     while (1):
+            #         time.sleep(0.2)
+            #
+            #         try:
+            #             results = self.query_instance(query_command)
+            #         except visa.VisaIOError:
+            #             # TODO end from the function
+            #             self.logger.warning('narda tmo occured in req')
+            #             return 0
+            #
+            #         time.sleep(1)
+
+            if len(measurement) < 4:
+                raise MeasureException(message="No result from Narda")
+
+            result_of_sweep_state_query = self.query_instance("SWEEP_STATE?")
+
+            sweep = result_of_sweep_state_query.split(',')
+            sweep_time = int(sweep[1])
+            reference = (round(float(reference_level), 0)) + 107
+            attenuator = float(10)
+
+            yield {
+                'time':        start_time,
+                'result':      measurement[3].rstrip(',').strip("\r\n\t").split(','),
+                'sweep_time':  float(sweep_time),
+                'attenuator':  attenuator,
+                'reference':   reference
+            }
+
+            end_time = time.time()
+            seconds_to_sleep = period - (end_time - start_time)
+
+            if seconds_to_sleep > 0:  # Sleep if needed
+                time.sleep(seconds_to_sleep)
+
+        self.logger.info('Narda measurement code finished')

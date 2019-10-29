@@ -3,7 +3,6 @@ from app.measurements.base import *
 from app.models import Antenna
 
 
-@kernel.service_decorator('narda')
 class MeasureServiceNarda(MeasureService):
     name = 'narda'
 
@@ -68,12 +67,12 @@ class MeasureServiceNarda(MeasureService):
         ),
     ]
 
-    def __init__(self, equipment_entity=None):
-        super().__init__(frontend_enabled=False, equipment_entity=equipment_entity)
+    def __init__(self, app=None, equipment_entity=None):
+        super().__init__(app=app, frontend_enabled=False, equipment_entity=equipment_entity)
 
     @property
     def horizontal_title(self):
-        return 'Frekvencia'
+        return 'Frekvencia [Hz]'
 
     @property
     def vertical_title(self):
@@ -116,10 +115,9 @@ class MeasureServiceNarda(MeasureService):
             self.min_limit = config['min_limit_f']
             self.max_limit = config['max_limit_f']
         except KeyError:
-            self.min_limit=-60
-            self.max_limit=150
+            self.min_limit = -60
+            self.max_limit = 150
             self.logger.error("%s[%s] Limit error" % (self.name, self.measure.name))
-
 
         super().config_equipment(self.equipment_params)
 
@@ -208,8 +206,6 @@ class MeasureServiceNarda(MeasureService):
             labels=self.get_labels_for_chart()
         )
 
-
-
     def map_live_data(self, **kwargs):
         values = [float(d['y']) for d in kwargs['chart']]
         self.logger.debug('current values:'+str(values))
@@ -219,6 +215,187 @@ class MeasureServiceNarda(MeasureService):
             min = min(values),
             max = max(values),
         )
+
+    def generate_time_series(self, measure_id: int, begin, end, time_series_params) -> dict:
+        """
+        Generate a time_series chart for Narda
+        :param measure_id:
+        :param begin:
+        :param end:
+        :param time_series_params:
+        :return: Bokeh Chart
+        """
+
+        # Imports
+        import numpy as np
+        import colorcet
+        from bokeh.embed import json_item
+
+        from bokeh.plotting import figure, ColumnDataSource
+        from bokeh.models.ranges import Range1d
+        from bokeh.models.mappers import LinearColorMapper
+
+        from bokeh.models import (
+            HoverTool,
+            CustomJSHover,
+            ColorBar,
+            FuncTickFormatter,
+            LinearAxis
+        )
+
+        from sqlalchemy import asc
+        from app.models import Measure
+
+        # timeseries_params = request.get_json()
+        # begin = datetime.strptime(timeseries_params['begin'], '%Y-%m-%d %H:%M:%S')
+        # end = datetime.strptime(timeseries_params['end'], '%Y-%m-%d %H:%M:%S')
+        # dataset_name = timeseries_params['keys']
+
+        measure_entity = db_session.query(Measure).get(measure_id)  # type: Measure
+
+        q = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(*[
+            MeasureRun.measure_id == measure_entity.id,
+            MeasureRun.start_at >= begin,
+            MeasureRun.start_at <= end
+        ]).order_by(asc(MeasureResult.created_at))
+
+        array = []
+        y_labels = []
+        for i in q.all():
+            y_labels.append(datetime.fromtimestamp(i.data['time']).strftime('%Y-%m-%d %H:%M:%S'))
+            array.append([int(b) for b in i.data['result'].split(",")])
+
+        array.reverse()
+        d = np.array(array)
+
+        if time_series_params['autoscale']:
+            FROM = min(map(min, array))
+            TO = max(map(max, array))
+        else:
+            FROM = int(time_series_params['from'])
+            TO = int(time_series_params['to'])
+
+        p = figure(tools="pan,wheel_zoom,box_zoom,reset,crosshair,save")
+
+        overrides = {}
+        i = 0
+        y_labels.reverse()
+        for label in y_labels:
+            overrides[i] = label
+            i += 1
+
+        p.yaxis.major_label_overrides = overrides
+        p.sizing_mode = 'scale_width'
+
+        # Zero padding
+        p.x_range.range_padding = p.y_range.range_padding = 0
+
+        y_to_datetime_mapping = CustomJSHover(code=f""" 
+                    const datetimeLookup = {json.dumps(y_labels)};
+                    return datetimeLookup[(special_vars.y | 0)];
+            """)
+
+        freq_formatter = CustomJSHover(code=""" 
+                     function mapFnc( x,  in_min,  in_max,  out_min,  out_max){
+                       return (x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min;
+                     }
+
+                     return `${Math.round(mapFnc(special_vars.x, 0, %d, %d, %d)).toLocaleString('hu-HU')} Hz`;
+             """ % (max([len(l) for l in array]),
+                    measure_entity.configuration['start_f'],
+                    measure_entity.configuration['stop_f'])
+                                       )
+
+        color_bar = ColorBar(color_mapper=LinearColorMapper(
+            low=FROM,
+            high=TO,
+            palette=colorcet.b_rainbow_bgyr_35_85_c73
+        ), width=16, location=(0, 0))
+
+        p.add_layout(color_bar, 'right')
+
+        if measure_entity.equipment.slug == 'urh_band_measure_hp':
+            source = ColumnDataSource(data=dict(
+                image=[d],
+                x=list(range(0, 6001))
+            ))
+
+            p.image(
+                'image',
+                source=source,
+                x=0,
+                y=0,
+                dw=max([len(l) for l in array]),
+                dh=len(array),
+                color_mapper=LinearColorMapper(
+                    low=FROM,
+                    high=TO,
+                    palette=colorcet.b_rainbow_bgyr_35_85_c73
+                )
+            )
+
+            p.add_tools(HoverTool(
+                tooltips=[
+                    ("Frekvencia", "@x{custom}"),
+                    ("Időbélyeg", "@image{custom}"),  # TODO nincs oka hogy image-t hasznaljuk
+                    ("Jelszint", "@image dBuV")
+                ],
+                formatters=dict(
+                    x=freq_formatter,
+                    image=y_to_datetime_mapping
+                )
+            ))
+
+        else:
+            source = ColumnDataSource(data=dict(
+                image=[d],
+                x=list(range(0, 6001))
+            ))
+
+            p.image(
+                'image',
+                source=source,
+                x=0,
+                y=0,
+                dw=6001,
+                dh=len(array),
+                color_mapper=LinearColorMapper(
+                    low=FROM,
+                    high=TO,
+                    palette=colorcet.b_rainbow_bgyr_35_85_c73
+                )
+            )
+
+            p.add_tools(HoverTool(
+                tooltips=[
+                    ("Frekvencia", "@x{custom}"),
+                    ("Időbélyeg", "@image{custom}"),  # TODO nincs oka hogy image-t hasznaljuk
+                    ("Jelszint", "@image dBuV/m")
+                ],
+                formatters=dict(
+                    x=freq_formatter,
+                    image=y_to_datetime_mapping
+                )
+            ))
+        p.xaxis.visible = None
+
+        p.extra_x_ranges = dict(
+            hz_range=Range1d(measure_entity.configuration['start_f'], measure_entity.configuration['stop_f'])
+        )
+
+        p.add_layout(
+            LinearAxis(
+                axis_label="Frekvencia [ Hz ]",
+                x_range_name='hz_range',
+                formatter=FuncTickFormatter(code="return `${tick} Hz`")
+            ),
+            place='below'
+        )
+
+        p.toolbar.logo = None
+        # output_file("image.html", title="wf")
+        # show(p)  # open a browser
+        return json_item(p)
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun,
                                antenna: Antenna):

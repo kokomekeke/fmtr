@@ -1,10 +1,5 @@
-{% extends "layout.html" %}
+{% extends "base_error.html" %}
 
-{% block title %} Oooops! {% endblock %}
-{% block body %}
-<h1>Hozzáférés megtagadva</h1>
-<p>Ehhez művelethez nincs meg a jogosultsága</p>
-<img src="{{ url_for('static',filename='images/panda.png') }}"/>
-<p><a href="{{ url_for('home.index') }}">Próbálj meg visszamenni a főoldalra!</a>
-</p>
-{% endblock %}
+{% block error_code %}403{% endblock %}
+{% block error_name %}{{ _('access forbidden') }}{% endblock %}
+{% block error_content %}{% endblock %}

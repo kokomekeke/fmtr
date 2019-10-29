@@ -1,27 +1,19 @@
 {% extends "layout.html" %}
 
-{% block title %} Index oldal {% endblock %}
+{% block title %}{{ _('Dashboard') }}{% endblock %}
 
 {% block head_scripts %}
-    <link rel="import" href="{{ url_for('static', filename='src/fmeter-home-view.html') }}">
+     <script type="module" src="{{ url_for('static', filename='dist/fmeter-home-view.js') }}"></script>
+     <script type="module" src="{{ url_for('static', filename='dist/fmeter-queue-widget.js') }}"></script>
 {% endblock %}
 
 {% block body %}
 
-
-<fmeter-status-nav-bar
-    equipment-states="{{ equipment_states }}">
-</fmeter-status-nav-bar>
-
 <fmeter-home-view
-    devices="{{ is_working.devices }}"
-    instruments="{{ is_working.instruments }}">
+    devices='{{ services['is_working'].dao.devices | tojson }}'
+    instruments='{{ services['is_working'].dao.instruments | tojson }}'
+    queue-ids='{{ kernel.workstation.queue_ids }}'>
 </fmeter-home-view>
-
-<div>
-    <strong>Verzió: </strong>{{ fmeter_info.version }}
-    <strong>Utolsó frissítés: </strong>{{ fmeter_info.last_update }}
-</div>
 
 {% endblock %}
 

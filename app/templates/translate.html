@@ -1,0 +1,74 @@
+<script>
+    window._ = function (stringToTranslate){
+        const lang = {
+            'qty': "{{ _('qty') }}",
+            'measure queue': "{{ _('measure queue') }}",
+            'measure': "{{ _('measure') }}",
+            'status': '{{ _('status') }}',
+            'type': '{{ _('type') }}',
+            'equipment': '{{ _('equipment') }}',
+            'creator': '{{ _('creator') }}',
+
+            'host diagnostics': "{{ _('host diagnostics') }}",
+            'memory': "{{ _('memory') }}",
+            'processor': "{{ _('processor') }}",
+            'clock speed': "{{ _('clock speed') }}",
+            'core count': "{{ _('core count') }}",
+            'load': "{{ _('load') }}",
+            'system': "{{ _('system') }}",
+            'database': "{{ _('database') }}",
+            'connections': "{{ _('connections') }}",
+            'drive': "{{ _('drive') }}",
+            'drives': "{{ _('drives') }}",
+            'device': "{{ _('device') }}",
+            'version': "{{ _('version') }}",
+            'startup': "{{ _('startup') }}",
+            'uptime': "{{ _('uptime') }}",
+            'name': "{{ _('name') }}",
+
+            'services': "{{ _('services') }}",
+            'active': "{{ _('active') }}",
+            'pending': "{{ _('pending') }}",
+            'job': "{{ _('job') }}",
+            'jobs': "{{ _('jobs') }}",
+
+            'devices': "{{ _('devices') }}",
+            'instruments': "{{ _('instruments') }}",
+
+            'running measure': "{{ _('running measure') }}",
+            'From': "{{ _('From') }}",
+            'To': "{{ _('To') }}",
+            'filter': "{{ _('filter') }}",
+            'export': "{{ _('export') }}",
+            'generate pictures': "{{ _('generate pictures') }}",
+            'concat': "{{ _('concat') }}",
+            'include interval in filename': "{{ _('include interval in filename') }}",
+
+            'Settings': "{{ _('Settings') }}",
+            'delete older than': "{{ _('delete older than') }}",
+            'Save': "{{ _('Save') }}",
+            'days': "{{ _('days') }}",
+
+            'global variables': "{{ _('global variables') }}",
+            'modify password': "{{ _('modify password') }}",
+            'antennas': "{{ _('antennas') }}",
+            'value': "{{ _('value') }}",
+            'k factor': "{{ _('k factor') }}",
+            'assigned equipments': "{{ _('assigned equipments') }}",
+
+            'current password': "{{ _('current password') }}",
+            'new password': "{{ _('new password') }}",
+            'confirm password': "{{ _('confirm password') }}",
+            'visa adress': "{{ _('visa addres') }}",
+            'antenna': "{{ _('antenna') }}",
+            'equipments': "{{ _('equipments') }}",
+
+        };
+
+        if (stringToTranslate in lang) {
+            return lang[stringToTranslate];
+        } else {
+            return `__${stringToTranslate}__`;
+        }
+    };
+</script>

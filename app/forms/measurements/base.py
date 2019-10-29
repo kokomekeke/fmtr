@@ -16,10 +16,12 @@ def validate_max_limit_f(form, field):
     if field.data is not None and other.data is not None:
         GreaterThan('min_limit_f', message='Felső tolerancia nagyobb kell legyen, mint az alsó.')(form, field)
 
+
 def validate_min_limit_f(form, field):
     other = form['max_limit_f']
     if field.data is not None and other.data is not None:
         SmallerThan('max_limit_f', message='Felső tolerancia nagyobb kell legyen, mint az alsó.')(form, field)
+
 
 class BaseMeasureForm(FlaskForm):
     keyword_attributes = [
@@ -37,6 +39,9 @@ class BaseMeasureForm(FlaskForm):
         default=False,
         # widget=CheckBoxWidget()
     )
+
+    def __str__(self):
+        return "<%s - MeasureForm>" % self.__class__.__name__
 
     def input_parameter_keys(self):
         return self.__dict__.keys() - self.keyword_attributes

@@ -1,10 +1,29 @@
-from flask import render_template, redirect, request, url_for, current_app, Blueprint
-from flask_login import login_user, logout_user, current_user
-from flask_principal import Identity, identity_changed
-from datetime import datetime
-
-from app.models import db_session
-from app.models import User, EventLog
+from flask import (
+    render_template,
+    jsonify,
+    redirect,
+    request,
+    url_for,
+    current_app,
+    Blueprint
+)
+from flask_login import (
+    login_user,
+    logout_user,
+    current_user
+)
+from flask_principal import (
+    Identity,
+    identity_changed
+)
+from app.models import (
+    User,
+    EventLog,
+    EventType,
+    db_session
+)
+from app.service_requests import new_event_log
+from flask_babel import gettext as _
 
 from app.forms.login_form import LoginForm
 from app.utils import public_route
@@ -14,6 +33,8 @@ blueprint = Blueprint(
     __name__,
     template_folder='../templates'
 )
+
+ACCESS_DENIED = "A megadott hozzáférési kulcsok érvénytelenek."
 
 
 @blueprint.route("/login", methods=["GET", "POST"])
@@ -30,36 +51,37 @@ def login():
             next_redirect = request.args.get('next')
 
             try:
+
                 user_candidate = db_session.query(User).filter_by(username=form.username.data).one_or_none()
-                if user_candidate and user_candidate.authenticated:
-                    return render_template("home/login.html", form=form)
-                user = db_session.query(User).filter_by(username=form.username.data, password=form.password.data).one()
 
-                user.authenticated = True
-                db_session.merge(user)
-                # db_session.add(user)
-                db_session.commit()
+                if user_candidate and user_candidate.validate_password(password=form.password.data):
+                    user = user_candidate  # Login attempt is succesful
+                    user.authenticated = True
+                    db_session.merge(user)
+                    db_session.commit()
+                    login_user(user)
+                    # Tell Flask-Principal the identity changed
+                    identity_changed.send(current_app._get_current_object(), identity=Identity(user.id))
 
-                login_user(user)
+                    new_event_log(
+                        message="Felhasználó %s belépett" % user.username,
+                        type=EventType.USER_LOGGED_IN
+                    )
+                    db_session.commit()
+                else:
+                    return render_template("home/login.html", form=form, error_message=ACCESS_DENIED)
 
-                db_session.add(EventLog(
-                    timestamp=datetime.now(),
-                    message="Felhasználó %s belépett" % user.username,
-                    type_id=8
-                ))
-                db_session.commit()
-
-                # Tell Flask-Principal the identity changed
-                identity_changed.send(current_app._get_current_object(), identity=Identity(user.id))
             except Exception as e:
                 current_app.logger.error("Login process failed: " + str(e))
+                return render_template("home/login.html", form=form, error_message=ACCESS_DENIED)
 
-            finally:
-                return redirect(next_redirect or url_for('home.index'))
+            return redirect(next_redirect or url_for('home.index'))
         else:
             current_app.logger.info("login is not valid")
             return render_template("home/login.html", form=form)
     else:
+        if current_user.is_authenticated:
+            return redirect("/")
         current_app.logger.info("get login")
         return render_template("home/login.html", form=form)
 
@@ -74,11 +96,37 @@ def logout():
     db_session.merge(user)
     # db_session.add(user)
     db_session.commit()
-    db_session.add(EventLog(
-        timestamp=datetime.now(),
+
+    new_event_log(
         message="Felhasználó %s kilépett" % db_session.query(User).filter_by(id=current_user.id).first().username,
-        type_id=9
-    ))
-    db_session.commit()
+        type=EventType.USER_LOGGED_OUT
+    )
+
     logout_user()
     return redirect(url_for('home.index'))
+
+
+@blueprint.route("/api/user/modify-password", methods=['PUT'])
+def modify_password():
+    user = current_user
+    current_password = request.data.get('current_password')
+    new_password = request.data.get('new_password')
+    confirm_new_password = request.data.get('confirm_new_password')
+
+    if user.check_password(current_password):
+
+        if new_password == confirm_new_password:
+
+            user.set_password(new_password)
+            db_session.commit()
+
+            return jsonify(message=_('password successfully modified'))
+
+        else:
+
+            return jsonify(message=_('confirmation does not match password'))
+
+    else:
+
+        return jsonify(message=_('invalid password'))
+

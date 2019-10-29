@@ -26,7 +26,6 @@ class FieldStrengthESMBFormFactory():
 
 
 class FieldStrengthESMBForm(BaseMeasureForm):
-    print("create only esmb form")
 
     det_f = SelectField(
         labels.get_label('det_f'),

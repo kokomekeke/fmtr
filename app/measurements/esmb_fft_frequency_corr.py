@@ -5,7 +5,6 @@ from app.models import Equipment as Equipment_db
 from equipments.equipment_base import Equipment
 
 
-@kernel.service_decorator('esmb_fft_frequency_corr')
 class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
     # Data calculation precision
     DATA_PRECISION = 6
@@ -75,12 +74,12 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         ),
     ]
 
-    def __init__(self, equipment_entity=None):
-        super().__init__(frontend_enabled=False, equipment_entity=equipment_entity)
+    def __init__(self, app=None, equipment_entity=None):
+        super().__init__(app=app, frontend_enabled=False, equipment_entity=equipment_entity)
 
     @property
     def horizontal_title(self):
-        return 'Frekvencia'
+        return 'Frekvencia [Hz]'
 
     @property
     def vertical_title(self):
@@ -123,9 +122,9 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
 
         self.equipment_params['ip_addr_f'] = additional_eq_db.visa_addr
         try:
-            self.equipment_params['ch_selector_f'] = self.config['ch_selector_f']
+            self.equipment_params['ch_selector_f'] = 'A'#self.config['ch_selector_f']
         except:
-            self.equipment_params['ch_selector_f'] ='B'
+            self.equipment_params['ch_selector_f'] ='A'
 
         self.equipment_params['esmb_fft_mixer'] = GlobalVar.get(key='esmb_fft_mixer').value
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT

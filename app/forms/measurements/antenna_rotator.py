@@ -22,12 +22,10 @@ labels = TypeLabelMap(MEASUREMENT_SLUG)
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class AntennaROTATORFormFactory():
     def create_form(self, data=None):
-        print("creating antenna form")
         return AntennaROTATORForm(data=data)
 
 
 class AntennaROTATORForm(BaseMeasureForm):
-    print("create only ant rot form")
 
     interval = IntegerField(
         labels.get_label('interval'), validators=[

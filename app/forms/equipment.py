@@ -11,7 +11,6 @@ def antennas():
 
 
 class EquipmentForm(FlaskForm):
-    print("equipment form")
     name = StringField('Eszköz név', validators=[DataRequired('Name field is required')])
     ip_addr = StringField('Ip cím')
     port = StringField('Port')

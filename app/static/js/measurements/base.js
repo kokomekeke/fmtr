@@ -509,7 +509,10 @@ function refreshNormalizedReference() {
     document.getElementById("ref_level_f").value = refLevel;
     document.getElementById("inp_att_f").value = attenuator;
 }
+
 /*
+TODO: ?REMOVE?
+
 //TODO avoid the usage of the jquery variables, use local variables
 //TODO this function sens the scrolling
 function refreshNormalizedReference() {

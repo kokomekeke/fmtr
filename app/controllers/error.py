@@ -6,11 +6,10 @@ from flask_login import current_user
 def register_error_views(app):
     """
     Registering error views, if DEBUG config flag is enabled then these are disabled.
-    :return:
     """
 
     @app.errorhandler(500)
-    def page_not_found(e):
+    def page_internal_server_error(e):
         current_app.logger.error(e)
         return render_template('500.html'), 500
 
