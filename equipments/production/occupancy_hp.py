@@ -5,7 +5,7 @@ import jsonpickle
 import calendar
 import visa
 from flask import current_app
-from app.exceptions import CommunicationError, OpenError
+from fmeter.exceptions import CommunicationError, OpenError
 
 
 @kernel.service_decorator('occupancy_hp_eq')
@@ -162,8 +162,8 @@ class EquipmentOccupancyHP(Equipment):
                     attenuator = 0
 
 
-            app.kernel().app.logger.warning("HP occupancy CONFIG took {} s"
-                                                    .format(time.time() - config_timer))
+            fmeter.get_kernel().app.logger.warning("HP occupancy CONFIG took {} s"
+                                                   .format(time.time() - config_timer))
 
         except (OpenError, CommunicationError):
             #current_app.set_instrument_state(slug="occupancy_hp", state=-1)
@@ -297,5 +297,5 @@ class EquipmentOccupancyHP(Equipment):
                 time.sleep(sl)
 
         # Bertalannak kell majd a config ido csokkentesehez
-        app.kernel().app.logger.warning("HP occupancy MEAS took {} s"
-                                                .format(time.time() - meas_timer))
+        fmeter.get_kernel().app.logger.warning("HP occupancy MEAS took {} s"
+                                               .format(time.time() - meas_timer))

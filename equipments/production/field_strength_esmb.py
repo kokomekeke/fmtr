@@ -1,10 +1,10 @@
 import time
 import visa
-import app
+import fmeter
 from equipments.equipment_base import *
-from app.exceptions import CommunicationError, OpenError
+from fmeter.exceptions import CommunicationError, OpenError
 
-current_kernel = app.kernel()
+current_kernel = fmeter.get_kernel()
 from flask import current_app
 
 

@@ -1,7 +1,7 @@
 
 from equipments import duodem_functions, duodem_phy
 import time
-from app.measurements.base import app
+from fmeter.measurements.base import fmeter
 
 duodem_functions.hw
 '''
@@ -10,7 +10,7 @@ print( my_duodem.s)
 print(my_duodem.s)
 print(my_duodem)
 '''
-my_duodem = app.kernel().service('duodem_phy')
+my_duodem = fmeter.get_kernel().service('duodem_phy')
 i=1
 while i<10:
     print('physical result:'+str(my_duodem.m))

@@ -4,7 +4,7 @@ import visa
 from datetime import timedelta
 import datetime
 from flask import current_app
-from app.exceptions import CommunicationError, OpenError
+from fmeter.exceptions import CommunicationError, OpenError
 
 @kernel.service_decorator('field_strength_hp_eq')
 class EquipmentFieldStrengthHP(Equipment):

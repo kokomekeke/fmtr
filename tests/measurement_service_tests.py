@@ -6,13 +6,13 @@ from threading import Thread
 
 from eventlet.green import time
 
-import app
-from app import KernelRegistry
-from app.kernel import Kernel, Server
+import fmeter
+from fmeter import KernelRegistry
+from fmeter.kernel import Kernel, Server
 
-# from app.measurements.narda import MeasureServiceNarda
-# from app.models import Equipment
-from app.models import Measure, Equipment
+# from fmeter.measurements.narda import MeasureServiceNarda
+# from fmeter.models import Equipment
+from fmeter.models import Measure, Equipment
 
 
 class MeasurementServiceTestCase(unittest.TestCase):
@@ -21,7 +21,7 @@ class MeasurementServiceTestCase(unittest.TestCase):
     def setUpClass(self):
         super().setUpClass()
         self.kernel_registry = KernelRegistry()
-        self.kernel = Server(app.flask_app, self.kernel_registry)
+        self.kernel = Server(fmeter.flask_app, self.kernel_registry)
         self.db_fd, self.kernel.app.config['DATABASE'] = tempfile.mkstemp()
         self.kernel.app.testing = True
         self.app = self.kernel.app.test_client()
@@ -39,7 +39,7 @@ class MeasurementServiceTestCase(unittest.TestCase):
             self.kernel.register_middlewares()
             self.kernel.run_scheduler()
             self.kernel.init_queues()
-            # self.socketio.run(self.app, host=self.app.config['SOCKET_HOST'])
+            # self.socketio.run(self.fmeter, host=self.fmeter.config['SOCKET_HOST'])
 
     def setUp(self):
         self.service = self.kernel.service('esmb_fft_frequency_corr')
@@ -95,12 +95,12 @@ class MeasurementServiceTestCase(unittest.TestCase):
 # def setUpClass(self):
 #     super().setUpClass()
 #     self.kernel_registry = KernelRegistry()
-#     self.kernel = Server(app.flask_app, self.kernel_registry)
-#     self.db_fd, self.kernel.app.config['DATABASE'] = tempfile.mkstemp()
-#     self.kernel.app.testing = True
-#     self.app = self.kernel.app.test_client()
+#     self.kernel = Server(fmeter.flask_app, self.kernel_registry)
+#     self.db_fd, self.kernel.fmeter.config['DATABASE'] = tempfile.mkstemp()
+#     self.kernel.fmeter.testing = True
+#     self.fmeter = self.kernel.fmeter.test_client()
 #
-#     with self.kernel.app.app_context():
+#     with self.kernel.fmeter.app_context():
 #         self.kernel.environment = 'development'
 #         self.kernel.initial_logging()
 #         self.kernel.setup_configuration(workstation='hun_tarnok_khrh', environment='development')
@@ -113,13 +113,13 @@ class MeasurementServiceTestCase(unittest.TestCase):
 #         self.kernel.register_middlewares()
 #         self.kernel.run_scheduler()
 #         self.kernel.init_queues()
-#         # self.socketio.run(self.app, host=self.app.config['SOCKET_HOST'])
+#         # self.socketio.run(self.fmeter, host=self.fmeter.config['SOCKET_HOST'])
 #
 # def _run_measurement(self, equipment_slug, measure_entity_id: int, equipment_config: dict):
 #     service = self.kernel.service(equipment_slug)
-#     with self.kernel.app.app_context():
-#         from app.models import db_session
-#         from app.models import Measure
+#     with self.kernel.fmeter.app_context():
+#         from fmeter.models import db_session
+#         from fmeter.models import Measure
 #         service.set_measure(db_session.query(Measure).get(measure_entity_id))
 #         self.kernel.environment = 'development'
 #         service.config_equipment(config=equipment_config)

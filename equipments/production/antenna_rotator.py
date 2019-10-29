@@ -1,13 +1,13 @@
 from equipments.equipment_base import *
 import time
 from visa import constants
-from app.models import GlobalVar
+from fmeter.models import GlobalVar
 from threading import *
 from threading import BoundedSemaphore
 lock_rotator=BoundedSemaphore()
 #TODO use semaphores!!!
 
-current_kernel = app.kernel()
+current_kernel = fmeter.get_kernel()
 
 
 @kernel.service_decorator('antenna_rotator_eq', slug='antenna_rotator')

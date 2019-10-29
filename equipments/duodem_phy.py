@@ -4,11 +4,11 @@ import binascii
 import time
 from equipments.equipment_base import kernel
 from equipments.test_triggering import EventSystem
-from app.measurements.base import app
-from app.exceptions import CommunicationError
+from fmeter.measurements.base import fmeter
+from fmeter.exceptions import CommunicationError
 
 
-current_kernel = app.kernel()
+current_kernel = fmeter.get_kernel()
 class Fetch():
 
 
@@ -361,7 +361,7 @@ class duodem(EventSystem):
                     #print('phy read:'+str(self.m))
             i2=i2+1
 
-            #current_kernel.app.logger.info("wrong event during reading")
+            #current_kernel.fmeter.logger.info("wrong event during reading")
                 #TODO jump out from cycle
 
 

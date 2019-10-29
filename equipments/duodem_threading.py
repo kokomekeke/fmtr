@@ -2,11 +2,11 @@ import sys
 import threading
 import visa
 import time
-from app.measurements.base import app
+from fmeter.measurements.base import fmeter
 
 from equipments import duodem_phy, duodem_functions
 #from equipments import duodem
-from app.exceptions import CommunicationError, OpenError
+from fmeter.exceptions import CommunicationError, OpenError
 
 
 class Fetch(threading.Thread):
@@ -21,7 +21,7 @@ class Fetch(threading.Thread):
     def run(self, seq, port_read):
         self.seq=seq
         #my_duodem = duodem_phy.duodem()
-        my_duodem = app.kernel().service('duodem_phy')
+        my_duodem = fmeter.get_kernel().service('duodem_phy')
 
         #time.sleep(0.6)
         #print('command:'+str(self.command))

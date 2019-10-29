@@ -1,10 +1,10 @@
 import unittest
 
-import app as application
-from app import KernelRegistry
-from app.kernel import Server
+import fmeter as application
+from fmeter import KernelRegistry
+from fmeter.kernel import Server
 
-from app.exporters.base_measurement import ExportCompressor
+from fmeter.exporters.base_measurement import ExportCompressor
 
 class BasicTests(unittest.TestCase):
 

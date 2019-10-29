@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2019-10-16 18:19+0200\n"
+"POT-Creation-Date: 2019-10-27 21:41+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,411 +17,411 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.7.0\n"
 
-#: app/controllers/auth.py:123
+#: fmeter/controllers/auth.py:123
 msgid "password successfully modified"
 msgstr ""
 
-#: app/controllers/auth.py:127
+#: fmeter/controllers/auth.py:127
 msgid "confirmation does not match password"
 msgstr ""
 
-#: app/controllers/auth.py:131
+#: fmeter/controllers/auth.py:131
 msgid "invalid password"
 msgstr ""
 
-#: app/controllers/measurements/measurements.py:918
+#: fmeter/controllers/measurements/measurements.py:918
 msgid "Measure does not exist"
 msgstr ""
 
-#: app/controllers/measurements/measurements.py:1132
+#: fmeter/controllers/measurements/measurements.py:1132
 msgid "Measure saved successfully, and scheduled."
 msgstr ""
 
-#: app/controllers/measurements/measurements.py:1167
+#: fmeter/controllers/measurements/measurements.py:1167
 msgid "Measure saved successfully."
 msgstr ""
 
-#: app/exporters/base_measurement.py:255
+#: fmeter/exporters/base_measurement.py:255
 msgid "Exporting..."
 msgstr ""
 
-#: app/exporters/base_measurement.py:266
+#: fmeter/exporters/base_measurement.py:266
 #, python-format
 msgid "Exporting completed, took %(time)lf seconds"
 msgstr ""
 
-#: app/exporters/base_measurement.py:273
+#: fmeter/exporters/base_measurement.py:273
 #, python-format
 msgid "Server side exception during export ( %(excp)s )"
 msgstr ""
 
-#: app/exporters/base_measurement.py:279
+#: fmeter/exporters/base_measurement.py:279
 msgid "Packing..."
 msgstr ""
 
-#: app/exporters/base_measurement.py:290
+#: fmeter/exporters/base_measurement.py:290
 #, python-format
 msgid "Packing completed, took %(time)lf seconds"
 msgstr ""
 
-#: app/exporters/base_measurement.py:294
+#: fmeter/exporters/base_measurement.py:294
 msgid "Cleanup started"
 msgstr ""
 
-#: app/exporters/base_measurement.py:315
+#: fmeter/exporters/base_measurement.py:315
 msgid "Sending file"
 msgstr ""
 
-#: app/exporters/base_measurement.py:590
+#: fmeter/exporters/base_measurement.py:590
 #, python-format
 msgid "%(m_name)s:%(ts)s measure exported"
 msgstr ""
 
-#: app/exporters/base_measurement.py:603
+#: fmeter/exporters/base_measurement.py:603
 #, python-format
 msgid "%(m_name)s:%(ts)s exception during measure export ( %(excp)s )"
 msgstr ""
 
-#: app/forms/login_form.py:11
+#: fmeter/forms/login_form.py:11
 msgid "Username"
 msgstr ""
 
-#: app/forms/login_form.py:16
+#: fmeter/forms/login_form.py:16
 msgid "Password"
 msgstr ""
 
-#: app/forms/validators.py:27 app/forms/validators.py:61
+#: fmeter/forms/validators.py:27 fmeter/forms/validators.py:61
 #, python-format
 msgid "Invalid field name '%s'."
 msgstr ""
 
-#: app/forms/validators.py:35 app/forms/validators.py:69
+#: fmeter/forms/validators.py:35 fmeter/forms/validators.py:69
 #, python-format
 msgid "Field must be greater than %(other_name)s."
 msgstr ""
 
-#: app/forms/validators.py:98
+#: fmeter/forms/validators.py:98
 #, python-format
 msgid "Field must be greater than %(value)s."
 msgstr ""
 
-#: app/services/dbcleanup.py:36
+#: fmeter/services/dbcleanup.py:36
 msgid "Database cleanup"
 msgstr ""
 
-#: app/services/dbcleanup.py:107
+#: fmeter/services/dbcleanup.py:107
 #, python-format
 msgid "%s measure deleted successfully, ( %d qty - %f seconds )"
 msgstr ""
 
-#: app/services/db_replication/service.py:44
+#: fmeter/services/db_replication/service.py:44
 msgid "Database replication"
 msgstr ""
 
-#: app/templates/403.html:4
+#: fmeter/templates/403.html:4
 msgid "access forbidden"
 msgstr ""
 
-#: app/templates/404.html:4
+#: fmeter/templates/404.html:4
 msgid "This page does not exists"
 msgstr ""
 
-#: app/templates/500.html:4
+#: fmeter/templates/500.html:4
 msgid "internal server error"
 msgstr ""
 
-#: app/templates/501.html:4
+#: fmeter/templates/501.html:4
 msgid "resource not found"
 msgstr ""
 
-#: app/templates/base_error.html:16
+#: fmeter/templates/base_error.html:16
 msgid "Error reporting"
 msgstr ""
 
-#: app/templates/base_error.html:18
+#: fmeter/templates/base_error.html:18
 msgid "or"
 msgstr ""
 
-#: app/templates/base_error.html:27
+#: fmeter/templates/base_error.html:27
 msgid "Back to the dashboard"
 msgstr ""
 
-#: app/templates/nav.html:22
+#: fmeter/templates/nav.html:22
 msgid "Schedules"
 msgstr ""
 
-#: app/templates/measurements/index.html:14 app/templates/nav.html:23
+#: fmeter/templates/measurements/index.html:14 fmeter/templates/nav.html:23
 msgid "Measures"
 msgstr ""
 
-#: app/templates/nav.html:41 app/templates/nav.html:44
+#: fmeter/templates/nav.html:41 fmeter/templates/nav.html:44
 msgid "Eventlog"
 msgstr ""
 
-#: app/templates/nav.html:51 app/templates/nav.html:54
-#: app/templates/translate.html:47
+#: fmeter/templates/nav.html:51 fmeter/templates/nav.html:54
+#: fmeter/templates/translate.html:47
 msgid "Settings"
 msgstr ""
 
-#: app/templates/nav.html:73
+#: fmeter/templates/nav.html:73
 msgid "Logout"
 msgstr ""
 
-#: app/templates/translate.html:4
+#: fmeter/templates/translate.html:4
 msgid "qty"
 msgstr ""
 
-#: app/templates/translate.html:5
+#: fmeter/templates/translate.html:5
 msgid "measure queue"
 msgstr ""
 
-#: app/templates/translate.html:6
+#: fmeter/templates/translate.html:6
 msgid "measure"
 msgstr ""
 
-#: app/templates/translate.html:7
+#: fmeter/templates/translate.html:7
 msgid "status"
 msgstr ""
 
-#: app/templates/translate.html:8
+#: fmeter/templates/translate.html:8
 msgid "type"
 msgstr ""
 
-#: app/templates/translate.html:9
+#: fmeter/templates/translate.html:9
 msgid "equipment"
 msgstr ""
 
-#: app/templates/translate.html:10
+#: fmeter/templates/translate.html:10
 msgid "creator"
 msgstr ""
 
-#: app/templates/translate.html:12
+#: fmeter/templates/translate.html:12
 msgid "host diagnostics"
 msgstr ""
 
-#: app/templates/translate.html:13
+#: fmeter/templates/translate.html:13
 msgid "memory"
 msgstr ""
 
-#: app/templates/translate.html:14
+#: fmeter/templates/translate.html:14
 msgid "processor"
 msgstr ""
 
-#: app/templates/translate.html:15
+#: fmeter/templates/translate.html:15
 msgid "clock speed"
 msgstr ""
 
-#: app/templates/translate.html:16
+#: fmeter/templates/translate.html:16
 msgid "core count"
 msgstr ""
 
-#: app/templates/translate.html:17
+#: fmeter/templates/translate.html:17
 msgid "load"
 msgstr ""
 
-#: app/templates/translate.html:18
+#: fmeter/templates/translate.html:18
 msgid "system"
 msgstr ""
 
-#: app/templates/translate.html:19
+#: fmeter/templates/translate.html:19
 msgid "database"
 msgstr ""
 
-#: app/templates/translate.html:20
+#: fmeter/templates/translate.html:20
 msgid "connections"
 msgstr ""
 
-#: app/templates/translate.html:21
+#: fmeter/templates/translate.html:21
 msgid "drive"
 msgstr ""
 
-#: app/templates/translate.html:22
+#: fmeter/templates/translate.html:22
 msgid "drives"
 msgstr ""
 
-#: app/templates/translate.html:23
+#: fmeter/templates/translate.html:23
 msgid "device"
 msgstr ""
 
-#: app/templates/translate.html:24
+#: fmeter/templates/translate.html:24
 msgid "version"
 msgstr ""
 
-#: app/templates/translate.html:25
+#: fmeter/templates/translate.html:25
 msgid "startup"
 msgstr ""
 
-#: app/templates/translate.html:26
+#: fmeter/templates/translate.html:26
 msgid "uptime"
 msgstr ""
 
-#: app/templates/translate.html:27
+#: fmeter/templates/translate.html:27
 msgid "name"
 msgstr ""
 
-#: app/templates/translate.html:29
+#: fmeter/templates/translate.html:29
 msgid "services"
 msgstr ""
 
-#: app/templates/translate.html:30
+#: fmeter/templates/translate.html:30
 msgid "active"
 msgstr ""
 
-#: app/templates/translate.html:31
+#: fmeter/templates/translate.html:31
 msgid "pending"
 msgstr ""
 
-#: app/templates/translate.html:32
+#: fmeter/templates/translate.html:32
 msgid "job"
 msgstr ""
 
-#: app/templates/translate.html:33
+#: fmeter/templates/translate.html:33
 msgid "jobs"
 msgstr ""
 
-#: app/templates/translate.html:35
+#: fmeter/templates/translate.html:35
 msgid "devices"
 msgstr ""
 
-#: app/templates/translate.html:36
+#: fmeter/templates/translate.html:36
 msgid "instruments"
 msgstr ""
 
-#: app/templates/translate.html:38
+#: fmeter/templates/translate.html:38
 msgid "running measure"
 msgstr ""
 
-#: app/templates/translate.html:39
+#: fmeter/templates/translate.html:39
 msgid "From"
 msgstr ""
 
-#: app/templates/translate.html:40
+#: fmeter/templates/translate.html:40
 msgid "To"
 msgstr ""
 
-#: app/templates/translate.html:41
+#: fmeter/templates/translate.html:41
 msgid "filter"
 msgstr ""
 
-#: app/templates/translate.html:42
+#: fmeter/templates/translate.html:42
 msgid "export"
 msgstr ""
 
-#: app/templates/translate.html:43
+#: fmeter/templates/translate.html:43
 msgid "generate pictures"
 msgstr ""
 
-#: app/templates/translate.html:44
+#: fmeter/templates/translate.html:44
 msgid "concat"
 msgstr ""
 
-#: app/templates/translate.html:45
+#: fmeter/templates/translate.html:45
 msgid "include interval in filename"
 msgstr ""
 
-#: app/templates/translate.html:48
+#: fmeter/templates/translate.html:48
 msgid "delete older than"
 msgstr ""
 
-#: app/templates/partials/measurements/edit/header.html:19
-#: app/templates/translate.html:49
+#: fmeter/templates/partials/measurements/edit/header.html:19
+#: fmeter/templates/translate.html:49
 msgid "Save"
 msgstr ""
 
-#: app/templates/translate.html:50
+#: fmeter/templates/translate.html:50
 msgid "days"
 msgstr ""
 
-#: app/templates/translate.html:52
+#: fmeter/templates/translate.html:52
 msgid "global variables"
 msgstr ""
 
-#: app/templates/translate.html:53
+#: fmeter/templates/translate.html:53
 msgid "modify password"
 msgstr ""
 
-#: app/templates/translate.html:54
+#: fmeter/templates/translate.html:54
 msgid "antennas"
 msgstr ""
 
-#: app/templates/translate.html:55
+#: fmeter/templates/translate.html:55
 msgid "value"
 msgstr ""
 
-#: app/templates/translate.html:56
+#: fmeter/templates/translate.html:56
 msgid "k factor"
 msgstr ""
 
-#: app/templates/translate.html:57
+#: fmeter/templates/translate.html:57
 msgid "assigned equipments"
 msgstr ""
 
-#: app/templates/translate.html:59
+#: fmeter/templates/translate.html:59
 msgid "current password"
 msgstr ""
 
-#: app/templates/translate.html:60
+#: fmeter/templates/translate.html:60
 msgid "new password"
 msgstr ""
 
-#: app/templates/translate.html:61
+#: fmeter/templates/translate.html:61
 msgid "confirm password"
 msgstr ""
 
-#: app/templates/translate.html:62
+#: fmeter/templates/translate.html:62
 msgid "visa addres"
 msgstr ""
 
-#: app/templates/translate.html:63
+#: fmeter/templates/translate.html:63
 msgid "antenna"
 msgstr ""
 
-#: app/templates/translate.html:64
+#: fmeter/templates/translate.html:64
 msgid "equipments"
 msgstr ""
 
-#: app/templates/home/index.html:3
+#: fmeter/templates/home/index.html:3
 msgid "Dashboard"
 msgstr ""
 
-#: app/templates/home/login.html:55
+#: fmeter/templates/home/login.html:55
 msgid "Login"
 msgstr ""
 
-#: app/templates/home/login.html:61
+#: fmeter/templates/home/login.html:61
 msgid "Version"
 msgstr ""
 
-#: app/templates/home/login.html:62
+#: fmeter/templates/home/login.html:62
 msgid "Last update"
 msgstr ""
 
-#: app/templates/measurements/edit.html:49
+#: fmeter/templates/measurements/edit.html:49
 msgid "Results"
 msgstr ""
 
-#: app/templates/measurements/edit.html:79
+#: fmeter/templates/measurements/edit.html:79
 msgid "Configuration"
 msgstr ""
 
-#: app/templates/measurements/index.html:35
+#: fmeter/templates/measurements/index.html:35
 msgid "New measure"
 msgstr ""
 
-#: app/templates/measurements/results.html:17
-#: app/templates/measurements/results.html:36
+#: fmeter/templates/measurements/results.html:17
+#: fmeter/templates/measurements/results.html:36
 msgid "Detailed view"
 msgstr ""
 
-#: app/templates/partials/measurements/edit/header.html:23
+#: fmeter/templates/partials/measurements/edit/header.html:23
 msgid "Create"
 msgstr ""
 
-#: app/templates/partials/measurements/edit/header.html:30
+#: fmeter/templates/partials/measurements/edit/header.html:30
 msgid "Start"
 msgstr ""
 
-#: app/templates/partials/measurements/edit/header.html:34
+#: fmeter/templates/partials/measurements/edit/header.html:34
 msgid "Schedule"
 msgstr ""
 

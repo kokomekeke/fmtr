@@ -3,9 +3,9 @@ import unittest
 
 import os
 
-import app
-from app import KernelRegistry
-from app.kernel import Kernel, Server
+import fmeter
+from fmeter import KernelRegistry
+from fmeter.kernel import Kernel, Server
 
 
 class FlaskAppTestCase(unittest.TestCase):
@@ -13,7 +13,7 @@ class FlaskAppTestCase(unittest.TestCase):
     def setUp(self):
         try:
             self.kernel_registry = KernelRegistry()
-            self.kernel = Server(app.flask_app, self.kernel_registry)
+            self.kernel = Server(fmeter.flask_app, self.kernel_registry)
             self.db_fd, self.kernel.app.config['DATABASE'] = tempfile.mkstemp()
             self.kernel.app.testing = True
             self.app = self.kernel.app.test_client()
@@ -30,10 +30,10 @@ class FlaskAppTestCase(unittest.TestCase):
     # def tearDown(self):
     #     self.kernel.shutdown()
     #     os.close(self.db_fd)
-    #     os.unlink(self.kernel.app.config['DATABASE'])
+    #     os.unlink(self.kernel.fmeter.config['DATABASE'])
 
     # def test_equipments_index(self):
-    #     rv = self.app.get('/')
+    #     rv = self.fmeter.get('/')
     #     assert b'No entries here so far' in rv.data
 
     def test_login_logout(self):

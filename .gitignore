@@ -5,11 +5,11 @@ venv/
 exports/
 msgpack-c/
 
-app/static/node_modules/
+fmeter/static/node_modules/
 .eslintrc.js
 process.id
 process.pid
-app/static/package-lock.json
+fmeter/static/package-lock.json
 
 *.py[cod]
 .*.swp
@@ -127,8 +127,8 @@ env/
 # Fmeter working directories
 exports/
 msgpack-c/
-app/static/node_modules/
-app/static/bower_components/
+fmeter/static/node_modules/
+fmeter/static/bower_components/
 
 **/*.log
 

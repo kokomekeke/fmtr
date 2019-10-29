@@ -1,7 +1,7 @@
 from equipments.equipment_base import *
 import time
 import calendar
-from app.exceptions import MeasureException
+from fmeter.exceptions import MeasureException
 import visa
 
 

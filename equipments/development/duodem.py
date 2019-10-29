@@ -1,7 +1,7 @@
 from equipments.equipment_base import Equipment, kernel
 import time
 import random
-import app
+import fmeter
 
 
 @kernel.service_decorator('duodem_eq')
@@ -26,7 +26,7 @@ class EquipmentDuodem(Equipment):
 
 
 
-            app.kernel().service('duodem').cnt = counter
+            fmeter.get_kernel().service('duodem').cnt = counter
             yield dict(
                 time=act_time,
                 result=str(-110),

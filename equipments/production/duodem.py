@@ -4,13 +4,13 @@ from equipments import duodem_phy
 from equipments.equipment_base import kernel
 from equipments import duodem_functions
 import time
-from app.measurements.base import app
+from fmeter.measurements.base import fmeter
 import numpy as np
 import binascii
 import struct
 import datetime
 import multiprocessing
-from app.exceptions import CommunicationError
+from fmeter.exceptions import CommunicationError
 
 import threading
 from threading import Thread, Event
@@ -20,10 +20,10 @@ from equipments.equipment_base import *
 import sys
 import queue
 
-current_kernel = app.kernel()
+current_kernel = fmeter.get_kernel()
 
 # TODO serial port start by program!!!!!
-my_duodem = app.kernel().service('duodem_phy')
+my_duodem = fmeter.get_kernel().service('duodem_phy')
 
 
 class Timeout():
@@ -169,7 +169,7 @@ class EquipmentDuodem(Equipment):
         max_pilot_index=[]
         max_rds_index=[]
 
-        my_duodem = app.kernel().service('duodem_phy')
+        my_duodem = fmeter.get_kernel().service('duodem_phy')
         # print('doudem during measure')
 
         my_duodem.serial_enable = True
@@ -289,7 +289,7 @@ class EquipmentDuodem(Equipment):
                 act_time = time.time()
                 if duod.saying != None:
 
-                    app.kernel().service('duodem').cnt = counter
+                    fmeter.get_kernel().service('duodem').cnt = counter
                     #print('duod.mpx_fast_avg:'+str(duod.mpx_fast_avg))
                     #print('duod.mpx_itu_avg:' + str(duod.mpx_itu_avg))
                     #print('curr itu_calc_max' + str(itu_calc_max))
@@ -1188,7 +1188,7 @@ duodem_functions.cont_if2_measure(1)
 #duodem_functions.spectrum_request(1)  # in these functions we neccessary to read directly without interupt
 
 print("launched the if process")
-my_duodem = app.kernel().service('duodem_phy.duodem')
+my_duodem = fmeter.kernel().service('duodem_phy.duodem')
 
 # TODO these functions are query functions, we do not registered it, because we need to read the response immediately
 my_duodem.on("speakEvent", spect.speak)  # not need to wait for interrupt

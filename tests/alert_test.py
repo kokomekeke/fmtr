@@ -1,6 +1,6 @@
 import unittest
 
-from app.common import Alert, ArrayAlert
+from fmeter.common import Alert, ArrayAlert
 
 
 class AlertTestCase(unittest.TestCase):

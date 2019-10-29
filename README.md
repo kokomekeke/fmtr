@@ -147,17 +147,17 @@ pybabel extract -F babel.cfg -o messages.pot .
 
 Új nyelv felvétele 
 ```bash
-pybabel init -i messages.pot -d app/translations -l hu
+pybabel init -i messages.pot -d fmeter/translations -l hu
 ```
 
 Új stringek felvétele a fordítandók közé
 ```bash
-pybabel update -i messages.pot -d app/translations
+pybabel update -i messages.pot -d fmeter/translations
 ```
 
 Nyelvi fájlok fordítása használathoz:
 ```bash
-pybabel compile -d app/translations
+pybabel compile -d fmeter/translations
 ```
 
 

@@ -3,16 +3,21 @@ import os
 from flask_script import Manager
 from flask_migrate import MigrateCommand
 
-import app
-from app.exceptions import ApplicationException
+import fmeter
+from fmeter.exceptions import ApplicationException
+from fmeter.commands import (
+    static_commands,
+    babel_commands
+)
 
 
-manager = Manager(app.flask_app)
-manager.add_command("runserver", app.server)
-manager.add_command("shell", app.shell)
-manager.add_command("dbseed", app.dbseed)
-manager.add_command("db", MigrateCommand)
-
+manager = Manager(fmeter.flask_app)
+manager.add_command('runserver', fmeter.server)
+manager.add_command('shell', fmeter.shell)
+manager.add_command('dbseed', fmeter.dbseed)
+manager.add_command('db', MigrateCommand)
+manager.add_command('static', static_commands)
+manager.add_command('babel', babel_commands)
 
 if __name__ == "__main__":
     with open("process.pid", "w", encoding="utf-8") as id_container:

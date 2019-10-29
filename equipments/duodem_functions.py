@@ -8,7 +8,7 @@ from equipments import duodem_controller
 from equipments import duodem_threading
 
 from equipments import duodem_phy
-#duodem_measure = app.kernel().service('duodem_phy')
+#duodem_measure = fmeter.kernel().service('duodem_phy')
 #print('act meas service:'+str(duodem_measure))
 
 

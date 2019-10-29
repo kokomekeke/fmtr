@@ -2,16 +2,16 @@ import datetime
 import time
 import visa
 from equipments.equipment_base import *
-from app.models import GlobalVar
+from fmeter.models import GlobalVar
 import numpy as np
 from equipments import  fft_functions as fft_func
 
 from flask import current_app
-from app.exceptions import CommunicationError, OpenError
-from app.exceptions import MeasureException
+from fmeter.exceptions import CommunicationError, OpenError
+from fmeter.exceptions import MeasureException
 
 
-current_kernel = app.kernel()
+current_kernel = fmeter.get_kernel()
 
 @kernel.service_decorator('field_strength_esmb_fft_eq', slug='field_strength_esmb_fft')
 class EquipmentFieldStrengthESMBFFT(Equipment):

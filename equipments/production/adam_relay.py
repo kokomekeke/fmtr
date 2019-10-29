@@ -3,9 +3,9 @@ from pymodbus3.pdu import ModbusResponse
 
 from equipments.equipment_base import *
 import time
-from app.common import AddressPeel as peel
+from fmeter.common import AddressPeel as peel
 
-current_kernel = app.kernel()
+current_kernel = fmeter.get_kernel()
 
 
 class ModbusMockResponse(ModbusResponse):
@@ -20,11 +20,11 @@ class MockModbusClient(ModbusClientMixin):
         self.ip_addr = ip_addr
 
     def execute(self, request):
-        app.kernel().app.logger.warning('modbus-client on %s execute %s' % (self.ip_addr, request))
+        fmeter.get_kernel().app.logger.warning('modbus-client on %s execute %s' % (self.ip_addr, request))
         return ModbusMockResponse(bits=[1, 0, 1, 0])
 
     def close(self):
-        app.kernel().app.logger.warning('disconnect modbus-client %s' % self.ip_addr)
+        fmeter.get_kernel().app.logger.warning('disconnect modbus-client %s' % self.ip_addr)
 
 
 @kernel.service_decorator('adam_relay_eq')
@@ -106,7 +106,7 @@ class EquipmentAdamRELAY(Equipment):
                 time.sleep(sl)
 
     def create_modbus_client(self, ip_addr):
-        if app.kernel().app.config['SIMULATE_MODBUS']:
+        if fmeter.get_kernel().app.config['SIMULATE_MODBUS']:
             return MockModbusClient(ip_addr)
         else:
             from pymodbus3.client.sync import ModbusTcpClient

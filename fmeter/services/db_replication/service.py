@@ -1,0 +1,313 @@
+import threading
+import eventlet
+import time
+import psycopg2
+from psycopg2.extras import execute_values
+from datetime import datetime
+from datetime import timedelta
+from collections import deque
+
+from flask_babel import gettext as _
+
+from ..base import FlaskExtension
+
+from .dao import BackupDAO
+
+
+class DbReplication(FlaskExtension):
+    """
+    Daemon service for backing up records to backup server
+    """
+    DEFAULT_POOL_SIZE = 10
+    DEFAULT_INTERVAL = 120  # seconds
+    BULK_SIZE = 1000
+    UI_LOG_MAX_LENGTH = 500
+
+    def __init__(self, app=None):
+        FlaskExtension.__init__(self, app=app)
+
+        self.working = False
+        self.queue = deque()
+        self.pool = eventlet.GreenPool(size=self.pool_size)
+        self.log_messages = deque(maxlen=self.UI_LOG_MAX_LENGTH)
+        self.state_message = ''
+
+        self.thread = threading.Thread(
+            name=f"Thread[<{self.__class__.__name__}>]",
+            target=self.work,
+            daemon=True
+        )
+        self.thread.start()
+
+    @property
+    def name(self) -> str:
+        return _("Database replication")
+
+    @property
+    def info(self) -> dict:
+        return dict(
+            name=self.name,
+            enabled=self.enabled,
+            working=self.working,
+            measure_run_state=self.measure_run_state,
+            measure_result_percent=self.measure_result_percent,
+            pool_size=self.pool_size,
+            state_message=self.state_message,
+            log_messages=list(self.log_messages)
+        )
+
+    @property
+    def measure_run_state(self) -> str:
+        from fmeter.models import (
+            MeasureRun,
+            BackupState
+        )
+
+        with self.db_context() as session:
+            backed_up_cnt = session.query(MeasureRun).filter_by(backup_state=BackupState.SUCCESS).count()
+            all_cnt = session.query(MeasureRun).count()
+
+            return f"{round(backed_up_cnt / all_cnt * 100, 3)} % ( {backed_up_cnt}/{all_cnt} )"
+
+    @property
+    def measure_result_percent(self) -> str:
+        from fmeter.models import (
+            MeasureResult,
+            BackupState
+        )
+
+        with self.db_context() as session:
+            backed_up_cnt = session.query(MeasureResult).filter_by(backup_state=BackupState.SUCCESS).count()
+            all_cnt = session.query(MeasureResult).count()
+
+            return f"{round(backed_up_cnt / all_cnt * 100, 3) } % ( {backed_up_cnt}/{all_cnt} )"
+
+    @property
+    def pool_size(self) -> int:
+        return self.DEFAULT_POOL_SIZE
+
+    @property
+    def target_dsn(self) -> str:
+        from fmeter.models import Setting
+        # return Setting.get('db_replication_target_dsn')
+        return 'postgresql://fmeter:qwe123@localhost/fmeter_backup'
+
+    def log(self, message="Empty message"):
+        self.state_message = message
+        self.log_messages.append({
+            'timestamp': datetime.now(),
+            'message': message
+        })
+
+    def get_schedules(self, older_than) -> list:
+        from fmeter.models import db_session
+        from fmeter.models import (
+            Schedule,
+            BackupState
+        )
+        self.log("Ütemezeések betöltése folyamatban")
+        return (
+            db_session.query(Schedule)
+            .filter_by(backup_state=BackupState.DEFAULT)
+            .filter(Schedule.created_at <= older_than)
+            .order_by(Schedule.created_at.desc())
+            .limit(self.BULK_SIZE).all()
+        )
+
+    def get_measure_runs(self, older_than) -> list:
+        from fmeter.models import db_session
+        from fmeter.models import (
+            MeasureRun,
+            BackupState
+        )
+        self.log("Mérési futások betöltése folyamatban")
+        return (
+            db_session.query(MeasureRun)
+            .filter_by(backup_state=BackupState.DEFAULT)
+            .filter(MeasureRun.start_at <= older_than)
+            .order_by(MeasureRun.start_at.desc())
+            .limit(self.BULK_SIZE).all()
+        )
+
+    def get_measure_results(self, older_than) -> list:
+        from fmeter.models import db_session
+        from fmeter.models import (
+            MeasureResult,
+            BackupState
+        )
+        self.log("Mérési eredmények betöltése folyamatban")
+
+        # Add some extra time to make sure that run exists in replication db
+        older_than = older_than - timedelta(minutes=15)
+
+        return (
+            db_session.query(MeasureResult)
+            .filter_by(backup_state=BackupState.DEFAULT)
+            .filter(MeasureResult.created_at <= older_than)
+            .order_by(MeasureResult.created_at.desc())
+            .limit(self.BULK_SIZE).all()
+        )
+
+    @staticmethod
+    def alchemy_to_tuple(obj) -> tuple:
+        return tuple(getattr(obj, key) for key in obj.__mapper__.c.keys())
+
+    def replicate(self):
+        with self.app.app_context():
+            from fmeter.models import (
+                db_session,
+                Measure,
+                BackupState
+            )
+            self.working = True
+
+            measures = db_session.query(Measure).filter_by(backup_state=BackupState.DEFAULT)
+            if measures.count() > 0:
+                for measure in measures:
+
+                    self.log("Inserting measures")
+
+                    while self.pool.free() <= 0:
+                        time.sleep(1)  # Release GIL to let other threads work
+
+                    self.pool.spawn(
+                        function=self.insert_measure,
+                        measure_id=measure.id
+                    )
+                    self.pool.waitall()
+
+            self.insert(
+                type='MeasureRun',
+                sql="""
+                    INSERT INTO measure_runs (
+                        id,
+                        start_at,
+                        measure_id,
+                        serialized_parameters,
+                        backup_state
+                    ) VALUES %s;
+                """,
+                get_items=self.get_measure_runs
+            )
+
+            self.insert(
+                type='MeasureResult',
+                sql="""
+                    INSERT INTO measure_results (
+                        id,
+                        measure_run_id,
+                        results,
+                        chart_data,
+                        serialized_additional_calculation,
+                        serialized_markers,
+                        created_at,
+                        backup_state
+                    ) VALUES %s;
+                """,
+                get_items=self.get_measure_results,
+                min_items=100
+            )
+            #
+            # self.insert(
+            #     type='Schedule',
+            #     sql="""
+            #         INSERT INTO schedules (
+            #             id,
+            #             job_id,
+            #             measure_id,
+            #             equipment_id,
+            #             start_date,
+            #             end_date,
+            #             measure_time,
+            #             "type",
+            #             run_type,
+            #             status,
+            #             trigger_metadata,
+            #             created_at,
+            #             creator,
+            #             backup_state
+            #         ) VALUES %s;
+            #     """,
+            #     get_items=self.get_schedules
+            # )
+
+            db_session.close_session(thread_id=threading.get_ident())
+            self.working = False
+
+    def work(self):
+        while True:
+            if self.enabled:
+                self.replicate()
+
+            time.sleep(self.DEFAULT_INTERVAL)
+
+    def insert(self, type, sql, get_items, min_items=0):
+        from fmeter.models import (
+            db_session,
+            BackupState
+        )
+
+        start_time = datetime.now()
+
+        items = get_items(older_than=start_time)
+        while len(items) > min_items:
+            try:
+
+                self.log(f"{type} replikáció folyamatban, elemek száma { len(items) }")
+
+                connection = psycopg2.connect(self.target_dsn)
+                cursor = connection.cursor()
+
+                try:
+
+                    execute_values(
+                        cur=cursor,
+                        sql=sql,
+                        argslist=[self.alchemy_to_tuple(item) for item in items]
+                    )
+
+                    connection.commit()
+
+                    for item in items:
+                        item.backup_state = BackupState.SUCCESS
+
+                except BaseException as ex:
+
+                    connection.rollback()
+                    self.log(f"Hiba történt {type} replikáció közben: {ex}")
+                    self.logger.error(f"Could not replicate {type} {ex}")
+                    for item in items:
+                        item.backup_state = BackupState.DEFAULT
+
+                finally:
+
+                    db_session.commit()
+                    connection.close()
+                    items = get_items(older_than=start_time)
+
+            except BaseException as ex:
+                self.log(f"Hiba történt {type} replikáció közben: {ex}")
+                self.logger.error(f'Could not replicate {type} {ex}')
+
+        self.state_message = ' - '
+
+    def insert_measure(self, measure_id):
+        from fmeter.models import (
+            BackupState,
+            Measure,
+            db_session
+        )
+
+        measure = db_session.query(Measure).get(measure_id)
+
+        try:
+            BackupDAO.insert_measure(measure, self.target_dsn)
+            measure.backup_state = BackupState.SUCCESS
+            self.logger.debug(f"Successfully backed up measure: {measure.id} - {measure.name}")
+        except BaseException as ex:
+            measure.backup_state = BackupState.FAILED
+            self.logger.error(f"Failed backing up measure: {measure.id}\n{ex}")
+        finally:
+            db_session.commit()
+
+        db_session.close_session(thread_id=threading.get_ident())
