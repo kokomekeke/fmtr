@@ -119,17 +119,18 @@ def after_all_requests(response):
 @blueprint.route("/timeseries/<int:measure_id>/", methods=['GET'])
 def timeseries(measure_id):
     measure_entity = db_session.query(Measure).get(measure_id)
-    first_measure_result = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(
-        MeasureRun.measure_id == measure_id
-    ).first()
 
-    try:
-        measurement_unit = first_measure_result.additional_calculation_data(
-                measurement_slug_timeseries_data[measure_entity.equipment.slug]
-        )
-        measurement_unit = measurement_unit.split(" ")[-1] if measurement_unit else ""
-    except:
-        measurement_unit = None
+    # first_measure_result = db_session.query(MeasureResult).filter(
+    #     MeasureRun.measure_id == measure_id
+    # ).one_or_none()
+    #
+    # try:
+    #     measurement_unit = first_measure_result.additional_calculation_data(
+    #         measurement_slug_timeseries_data[measure_entity.equipment.slug]
+    #     )
+    #     measurement_unit = measurement_unit.split(" ")[-1] if measurement_unit else ""
+    # except:
+    #     measurement_unit = None
 
     from bokeh.resources import INLINE
 
@@ -301,6 +302,8 @@ def api_timeseries_wf(measure_id):
     :param measure_id:
     :return:
     """
+    # TODO: make it paginated
+
     import numpy as np
     import colorcet
     from bokeh.plotting import figure, show, output_file, ColumnDataSource
@@ -319,11 +322,13 @@ def api_timeseries_wf(measure_id):
     # dataset_name = timeseries_params['keys']
     measure_entity = db_session.query(Measure).get(measure_id)  # type: Measure
 
-    q = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(*[
-        MeasureRun.measure_id == measure_entity.id,
-        MeasureRun.start_at >= begin,
-        MeasureRun.start_at <= end
-    ]).order_by(asc(MeasureResult.created_at))
+    q = measure_entity.get_measure_results_by_interval(begin, end)
+
+    # q = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(*[
+    #     MeasureRun.measure_id == measure_entity.id,
+    #     MeasureRun.start_at >= begin,
+    #     MeasureRun.start_at <= end
+    # ]).order_by(asc(MeasureResult.created_at))
 
     fmeter.get_kernel().app.logger.info(
         'Filtered timeseries for measure[%s:%s] with %s results: %s',
@@ -475,6 +480,7 @@ def api_timeseries_wf(measure_id):
     # show(p)  # open a browser
 
     from bokeh.embed import json_item
+
     return jsonify(json_item(p))
 
 

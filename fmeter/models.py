@@ -562,10 +562,6 @@ class MeasureRun(db.Model, ModelJsonable):
         ).order_by(asc(MeasureResult.created_at))
 
 
-import logging
-logger = logging.getLogger(__name__)
-
-
 class MeasureResult(db.Model, ModelJsonable):
     __tablename__ = 'measure_results'
     query = db_session.query_property()
