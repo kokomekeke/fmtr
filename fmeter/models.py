@@ -496,7 +496,13 @@ class MeasureRun(db.Model, ModelJsonable):
     start_at = db.Column(db.DateTime(timezone=False))
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
     measure = relationship('Measure')
-    results = relationship('MeasureResult', backref='measure', lazy='dynamic', cascade="all,delete-orphan")
+    results = relationship(
+        'MeasureResult',
+        backref='measure',
+        # lazy='dynamic',
+        # cascade="all,delete-orphan",
+        primaryjoin='foreign(MeasureRun.id) == remote(MeasureResult.measure_run_id)'
+    )
     serialized_parameters = db.Column(db.TEXT(convert_unicode=True))
     backup_state = db.Column(db.Integer, default=BackupState.DEFAULT)
 
@@ -564,7 +570,7 @@ class MeasureResult(db.Model, ModelJsonable):
     __tablename__ = 'measure_results'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    measure_run_id = db.Column(db.Integer, db.ForeignKey('measure_runs.id'))
+    measure_run_id = db.Column(db.Integer)
     results = db.Column(db.TEXT(convert_unicode=True))
     chart_data = db.Column(db.TEXT(convert_unicode=True))
     serialized_additional_calculation = db.Column(db.TEXT(convert_unicode=True), default='[]')
@@ -584,11 +590,11 @@ class MeasureResult(db.Model, ModelJsonable):
     def additional_calculation(self, value: OrderedDict):
         data = []
         for key in sorted(value.keys()):
-            data.append(dict(
-                slug=value[key]['slug'],
-                label=value[key]['label'],
-                value=value[key]['value'],
-            ))
+            data.append({
+                'slug':  value[key]['slug'],
+                'label': value[key]['label'],
+                'value': value[key]['value'],
+            })
         self.serialized_additional_calculation = jsonpickle.encode(data)
 
     def additional_calculation_data(self, slug):
