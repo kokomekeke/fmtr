@@ -79,7 +79,7 @@
                 </div>
 
 				<div class="col-xs-1">
-					{% if current_user.is_authenticated %}
+					{% if current_user.is_authenticated and not storage %}
 						<fmeter-logged-in-users
                             loggedInUsers='{{ services['is_working'].dao.logged_in_users | tojson }}'>
                         </fmeter-logged-in-users>
