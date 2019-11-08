@@ -30,7 +30,7 @@
 {# Top main navbar #}
 {% include 'nav.html' %}
 
-{% if current_user.is_authenticated and not storage %}
+{% if current_user.is_authenticated and 'is_working' in services %}
 
     {# Equipment status nav bar #}
     <fmeter-status-nav-bar
