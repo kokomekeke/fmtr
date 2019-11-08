@@ -119,17 +119,18 @@ def after_all_requests(response):
 @blueprint.route("/timeseries/<int:measure_id>/", methods=['GET'])
 def timeseries(measure_id):
     measure_entity = db_session.query(Measure).get(measure_id)
-    first_measure_result = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(
-        MeasureRun.measure_id == measure_id
-    ).first()
 
-    try:
-        measurement_unit = first_measure_result.additional_calculation_data(
-                measurement_slug_timeseries_data[measure_entity.equipment.slug]
-        )
-        measurement_unit = measurement_unit.split(" ")[-1] if measurement_unit else ""
-    except:
-        measurement_unit = None
+    # first_measure_result = db_session.query(MeasureResult).filter(
+    #     MeasureRun.measure_id == measure_id
+    # ).one_or_none()
+    #
+    # try:
+    #     measurement_unit = first_measure_result.additional_calculation_data(
+    #         measurement_slug_timeseries_data[measure_entity.equipment.slug]
+    #     )
+    #     measurement_unit = measurement_unit.split(" ")[-1] if measurement_unit else ""
+    # except:
+    #     measurement_unit = None
 
     from bokeh.resources import INLINE
 
@@ -158,37 +159,21 @@ def api_time_series_v3(measure_id, key):
     """
     begin = datetime.strptime(request.args.get('begin'), '%Y-%m-%d %H:%M:%S')
     end = datetime.strptime(request.args.get('end'), '%Y-%m-%d %H:%M:%S')
-
     measure_entity = db_session.query(Measure).get(measure_id)  # type: Measure
 
     # Duodem on fetch last results
-    if measure_entity.equipment.slug == 'duodem' and key == 'itu_calc_max' or key == 'max_index' or key=='esmb_median' or key=='calc_over' or key=='max_pilot_index' or key=='max_rds_index':
+    if measure_entity.equipment.slug == 'duodem' and key == 'itu_calc_max' or key == 'max_index' or key == 'esmb_median' or key=='calc_over' or key=='max_pilot_index' or key=='max_rds_index':
 
-        measure_runs = db_session.query(MeasureRun).filter(*[
-            MeasureRun.measure_id == measure_entity.id,
-            MeasureRun.start_at >= begin,
-            MeasureRun.start_at <= end
-        ]).order_by(asc(MeasureRun.start_at))
-
+        measure_runs = measure_entity.get_measure_runs_by_interval(begin, end)
         measure_results = list(filter(None, [measure_run.last_result for measure_run in measure_runs]))
 
     elif measure_entity.equipment.slug == 'esmb_urh' and key == 'offset_freq_avg' or key == 'bandw_avg' or key=='median':
 
-        measure_runs = db_session.query(MeasureRun).filter(*[
-            MeasureRun.measure_id == measure_entity.id,
-            MeasureRun.start_at >= begin,
-            MeasureRun.start_at <= end
-        ]).order_by(asc(MeasureRun.start_at))
-
+        measure_runs = measure_entity.get_measure_runs_by_interval(begin, end)
         measure_results = list(filter(None, [measure_run.last_result for measure_run in measure_runs]))
-        
-    else:
 
-        measure_results = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(*[
-            MeasureRun.measure_id == measure_entity.id,
-            MeasureRun.start_at >= begin,
-            MeasureRun.start_at <= end
-        ]).order_by(asc(MeasureResult.created_at))
+    else:
+        measure_results = measure_entity.get_measure_results_by_interval(begin, end)
 
     def value(d):
         if d is None:
@@ -202,22 +187,22 @@ def api_time_series_v3(measure_id, key):
         else:
             return float(d.split(' ')[0])
 
-    return jsonify(dict(
-        label=LabelMap.get_label('additional_calculations', key),
-        type='line',
-        fill=False,
-        lineTension=0,
-        pointRadius=0,
-        pointBorderWidth=0,
-        borderWidth=1,
-        pointBorderColor='transparent',
-        pointBackgroundColor='transparent',
-        borderColor='rgba(0, 76, 153, 0.9)',
-        data=[dict(
-            x=datetime.strftime(r.created_at, '%Y-%m-%d %H:%M:%S'),
-            y=value(r.additional_calculation_map.get(key, None))
-        ) for r in measure_results]
-    ))
+    return jsonify({
+        'label':                LabelMap.get_label('additional_calculations', key),
+        'type':                 'line',
+        'fill':                 False,
+        'lineTension':          0,
+        'pointRadius':          0,
+        'pointBorderWidth':     0,
+        'borderWidth':          1,
+        'pointBorderColor':     'transparent',
+        'pointBackgroundColor': 'transparent',
+        'borderColor':          'rgba(0, 76, 153, 0.9)',
+        'data': [{
+            'x': datetime.strftime(r.created_at, '%Y-%m-%d %H:%M:%S'),
+            'y': value(r.additional_calculation_map.get(key, None))
+        } for r in measure_results]
+    })
 
 
 @blueprint.route("/api/timeseries/<int:measure_id>/", methods=['POST'])
@@ -301,6 +286,8 @@ def api_timeseries_wf(measure_id):
     :param measure_id:
     :return:
     """
+    # TODO: make it paginated
+
     import numpy as np
     import colorcet
     from bokeh.plotting import figure, show, output_file, ColumnDataSource
@@ -319,11 +306,13 @@ def api_timeseries_wf(measure_id):
     # dataset_name = timeseries_params['keys']
     measure_entity = db_session.query(Measure).get(measure_id)  # type: Measure
 
-    q = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(*[
-        MeasureRun.measure_id == measure_entity.id,
-        MeasureRun.start_at >= begin,
-        MeasureRun.start_at <= end
-    ]).order_by(asc(MeasureResult.created_at))
+    q = measure_entity.get_measure_results_by_interval(begin, end)
+
+    # q = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(*[
+    #     MeasureRun.measure_id == measure_entity.id,
+    #     MeasureRun.start_at >= begin,
+    #     MeasureRun.start_at <= end
+    # ]).order_by(asc(MeasureResult.created_at))
 
     fmeter.get_kernel().app.logger.info(
         'Filtered timeseries for measure[%s:%s] with %s results: %s',
@@ -475,6 +464,7 @@ def api_timeseries_wf(measure_id):
     # show(p)  # open a browser
 
     from bokeh.embed import json_item
+
     return jsonify(json_item(p))
 
 
@@ -1034,7 +1024,7 @@ def main_apply_measurement_changes():
 
         kernel.app.logger.info(f"Measurement '{equipment_slug}' module controller contains create_get.")
         return redirect(url_for(f"measurements.{equipment_slug}.edit"))
-    
+
     else:
 
         # Get the factory for the form
