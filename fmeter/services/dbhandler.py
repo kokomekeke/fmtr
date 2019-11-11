@@ -133,7 +133,7 @@ class DbHandler(FlaskExtension):
         """
         Closing all DB sessions
         """
-        self.app.logger.info("Closing all DB sessions...")
+        self.app.logger.info("closing all DB sessions...")
         for thread_id in list(self.sessions):
             self.close_session(thread_id)
 
@@ -142,11 +142,11 @@ class DbHandler(FlaskExtension):
         return Query()
 
     @property
-    def info(self) -> dict:
-        return dict(
-            thread_names=self.thread_names,
-            pool_usage=f"{len(self.connections)} / {self.pool_size}"
-        )
+    def state(self) -> dict:
+        return {
+            'thread_names': self.thread_names,
+            'pool_usage':   f"{len(self.connections)} / {self.pool_size}"
+        }
 
 
 class Query:

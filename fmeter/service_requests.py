@@ -69,3 +69,11 @@ def toggle_automatic_jobs_in_queue(queue_id: int, cmd: str = 'resume'):
     queue_handler.automatic_jobs = True if cmd == 'resume' else False
 
     return queue_handler.automatic_jobs
+
+
+def get_service_state(service_slug):
+    """
+    :param service_slug: slug that identifies service instance
+    :return: dict of current state of service or None
+    """
+    return kernel.service(service_slug).state if kernel.is_service_enabled(service_slug) else None

@@ -74,12 +74,12 @@ class FlaskExtension(LoggableMixin):
         return self.app.extensions['socketio']
 
     @property
-    def info(self) -> dict:
+    def state(self) -> dict:
         """
         Info dict about the current state of the service
         Can be overridden but base class attr must be included
         """
-        return dict(
-            name=str(self),
-            enabled=self.enabled
-        )
+        return {
+            'name':    str(self),
+            'enabled': self.enabled
+        }

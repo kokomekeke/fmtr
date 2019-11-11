@@ -44,7 +44,7 @@ class DbReplication(FlaskExtension):
         return _("Database replication")
 
     @property
-    def info(self) -> dict:
+    def state(self) -> dict:
         return dict(
             name=self.name,
             enabled=self.enabled,

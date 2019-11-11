@@ -58,7 +58,7 @@ class ResourceMonitoring(FlaskExtension):
         raise NotImplementedError
 
     @property
-    def info(self) -> dict:
+    def state(self) -> dict:
         return {
             'instruments': self.instruments,
             'devices':     self.devices,
@@ -67,7 +67,7 @@ class ResourceMonitoring(FlaskExtension):
     def work(self):
         while True:
             try:
-                self.socketio.emit(self.SOCKETIO_CHANNEL, self.info)
+                self.socketio.emit(self.SOCKETIO_CHANNEL, self.state)
             except BaseException as ex:
                 self.logger.error(f"Unable to emit message ({ex}) on SocketIO")
 

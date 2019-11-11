@@ -20,14 +20,12 @@ labels = TypeLabelMap(MEASUREMENT_SLUG)
 
 
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
-class OccupancyHPFormFactory():
+class OccupancyHPFormFactory:
     def create_form(self, data=None):
-        print("creating occupancy hp form")
         return OccupancyHPForm(data=data)
 
 
 class OccupancyHPForm(BaseMeasureForm):
-    print("occupancy hp form")
     start_f = IntegerField(
         labels.get_label('start_f'),
         validators=[

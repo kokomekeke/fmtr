@@ -36,7 +36,7 @@ class DbCleanup(FlaskExtension):
         return _("Database cleanup")
 
     @property
-    def info(self) -> dict:
+    def state(self) -> dict:
         return {
             'name':                   self.name,
             'running_job':            True if self.running_job else False,

@@ -489,9 +489,12 @@ class Kernel(Command, LoggableMixin):
         except BaseException as e:
             self.app.logger.error(str(e))
             raise ApplicationException(
-                cause=e,
-                message="Missing services, please check your installation."
+                 cause=e,
+                 message="Missing services, please check your installation."
             )
+
+    def is_service_enabled(self, name) -> bool:
+        return name in self.service_instances
 
     def service_decorator(self, name, **options):
 

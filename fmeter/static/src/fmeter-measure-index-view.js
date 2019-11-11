@@ -689,13 +689,16 @@ class FmeterMeasureIndexView extends PolymerElement {
                         console.debug(FmeterMeasureIndexView.is, 'started export', response);
 
 
-                        var a = document.createElement('a');
-                        var url = window.URL.createObjectURL(response);
-                        a.href = url;
-                        a.download = request.xhr.getResponseHeader('content-disposition').split(';')[1].split('=')[1];
-                        a.click();
-                        window.URL.revokeObjectURL(url);
 
+                        let aTag = document.createElement('a');
+                        let url = window.URL.createObjectURL(response);
+                        alert(url);
+
+                        aTag.href = url;
+                        aTag.download = request.xhr.getResponseHeader('content-disposition').split(';')[1].split('=')[1];
+                        aTag.click();
+
+                        window.URL.revokeObjectURL(url);
                     }, function (rejected) {
                         // failed request, argument is an object
                         let req = rejected.request;

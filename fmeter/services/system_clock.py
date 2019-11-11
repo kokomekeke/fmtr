@@ -31,6 +31,14 @@ class SystemClock(FlaskExtension):
     def time(self) -> str:
         return datetime.now().strftime("%H:%M:%S")
 
+    @property
+    def state(self) -> dict:
+        return {
+            'enabled': self.enabled,
+            'date': self.date,
+            'time': self.time
+        }
+
     def work(self):
         """
         Pushing SystemClock to Frontend over SocketIO.

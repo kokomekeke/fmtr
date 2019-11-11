@@ -88,10 +88,10 @@ class HostDiagnostics(FlaskExtension):
 
     @property
     def db(self) -> dict:
-        return self.app.extensions['db_handler'].info
+        return self.app.extensions['db_handler'].state
 
     @property
-    def info(self) -> dict:
+    def state(self) -> dict:
         """
         Endpoint provide information about the server, polled by <fmeter-workstation-info>
         :return:
@@ -110,7 +110,7 @@ class HostDiagnostics(FlaskExtension):
             Pushing Workstation state to Frontend over SocketIO.
             """
             try:
-                self.socketio.emit(self.SOCKETIO_CHANNEL, self.info)
+                self.socketio.emit(self.SOCKETIO_CHANNEL, self.state)
             except BaseException as ex:
                 self.logger.error(f"Unable to emit message ({ex}) on SocketIO")
 

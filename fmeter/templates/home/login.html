@@ -1,13 +1,12 @@
 <!DOCYTPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Bejelentkezés — FMeter</title>
+    <title>{{ _('Login') }} — FMeter</title>
     <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/bootstrap/dist/css/bootstrap.css') }}"/>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/fmeter.css') }}"/>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/fmeter.css') }}"/>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}"/>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}"/>
 </head>
     <body>
@@ -18,7 +17,7 @@
                         <h1>
                             <span class="title sgx-blue">FMeter</span>
                         </h1>
-                        <small class="small-text sgx-blue">{{ kernel.workstation.name }} állomás</small>
+                        <small class="small-text sgx-blue">{{ kernel.workstation.name }} {{ _('station') }}</small>
 
                     </div>
 
