@@ -96,7 +96,8 @@ class LoggableMixin:
         equipment_id=None,
         measure_id=None,
         run_id=None,
-        result_id=None
+        result_id=None,
+        event_type=None
     ):
         from fmeter.models import EventLog, db_session, EventType
         event_log = EventLog()
@@ -109,6 +110,7 @@ class LoggableMixin:
             event_log.measure_id = measure_id
             event_log.run_id = run_id
             event_log.result_id = result_id
+            event_log.type = event_type
 
             if alert is not None:
                 event_log.alert = alert.to_dict()

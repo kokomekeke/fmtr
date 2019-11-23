@@ -1,3 +1,5 @@
+import moment from "moment";
+
 export function downloadCanvas(canvas, keepTransparency, filename) {
     let tempCanvas = document.createElement("canvas");
     tempCanvas.width = canvas.width;
@@ -18,4 +20,16 @@ export function downloadCanvas(canvas, keepTransparency, filename) {
         tempLink.click();
     };
     tempImage.src = canvas.toDataURL("image/png");
+}
+
+
+export function openInNewTab(href) {
+  Object.assign(document.createElement('a'), {
+    target: '_blank',
+    href,
+  }).click();
+}
+
+export function formatDateTime(dt) {
+    return moment(dt).format('YYYY-MM-DD 00:00:00')
 }

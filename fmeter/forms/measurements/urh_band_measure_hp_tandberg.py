@@ -28,7 +28,7 @@ def antennas():
 
 class URHBandMeasureHPTandbergForm(BaseMeasureForm):
 
-    #four secondary meas
+    # four secondary meas
     adam_id = IntegerField()
     tandberg_id = IntegerField()
 

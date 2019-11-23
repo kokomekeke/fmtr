@@ -108,7 +108,7 @@ class Config(object):
     CLEANUP_AFTER_EXPORT = True
 
     # Megmondja az export soran az adatbzais olvasasra hasznalt pool maximalis meretet
-    EXPORT_POOL_SIZE = 5
+    EXPORT_POOL_SIZE = 3
 
     # Debug mod
     DEBUG = False

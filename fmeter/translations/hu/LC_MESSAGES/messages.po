@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2019-10-27 21:41+0100\n"
+"POT-Creation-Date: 2019-11-20 19:22+0100\n"
 "PO-Revision-Date: 2019-08-01 21:46+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hu\n"
@@ -30,55 +30,60 @@ msgstr "a megadott jelszavak nem egyeznek"
 msgid "invalid password"
 msgstr "érvénytelen jelszó"
 
-#: fmeter/controllers/measurements/measurements.py:918
+#: fmeter/controllers/measurements/measurements.py:818
 msgid "Measure does not exist"
 msgstr "A mérés nem létezik"
 
-#: fmeter/controllers/measurements/measurements.py:1132
+#: fmeter/controllers/measurements/measurements.py:823
+#, python-format
+msgid "%(measure_name)s marked for deletion"
+msgstr "%(measure_name)s megjelölve törlése"
+
+#: fmeter/controllers/measurements/measurements.py:1028
 msgid "Measure saved successfully, and scheduled."
 msgstr "Mérés sikeresen mentve, és ütemezve."
 
-#: fmeter/controllers/measurements/measurements.py:1167
+#: fmeter/controllers/measurements/measurements.py:1063
 msgid "Measure saved successfully."
 msgstr "Mérés sikeresen mentve"
 
-#: fmeter/exporters/base_measurement.py:255
+#: fmeter/exporters/base.py:172
 msgid "Exporting..."
 msgstr "Exportlálás..."
 
-#: fmeter/exporters/base_measurement.py:266
+#: fmeter/exporters/base.py:183
 #, python-format
 msgid "Exporting completed, took %(time)lf seconds"
 msgstr "Exportálás befejzve, %(time)lf másodperc alatt"
 
-#: fmeter/exporters/base_measurement.py:273
+#: fmeter/exporters/base.py:190
 #, python-format
 msgid "Server side exception during export ( %(excp)s )"
 msgstr "Szerver oldali hiba export közben ( %(excp)s )"
 
-#: fmeter/exporters/base_measurement.py:279
+#: fmeter/exporters/base.py:196
 msgid "Packing..."
 msgstr "Csomagolás..."
 
-#: fmeter/exporters/base_measurement.py:290
+#: fmeter/exporters/base.py:207
 #, python-format
 msgid "Packing completed, took %(time)lf seconds"
 msgstr "Csomagolás befejezve, %(time)lf másodperc alatt"
 
-#: fmeter/exporters/base_measurement.py:294
+#: fmeter/exporters/base.py:212
 msgid "Cleanup started"
 msgstr "Takarítás ..."
 
-#: fmeter/exporters/base_measurement.py:315
+#: fmeter/exporters/base.py:232
 msgid "Sending file"
 msgstr "Fájl küldése"
 
-#: fmeter/exporters/base_measurement.py:590
+#: fmeter/exporters/variations.py:262
 #, python-format
 msgid "%(m_name)s:%(ts)s measure exported"
 msgstr "%(m_name)s:%(ts)s mérés exportálva"
 
-#: fmeter/exporters/base_measurement.py:603
+#: fmeter/exporters/variations.py:275
 #, python-format
 msgid "%(m_name)s:%(ts)s exception during measure export ( %(excp)s )"
 msgstr "%(m_name)s:%(ts)s hiba mérés export közben ( %(excp)s )"
@@ -147,24 +152,15 @@ msgstr "vagy"
 msgid "Back to the dashboard"
 msgstr "Vissza a műszerfalhoz"
 
-#: fmeter/templates/nav.html:22
+#: fmeter/templates/nav.html:22 fmeter/templates/translate.html:79
 msgid "Schedules"
 msgstr "Ütemezések"
 
-#: fmeter/templates/measurements/index.html:14 fmeter/templates/nav.html:23
+#: fmeter/templates/measurements/index.html:13 fmeter/templates/nav.html:23
 msgid "Measures"
 msgstr "Mérések"
 
-#: fmeter/templates/nav.html:41 fmeter/templates/nav.html:44
-msgid "Eventlog"
-msgstr "Eseménynapló"
-
-#: fmeter/templates/nav.html:51 fmeter/templates/nav.html:54
-#: fmeter/templates/translate.html:47
-msgid "Settings"
-msgstr "Beállítások"
-
-#: fmeter/templates/nav.html:73
+#: fmeter/templates/nav.html:47
 msgid "Logout"
 msgstr "Kijelentkezés"
 
@@ -196,204 +192,392 @@ msgstr "eszköz"
 msgid "creator"
 msgstr "indító"
 
-#: fmeter/templates/translate.html:12
+#: fmeter/templates/translate.html:11
 msgid "host diagnostics"
 msgstr "szerver diagnosztika"
 
-#: fmeter/templates/translate.html:13
+#: fmeter/templates/translate.html:12
 msgid "memory"
 msgstr "memória"
 
-#: fmeter/templates/translate.html:14
+#: fmeter/templates/translate.html:13
 msgid "processor"
 msgstr "processzor"
 
-#: fmeter/templates/translate.html:15
+#: fmeter/templates/translate.html:14
 msgid "clock speed"
 msgstr "órajel"
 
-#: fmeter/templates/translate.html:16
+#: fmeter/templates/translate.html:15
 msgid "core count"
 msgstr "magok száma"
 
-#: fmeter/templates/translate.html:17
+#: fmeter/templates/translate.html:16
 msgid "load"
 msgstr "terhelés"
 
-#: fmeter/templates/translate.html:18
+#: fmeter/templates/translate.html:17
 msgid "system"
 msgstr "rendszer"
 
-#: fmeter/templates/translate.html:19
+#: fmeter/templates/translate.html:18
 msgid "database"
 msgstr "adatbázis"
 
-#: fmeter/templates/translate.html:20
+#: fmeter/templates/translate.html:19
 msgid "connections"
 msgstr "kapcsolatok"
 
-#: fmeter/templates/translate.html:21
+#: fmeter/templates/translate.html:20
 msgid "drive"
 msgstr "meghajtó"
 
-#: fmeter/templates/translate.html:22
+#: fmeter/templates/translate.html:21
 msgid "drives"
 msgstr "meghajtók"
 
-#: fmeter/templates/translate.html:23
+#: fmeter/templates/translate.html:22
 msgid "device"
 msgstr "eszköz"
 
-#: fmeter/templates/translate.html:24
+#: fmeter/templates/translate.html:23
 msgid "version"
 msgstr "verzió"
 
-#: fmeter/templates/translate.html:25
+#: fmeter/templates/translate.html:24
 msgid "startup"
 msgstr "indítás"
 
-#: fmeter/templates/translate.html:26
+#: fmeter/templates/translate.html:25
 msgid "uptime"
 msgstr "uptime"
 
-#: fmeter/templates/translate.html:27
+#: fmeter/templates/translate.html:26
 msgid "name"
 msgstr "név"
 
-#: fmeter/templates/translate.html:29
+#: fmeter/templates/translate.html:27
 msgid "services"
 msgstr "szervízek"
 
-#: fmeter/templates/translate.html:30
+#: fmeter/templates/translate.html:28
 msgid "active"
 msgstr "aktív"
 
-#: fmeter/templates/translate.html:31
+#: fmeter/templates/translate.html:29
 msgid "pending"
 msgstr "várakozó"
 
-#: fmeter/templates/translate.html:32
+#: fmeter/templates/translate.html:30
 msgid "job"
 msgstr "feladat"
 
-#: fmeter/templates/translate.html:33
+#: fmeter/templates/translate.html:31
 msgid "jobs"
 msgstr "feladatok"
 
-#: fmeter/templates/translate.html:35
+#: fmeter/templates/translate.html:32
 msgid "devices"
 msgstr "eszközök"
 
-#: fmeter/templates/translate.html:36
+#: fmeter/templates/translate.html:33
 msgid "instruments"
 msgstr "műszerek"
 
-#: fmeter/templates/translate.html:38
+#: fmeter/templates/translate.html:34
 msgid "running measure"
 msgstr "futó mérések"
 
-#: fmeter/templates/translate.html:39
+#: fmeter/templates/translate.html:35
 msgid "From"
 msgstr "Ettől"
 
-#: fmeter/templates/translate.html:40
+#: fmeter/templates/translate.html:36
 msgid "To"
 msgstr "Eddig"
 
-#: fmeter/templates/translate.html:41
+#: fmeter/templates/translate.html:37
 msgid "filter"
 msgstr "szűrés"
 
-#: fmeter/templates/translate.html:42
+#: fmeter/templates/translate.html:38
 msgid "export"
 msgstr "exportálás"
 
-#: fmeter/templates/translate.html:43
+#: fmeter/templates/translate.html:39
 msgid "generate pictures"
 msgstr "képek generálása"
 
-#: fmeter/templates/translate.html:44
+#: fmeter/templates/translate.html:40
 msgid "concat"
 msgstr "összefűzés"
 
-#: fmeter/templates/translate.html:45
+#: fmeter/templates/translate.html:41
 msgid "include interval in filename"
 msgstr "intervallum hozzáadás fájlnévhez"
 
-#: fmeter/templates/translate.html:48
+#: fmeter/templates/translate.html:42
+msgid "Settings"
+msgstr "Beállítások"
+
+#: fmeter/templates/translate.html:43
 msgid "delete older than"
 msgstr "régebbiek törlése"
 
 #: fmeter/templates/partials/measurements/edit/header.html:19
-#: fmeter/templates/translate.html:49
+#: fmeter/templates/translate.html:44
 msgid "Save"
 msgstr "Mentés"
 
-#: fmeter/templates/translate.html:50
+#: fmeter/templates/translate.html:45
 msgid "days"
 msgstr "napok"
 
-#: fmeter/templates/translate.html:52
+#: fmeter/templates/translate.html:46
 msgid "global variables"
 msgstr "globális változók"
 
-#: fmeter/templates/translate.html:53
+#: fmeter/templates/translate.html:47
 msgid "modify password"
 msgstr "jelszó módosítása"
 
-#: fmeter/templates/translate.html:54
+#: fmeter/templates/translate.html:48
 msgid "antennas"
 msgstr "antennák"
 
-#: fmeter/templates/translate.html:55
+#: fmeter/templates/translate.html:49
 msgid "value"
 msgstr "érték"
 
-#: fmeter/templates/translate.html:56
+#: fmeter/templates/translate.html:50
 msgid "k factor"
 msgstr "k faktor"
 
-#: fmeter/templates/translate.html:57
+#: fmeter/templates/translate.html:51
 msgid "assigned equipments"
 msgstr "hozzárendelt eszközök"
 
-#: fmeter/templates/translate.html:59
+#: fmeter/templates/translate.html:52
 msgid "current password"
 msgstr "jelenlegi jelszó"
 
-#: fmeter/templates/translate.html:60
+#: fmeter/templates/translate.html:53
 msgid "new password"
 msgstr "új jelszó"
 
-#: fmeter/templates/translate.html:61
+#: fmeter/templates/translate.html:54
 msgid "confirm password"
 msgstr "jelszó megerősítése"
 
-#: fmeter/templates/translate.html:62
+#: fmeter/templates/translate.html:55
 msgid "visa addres"
 msgstr "visa cím"
 
-#: fmeter/templates/translate.html:63
+#: fmeter/templates/translate.html:56
 msgid "antenna"
 msgstr "antenna"
 
-#: fmeter/templates/translate.html:64
+#: fmeter/templates/translate.html:57
 msgid "equipments"
 msgstr "eszközök"
+
+#: fmeter/templates/translate.html:58
+msgid "Event log"
+msgstr "Eseménynapló"
+
+#: fmeter/templates/translate.html:59
+msgid "Upcoming schedules"
+msgstr "Közeledő ütemezések"
+
+#: fmeter/templates/translate.html:60
+msgid "Length of measure"
+msgstr "Mérés hossza"
+
+#: fmeter/templates/translate.html:61
+msgid "seconds"
+msgstr "másodperc"
+
+#: fmeter/templates/translate.html:62
+msgid "Su"
+msgstr "Va"
+
+#: fmeter/templates/translate.html:63
+msgid "Mo"
+msgstr "Hé"
+
+#: fmeter/templates/translate.html:64
+msgid "Tu"
+msgstr "Ke"
+
+#: fmeter/templates/translate.html:65
+msgid "We"
+msgstr "Sze"
+
+#: fmeter/templates/translate.html:66
+msgid "Th"
+msgstr "Csü"
+
+#: fmeter/templates/translate.html:67
+msgid "Fr"
+msgstr "Pé"
+
+#: fmeter/templates/translate.html:68
+msgid "Sa"
+msgstr "Szo"
+
+#: fmeter/templates/translate.html:69
+msgid "today"
+msgstr "mai nap"
+
+#: fmeter/templates/translate.html:70
+msgid "yesterday"
+msgstr "tegnap"
+
+#: fmeter/templates/translate.html:71
+msgid "last week"
+msgstr "elmúlt hét"
+
+#: fmeter/templates/translate.html:72
+msgid "last 7 Days"
+msgstr "elmúlt 7 nap"
+
+#: fmeter/templates/translate.html:73
+msgid "last month"
+msgstr "elmúlt hónap"
+
+#: fmeter/templates/translate.html:74
+msgid "last 30 Days"
+msgstr "elmúlt 30 nap"
+
+#: fmeter/templates/translate.html:75
+msgid "last 3 months"
+msgstr "elmúlt 3 hónap"
+
+#: fmeter/templates/translate.html:76
+msgid "this Month"
+msgstr "ez a hónap"
+
+#: fmeter/templates/translate.html:77
+msgid "last Month"
+msgstr "elöző hónap"
+
+#: fmeter/templates/translate.html:78
+msgid "custom"
+msgstr "egyedi"
+
+#: fmeter/templates/translate.html:80
+msgid "timestamp"
+msgstr "időbélyeg"
+
+#: fmeter/templates/translate.html:81
+msgid "message"
+msgstr "üzenet"
+
+#: fmeter/templates/translate.html:82
+msgid "hour"
+msgstr "óra"
+
+#: fmeter/templates/translate.html:83
+msgid "minutes"
+msgstr "perc"
+
+#: fmeter/templates/translate.html:84
+msgid "cancel"
+msgstr "mégsem"
+
+#: fmeter/templates/translate.html:85
+msgid "manual"
+msgstr "manuális"
+
+#: fmeter/templates/translate.html:86
+msgid "autoscale"
+msgstr "autóskála"
+
+#: fmeter/templates/translate.html:87
+msgid "draw"
+msgstr "rajzol"
+
+#: fmeter/templates/translate.html:88
+msgid "start date"
+msgstr "kezdő dátum"
+
+#: fmeter/templates/translate.html:89
+msgid "end date"
+msgstr "záró dátum"
+
+#: fmeter/templates/translate.html:90
+msgid "export selected"
+msgstr "kiválasztottak exportálása"
+
+#: fmeter/templates/translate.html:91
+msgid "delete selected"
+msgstr "kiválasztottak törlése"
+
+#: fmeter/templates/translate.html:92
+msgid "configuration"
+msgstr "konfiguráció"
+
+#: fmeter/templates/translate.html:93
+msgid "schedules"
+msgstr "ütemezések"
+
+#: fmeter/templates/translate.html:94
+msgid "results"
+msgstr "eredmények"
+
+#: fmeter/templates/translate.html:95
+msgid "New measure"
+msgstr "Új mérés"
+
+#: fmeter/templates/translate.html:96
+msgid "CANCEL"
+msgstr "MÉGSEM"
+
+#: fmeter/templates/translate.html:97
+msgid "OK"
+msgstr "OK"
+
+#: fmeter/templates/translate.html:98
+msgid "Please confirm the deletion of Measures"
+msgstr "Kérlek erősítsd meg a mérések törlését"
+
+#: fmeter/templates/translate.html:99
+msgid "state"
+msgstr "állapot"
+
+#: fmeter/templates/translate.html:100
+msgid "workstation diagnostics"
+msgstr "szerver diagnosztika"
+
+#: fmeter/templates/translate.html:101
+msgid "download progress"
+msgstr "letöltés állapota"
+
+#: fmeter/templates/translate.html:102
+msgid "selected measures"
+msgstr "kiválasztott mérések"
+
+#: fmeter/templates/translate.html:103
+msgid "selected interval"
+msgstr "kiválasztott intervallum"
 
 #: fmeter/templates/home/index.html:3
 msgid "Dashboard"
 msgstr "Műszerfal"
 
-#: fmeter/templates/home/login.html:55
+#: fmeter/templates/home/login.html:6 fmeter/templates/home/login.html:54
 msgid "Login"
 msgstr "Bejelentkezés"
 
-#: fmeter/templates/home/login.html:61
+#: fmeter/templates/home/login.html:20
+msgid "station"
+msgstr "állomás"
+
+#: fmeter/templates/home/login.html:60
 msgid "Version"
 msgstr "Verzió"
 
-#: fmeter/templates/home/login.html:62
+#: fmeter/templates/home/login.html:61
 msgid "Last update"
 msgstr "Utolsó frissítés"
 
@@ -404,10 +588,6 @@ msgstr "Eredmények"
 #: fmeter/templates/measurements/edit.html:79
 msgid "Configuration"
 msgstr "Konfiguráció"
-
-#: fmeter/templates/measurements/index.html:35
-msgid "New measure"
-msgstr "Új mérés"
 
 #: fmeter/templates/measurements/results.html:17
 #: fmeter/templates/measurements/results.html:36
@@ -428,4 +608,28 @@ msgstr "Ütemezés"
 
 #~ msgid "%(m_name):%(ts)s measure exported"
 #~ msgstr "%(m_name):%(ts)s mérés exportálva"
+
+#~ msgid "Eventlog"
+#~ msgstr "Eseménynapló"
+
+#~ msgid "Today"
+#~ msgstr "Ma"
+
+#~ msgid "Yesterday"
+#~ msgstr "Tegnap"
+
+#~ msgid "Last 7 Days"
+#~ msgstr "Elmúlt 7 nap"
+
+#~ msgid "Last 30 Days"
+#~ msgstr "Elmúlt 30 nap"
+
+#~ msgid "This Month"
+#~ msgstr "Jelenlegi hónap"
+
+#~ msgid "Last Month"
+#~ msgstr "Elöző hónap"
+
+#~ msgid "Custom"
+#~ msgstr "Egyéb"
 

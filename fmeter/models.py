@@ -1009,7 +1009,8 @@ class Schedule(db.Model, ModelJsonable):
             self.job.next_run_time).isoformat(sep=" ") if self.job and self.job.next_run_time else None
         result['statusable'] = result['next_run_time'] is not None
         result['deleteable'] = self.start_date.timestamp() > datetime.datetime.now().timestamp()
-        result['start_date'] = self.start_date.isoformat()
+        result['start_date'] = self.start_date.strftime('%Y-%m-%d %H:%M:%S')
+        result['created_at'] = self.created_at.strftime('%Y-%m-%d %H:%M:%S')
         result['end_date'] = self.end_date.isoformat() if self.end_date is not None else None
         result['type_meta_text'] = self.get_type_meta()
         result['type_translated'] = self.get_type()

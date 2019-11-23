@@ -47,10 +47,6 @@ class FmeterQueueWidget extends PolymerElement {
             dialogMessage: {
                 type: String
             },
-            isHidden: {
-                type: Boolean,
-                computed: '_computeIsHidden(pendingJobs, runningJob, canHide)'
-            },
             isAdmin: {
                 type: Boolean,
                 value: () => window.current_user.is_admin
@@ -63,10 +59,6 @@ class FmeterQueueWidget extends PolymerElement {
                 // value: true
             }
         }
-    }
-
-    _computeIsHidden(pending, running, canHide) {
-        return !running && pending.length === 0 && canHide;
     }
 
     _queueIdObserver() {
@@ -195,7 +187,7 @@ class FmeterQueueWidget extends PolymerElement {
             }
 
         </style>
-         <div hidden$="[[isHidden]]">
+         <div>
             <div class="queue-widget slim-card">
                 <h3 class="card-header">[[_('measure queue')]] <small>( [[queueId]] )</small>
                     <span class="icons">
@@ -290,14 +282,13 @@ class FmeterQueueWidget extends PolymerElement {
                 this.set('runningJob', null);
             }
 
-            if (data.queue !== undefined) {
-                this.set('pendingJobs', data.queue);
+            if (data.pending_jobs !== undefined) {
+                this.set('pendingJobs', data.pending_jobs);
             } else {
                 this.set('pendingJobs', []);
             }
 
             if (data.automatic_jobs !== undefined) {
-                console.log(data.automatic_jobs);
                 this.set('automaticJobs', data.automatic_jobs);
             } else {
                 // this.set('automaticJobs', true);

@@ -338,7 +338,7 @@ class MeasureHandler {
             dataset.title = title;
             dataset.borderColor = color;
             this.chart.data.datasets[index] = dataset;
-            console.log('limit set end:');
+            // console.log('limit set end:');
 
 
 //            if (this.chart.data.datasets[index]) {

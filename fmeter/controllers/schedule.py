@@ -35,7 +35,7 @@ from fmeter.pagination import Pagination
 from fmeter.schedulemanager import ScheduleManager
 from fmeter.forms.scheduler_form import SchedulerForm
 from fmeter.forms.export_form import ExportForm
-from fmeter.exporters.base_measurement import SingleMeasurementExporter
+from fmeter.exporters import SingleMeasurementExporter
 from fmeter.utils import __str2time
 from fmeter.exceptions import ApplicationException
 
@@ -65,48 +65,51 @@ def schedules_api():
     return jsonify([schedule.to_json() for schedule in schedules])
 
 
-@blueprint.route("/api/schedulesV2", defaults=dict(page=1, per_page=5, from_str=None, to_str=None))
-def api_schedule_index(page, per_page, from_str, to_str):
-    page = int(request.args.get('page') or page)
-    per_page = int(request.args.get('per_page') or per_page)
-    from_str = request.args.get('from_str')
-    to_str = request.args.get('to_str')
-
+@blueprint.route("/api/schedulesV2", defaults={'page': 1, 'per_page': 5, 'window_size': 15})
+def api_schedule_index(page, per_page, window_size):
     try:
-        from_time = __str2time(from_str, time_format='%Y-%m-%d %H:%M:%S')
-        to_time = __str2time(to_str, time_format='%Y-%m-%d %H:%M:%S')
-        # from_time = datetime.strptime(from_str, '%Y-%m-%d %H:%M:%S')
-        # to_time = datetime.strptime(to_str, '%Y-%m-%d %H:%M:%S')
+        page = int(request.args.get('page') or page)
+        per_page = int(request.args.get('per_page') or per_page)
+        window_size = int(request.args.get('window_size') or window_size)
 
-        schedule_query = db_session.query(Schedule).filter(
-            Schedule.run_type != Schedule.RUN_TYPE_IMMEDIATE,
-        ).order_by(asc(Schedule.created_at))
+        from_time = datetime.now()
+        to_time = from_time + timedelta(minutes=window_size)
+
+        sq = db_session.query(Schedule).outerjoin(Schedule.job) \
+                       .outerjoin(Schedule.measure) \
+                       .order_by(ScheduledJob.next_run_time.desc()) \
+                       .filter(ScheduledJob.next_run_time is not None) \
+                       .filter(Schedule.run_type != 'immediate') \
+                       .filter(ScheduledJob.next_run_time > from_time.timestamp(),
+                               ScheduledJob.next_run_time < to_time.timestamp())
 
         pagination = Pagination(
-            total_count=schedule_query.count(),
+            total_count=sq.count(),
             page=page,
             per_page=per_page
         )
 
-        schedules = schedule_query.paginate(pagination.page, pagination.per_page, False).items
+        schedules = sq.paginate(pagination.page, pagination.per_page, False).items
 
         kernel.app.logger.info('api-request schedule-index of fetched %s/%s schedules' % (
             len(schedules),
-            schedule_query.count()
+            sq.count()
         ))
 
     except BaseException as e:
-        return jsonify(dict(
+        return jsonify(
             message=str(e)
-        ))
+        )
 
-    return jsonify(dict(
+    return jsonify(
         page=page,
-        total_count=schedule_query.count(),
-        items=[m.to_json() for m in schedules]
-    ))
+        total_count=sq.count(),
+        items=[m.to_json() for m in schedules],
+        window_size=window_size
+    )
 
 
+# TODO: RM UNUSED
 @blueprint.route('/schedules/', defaults={'from_str': None,
                                           'to_str': None})
 @blueprint.route('/schedules/fiter_by_date/<string:from_str>/<string:to_str>')

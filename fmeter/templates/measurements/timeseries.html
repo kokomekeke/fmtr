@@ -16,52 +16,16 @@
 
         <div>
             <h3 class="sgx-title-uppercase">Idősor nézet</h3>
-            <h4>
-                {{ measure.name }}<small> {{ measure.equipment.name }}</small>
-            </h4>
-
+            <h4>{{ measure.name }}<small> {{ measure.equipment.name }}</small></h4>
         </div>
 
         {% if measure.equipment.slug == 'narda' or measure.equipment.slug == 'urh_band_measure_hp'%}
             {# Use Waterfall display for Narda timeseries #}
-            <script
-                type="module"
-                src="{{ url_for('static', filename='dist/fmeter-datetime-picker.js') }}"
-            ></script>
-            <div class="card">
-            <fmeter-datetime-picker
-                    id="from"
-                    label="Ettől">
-            </fmeter-datetime-picker>
-            <fmeter-datetime-picker
-                    id="to"
-                    label="Eddig">
-            </fmeter-datetime-picker>
-            Min: <input value="40" id="from_num">
-            Max: <input value="120" id="to_num">
-                <br>
-            Autóskála:
-                <input id="autoscale" type="checkbox" checked>
-            <button id="btn">Szűrés</button>
             {{ bokeh_res|safe }}
-              <div id="yplot"></div>
-            </div>
-            <script>
-                document.getElementById('btn').addEventListener('click', ()=> {
-                    window.axios.post('/api/timeseries-wf/{{ measure.id }}/', {
-                        begin: document.getElementById('from').date,
-                        end: document.getElementById('to').date,
-                        from: document.getElementById('from_num').value,
-                        to: document.getElementById('to_num').value,
-                        autoscale: document.getElementById('autoscale').checked
-                    }).then(response => {
-                        console.log(response.data);
-                        document.getElementById('yplot').innerHTML = '';
-                        Bokeh.embed.embed_item(response.data, "yplot");
-                    }).catch(error => {
-                        if (error.response.status == 422) alert('Nincs még adat');
-                    })});
-            </script>
+            <time-series-view
+                measure-id="{{ measure.id }}"
+            >
+            </time-series-view>
         {% else %}
             <script
                 type="module"

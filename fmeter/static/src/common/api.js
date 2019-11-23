@@ -12,6 +12,51 @@ export function getQueueAutomaticJobsState(queueId) {
     return axios.get(`/api/queues/${queueId}/scheduling`)
 }
 
+export function getQueueState(queueId) {
+    return axios.get(`/api/queues/${queueId}`)
+}
+
 export function getWorkstationInfo() {
-    return axios.get(`/api/services/system_diagnostics/info`)
+    return axios.get(`/api/services/host_diagnostics/info`)
+}
+
+export function toggleAudio(equipmentSlug) {
+    return axios.get(`/api/audio-toggle/${equipmentSlug}`)
+}
+
+
+/* Measure */
+export function getMeasures(equipmentSlug, page, perPage, searchText) {
+    const baseUrl = `/api/${equipmentSlug}/measures/`;
+    return axios.get(
+        `${baseUrl}?page=${page}&per_page=${perPage}&search_text=${searchText}`
+    )
+}
+
+export function scheduleMeasureNow(measureId) {
+    return axios.post(`/measurements/${measureId}/schedule_now`)
+}
+
+export function getSchedules(measureId) {
+    return axios.get(`/api/measure/schedules/${measureId}`)
+}
+
+export function getConfiguration(measureId) {
+    return axios.get(`/api/measure/configuration/${measureId}/`)
+}
+
+export function getConfigurationView(measureId) {
+    return axios.get(`/view/measure/configuration/${measureId}`)
+}
+
+export function deleteMeasure(measureId) {
+    return axios.delete(`/api/measures/${measureId}`)
+}
+
+export function getResults(measureId, page, perPage, begin, end) {
+    return axios.get(`/api/measures/${measureId}/runs?page=${page}&per_page=${perPage}&begin=${begin}&end=${end}`)
+}
+
+export function getServices() {
+    return axios.get(`/api/services`)
 }

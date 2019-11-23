@@ -185,3 +185,5 @@ class IsWorking(FlaskExtension):
         for equipment in self.dao.equipments:
             if equipment['slug'] == slug:
                 equipment['audio'] = not equipment['audio']
+
+        self.emit()  # Force emit for the toggle indicator

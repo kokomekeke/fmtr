@@ -5,7 +5,6 @@ import datetime
 import time
 import psutil
 
-
 from .base import FlaskExtension
 
 
@@ -80,15 +79,22 @@ class HostDiagnostics(FlaskExtension):
     @property
     def memory(self) -> dict:
         memory = psutil.virtual_memory()
+        used = memory.used >> 30
+        total = memory.total >> 30
         return {
-            'used':    memory.used >> 30,
-            'total':   memory.total >> 30,
-            'percent': memory.percent
+            'used':    used,
+            'total':   total,
+            'percent': round(used / total * 100, 2)  # memory.percent
         }
 
     @property
     def db(self) -> dict:
         return self.app.extensions['db_handler'].state
+
+    @property
+    def logged_in_users(self) -> list:
+        from fmeter.models import User
+        return User.logged_in_users()
 
     @property
     def state(self) -> dict:
@@ -97,11 +103,12 @@ class HostDiagnostics(FlaskExtension):
         :return:
         """
         return {
-            'os':      self.os,
-            'cpu':     self.cpu,
-            'memory':  self.memory,
-            'disks':   self.disks,
-            'db':      self.db
+            'os':                self.os,
+            'cpu':               self.cpu,
+            'memory':            self.memory,
+            'disks':             self.disks,
+            'db':                self.db,
+            'logged_in_users':   self.logged_in_users
         }
 
     def work(self):

@@ -248,7 +248,7 @@ class FmeterMeasureIndexView extends PolymerElement {
                     <div hidden="[[loading]]">
                         <!--<iron-list items="[[measures]]" as="measure">-->
                         <!--<template>-->
-                        <template is="dom-repeat" items="[[measures]]" as="measure">
+                        <template is="dom-repeat" items="[[measures.items]]" as="measure">
                             <fmeter-measure-item-view
                                     id="measure-{{ measure.id }}" class="card" data-measure-id="{{ measure.id }}"
                                     class="card"

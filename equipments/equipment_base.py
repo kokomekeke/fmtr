@@ -34,7 +34,7 @@ class Equipment(LoggableMixin):
         """
 
         try:
-            if ((kernel.environment) == ('staging')):
+            if kernel.environment == 'staging':
                 serial_port = address_part.replace('ASRL', '').replace('::INSTR', '')
                 if platform.platform() == 'win32' or (
                         kernel.app.config['VISA_BACKEND'] != '@py' or kernel.app.config['VISA_BACKEND'] != '@ni'):
@@ -55,8 +55,6 @@ class Equipment(LoggableMixin):
                     ))
             else:
                 serial_resource_name = '%s::INSTR' % address_part
-
-
 
             return serial_resource_name
         except BaseException as e:

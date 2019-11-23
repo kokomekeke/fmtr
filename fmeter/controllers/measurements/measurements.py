@@ -4,10 +4,8 @@ import threading
 import traceback
 from datetime import datetime
 from datetime import timedelta
-from datetime import time
-from time import sleep
+from http import HTTPStatus
 
-import eventlet
 import jsonpickle
 from flask import Blueprint, after_this_request, make_response
 from flask import jsonify
@@ -30,20 +28,17 @@ from fmeter.exceptions import (
     DisableFunctionException
 )
 
-from fmeter.exporters.base_measurement import (
+from fmeter.exporters import (
     SingleMeasurementExporter,
     BatchMeasurementExporter,
     MergedMeasurementExporter
 )
 
-from fmeter.forms.export_form import ExportForm
 from fmeter.forms.scheduler_form import SchedulerForm
 from fmeter.label_map import LabelMap
 from fmeter.measurements.factory import MeasureFactory
 from fmeter.models import (
     Antenna,
-    Frame,
-    Segmentation,
     Equipment,
     EventLog,
     Measure,
@@ -52,6 +47,7 @@ from fmeter.models import (
     Schedule,
     db_session,
 )
+from fmeter.measurements.base import MeasureService
 
 from fmeter.pagination import Pagination
 from fmeter.schedulemanager import ScheduleManager
@@ -314,7 +310,7 @@ def api_timeseries_wf(measure_id):
     #     MeasureRun.start_at <= end
     # ]).order_by(asc(MeasureResult.created_at))
 
-    fmeter.get_kernel().app.logger.info(
+    kernel.app.logger.info(
         'Filtered timeseries for measure[%s:%s] with %s results: %s',
         measure_entity.equipment.slug,
         measure_entity.name,
@@ -463,9 +459,14 @@ def api_timeseries_wf(measure_id):
     # output_file("image.html", title="wf")
     # show(p)  # open a browser
 
-    from bokeh.embed import json_item
+    from bokeh.embed import components
 
-    return jsonify(json_item(p))
+    script, div = components(p, wrap_script=False)
+    return jsonify({
+        'bokehVersion': '1.1.0',
+        'div': div,
+        'script': script
+    })
 
 
 @blueprint.route("/<string:equipment_slug>/api/equipment/")
@@ -490,6 +491,11 @@ def api_equipment_detail(equipment_slug):
         finally:
             rm.log()
     return jsonify(equipment)
+
+
+@blueprint.route('/api/queues/<int:queue_id>')
+def api_queue_state(queue_id: int):
+    return jsonify(kernel.service(f"queue_handler_{queue_id}").state)
 
 
 @blueprint.route("/api/queues/<int:queue_id>/scheduling/", defaults=dict(cmd=None), methods=['GET', 'POST'])
@@ -523,71 +529,68 @@ def api_queue_enable_disable_schedules(queue_id: int, cmd: str):
     ))
 
 
-@blueprint.route("/api/<string:equipment_slug>/measures/",
-                 defaults=dict(page=1, per_page=10, from_str=None, to_str=None, search_text=None))
-def api_measure_index(equipment_slug, page, per_page, from_str, to_str, search_text):
+@blueprint.route(
+    '/api/<string:equipment_slug>/measures/',
+    defaults={
+        'page': 1,
+        'per_page': 10,
+        'search_text': ''
+    }
+)
+def api_measure_index(equipment_slug, page, per_page, search_text):
+
     page = int(request.args.get('page') or page)
     per_page = int(request.args.get('per_page') or per_page)
-    from_str = request.args.get('from_str')
-    to_str = request.args.get('to_str')
-    search_text = request.args.get('search_text') or ""
+    search_text = request.args.get('search_text') or search_text
 
-    measures = []
     with RuntimeMeasure() as rm:
         try:
-            from_time = __str2time(from_str, time_format='%Y-%m-%d %H:%M:%S')
-            to_time = __str2time(to_str, time_format='%Y-%m-%d %H:%M:%S')
-            # from_time = datetime.strptime(from_str, '%Y-%m-%d %H:%M:%S')
-            # to_time = datetime.strptime(to_str, '%Y-%m-%d %H:%M:%S')
 
-            fmeter.get_kernel().app.logger.info(
-                'api-request measure-index for "%s": begin=%s, end=%s, per-page=%s, page=%s ...' % (
-                    equipment_slug,
-                    from_time,
-                    to_time,
-                    per_page,
-                    page
-                ))
+            equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).one_or_none()
 
-            equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
+            if equipment is None:
+                abort(400)
 
             measure_query = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
                 Equipment.id == equipment.id,
                 Measure.name.ilike("%" + search_text + "%")
             ).order_by(asc(Measure.name))
 
-            pagination = Pagination(total_count=measure_query.count(), page=page, per_page=per_page)
-            measures = measure_query.paginate(pagination.page, pagination.per_page, False).items
+            measures = measure_query.paginate(page, per_page, False).items
+            measures_in_json = [m.to_json(additional_attributes=[],
+                                          blacklisted_attributes=['config']) for m in measures]
 
-            fmeter.get_kernel().app.logger.info(
-                'api-request measure-index of "%s" fetched %s/%s measures' % (
-                    equipment_slug, len(measures), measure_query.count()))
+            kernel.app.logger.info(
+                f"[API] measure-index of {equipment_slug} fetched {len(measures)}/{measure_query.count()} measures"
+            )
 
         except BaseException as e:
             traceback.print_exc()
-            return jsonify(dict(
-                message=str(e)
-            ))
+            return jsonify(message=str(e))
         finally:
             rm.log()
-    return jsonify([m.to_json(additional_attributes=['configuration'],  # 'run_count', 'schedule_count'],
-                              blacklisted_attributes=['config']) for m in measures])
+
+    return jsonify(
+        items=measures_in_json,
+        total_count=measure_query.count()
+    )
 
 
 @blueprint.route("/api/measure/configuration/<int:measure_id>/")
 def api_measure_configuration(measure_id):
     with RuntimeMeasure() as rm:
         try:
-            fmeter.get_kernel().app.logger.info('api-request measure-detail for "%s" ...' % measure_id)
-            measure = db_session.query(Measure).filter(Measure.id == measure_id).one()
-            fmeter.get_kernel().app.logger.info('api-request measure-detail of "%s" fetched "%s" measure' % (measure_id))
+
+            measure = db_session.query(Measure).filter(Measure.id == measure_id).one_or_none()
+
+            if measure is None:
+                abort(400)
 
         except BaseException as e:
-            return jsonify(dict(
-                message=str(e)
-            ))
+            return jsonify(message=str(e))
         finally:
             rm.log()
+            
     return jsonify(measure.mapped_configuration)
 
 
@@ -600,19 +603,17 @@ def view_measure_configuration(measure_id):
     """
     with RuntimeMeasure() as rm:
         try:
-            fmeter.get_kernel().app.logger.info('api-request measure-detail for "%s" ...' % measure_id)
+            kernel.app.logger.info('api-request measure-detail for "%s" ...' % measure_id)
             measure = db_session.query(Measure).filter(Measure.id == measure_id).one()
-            fmeter.get_kernel().app.logger.info('api-request measure-detail of "%s" fetched "%s" measure' % (measure_id))
+            kernel.app.logger.info('api-request measure-detail of "%s" fetched "%s" measure' % (measure_id))
 
         except BaseException as e:
-            return jsonify(dict(
-                message=str(e)
-            ))
+            return jsonify(message=str(e))
         finally:
             rm.log()
     return render_template_string(
         """
-        <table id="configurationTable" class="table table-striped flex" style="width: 100%;">
+        <table id="configurationTable" class="" style="width: 100%;">
             <tbody>
                 {% include 'measurements/' + equipment.slug + '/config_form_static.html' ignore missing %}
             </tbody>
@@ -624,56 +625,51 @@ def view_measure_configuration(measure_id):
     )
 
 
-@blueprint.route("/api/measure/runs/<int:measure_id>/", defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
-def api_run_index(measure_id, page, per_page, from_str, to_str):
+@blueprint.route(
+    '/api/measures/<int:measure_id>/runs/',
+    defaults={'page': 1, 'per_page': 10, 'begin': None, 'end': None}
+)
+def api_run_index(measure_id, page, per_page, begin, end):
     page = int(request.args.get('page') or page)
     per_page = int(request.args.get('per_page') or per_page)
-    from_str = request.args.get('from_str')
-    to_str = request.args.get('to_str')
+    begin = request.args.get('begin') or begin
+    end = request.args.get('end') or end
 
-    runs = []
     with RuntimeMeasure() as rm:
         try:
-            from_time = __str2time(from_str, time_format='%Y-%m-%d %H:%M:%S')
-            to_time = __str2time(to_str, time_format='%Y-%m-%d %H:%M:%S')
-            # from_time = datetime.strptime(from_str, '%Y-%m-%d %H:%M:%S')
-            # to_time = datetime.strptime(to_str, '%Y-%m-%d %H:%M:%S')
+            # from_time = __str2time(from_str, time_format='%Y-%m-%d %H:%M:%S')
+            # to_time = __str2time(to_str, time_format='%Y-%m-%d %H:%M:%S')
 
-            fmeter.get_kernel().app.logger.info(
-                'api-request run-index for "%s": begin=%s, end=%s, per-page=%s, page=%s ...' % (
-                    measure_id,
-                    from_time,
-                    to_time,
-                    per_page,
-                    page
-                ))
+            kernel.app.logger.info('api-request run-index for "%s": begin=%s, end=%s, per-page=%s, page=%s ...' % (
+                measure_id,
+                begin,
+                end,
+                per_page,
+                page
+            ))
 
-            filters = [
-                MeasureRun.measure_id == measure_id
-            ]
-            if from_time is not None:
-                filters.append(MeasureRun.start_at >= from_time)
-            if to_time is not None:
-                filters.append(MeasureRun.start_at <= to_time)
+            filters = [MeasureRun.measure_id == measure_id]
+            if begin is not None:
+                filters.append(MeasureRun.start_at >= begin)
+            if end is not None:
+                filters.append(MeasureRun.start_at <= end)
 
             run_query = db_session.query(MeasureRun).filter(*filters).order_by(desc(MeasureRun.start_at))
+            runs = run_query.paginate(page, per_page, False).items
 
-            pagination = Pagination(total_count=run_query.count(), page=page, per_page=per_page)
-            runs = run_query.paginate(pagination.page, pagination.per_page, False).items
-
-            fmeter.get_kernel().app.logger.info(
+            kernel.app.logger.info(
                 'api-request run-index of "%s" fetched %s/%s runs' % (measure_id, len(runs), run_query.count()))
 
         except BaseException as e:
             traceback.print_exc()
-            return jsonify(dict(
-                message=str(e)
-            ))
+            return jsonify(message=str(e))
         finally:
             rm.log()
 
     return jsonify({
         'total_count': run_query.count(),
+        'per_page': per_page,
+        'page': page,
         'items': [
             r.to_json(
                 additional_attributes=['parameters'],
@@ -683,7 +679,6 @@ def api_run_index(measure_id, page, per_page, from_str, to_str):
     })
 
 
-# @blueprint.route("/api/data/segments", methods=['POST'])
 @blueprint.route("/api/data/segments/run/<int:run_id>/", methods=['GET'],
                  defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
 def api_segments(run_id, page, per_page, from_str, to_str):
@@ -691,44 +686,19 @@ def api_segments(run_id, page, per_page, from_str, to_str):
     per_page = int(request.args.get('per_page') or per_page)
 
     run = db_session.query(MeasureRun).get(run_id)  # type: MeasureRun
-
-    # Segmentation(
-    #     query=run.frames(
-    #         start_timestamp=__str2time(from_str, time_format='%Y-%m-%d %H:%M:%S'),
-    #         end_timestamp=__str2time(to_str, time_format='%Y-%m-%d %H:%M:%S'),
-    #     )
-    # )
     q = run.results_query.order_by(desc(MeasureResult.created_at))
 
-    pagination = Pagination(total_count=q.count(), page=page, per_page=per_page)
-    paginated = q.paginate(pagination.page, pagination.per_page, False).items
+    # pagination = Pagination(total_count=q.count(), page=page, per_page=per_page)
+    paginated = q.paginate(page, per_page, False).items
 
     segments = [dict(timestamp=datetime.strftime(r.created_at, UI_TIME_FORMAT), result_id=r.id) for r in paginated]
 
     return jsonify({
-        'items': segments,
-        'per_page': per_page,
-        'page': page,
+        'items':       segments,
+        'per_page':    per_page,
+        'page':        page,
         'total_count': q.count()
     })
-
-
-#
-# @blueprint.route("/api/data/frames", methods=['POST'])
-# @blueprint.route("/api/data/frames/run/<int:run_id>/", methods=['GET'], defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
-# def api_frames(run_id, page, per_page, from_str, to_str):
-#     pass
-#
-# @blueprint.route("/api/data/value/<int:offset>", methods=['POST'])
-# def api_frame(run_id, page, per_page, from_str, to_str):
-#
-#     return jsonify(Frame())
-#
-#
-# @blueprint.route("/api/data/visualization/<str:equipment_slug>", methods=['POST'])
-# @blueprint.route("/api/data/visualization/<str:equipment_slug>/", methods=['GET'], defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
-# def api_frame(run_id, page, per_page, from_str, to_str):
-#     return jsonify(Frame())
 
 
 @blueprint.route("/api/results/", methods=['POST'])
@@ -762,60 +732,6 @@ def api_result_index(result_id, page, per_page, from_str, to_str):
         ))
 
 
-# results = []
-# with RuntimeMeasure() as rm:
-#     try:
-#         from_time = __str2time(from_str, time_format='%Y-%m-%d %H:%M:%S')
-#         to_time = __str2time(to_str, time_format='%Y-%m-%d %H:%M:%S')
-#         # from_time = datetime.strptime(from_str, '%Y-%m-%d %H:%M:%S')
-#         # to_time = datetime.strptime(to_str, '%Y-%m-%d %H:%M:%S')
-#
-#         fmeter.kernel().fmeter.logger.info(
-#             'api-request result-index for "%s": begin=%s, end=%s, per-page=%s, page=%s ...' % (
-#                 run.measure_id,
-#                 from_time,
-#                 to_time,
-#                 per_page,
-#                 page
-#             ))
-#
-#         filters = [
-#             MeasureRun.measure_id == run.measure_id
-#         ]
-#         if from_time is not None:
-#             filters.append(MeasureResult.created_at >= from_time)
-#         if to_time is not None:
-#             filters.append(MeasureResult.created_at <= to_time)
-#
-#         results_query = db_session.query(MeasureResult).join('measure').filter(*filters).order_by(desc(MeasureResult.created_at))
-#
-#         for r in results_query:
-#
-#             result = r # type: MeasureResult
-#             data = result.segment(from_timestamp=from_time, to_timestamp=to_time, data_key='data')
-#
-#         pagination = Pagination(total_count=results_query.count(), page=page, per_page=per_page)
-#         results = results_query.paginate(pagination.page, pagination.per_page, False).items
-#         # measure_service = current_kernel.service(equipment_slug)  # type: MeasureService
-#         fmeter.kernel().fmeter.logger.info('api-request result-index of "%s" fetched %s/%s results' % (
-#             run.measure_id,
-#             len(results),
-#             results_query.count()
-#         ))
-#
-#     except BaseException as e:
-#         traceback.print_exc()
-#         return jsonify(dict(
-#             message=str(e)
-#         ))
-#     finally:
-#         rm.log()
-# return jsonify(
-#     [r.to_json(
-#         additional_attributes=['data', 'visualization_data', 'additional_calculation', 'effective_markers', 'timestamp'],
-#         blacklisted_attributes=['results', 'chart_data', 'serialized_additional_calculation', 'serialized_markers', 'created_at']
-#     ) for r in results])
-
 @blueprint.route("/api/measure/schedules/<int:measure_id>/", defaults=dict(
     page=1,
     per_page=10,
@@ -828,41 +744,34 @@ def api_schedule_index(measure_id, page, per_page, from_str, to_str):
     from_str = request.args.get('from_str')
     to_str = request.args.get('to_str')
 
-    schedules = []
     with RuntimeMeasure() as rm:
         try:
             from_time = __str2time(from_str, time_format='%Y-%m-%d %H:%M:%S')
             to_time = __str2time(to_str, time_format='%Y-%m-%d %H:%M:%S')
-            # from_time = datetime.strptime(from_str, '%Y-%m-%d %H:%M:%S')
-            # to_time = datetime.strptime(to_str, '%Y-%m-%d %H:%M:%S')
 
-            fmeter.get_kernel().app.logger.info(
-                'api-request schedule-index for "%s": begin=%s, end=%s, per-page=%s, page=%s ...' % (
-                    measure_id,
-                    from_time,
-                    to_time,
-                    per_page,
-                    page
-                ))
+            kernel.app.logger.info('[API] schedule-index for "%s": begin=%s, end=%s, per-page=%s, page=%s ...' % (
+                measure_id,
+                from_time,
+                to_time,
+                per_page,
+                page
+            ))
 
             schedule_query = db_session.query(Schedule).filter(
                 Schedule.measure_id == measure_id,
                 Schedule.run_type != Schedule.RUN_TYPE_IMMEDIATE,
             ).order_by(asc(Schedule.created_at))
 
-            pagination = Pagination(total_count=schedule_query.count(), page=page, per_page=per_page)
-            schedules = schedule_query.paginate(pagination.page, pagination.per_page, False).items
+            schedules = schedule_query.paginate(page, per_page, False).items
 
-            fmeter.get_kernel().app.logger.info('api-request schedule-index of "%s" fetched %s/%s schedules' % (
+            kernel.app.logger.info('api-request schedule-index of "%s" fetched %s/%s schedules' % (
                 measure_id,
                 len(schedules),
                 schedule_query.count()
             ))
 
         except BaseException as e:
-            return jsonify(dict(
-                message=str(e)
-            ))
+            return jsonify(message=str(e))
         finally:
             rm.log()
     return jsonify([m.to_json() for m in schedules])
@@ -900,8 +809,9 @@ def event_log(equipment_slug):
         desc(EventLog.timestamp)).all()
 
 
-@blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['DELETE', 'GET'])
-def main_delete_measurement(equipment_slug: str, measure_id: int):
+@blueprint.route('/api/measures/<int:measure_id>', methods=['DELETE'])
+def api_delete_measure(measure_id: int):
+
     measure_to_mark = db_session.query(Measure).filter_by(id=measure_id).one_or_none()
 
     if not measure_to_mark:
@@ -910,31 +820,27 @@ def main_delete_measurement(equipment_slug: str, measure_id: int):
     measure_to_mark.can_be_deleted = True
     db_session.commit()
 
-    return jsonify(message=f"{equipment_slug} - {measure_to_mark.name} megjelölve törlésre")
+    return jsonify(message=_("%(measure_name)s marked for deletion", measure_name=measure_to_mark.name))
 
 
 @blueprint.route("/measurement/<string:equipment_slug>/create", methods=['GET'])
 def main_create_measurement(equipment_slug):
-    print('begin to make form with inst:' + str(equipment_slug))
-    kernel.app.logger.info("Measurement '%s' create GET ..." % equipment_slug)
-    measure_service = kernel.service(equipment_slug)  # type: Measure
+    kernel.app.logger.info(f"Processing request to creat new {equipment_slug} measurement definition")
+
+    measure_service = kernel.service(equipment_slug)  # type: MeasureService
+
+    # Generating forms
     form_factory = kernel.service(equipment_slug + '_form_factory')
-    sched_form = SchedulerForm()
     form = form_factory.create_form(data={'name': '%s' % datetime.now().strftime('%Y%m%d%H%M')})
     forms = generate_forms(measure_service)
 
-    equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
-
-    # measurement_model = db_session.query(Measure).get(equipment.id)
-
-    kernel.app.logger.info('Main form data: %s' % form.data)
-
+    equipment = db_session.query(Equipment).filter_by(slug=equipment_slug).one_or_none()
     return render_template(
         "measurements/edit.html",
         que_id=str(equipment.que_id),
         handler_name=measure_service.client_handler_name,
         equipment=measure_service.equipment_db,
-        sched_form=sched_form,
+        sched_form=SchedulerForm(),
         form=form,
         service=measure_service,
         measure=Measure(),
@@ -1442,26 +1348,24 @@ def export(equipment_slug, run_id, to_zip=False):
 def export_batch(equipment_slug):
     start_timestamp = datetime.now()
     export_response = None
-    try:
 
+    try:
         batch_date = datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
         request_json = request.get_json(silent=True)
-
         from_time = __str2time(request_json['from_str'], '%Y-%m-%d %H:%M:%S')
         to_time = __str2time(request_json['to_str'], '%Y-%m-%d %H:%M:%S')
 
-        equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
-
+        equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).one_or_none()
         measure_seq = request_json['checkbox_states']
 
-        kernel.socketio.emit("export_state", dict(
-            text_log='%d darab mérés kijelölve exportra' % len(measure_seq),
-        ))
-        kernel.app.logger.info('Selected measurement ids: %s' % measure_seq)
+        kernel.socketio.emit("export_state", {
+            'text_log': '%d darab mérés kijelölve exportra' % len(measure_seq),
+        })
 
         generate_images = request_json['generate_images']
         concat_measures = request_json['concat_measures']
-        filter_to_filename = request_json['filter_to_filename']
+
+        filter_to_filename = True
 
         try:
             if concat_measures:
@@ -1484,27 +1388,31 @@ def export_batch(equipment_slug):
                     with_images=generate_images,
                     filter_to_filename=filter_to_filename,
                 )
-        except BaseException as huhu:
-            traceback.print_exc()
-            kernel.app.logger.error(huhu)
-            raise huhu
-        finally:
-            meas_export.run()
 
+            meas_export.run()
             export_response = meas_export.download_response()
+
+        except BaseException as exception:
+            traceback.print_exc()
+            kernel.app.logger.error(exception)
+            raise exception
 
         @after_this_request
         def cleanup(response_after):
             meas_export.clean_up()
             return response_after
 
-    except ExportException as fnfe:
-        fmeter.get_kernel().app.logger.warning(fnfe)
-        export_response = make_response(jsonify(dict(message=str(fnfe))), 501)
+    except ExportException as export_exception:
+        kernel.app.logger.error(export_exception)
+        export_response = make_response(
+            jsonify(message=str(export_exception)),
+            HTTPStatus.INTERNAL_SERVER_ERROR
+        )
+
     finally:
         stop_timestamp = datetime.now()
         delta_time = (stop_timestamp - start_timestamp).total_seconds()
-        fmeter.get_kernel().app.logger.warning('Export %s-%s took %s s' % (from_time, to_time, delta_time))
+        kernel.app.logger.warning('Export %s-%s took %s s' % (from_time, to_time, delta_time))
 
         return export_response
 

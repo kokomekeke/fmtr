@@ -223,29 +223,21 @@ class FftMeasureExportMixin(object):
 
 
 class MeasureService(FlaskExtension):
-    # A vizualizalt adatok idobelyegenek formatuma
-    TIMESTAMP_FORMAT = '%Y-%m-%d %H:%M:%S'
-
+    TIMESTAMP_FORMAT = '%Y-%m-%d %H:%M:%S'  # A vizualizalt adatok idobelyegenek formatuma
     DELTA_EPSILON = 0.001
-
-    # Data calculation precision
-    DATA_PRECISION = 0
-
-    # Key of the context, which store the plotted data
-    DATA_ATTRIBUTE_IN_RESULT = 'data'
+    DATA_PRECISION = 0  # Data calculation precision
+    DATA_ATTRIBUTE_IN_RESULT = 'data'  # Key of the context, which store the plotted data
 
     # Dictionary to map environments to fmeter modules
     module_env_map = {
         'development': 'development',
-        'deployment': 'production',
-        'staging': 'production',
-        'production': 'production'
+        'deployment':  'production',
+        'staging':     'production',
+        'production':  'production'
     }
 
-    # Default precision of additional calculations
-    ADDITIONAL_CALCULATION_PRECISION = 6
-    # Default precision of displayed equipment parameters
-    EQUIPMENT_PARAMETER_DISPLAY_PRECISION = 3
+    ADDITIONAL_CALCULATION_PRECISION = 6  # Default precision of additional calculations
+    EQUIPMENT_PARAMETER_DISPLAY_PRECISION = 3  # Default precision of displayed equipment parameters
 
     labels_for_chart = None
     equipment = None
@@ -264,10 +256,8 @@ class MeasureService(FlaskExtension):
     terminated = False  # Flag used for early exit of measure loop
     inst_alert = "Normal"
 
-    # Kapcsolódó mérés nevek
-    related_equipments = None
-    # Idő kulcs
-    time_key = 'interval'
+    related_equipments = None  # Kapcsolódó mérés nevek
+    time_key = 'interval'  # Idő kulcs
 
     # Filetype field of the export header
     export_type = 'UNKNOWN'
@@ -297,8 +287,7 @@ class MeasureService(FlaskExtension):
     EXPORT_IMAGE_MARGIN_RGHT = 100
     EXPORT_IMAGE_MARGIN_BOTTOM = 100
 
-    # Active alert container
-    alerts = []
+    alerts = []  # Active alert container
 
     def __init__(self, app=None, frontend_enabled=True, equipment_entity=None):
         FlaskExtension.__init__(self, app=app)
@@ -904,6 +893,10 @@ class MeasureService(FlaskExtension):
                 'message':   str(e),
                 'traceback': traceback.format_exc()
             })
+            self.log_event(
+                message=str(e),
+                event_type=EventType.MEASURE_EXCEPTION
+            )
         finally:
             self.session.close()
             self.set_working(False)

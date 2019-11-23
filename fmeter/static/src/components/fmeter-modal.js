@@ -137,8 +137,6 @@ class FmeterModal extends LitElement {
 
   render(){
     return html`
-
-      <!-- Sample Modal -->
       <div id="modal" class="modal ${this.visible ? 'modal-active' : ''}">
           
             ${this.closeLocation === 'outside' ?

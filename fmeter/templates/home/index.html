@@ -9,11 +9,14 @@
 
 {% block body %}
 
+<home-view queue-ids='{{ kernel.workstation.queue_ids }}'></home-view>
+
+<!--
 <fmeter-home-view
     devices='{% if 'is_working' in services %}{{ services['is_working'].dao.devices | tojson }}{% endif %}'
     instruments='{% if 'is_working' in services %}{{ services['is_working'].dao.instruments | tojson }}{% endif %}'
     queue-ids='{{ kernel.workstation.queue_ids }}'>
 </fmeter-home-view>
-
+-->
 {% endblock %}
 

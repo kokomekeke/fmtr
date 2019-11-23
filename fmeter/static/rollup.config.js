@@ -1,4 +1,13 @@
 import resolve from 'rollup-plugin-node-resolve';
+import postcss from 'rollup-plugin-postcss';
+import commonjs from 'rollup-plugin-commonjs';
+import vue from 'rollup-plugin-vue';
+import replace from 'rollup-plugin-replace';
+import analyze from 'rollup-plugin-analyzer';
+import progress from 'rollup-plugin-progress';
+// import gzip from 'rollup-plugin-gzip';
+
+
 
 export default {
 	external: [],
@@ -10,20 +19,16 @@ export default {
 
 		/* Components */
 		'src/components/fmeter-std-err-popup.js',
-		'src/components/fmeter-system-clock.js',
 		'src/components/fmeter-map-visualization.js',
 		'src/components/fmeter-waterfall.js',
 		'src/components/fmeter-datetime-range-slider.js',
 		'src/components/fmeter-modal.js',
-		'src/components/fmeter-logged-in-users.js',
 		'src/components/fmeter-queue-widget.js',
 		'src/components/fmeter-services-widget.js',
-		'src/components/fmeter-status-nav-bar.js',
 		'src/components/fmeter-datetime-picker.js',
-		'src/components/fmeter-ajax-wtf.js',
+
 
 		/* Views */
-		'src/views/fmeter-password-modify-view.js',
 		'src/fmeter-measure-index-view.js',
 		'src/fmeter-measure-detail-view.js',
 		'src/fmeter-marker-view.js',
@@ -32,8 +37,9 @@ export default {
 		'src/fmeter-pagination.js',
 		'src/fmeter-timeseries-view.js',
 		'src/views/fmeter-home-view.js',
-		'src/views/fmeter-event-log-view.js',
-		'src/views/fmeter-settings-view.js'
+
+		/* VueJS components and views */
+		'src/vueCustomElements.js',
 	],
 	output: {
 		dir: 'dist',
@@ -41,6 +47,18 @@ export default {
 		sourcemap: true
 	},
 	plugins: [
-    	resolve()
+    	resolve(),
+		postcss(),
+		commonjs(),
+		vue(),
+		replace({
+		  'process.env.NODE_ENV': JSON.stringify( 'development' )
+		}),
+		// gzip(),
+		analyze({
+			limit: 5,
+			summaryOnly: true
+		}),
+		progress()
 	]
 };

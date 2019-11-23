@@ -32,15 +32,14 @@
 
 {% if current_user.is_authenticated and 'is_working' in services %}
 
-    {# Equipment status nav bar #}
-    <fmeter-status-nav-bar
-        style="height: 65px"
-        equipment-states='{{ services['is_working'].dao.equipments | tojson }}'>
-    </fmeter-status-nav-bar>
-
+    {# Equipment status nav bar ' #}
+    <status-nav-bar
+        equipment-states-json='{{ services['is_working'].dao.equipments | tojson }}'
+    >
+    </status-nav-bar>
 {% endif %}
 
-<div class="container content">
+<div class="container-fluid content">
     {% block body %}{# Main content #}{% endblock %}
     {% block modals %}
     <fmeter-std-err-popup>

@@ -135,3 +135,5 @@ fmeter/static/bower_components/
 testresults.xml
 coverage.xml
 *.rej
+
+fmeter/static/stats.html

@@ -1,0 +1,95 @@
+@import 'element-ui-overrides';
+
+.nav_text {
+  padding: 15px;
+  text-transform: uppercase;
+  color: #777777;
+  background-color: transparent;
+}
+
+.nav_text:hover {
+  color: #333333;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.pd-0 {
+  padding: 0;
+}
+
+.sgx-blue-dotmatrix-title {
+  color: $sgx-blue;
+  font-family: font-dotmatrix;
+}
+
+.sgx-blue-header-text {
+  font-size: 14px;
+  text-transform: uppercase;
+  padding: 5px;
+  margin: 3px;
+  color: $sgx-blue;
+}
+
+.display-inline {
+  display: inline-block;
+}
+
+.float-right {
+  float: right;
+}
+
+.float-left {
+  float: left;
+}
+
+.measure-title {
+  color: $sgx-blue;
+  text-transform: uppercase;
+  font-weight: 300;
+}
+
+@-moz-keyframes spin {
+  from {
+    -moz-transform: rotate(0deg);
+  }
+  to {
+    -moz-transform: rotate(360deg);
+  }
+}
+
+@-webkit-keyframes spin {
+  from {
+    -webkit-transform: rotate(0deg);
+  }
+  to {
+    -webkit-transform: rotate(360deg);
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner {
+  -webkit-animation-name: spin;
+  -webkit-animation-duration: 4000ms;
+  -webkit-animation-iteration-count: infinite;
+  -webkit-animation-timing-function: linear;
+  -moz-animation-name: spin;
+  -moz-animation-duration: 4000ms;
+  -moz-animation-iteration-count: infinite;
+  -moz-animation-timing-function: linear;
+  -ms-animation-name: spin;
+  -ms-animation-duration: 4000ms;
+  -ms-animation-iteration-count: infinite;
+  -ms-animation-timing-function: linear;
+  animation-name: spin;
+  animation-duration: 4000ms;
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+}
