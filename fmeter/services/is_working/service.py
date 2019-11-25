@@ -2,6 +2,9 @@ import time
 import subprocess
 import threading
 import eventlet
+
+from flask import jsonify
+
 from datetime import datetime
 from eth_gpib import test_resource_manager
 
@@ -20,6 +23,18 @@ class IsWorking(FlaskExtension):
         self.pool = eventlet.GreenPool(size=self.POOL_SIZE)
         self.dao = IsWorkingDataAccessObject()
 
+        self.app.add_url_rule(
+            rule='/api/services/is_working/devices',
+            endpoint='api_devices',
+            view_func=lambda: jsonify(self.devices)
+        )
+
+        self.app.add_url_rule(
+            rule='/api/services/is_working/instruments',
+            endpoint='api_instruments',
+            view_func=lambda: jsonify(self.instruments)
+        )
+
         self.stopwatch = 20
         self.update()  # Initial update
         self.thread = threading.Thread(
@@ -30,11 +45,11 @@ class IsWorking(FlaskExtension):
         self.thread.start()
 
     @property
-    def devices(self):
+    def devices(self) -> list:
         return self.dao.devices
 
     @property
-    def instruments(self):
+    def instruments(self) -> list:
         return self.dao.instruments
 
     @property

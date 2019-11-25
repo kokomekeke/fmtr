@@ -27,7 +27,6 @@ export default {
 		'src/components/fmeter-services-widget.js',
 		'src/components/fmeter-datetime-picker.js',
 
-
 		/* Views */
 		'src/fmeter-measure-index-view.js',
 		'src/fmeter-measure-detail-view.js',
@@ -36,7 +35,6 @@ export default {
 		'src/fmeter-measure-configuration-view.js',
 		'src/fmeter-pagination.js',
 		'src/fmeter-timeseries-view.js',
-		'src/views/fmeter-home-view.js',
 
 		/* VueJS components and views */
 		'src/vueCustomElements.js',

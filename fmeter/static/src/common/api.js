@@ -16,6 +16,14 @@ export function getQueueState(queueId) {
     return axios.get(`/api/queues/${queueId}`)
 }
 
+export function getDevices() {
+    return axios.get('/api/services/is_working/devices')
+}
+
+export function getInstruments() {
+    return axios.get('/api/services/is_working/instruments')
+}
+
 export function getWorkstationInfo() {
     return axios.get(`/api/services/host_diagnostics/info`)
 }
