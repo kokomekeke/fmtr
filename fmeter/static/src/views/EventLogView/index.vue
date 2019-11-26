@@ -1,8 +1,6 @@
 <template>
-    <div>
-        <div class="nav_text" @click="dialogVisible = true">{{ _('Event log') }}</div>
         <el-dialog
-                :visible.sync="dialogVisible"
+                :visible.sync="visible"
                 :append-to-body="true"
                 fullscreen
         >
@@ -43,7 +41,6 @@
                 </el-table-column>
             </el-table>
         </el-dialog>
-    </div>
 </template>
 
 <script>
@@ -58,15 +55,19 @@
         },
         data() {
             return {
+                visible: false,
                 interval: [today, tommorow],
                 page: 1,
                 perPage: 15,
                 totalCount: 0,
                 events: [],
-                dialogVisible: false,
             }
         },
         methods: {
+            open() {
+                this.visible = true;
+            },
+
             tableRowClassName({row, rowIndex}) {
                 if (row.type === 2000) {
                     return 'error-row';

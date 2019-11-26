@@ -1,6 +1,4 @@
 <template>
-    <div>
-        <div class="nav_text" @click="dialogVisible = true">{{ _('Settings') }}</div>
         <el-dialog
                 :visible.sync="dialogVisible"
                 :append-to-body="true"
@@ -50,7 +48,6 @@
                 </el-tab-pane>-->
             </el-tabs>
         </el-dialog>
-    </div>
 </template>
 
 <script>
@@ -63,6 +60,11 @@
                 equipments: [],
                 antennas: [],
                 globalVariables: []
+            }
+        },
+        methods: {
+            open() {
+                this.dialogVisible = true;
             }
         },
         watch: {

@@ -39,6 +39,7 @@
     import {openInNewTab} from '../../common/utils.js';
 
     export default {
+        name: 'MeasureIndexView',
         props: ['handlerName', 'equipmentJson'],
         components: {
             DateTimeRangePicker,

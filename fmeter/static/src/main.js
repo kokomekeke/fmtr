@@ -3,7 +3,8 @@ import vueCustomElement from 'vue-custom-element'
 
 import ElementUI from 'element-ui';
 
-import locale from 'element-ui/lib/locale/lang/hu'
+import store from './store';
+import locale from 'element-ui/lib/locale/lang/hu';
 import MeasureIndexView from './views/MeasureIndexView/index.vue';
 import DateTimeRangePicker from './components/DateTimeRangePicker.vue';
 import LoggedInUsers from './components/LoggedInUsers.vue';
@@ -13,23 +14,26 @@ import SettingsView from './views/SettingsView/index.vue';
 import EventLogView from './views/EventLogView/index.vue';
 import TimeSeriesView from './views/TimeSeriesView.vue';
 import HomeView from './views/HomeView/index.vue';
-
+import TopMenuBar from './components/TopMenuBar/index.vue';
 import './styles/fmeter.scss';
 
 
 // Setup Vue Globals
+Vue.use(ElementUI, { locale });
+Vue.use(ElementUI);
+Vue.use(vueCustomElement);
+
+Vue.prototype.$store = store;
 Vue.prototype._ = window._;
 Vue.prototype.$socketIO = window.socketIO;
 Vue.prototype.$axios = window.axios;
 Vue.prototype.$storage = window.storage;
 
-Vue.use(ElementUI, { locale });
-Vue.use(ElementUI);
-Vue.use(vueCustomElement);
 
 /* Registering top level Vue elements as custom element */
 
 // Components
+Vue.customElement('top-menu-bar', TopMenuBar, {});
 Vue.customElement('status-nav-bar', StatusNavBar, {});
 Vue.customElement('system-clock', SystemClock, {});
 Vue.customElement('logged-in-users', LoggedInUsers, {});

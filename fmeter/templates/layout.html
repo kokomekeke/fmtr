@@ -20,15 +20,23 @@
 
         {% if current_user.is_authenticated %}
             window.current_user = {
-                is_admin: {% if current_user.has_role(role='administrator') %}true{% else %}false{% endif %}
+                is_admin: {% if current_user.has_role(role='administrator') %}true{% else %}false{% endif %},
+                username: "{{ current_user.username }}"
             };
         {% endif %}
     </script>
 </head>
 <body>
 
-{# Top main navbar #}
+{# Top main navbar
 {% include 'nav.html' %}
+#}
+
+<top-menu-bar
+    workstation-name='{{ kernel.workstation.name }}'
+    home-url='{{ url_for('home.index') }}'
+    equipments='{{ get_equipments() | tojson }}'
+></top-menu-bar>
 
 {% if current_user.is_authenticated and 'is_working' in services %}
 

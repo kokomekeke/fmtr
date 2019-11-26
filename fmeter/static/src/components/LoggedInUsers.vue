@@ -14,10 +14,9 @@
 
 <script>
     export default {
-        props: ['loggedInUsers'],
         data() {
             return {
-                users: JSON.parse(this.loggedInUsers)
+                users: []
             }
         },
 
