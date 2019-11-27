@@ -11,6 +11,12 @@ blueprint = Blueprint(
 )
 
 
-@blueprint.route("/")
-def index():
-    return render_template("home/index.html")
+# @blueprint.route("/")
+# def index():
+#    return render_template("home/index.html")
+
+@blueprint.route("/", defaults={'title': ''})
+@blueprint.route("/#/<string:title>")
+def index(title):
+    return render_template("empty.html", title=title)
+

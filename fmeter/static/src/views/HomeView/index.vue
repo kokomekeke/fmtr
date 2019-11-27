@@ -5,7 +5,7 @@
             <el-row><instruments-widget/></el-row>
         </el-col>
         <el-col v-if="!$storage" :span="9">
-            <queue-widget v-for="id in parsedQueueIds" class="mb" :queue-id="id" :key="id"/>
+            <queue-widget v-for="id in queueIds" class="mb" :queue-id="id" :key="id"/>
         </el-col>
         <el-col :span="9">
             <el-row class="mb"><services-widget/></el-row>
@@ -29,10 +29,9 @@
             QueueWidget,
             WorkstationDiagnosticsWidget
         },
-        props: ['queueIds'],
-        data() {
-            return {
-                parsedQueueIds: JSON.parse(this.queueIds)
+        computed: {
+            queueIds: function () {
+                return this.$store.state.workstation.queueIds;
             }
         }
     }

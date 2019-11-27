@@ -2,7 +2,7 @@
     <el-row id="menu-row">
         <el-col :span="3">
             <div class="fmeter-logo sgx-font">
-                <a class="fmeter-text" href="/">FMeter</a>
+                <a class="fmeter-text" href="/#/dashboard">FMeter</a>
                 <div>{{ workstation.name }}</div>
             </div>
         </el-col>
@@ -15,7 +15,7 @@
                     </template>
                     <el-menu-item v-for="item in workstation.equipments"
                                   :key="item.id"
-                                  @click="nav(`/measurements/${item.slug}`)"
+                                  @click="nav(`/#/measurements/${item.slug}`)"
                     >{{item.name}}
                     </el-menu-item>
                 </el-submenu>

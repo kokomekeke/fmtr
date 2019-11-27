@@ -1,14 +1,15 @@
 <template>
-    <div>
+    <div v-if="equipment">
         <el-row>
             <el-col :span="22"><h3 class="measure-title">{{equipment.name}}</h3></el-col>
             <el-col :span="2">
                 <el-button
-                    v-if="hasRightToCreateMeasure"
-                    @click="onNewMeasure"
-                    type="primary"
-                    icon="el-icon-plus"
-                >{{_('New measure')}}</el-button>
+                        v-if="hasRightToCreateMeasure"
+                        @click="onNewMeasure"
+                        type="primary"
+                        icon="el-icon-plus"
+                >{{_('New measure')}}
+                </el-button>
             </el-col>
         </el-row>
         <el-row :gutter="10">
@@ -25,7 +26,9 @@
                     <queue-widget :queue-id="equipment.que_id"/>
                 </div>
             </el-col>
-            <el-col :span="$storage ? 24:14"><measure-table :equipment="equipment"/></el-col>
+            <el-col :span="$storage ? 24:14">
+                <measure-table ref="measureTable" :equipment="equipment"/>
+            </el-col>
         </el-row>
     </div>
 </template>
@@ -40,27 +43,19 @@
 
     export default {
         name: 'MeasureIndexView',
-        props: ['handlerName', 'equipmentJson'],
         components: {
             DateTimeRangePicker,
             QueueWidget,
             MeasureTable
         },
         mounted() {
-            if (!this.storage) {
-                this.MeasureHandler = getClass(this.handlerName);
-                this.measureHandler = new this.MeasureHandler(this.equipment.slug,
-                    this.$refs.chart,
-                    null,
-                    null,
-                    this.$socketIO);
-                this.measureHandler.init();
-            }
+            // this.setEquipment(this.$route.params.slug);
         },
         data() {
             return {
                 storage: window.storage,
-                equipment: JSON.parse(this.equipmentJson), // Loaded from API
+                equipment: null,
+                loading: false
             }
         },
         computed: {
@@ -72,9 +67,41 @@
             }
         },
         methods: {
+            setEquipment(slug) {
+                this.$axios.get(`/${slug}/api/equipment`).then(response => {
+
+                    this.equipment = response.data;
+                    this.handlerName = response.data.handlerName;
+
+                    if (!this.storage) {
+                        let script = document.createElement('script');
+                       script.onload = () => {
+                           this.createMeasureHandler();
+                       };
+                       script.async = true;
+                       script.src = `/static/js/measurements/${slug}.js`;
+                       document.head.appendChild(script);
+                    }
+
+                }).catch(error => console.error(error));
+            },
+            createMeasureHandler() {
+                this.MeasureHandler = getClass(this.handlerName);
+                this.measureHandler = new this.MeasureHandler(this.equipment.slug,
+                    this.$refs.chart,
+                    null,
+                    null,
+                    this.$socketIO);
+                this.measureHandler.init();
+            },
             onNewMeasure() {
                 openInNewTab(`/measurement/${this.equipment.slug}/create`);
             }
+        },
+
+        beforeRouteUpdate(to, from, next) {
+            this.setEquipment(to.params.slug);
+            next();
         }
     }
 </script>

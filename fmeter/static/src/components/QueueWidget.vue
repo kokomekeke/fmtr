@@ -109,42 +109,43 @@
 
                 pauseOrResumeSchedulesInQueue(
                     this.queueId,
-                    this.automaticJobs ? 'resume':'pause'
+                    this.automaticJobs ? 'resume' : 'pause'
                 ).then(response => {
                     this.$notify.success(response.data.message);
                 }).catch(error => console.error(error));
 
             }
         },
-        mounted() {
-            getQueueState(this.queueId).then(response => {
-                this.automaticJobs = response.data.automatic_jobs;
-                this.runningJob = response.data.running_job;
-                this.pendingJobs = response.data.pending_jobs;
-            }).catch(error => console.error(error));
+        watch: {
+            queueId: function (newValue) {
+                getQueueState(newValue).then(response => {
+                    this.automaticJobs = response.data.automatic_jobs;
+                    this.runningJob = response.data.running_job;
+                    this.pendingJobs = response.data.pending_jobs;
+                }).catch(error => console.error(error));
+                this.$socketIO.on(`process_queue_${newValue}`, (pl) => {
 
-            this.$socketIO.on(`process_queue_${this.queueId}`, (pl) => {
+                    if (pl.running_job !== undefined) {
+                        this.runningJob = pl.running_job;
+                    } else {
+                        this.runningJob = null;
+                    }
 
-                if (pl.running_job !== undefined) {
-                    this.runningJob = pl.running_job;
-                } else {
-                    this.runningJob = null;
-                }
+                    if (pl.pending_jobs !== undefined) {
+                        this.pendingJobs = pl.pending_jobs;
+                    } else {
+                        this.pendingJobs = [];
+                    }
 
-                if (pl.pending_jobs !== undefined) {
-                    this.pendingJobs = pl.pending_jobs;
-                } else {
-                    this.pendingJobs = [];
-                }
+                    if (pl.automatic_jobs !== undefined) {
+                        this.automaticJobs = pl.automatic_jobs;
+                    } else {
+                        // this.set('automaticJobs', true);
+                    }
 
-                if (pl.automatic_jobs !== undefined) {
-                    this.automaticJobs = pl.automatic_jobs;
-                } else {
-                    // this.set('automaticJobs', true);
-                }
-
-            });
-            console.log(`[QueueWidget${this.queueId}] mounted`);
+                });
+                console.log(`[QueueWidget${newValue}] attached!`);
+            }
         }
     }
 </script>

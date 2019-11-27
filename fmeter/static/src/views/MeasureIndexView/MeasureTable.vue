@@ -251,6 +251,11 @@
         mounted() {
             this.fetchMeasures();
         },
+        watch: {
+            equipment: function (value) {
+                this.fetchMeasures();
+            }  
+        },
         methods: {
             onRowClick(row, cell, event) {
                 if(cell.id !== "el-table_1_column_4") {
@@ -285,7 +290,6 @@
                 ).then(response => {
                     this.measures = response.data.items;
                     this.totalCount = response.data.total_count;
-
                     this.loading = false;
                 });
             },

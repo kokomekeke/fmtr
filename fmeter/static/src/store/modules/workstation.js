@@ -4,6 +4,7 @@ export default {
     state: {
         equipments: [],
         loggedInUsers: [],
+        queueIds: [],
         name: '',
         slug: '',
         errorReportingTel: '',
@@ -35,6 +36,10 @@ export default {
 
         SET_SYSTEM_CLOCK: (state, timestamp) => {
             state.systemClock = timestamp;
+        },
+
+        SET_QUEUE_IDS: (state, queueIds) => {
+            state.queueIds = queueIds;
         }
 
     },
@@ -48,6 +53,7 @@ export default {
                 commit('SET_IS_STORAGE', response.data.isStorage);
                 commit('SET_LOGGED_IN_USERS', response.data.loggedInUsers);
                 commit('SET_SYSTEM_CLOCK', response.data.systemClock);
+                commit('SET_QUEUE_IDS', response.data.queue_ids);
                 // commit('SET_ERROR_REPORTING_EMAIL', response.data.error_reporting_email);
                 // commit('SET_ERROR_REPORTING_TEL', response.data.error_reporting_tel);
             }).catch(error => console.error(error));
