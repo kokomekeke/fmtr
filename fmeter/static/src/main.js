@@ -13,6 +13,7 @@ import StatusNavBar from './components/StatusNavBar/index.vue';
 import SettingsView from './views/SettingsView/index.vue';
 import EventLogView from './views/EventLogView/index.vue';
 import TimeSeriesView from './views/TimeSeriesView.vue';
+import QueueWidget from './components/QueueWidget.vue';
 import HomeView from './views/HomeView/index.vue';
 import TopMenuBar from './components/TopMenuBar/index.vue';
 import './styles/fmeter.scss';
@@ -23,8 +24,6 @@ import {attachSocketIOListeners} from "./store/socketIOListeners";
 Vue.use(ElementUI, { locale });
 Vue.use(ElementUI);
 Vue.use(vueCustomElement);
-
-
 
 Vue.prototype.$store = store;
 Vue.prototype._ = window._;
@@ -42,6 +41,7 @@ Vue.customElement('status-nav-bar', StatusNavBar, {});
 Vue.customElement('system-clock', SystemClock, {});
 Vue.customElement('logged-in-users', LoggedInUsers, {});
 Vue.customElement('date-time-range-picker', DateTimeRangePicker, {});
+Vue.customElement('queue-widget', QueueWidget, {});
 
 // Views
 Vue.customElement('home-view', HomeView, {});

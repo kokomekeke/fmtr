@@ -22,7 +22,6 @@ import '@polymer/app-storage/app-localstorage/app-localstorage-document.js';
 import './fmeter-measure-item-view.js';
 import './fmeter-pagination.js';
 import './fmeter-marker-view.js';
-import './components/fmeter-queue-widget.js';
 import './components/fmeter-datetime-picker.js';
 
 import './common/icons.js';
@@ -154,10 +153,11 @@ class FmeterMeasureIndexView extends PolymerElement {
                         </canvas>
                     </div>
                 </div>
+                <!--
                 <fmeter-queue-widget
                     queue-id="[[equipment.que_id]]">
                 </fmeter-queue-widget>
-                
+                -->
             </div>
             
             <div class="flex-6">

@@ -22,7 +22,6 @@ export default {
 		'src/components/fmeter-waterfall.js',
 		'src/components/fmeter-datetime-range-slider.js',
 		'src/components/fmeter-modal.js',
-		'src/components/fmeter-queue-widget.js',
 		'src/components/fmeter-services-widget.js',
 		'src/components/fmeter-datetime-picker.js',
 
