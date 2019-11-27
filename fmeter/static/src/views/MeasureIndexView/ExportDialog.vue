@@ -31,7 +31,7 @@
             <el-divider
                     class="uppercase"
                     content-position="left"
-            >{{_('options')}}
+            >{{_('parameters')}}
             </el-divider>
             <el-checkbox
                     v-model="parameters.pictures"

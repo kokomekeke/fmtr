@@ -16,6 +16,7 @@ import TimeSeriesView from './views/TimeSeriesView.vue';
 import HomeView from './views/HomeView/index.vue';
 import TopMenuBar from './components/TopMenuBar/index.vue';
 import './styles/fmeter.scss';
+import {attachSocketIOListeners} from "./store/socketIOListeners";
 
 
 // Setup Vue Globals
@@ -23,12 +24,15 @@ Vue.use(ElementUI, { locale });
 Vue.use(ElementUI);
 Vue.use(vueCustomElement);
 
+
+
 Vue.prototype.$store = store;
 Vue.prototype._ = window._;
 Vue.prototype.$socketIO = window.socketIO;
 Vue.prototype.$axios = window.axios;
 Vue.prototype.$storage = window.storage;
 
+attachSocketIOListeners(socketIO, store);
 
 /* Registering top level Vue elements as custom element */
 

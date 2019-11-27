@@ -2,8 +2,8 @@
     <el-row id="menu-row">
         <el-col :span="3">
             <div class="fmeter-logo sgx-font">
-                <a class="fmeter-text" :href="homeUrl">FMeter</a>
-                <div>{{ workstationName }}</div>
+                <a class="fmeter-text" href="/">FMeter</a>
+                <div>{{ workstation.name }}</div>
             </div>
         </el-col>
         <el-col :span="17">
@@ -13,7 +13,7 @@
                     <template slot="title">
                         <span class="nav-text">{{_('Measures')}}</span>
                     </template>
-                    <el-menu-item v-for="item in parsedEquipments"
+                    <el-menu-item v-for="item in workstation.equipments"
                                   :key="item.id"
                                   @click="nav(`/measurements/${item.slug}`)"
                     >{{item.name}}
@@ -49,34 +49,37 @@
 
     export default {
         name: 'TopMenuBar',
-        props: ['workstationName', 'homeUrl', 'equipments'],
+        props: ['workstationName', 'homeUrl'],
         components: {SystemClock, LoggedInUsers, EventLogView, SettingsView},
         computed: {
             ...mapState({
-                username: state => state.user.name
+                username: state => state.user.username,
+                workstation: state => state.workstation
             })
         },
 
         data() {
             return {
-                parsedEquipments: JSON.parse(this.equipments),
-                activeIndex: '1',
-                activeIndex2: '1',
-                currentUser: window.current_user
-            };
+            }
         },
         methods: {
             nav(url) {
                 window.location.href = url;
-            },
-            logout() {
             },
             openEventLogView() {
                 this.$refs.eventLogView.open();
             },
             openSettingsView() {
                 this.$refs.settingsView.open();
+            },
+            logout() {
+                window.location.href = '/logout'
             }
+        },
+        mounted() {
+            this.$store.dispatch('getEquipments');
+            this.$store.dispatch('getWorkstation');
+            this.$store.dispatch('getUser');
         }
     }
 </script>

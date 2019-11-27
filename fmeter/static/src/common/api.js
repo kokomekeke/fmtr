@@ -1,4 +1,4 @@
-const axios = window.axios;
+export const axios = window.axios;
 
 export function killQueueJob (queueId, scheduleId) {
     return axios.post(`/job/kill/${queueId}/${scheduleId}`)
@@ -22,6 +22,10 @@ export function getDevices() {
 
 export function getInstruments() {
     return axios.get('/api/services/is_working/instruments')
+}
+
+export function getEquipments() {
+    return axios.get('/api/equipments')
 }
 
 export function getWorkstationInfo() {

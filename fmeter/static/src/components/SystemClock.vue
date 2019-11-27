@@ -1,7 +1,7 @@
 <template>
     <div class="clock" @click="drawerVisible = !drawerVisible">
-        <div class="date">{{ this.date }}</div>
-        <div>{{ this.time }}</div>
+        <div class="date">{{ date }}</div>
+        <div>{{ time }}</div>
         <el-drawer
                 :visible.sync="drawerVisible"
                 direction="rtl"
@@ -41,12 +41,12 @@
 </template>
 
 <script>
+    import moment from 'moment';
+
     export default {
-        props: ['rDate', 'rTime'],
         data() {
             return {
-                date: this.rDate,
-                time: this.rTime,
+                timePassedSinceLastSync: 0,
                 drawerVisible: false,
 
                 schedules: {
@@ -55,6 +55,23 @@
                     total_count: 0,
                     window_size: 15
                 },
+            }
+        },
+        computed: {
+            timestamp: function () {
+                return this.$store.state.workstation.systemClock;
+            },
+            time: function () {
+                return moment(this.timestamp + this.timePassedSinceLastSync).format('HH:mm:ss');
+            },
+            date: function () {
+                return moment(this.timestamp + this.timePassedSinceLastSync).format('YYYY/MM/DD');
+            }
+        },
+        watch: {
+            timestamp: function(value) {
+                console.log(`[SystemClock] sync from server ${value}`);
+                this.timePassedSinceLastSync = 0;
             }
         },
         methods: {
@@ -72,11 +89,12 @@
           }
         },
         mounted() {
-            this.$socketIO.on('system_clock', (payload) => {
-                this.date = payload.date;
-                this.time = payload.time;
-            });
             this.fetchSchedules();
+
+            setInterval(() => {
+                this.timePassedSinceLastSync += 1000;
+            }, 1000);
+
         }
     }
 </script>
