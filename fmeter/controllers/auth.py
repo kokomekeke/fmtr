@@ -129,4 +129,3 @@ def modify_password():
     else:
 
         return jsonify(message=_('invalid password'))
-

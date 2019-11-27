@@ -16,6 +16,7 @@ from flask import request
 from flask import send_file
 from flask import url_for
 from flask import abort
+from flask_login import current_user
 from sqlalchemy import desc, asc
 from sqlalchemy import func
 from flask_babel import _
@@ -38,6 +39,7 @@ from fmeter.forms.scheduler_form import SchedulerForm
 from fmeter.label_map import LabelMap
 from fmeter.measurements.factory import MeasureFactory
 from fmeter.models import (
+    User,
     Antenna,
     Equipment,
     EventLog,
@@ -45,6 +47,7 @@ from fmeter.models import (
     MeasureResult,
     MeasureRun,
     Schedule,
+    Role,
     db_session,
 )
 from fmeter.measurements.base import MeasureService
@@ -496,6 +499,52 @@ def api_equipment_detail(equipment_slug):
 @blueprint.route('/api/queues/<int:queue_id>')
 def api_queue_state(queue_id: int):
     return jsonify(kernel.service(f"queue_handler_{queue_id}").state)
+
+
+@blueprint.route('/api/workstation')
+def api_workstation():
+
+    return jsonify({
+        'systemClock':   kernel.service('system_clock').timestamp,
+        'isStorage':     kernel.app.config['DISABLE_UI_EDIT'],
+        'loggedInUsers': User.get_logged_in_users(),
+        **kernel.workstation.to_json()
+    })
+
+
+@blueprint.route('/api/user')
+def api_user():
+    return jsonify({
+        'username':    current_user.username,
+        'isAdmin': current_user.has_role(role='administrator')
+    })
+
+
+@blueprint.route('/api/equipments')
+def api_equipments():
+    if not current_user.is_authenticated:
+        abort(HTTPStatus.UNAUTHORIZED)
+
+    if kernel.app.config['SHOW_ALL_MEASUREMENT']:
+        return jsonify(
+            db_session.query(Equipment).order_by(asc(Equipment.workstation_id)).order_by(asc(Equipment.name)).all()
+        )
+    else:
+
+        if fmeter.all_view_permission.can():
+            equipments = db_session.query(Equipment).filter_by(
+                workstation_id=kernel.current_workstation.id,
+                visible=True
+            ).order_by(asc(Equipment.name)).all()
+        else:
+            equipments = db_session.query(Equipment).filter_by(
+                workstation_id=fmeter.get_kernel().workstation.id,
+                visible=True
+            ).join(Equipment.roles).join(Role.users).filter_by(
+                id=current_user.id
+            ).order_by(asc(Equipment.name)).all()
+
+        return jsonify(equipments)
 
 
 @blueprint.route("/api/queues/<int:queue_id>/scheduling/", defaults=dict(cmd=None), methods=['GET', 'POST'])
