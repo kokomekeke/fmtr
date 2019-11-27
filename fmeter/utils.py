@@ -152,46 +152,6 @@ def inject_url_for_other_page():
 
 
 @kernel.app.context_processor
-def inject_equipments():
-    def get_equipments():
-
-        kernel.app.logger.warning('Show all measurements: %s' % kernel.app.config['SHOW_ALL_MEASUREMENT'])
-
-        if kernel.app.config['SHOW_ALL_MEASUREMENT']:
-            return db_session.query(Equipment).order_by(asc(Equipment.workstation_id)).order_by(asc(Equipment.name)).all()
-        else:
-            user = current_user
-
-            if current_user.is_authenticated:
-                if fmeter.all_view_permission.can():
-                    equipments = db_session.query(Equipment).filter_by(
-                        workstation_id=kernel.current_workstation.id,
-                        visible=True
-                    ).order_by(asc(Equipment.name)).all()
-                else:
-                    equipments = db_session.query(Equipment).filter_by(
-                        workstation_id=fmeter.get_kernel().workstation.id,
-                        visible=True
-                    ).join(Equipment.roles).join(Role.users).filter_by(
-                        id=user.id
-                    ).order_by(asc(Equipment.name)).all()
-
-                kernel.app.logger.info(
-                    'Inject equipments on workstation[slug=%s] as user[username=%s], result count: %d' % (
-                        kernel.workstation.slug,
-                        current_user.username,
-                        len(equipments)
-                    ))
-
-                return equipments
-
-            else:
-                return []
-
-    return dict(get_equipments=get_equipments)
-
-
-@kernel.app.context_processor
 def query_equipment():
     def query_eq(slug):
         equipment = db_session.query(Equipment).filter_by(
@@ -225,14 +185,6 @@ def inject_now():
 @kernel.app.context_processor
 def inject_kernel():
     return dict(kernel=fmeter.get_kernel())
-
-
-@kernel.app.context_processor
-def inject_system_clock():
-    return dict(system_clock=dict(
-        date=current_app.extensions['system_clock'].date,
-        time=current_app.extensions['system_clock'].time
-    ))
 
 
 @kernel.app.context_processor
@@ -273,8 +225,7 @@ def inject_is_working():
         return {
             'is_working': {
                 'instruments':     json.dumps(current_app.extensions['is_working'].dao.instruments),
-                'devices':         json.dumps(current_app.extensions['is_working'].dao.devices),
-                'logged_in_users': json.dumps(current_app.extensions['is_working'].dao.logged_in_users)
+                'devices':         json.dumps(current_app.extensions['is_working'].dao.devices)
             }
         }
 

@@ -8,7 +8,6 @@ import progress from 'rollup-plugin-progress';
 // import gzip from 'rollup-plugin-gzip';
 
 
-
 export default {
 	external: [],
 	input: [
@@ -37,7 +36,7 @@ export default {
 		'src/fmeter-timeseries-view.js',
 
 		/* VueJS components and views */
-		'src/vueCustomElements.js',
+		'src/main.js',
 	],
 	output: {
 		dir: 'dist',

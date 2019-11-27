@@ -36,7 +36,6 @@
                     <el-dropdown-menu slot="dropdown">
                         <el-dropdown-item
                             command="EXPORT"
-                            @click="exportVisible = true"
                             icon="fas el-icon-fa-file-download"
                         >{{_('export selected')}}</el-dropdown-item>
                         <el-dropdown-item
@@ -210,7 +209,6 @@
                     includeIntervalInFilename: true
                 },
 
-                exportVisible: false,
                 loading: false,
 
                 pickerOptions: {

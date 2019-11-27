@@ -12,6 +12,7 @@
     import NavBarItem from "./NavBarItem.vue";
 
     export default {
+        name: 'StatusNavBar',
         components: {
             NavBarItem
         },

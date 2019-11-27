@@ -45,24 +45,21 @@ class IsWorking(FlaskExtension):
         self.thread.start()
 
     @property
+    def state(self) -> dict:
+        return {
+            'enabled':     self.enabled,
+            'name':        self.name,
+            'devices':     self.devices,
+            'instruments': self.instruments,
+        }
+
+    @property
     def devices(self) -> list:
         return self.dao.devices
 
     @property
     def instruments(self) -> list:
         return self.dao.instruments
-
-    @property
-    def logged_in_users(self):
-        return self.dao.logged_in_users
-
-    def update_logged_in_users(self):
-        """
-        Update the list of the currently active users
-        """
-        from fmeter.models import User
-        with self.app.app_context():
-            self.dao.logged_in_users = User.logged_in_users()
 
     def update_equipments(self):
         try:
@@ -133,7 +130,6 @@ class IsWorking(FlaskExtension):
         self.update_equipments()
 
         if self.stopwatch > self.INSTRUMENT_REFRESH_INTERVAL:
-            self.update_logged_in_users()
             self.update_instruments()
             self.update_devices()
             self.stopwatch = 0

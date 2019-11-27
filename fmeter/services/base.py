@@ -1,6 +1,7 @@
 import re
 from contextlib import contextmanager
 from flask import Flask
+from flask import jsonify
 from fmeter.common import LoggableMixin
 
 
@@ -24,6 +25,13 @@ class FlaskExtension(LoggableMixin):
 
         app.extensions[self.slug] = self
         self.app = app  # Proxy to fmeter instance
+
+        self.app.add_url_rule(
+            rule=f"/api/services/{self.slug}",
+            endpoint=f"api_{self.slug}_state",
+            view_func=lambda: jsonify(self.state),
+        )
+
         self.app.logger.info(f"{self.slug} instance created")
 
     def __str__(self):

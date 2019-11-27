@@ -20,18 +20,18 @@
 
         {% if current_user.is_authenticated %}
             window.current_user = {
-                is_admin: {% if current_user.has_role(role='administrator') %}true{% else %}false{% endif %}
+                is_admin: {% if current_user.has_role(role='administrator') %}true{% else %}false{% endif %},
+                username: "{{ current_user.username }}"
             };
         {% endif %}
     </script>
 </head>
 <body>
 
-{# Top main navbar #}
-{% include 'nav.html' %}
+
+<top-menu-bar>{# Top main navbar#}</top-menu-bar>
 
 {% if current_user.is_authenticated and 'is_working' in services %}
-
     {# Equipment status nav bar ' #}
     <status-nav-bar
         equipment-states-json='{{ services['is_working'].dao.equipments | tojson }}'
