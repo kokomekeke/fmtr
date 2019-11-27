@@ -131,7 +131,7 @@ class Config(object):
     FMETER_CLEANUP_SERVICE_CHECK_INTERVAL = 30
 
     # <SystemClock>
-    FMETER_SYSTEM_CLOCK_REFRESH_INTERVAL = 1
+    FMETER_SYSTEM_CLOCK_REFRESH_INTERVAL = 30
 
     # Meresi sor torlodast meghatarozo kuszobe
     MEASURE_QUEUE_OVERFLOW = 20

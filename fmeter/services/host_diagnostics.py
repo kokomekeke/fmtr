@@ -92,11 +92,6 @@ class HostDiagnostics(FlaskExtension):
         return self.app.extensions['db_handler'].state
 
     @property
-    def logged_in_users(self) -> list:
-        from fmeter.models import User
-        return User.logged_in_users()
-
-    @property
     def state(self) -> dict:
         """
         Endpoint provide information about the server, polled by <fmeter-workstation-info>
@@ -107,8 +102,7 @@ class HostDiagnostics(FlaskExtension):
             'cpu':               self.cpu,
             'memory':            self.memory,
             'disks':             self.disks,
-            'db':                self.db,
-            'logged_in_users':   self.logged_in_users
+            'db':                self.db
         }
 
     def work(self):

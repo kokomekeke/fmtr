@@ -7,7 +7,6 @@ class IsWorkingDataAccessObject:
     def __init__(self):
         self.last_dump = ""
 
-        self.logged_in_users = []
         self.equipments = []
         self.instruments = []
         self.devices = []
@@ -114,7 +113,6 @@ class IsWorkingDataAccessObject:
         :return: dict of instances current values
         """
         return {
-            'logged_in_users': self.logged_in_users,
             'equipments':      self.equipments,
             'devices':         self.devices,
             'instruments':     self.instruments

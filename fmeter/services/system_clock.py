@@ -6,7 +6,7 @@ from .base import FlaskExtension
 
 
 class SystemClock(FlaskExtension):
-    DEFAULT_INTERVAL = 1
+    DEFAULT_INTERVAL = 30
     SOCKETIO_CHANNEL = 'system_clock'
 
     def __init__(self, app=None):
@@ -24,19 +24,28 @@ class SystemClock(FlaskExtension):
         return self.app.config.get('FMETER_SYSTEM_CLOCK_REFRESH_INTERVAL') or self.DEFAULT_INTERVAL
 
     @property
+    def datetime_now(self) -> datetime:
+        return datetime.now()
+
+    @property
     def date(self) -> str:
-        return datetime.now().strftime("%Y-%m-%d")
+        return self.datetime_now.strftime("%Y-%m-%d")
 
     @property
     def time(self) -> str:
-        return datetime.now().strftime("%H:%M:%S")
+        return self.datetime_now.strftime("%H:%M:%S")
+
+    @property
+    def timestamp(self) -> float:
+        return self.datetime_now.timestamp() * 1e3
 
     @property
     def state(self) -> dict:
         return {
-            'enabled': self.enabled,
-            'date': self.date,
-            'time': self.time
+            'enabled':   self.enabled,
+            'date':      self.date,
+            'time':      self.time,
+            'timestamp': self.timestamp
         }
 
     def work(self):
@@ -45,10 +54,7 @@ class SystemClock(FlaskExtension):
         """
         while True:
             try:
-                self.socketio.emit(self.SOCKETIO_CHANNEL, {
-                        'date': self.date,
-                        'time': self.time
-                })
+                self.socketio.emit(self.SOCKETIO_CHANNEL, self.timestamp)
             except BaseException as ex:
                 self.logger.error('Emitting system_clock failed... %s' % str(ex))
 
