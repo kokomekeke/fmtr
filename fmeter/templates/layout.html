@@ -28,18 +28,10 @@
 </head>
 <body>
 
-{# Top main navbar
-{% include 'nav.html' %}
-#}
 
-<top-menu-bar
-    workstation-name='{{ kernel.workstation.name }}'
-    home-url='{{ url_for('home.index') }}'
-    equipments='{{ get_equipments() | tojson }}'
-></top-menu-bar>
+<top-menu-bar>{# Top main navbar#}</top-menu-bar>
 
 {% if current_user.is_authenticated and 'is_working' in services %}
-
     {# Equipment status nav bar ' #}
     <status-nav-bar
         equipment-states-json='{{ services['is_working'].dao.equipments | tojson }}'
