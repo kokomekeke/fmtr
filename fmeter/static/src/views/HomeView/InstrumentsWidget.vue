@@ -1,7 +1,6 @@
 <template>
-    <el-card v-loading="loading">
-        <p class="sgx-blue-header-text" slot="header">{{ _('instruments') }}</p>
-        <el-row v-for="instrument in instruments" :key="instrument.address">
+    <div>
+        <el-row v-loading="loading" v-for="instrument in instruments" :key="instrument.address">
             <el-col :span="4">
                 <el-tag v-if="instrument.state === 2" effect="dark" size="mini" type="primary">SIM</el-tag>
                 <status-indicator v-else :status="computeStatus(instrument.state)" pulse/>
@@ -11,7 +10,7 @@
                 <el-row><small><strong>{{ instrument.type }}</strong> {{ instrument.address }}</small></el-row>
             </el-col>
         </el-row>
-    </el-card>
+    </div>
 </template>
 
 <script>

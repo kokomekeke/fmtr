@@ -1,15 +1,29 @@
 <template>
     <el-row :gutter="10">
-        <el-col v-if="!$storage" :span="6">
-            <el-row class="mb"><devices-widget/></el-row>
-            <el-row><instruments-widget/></el-row>
+        <el-col :span="6" v-if="!$storage">
+            <el-row class="mb">
+                <el-card>
+                    <p class="sgx-blue-header-text" slot="header">{{ _('devices') }}</p>
+                    <devices-widget/>
+                </el-card>
+            </el-row>
+            <el-row>
+                <el-card>
+                    <p class="sgx-blue-header-text" slot="header">{{ _('instruments') }}</p>
+                    <instruments-widget/>
+                </el-card>
+            </el-row>
         </el-col>
-        <el-col v-if="!$storage" :span="9">
-            <queue-widget v-for="id in queueIds" class="mb" :queue-id="id" :key="id"/>
+        <el-col :span="9" v-if="!$storage">
+            <queue-widget :key="id" :queue-id="id" class="mb" v-for="id in queueIds"/>
         </el-col>
         <el-col :span="9">
-            <el-row class="mb"><services-widget/></el-row>
-            <el-row><workstation-diagnostics-widget/></el-row>
+            <el-row class="mb">
+                <services-widget/>
+            </el-row>
+            <el-row>
+                <workstation-diagnostics-widget/>
+            </el-row>
         </el-col>
     </el-row>
 </template>

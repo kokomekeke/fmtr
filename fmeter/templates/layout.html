@@ -42,6 +42,7 @@
 <div class="container-fluid content">
     {% block body %}{# Main content #}{% endblock %}
     {% block modals %}
+    {% endblock %}
     <fmeter-std-err-popup>
         <div slot="error_reporting_contact">
             <span class="pd-10">
@@ -53,7 +54,6 @@
         </div>
     </fmeter-std-err-popup>
     <right-drawer></right-drawer>
-    {% endblock %}
 </div>
 {% cache None %}
 <footer class="container">

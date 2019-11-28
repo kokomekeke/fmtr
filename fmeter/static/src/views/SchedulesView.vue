@@ -1,6 +1,5 @@
 <template>
     <div>
-        <h4 slot="title" class="sgx-blue-dotmatrix-title">{{ _('Schedules') }}</h4>
         <el-radio-group
                 class="pd-10"
                 v-model="schedules.window_size"
