@@ -13,7 +13,7 @@
             </el-col>
         </el-row>
         <el-row :gutter="10">
-            <el-col v-if="!$storage" :span="10">
+            <el-col v-if="!storage" :span="10">
                 <el-card shadow="always">
                     <p class="sgx-blue-header-text" slot="header">{{_('running measure') }}</p>
                     <canvas
@@ -26,7 +26,7 @@
                     <queue-widget :queue-id="equipment.que_id"/>
                 </div>
             </el-col>
-            <el-col :span="$storage ? 24:14">
+            <el-col :span="storage ? 24:14">
                 <measure-table ref="measureTable" :equipment="equipment"/>
             </el-col>
         </el-row>
@@ -49,16 +49,18 @@
             MeasureTable
         },
         mounted() {
-            // this.setEquipment(this.$route.params.slug);
+            this.setEquipment(this.$route.params.slug);
         },
         data() {
             return {
-                storage: window.storage,
                 equipment: null,
                 loading: false
             }
         },
         computed: {
+            storage: function() {
+                return this.$store.state.workstation.isStorage;
+            },
             hasRightToCreateMeasure: function () {
                 /*
                  TODO: current_user.has_role(role='administrator') or current_user.has_equipment_permission(equipment_id=equipment.id) if not storage
@@ -75,12 +77,10 @@
 
                     if (!this.storage) {
                         let script = document.createElement('script');
-                       script.onload = () => {
-                           this.createMeasureHandler();
-                       };
-                       script.async = true;
-                       script.src = `/static/js/measurements/${slug}.js`;
-                       document.head.appendChild(script);
+                        script.onload = this.createMeasureHandler.bind(this);
+                        script.async = true;
+                        script.src = `/static/js/measurements/${slug}.js`;
+                        document.head.appendChild(script);
                     }
 
                 }).catch(error => console.error(error));
