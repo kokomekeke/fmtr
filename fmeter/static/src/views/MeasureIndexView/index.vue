@@ -1,5 +1,5 @@
 <template>
-    <div v-if="equipment">
+    <div v-if="equipment" v-loading="loading">
         <el-row>
             <el-col :span="22"><h3 class="measure-title">{{equipment.name}}</h3></el-col>
             <el-col :span="2">
@@ -70,6 +70,7 @@
         },
         methods: {
             setEquipment(slug) {
+                this.loading = true;
                 this.$axios.get(`/${slug}/api/equipment`).then(response => {
 
                     this.equipment = response.data;
@@ -83,6 +84,7 @@
                         document.head.appendChild(script);
                     }
 
+                    this.loading = false;
                 }).catch(error => console.error(error));
             },
             createMeasureHandler() {
