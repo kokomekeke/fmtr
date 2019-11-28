@@ -1,8 +1,11 @@
+/* Ez itt mi ? :((( */
 var global_k_factor;
 var global_ref_level_normalized;
 var global_ref_level_f;
 var ref_level_default;
 var global_inp_att_f;
+
+window.visualization = null;
 
 class MeasureHandler {
     constructor(name, element, form_element, results_element, socket) {
@@ -55,6 +58,7 @@ class MeasureHandler {
 
     calibrateChart(data) {
         console.debug('MeasureHandler[' + this.name + ']', 'calibrate data', data);
+
         if (typeof data.labels !== 'undefined') {
             this.setLabels(data.labels);
         }
@@ -92,18 +96,6 @@ class MeasureHandler {
         }
 
         this.status = status;
-
-        /*
-                this.status = status;
-                if (status) {
-                    this.form.find('.loader').removeClass('hidden');
-                    this.form.find('button[type="submit"]').attr('disabled', true);
-                } else {
-                    this.form.find('.loader').addClass('hidden');
-                    // this.form.find('input, select, textarea, button').attr('disabled', false);
-                    this.form.find('button[type="submit"]').attr('disabled', false);
-                }
-        */
     }
 
     handleErrors(errors) {
@@ -202,7 +194,6 @@ class MeasureHandler {
         $('#sweep_time span').html(sweep_time + ' ms');
     }
 
-
     showIndicators(indicators) {
         console.debug('MeasureHandler[' + this.name + ']', 'show indicators', indicators);
         $.each(indicators, function (index, indicator) {
@@ -235,15 +226,8 @@ class MeasureHandler {
 
     initStream() {
         console.debug('MeasureHandler[' + this.name + ']', 'initialize stream');
-        let t = this;
-
-        this.socket.on('m_' + this.name + '_status', function (data) {
-            t.onStateSocket(data)
-        });
-
-        this.socket.on('m_' + this.name, function (d) {
-            t.onDataSocket(d);
-        });
+        this.socket.on(`m_${this.name}_status`, payload => this.onStateSocket(payload));
+        this.socket.on(`m_${this.name}`, payload => this.onDataSocket(payload));
     }
 
     postProcessData(data) {
@@ -328,9 +312,7 @@ class MeasureHandler {
     initAndSetDataset(index, data, label, title, color, yaxis) {
         if (data) {
             let dataset = JSON.parse(JSON.stringify(this.dataset_limit_prototype));
-            if (yaxis != undefined) {
-                //this.chart.data.datasets[index].yAxisID=yaxis;
-                //this.default_options.data.datasets[index].yAxisID='left_axis';
+            if (yaxis !== undefined) {
                 dataset.yAxisID = yaxis; //by default we set alert only the major excited signa
             }
             dataset.data = data;
@@ -338,44 +320,32 @@ class MeasureHandler {
             dataset.title = title;
             dataset.borderColor = color;
             this.chart.data.datasets[index] = dataset;
-            // console.log('limit set end:');
-
-
-//            if (this.chart.data.datasets[index]) {
-//                this.chart.data.datasets.push(dataset);
-//            } else {
-//                this.chart.data.datasets[index].data = data;
-//            }
         }
     }
 
     onStateSocket(data) {
-        if (data.status == 'stop') {
+        if (data.status === 'stop') {
+
             this.setStatus(false);
 
-//            if (this.channelBound) {
-//                if (data.measure_run_id === this.measureRunId) {
-            let event = new CustomEvent("current_meas_state_changed", {
+            dispatchEvent(new CustomEvent("current_meas_state_changed", {
                 compose: true,
                 bubbles: true,
                 detail: {
                     job_running: false
                 }
-            });
-            dispatchEvent(event);
-//                }
-//            }
-            let measureFinishedEvent = new CustomEvent("MEASURE_FINISHED", {
+            }));
+
+            dispatchEvent(new CustomEvent("MEASURE_FINISHED", {
                 compose: true,
                 bubbles: true,
                 detail: {
                     measure_id: data.measure_id
                 }
-            });
-            dispatchEvent(measureFinishedEvent);
-
+            }));
 
         } else if (data.status === 'start') {
+
             this.calibrateChart(data);
             this.setStatus(true, data.measure_run_id);
 
@@ -391,6 +361,7 @@ class MeasureHandler {
                     dispatchEvent(event);
                 }
             }
+
         } else if (data.status === 'alert_over') {
             this.calibrateChart(data);
             this.setStatus(true, data.measure_run_id);
@@ -454,10 +425,7 @@ class MeasureHandler {
 //TODO avoid the usage of the jquery variables, use local variables
 //this function sens the antenna selection
 function refreshAntennaFactor(antenna) {
-    var response_obj;
-    //$('#antenna').bind('keyup mouseup change', function(){
-    //var selected_status = $('#antenna').val();
-    //var status_text = (selected_status);
+    let response_obj;
 
     $.ajax({
         url: '/get_k_factor',
@@ -509,60 +477,6 @@ function refreshNormalizedReference() {
     document.getElementById("ref_level_f").value = refLevel;
     document.getElementById("inp_att_f").value = attenuator;
 }
-
-/*
-TODO: ?REMOVE?
-
-//TODO avoid the usage of the jquery variables, use local variables
-//TODO this function sens the scrolling
-function refreshNormalizedReference() {
-    console.log('mouse changing' + global_ref_level_normalized);
-    //$('#ref_level_normalized').on('input change', function()
-    //$('#ref_level_normalized').on('mousewheel', function(event){ #scrolling
-    if (global_ref_level_normalized === undefined) { //when we not yet choose any antenna before scrolling
-        global_ref_level_normalized = document.getElementById("ref_level_normalized").value;
-        ref_level_default = document.getElementById("ref_level_normalized").value;
-
-        global_k_factor = document.getElementById("ant_k_fact").value;
-    }
-
-	var maximum = parseFloat(Number(global_k_factor) + 127);
-	var minimum = parseFloat(Number(global_k_factor) + 77);
-    event.preventDefault();
-    event.stopPropagation();
-
-    console.log('ez erkezik be a js szamlaloba' + ref_level_default);
-    var delta = event.deltaY;
-    console.log('ez erkezik be a js delta val: ' + Number(delta));
-    var element = Number(global_ref_level_normalized);
-
-    // Set rules here
-    if ((delta) < 0) {
-        ref_level_default = Number(ref_level_default) + 1;
-        global_ref_level_normalized = Number(ref_level_default);
-
-    } else {
-        ref_level_default = Number(ref_level_default) - 1;
-        global_ref_level_normalized = Number(ref_level_default);
-    }
-    if (ref_level_default > maximum) {
-        ref_level_default = maximum;
-        global_ref_level_normalized = Number(maximum);
-    } else if (ref_level_default < minimum) {
-        ref_level_default = minimum;
-        global_ref_level_normalized = Number(minimum);
-    }
-    //TODO final calculation
-    global_ref_level_f = Number(global_ref_level_normalized) - Number(global_k_factor) - 107;
-    global_inp_att_f = Number(global_ref_level_f) + 30;
-    console.log('ez megy ki a js szamlalobol' + Number(global_ref_level_normalized));
-    //TODO put values into html gui
-    document.getElementById("ref_level_f").value = global_ref_level_f;
-    document.getElementById("ref_level_normalized").value = global_ref_level_normalized;
-    document.getElementById("inp_att_f").value = global_inp_att_f;
-
-}
-*/
 
 Object.assign(MeasureHandler.prototype, general_chartable);
 Object.assign(MeasureHandler.prototype, base_initiable);

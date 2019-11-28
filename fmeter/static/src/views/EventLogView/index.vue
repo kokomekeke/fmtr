@@ -10,12 +10,13 @@
                 height="450"
                 size="mini"
                 style="width: 100%"
-                @click="onRowClick"
+                @row-click="onRowClick"
         >
             <el-table-column type="expand">
                 <template slot-scope="s">
-                    <p>{{ s.row.message }}</p>
-                    <p>ID: {{ s.row.id }}</p>
+                    <pre>
+                        {{s.row}}
+                    </pre>
                 </template>
             </el-table-column>
             <el-table-column
@@ -28,10 +29,6 @@
                 <template slot-scope="s">
                     <i v-if="s.row.type === 1000" class="el-icon-video-play"></i>
                 </template>
-            </el-table-column>
-            <el-table-column
-                    :label="_('type')"
-                    prop="type">
             </el-table-column>
             <el-table-column
                     :label="_('message')"
@@ -85,18 +82,14 @@
 
                 const from = moment(this.interval[0]).format('YYYY-MM-DD HH:m:s');
                 const to = moment(this.interval[1]).format('YYYY-MM-DD HH:m:s');
-                fetch(`/api/eventlog/${this.page}?type=${0}&from=${from}&to=${to}`)
-                    .then(response => response.json())
-                    .then(json => {
 
-                        this.events = json.items;
-                        this.perPage = json.per_page;
-                        // this.set('page', json.page);
-                        this.totalCount = json.total_count;
-                        // setTimeout(this.pollServer.bind(this), this.TIMEOUT);
+                this.$axios.get(`/api/eventlog/${this.page}?type=${0}&from=${from}&to=${to}`).then(response => {
 
-                    })
-                    .catch(error => console.log(error));
+                        this.events = response.data.items;
+                        this.perPage = response.data.per_page;
+                        this.totalCount = response.data.total_count;
+
+                }).catch(error => console.log(error));
             }
         },
         watch: {

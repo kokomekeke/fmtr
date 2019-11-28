@@ -55,8 +55,6 @@
     "lit-element": "^2.0.1",
     "lit-html": "^1.0.0",
     "moment": "^2.24.0",
-    "noty": "^3.2.0-beta",
-    "nouislider": "9.2.0",
     "python-shell": "^0.5.0",
     "socket.io-client": "^2.1.1",
     "vue": "^2.6.10",

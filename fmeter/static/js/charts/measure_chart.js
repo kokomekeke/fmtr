@@ -64,7 +64,6 @@ const zoomPluginOptions = {
     }
 }
 
-
 const general_chartable = {
     default_options: {
         type: 'line',
@@ -122,7 +121,7 @@ const general_chartable = {
                     }
                 },
                 
-                zoom: zoomPluginOptions
+                // zoom: zoomPluginOptions
 
             },
              scales: {
@@ -265,13 +264,11 @@ const general_chartable = {
 
 };
 
-
 const base_initiable = {
 
 
 
 };
-
 
 const sat_tandberg_initiable = {
 
@@ -322,7 +319,6 @@ const sat_tandberg_initiable = {
         return this.chart;
     }
 };
-
 
 const narda_initiable = {
     initChart(element, options) {
@@ -443,7 +439,6 @@ const urh_band_measure_hp_tandberg_initiable = {
     }
 };
 
-
 const field_strength_esmb_initiable = {
     initChart(element, options) {
         console.debug('esmb_initiable init chart');
@@ -533,7 +528,6 @@ const antenna_rotator_initiable = {
     }
 };
 
-
 const adam_relay_initiable = {
     initChart(element, options) {
         console.debug('adam_relay_initiable init chart');
@@ -563,25 +557,7 @@ const miki_selector_initiable = {
         return this.chart;
     }
 };
-/*
-const esmb_urh_initiable = {
-    initChart(element, options) {
-        console.debug('esmb_urh_initiable init chart');
-        let ctx = this.getCanvasContext(element);
-        current_line_index = 0; //only those measurement required this which has more than 1 data
-        max_curve_num = 1; //each measure define the max markerable
-        interpolation_choose = 0;
-        options.options.tooltips.callbacks = {
-            label: function (tooltipItem, data) {
-                return tooltipItem.yLabel + ' dBuV/m';
-            }
-        };
-        general_chartable.setXAxisAsTime(options.options);
-        this.chart = this.createChart(ctx, options);
-        return this.chart;
-    }
-};
-*/
+
 const esmb_urh_initiable = {
     initChart(element, options) {
         console.debug('esmb_urh_initiable init chart');
@@ -622,7 +598,6 @@ const esmb_urh_initiable = {
     }
 };
 
-
 const field_strength_ek_initiable = {
     initChart(element, options) {
         console.debug('field_strength_ek_initiable init chart');
@@ -642,7 +617,6 @@ const field_strength_ek_initiable = {
         return this.chart;
     }
 };
-
 
 const gps_request_initiable = {
     initChart(element, options) {
@@ -800,7 +774,6 @@ const duodem_histogram = {
         return this.chart;
     }
 };
-
 
 const esmb_fft_initiable = {
     initChart(element, options) {

@@ -1,4 +1,4 @@
-const visualization = {
+window.visualization = {
     changeOptions(options, element) {
         console.debug('change chart[gps_request] configuration');
 
@@ -157,8 +157,7 @@ class GpsRequestMeasureHandler extends MeasureHandler {
         */
     }
 
-
 }
-//gps spec diagram
+// gps spec diagram
 //Object.assign(GpsRequestMeasureHandler.prototype, general_chartable);
 Object.assign(GpsRequestMeasureHandler.prototype, gps_request_initiable);

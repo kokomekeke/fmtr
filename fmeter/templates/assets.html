@@ -7,15 +7,6 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}"/>
 <script type="module" src="{{ url_for('static', filename='dist/main.js') }}"></script>
 
-<link
-    rel="stylesheet"
-    href="{{ url_for('static', filename='node_modules/nouislider/distribute/nouislider.min.css') }}"
-/>
-
-
-{# Noty notification lib ( https://ned.im/noty ) #}
-<link rel="stylesheet" href="{{ url_for('static', filename='node_modules/noty/lib/noty.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='node_modules/noty/lib/themes/semanticui.css') }}">
 
 {# 3rd Party JavaScript #}
 <script
@@ -59,11 +50,6 @@
         src="{{ url_for('static', filename='node_modules/axios/dist/axios.min.js') }}">
 </script>
 
-{# Noty notification lib ( https://ned.im/noty ) #}
-<script
-        type="text/javascript"
-        src="{{ url_for('static', filename='node_modules/noty/lib/noty.min.js') }}">
-</script>
 
 {# HammerJS gesture lib, dep of ChartJS Zoom ( https://hammerjs.github.io ) #}
 <script
@@ -75,12 +61,6 @@
 <script
         type="text/javascript"
         src="{{ url_for('static', filename='node_modules/chartjs-plugin-zoom/dist/chartjs-plugin-zoom.min.js') }}">
-</script>
-
-{# NoUiSlider ( https://github.com/chartjs/chartjs-plugin-zoom ) #}
-<script
-        type="text/javascript"
-        src="{{ url_for('static', filename='node_modules/nouislider/distribute/nouislider.min.js') }}">
 </script>
 
 {# Leaflet map plugin ( https://leafletjs.com ) #}

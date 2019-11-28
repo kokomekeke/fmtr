@@ -6,7 +6,12 @@ Vue.use(VueRouter);
 
 const routes = [
     {
+        path: '/',
+        redirect: { name: 'dashboard'}
+    },
+    {
         path: '/dashboard',
+        name: 'dashboard',
         component: () => import('./views/HomeView/index.vue'),
         meta: {
             title: _('Dashboard')

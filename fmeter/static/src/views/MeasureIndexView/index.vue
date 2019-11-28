@@ -15,7 +15,7 @@
         </el-row>
         <el-row :gutter="10">
             <el-col v-if="!storage" :span="10">
-                <el-card shadow="always">
+                <el-card ref="chartCard" shadow="always">
                     <p class="sgx-blue-header-text" slot="header">{{_('running measure') }}</p>
                     <canvas
                             ref="chart"
@@ -78,6 +78,8 @@
                     this.handlerName = response.data.handlerName;
 
                     if (!this.storage) {
+
+                        /* fethcing the visualization def file under static according to the current eq */
                         let script = document.createElement('script');
                         script.onload = this.createMeasureHandler.bind(this);
                         script.async = true;
@@ -89,12 +91,21 @@
                 }).catch(error => console.error(error));
             },
             createMeasureHandler() {
+
+                if (this.measureHandler) {
+                    this.measureHandler.chart.destroy();
+                    delete this.MeasureHandler;
+                    delete this.measureHandler;
+                }
+
                 this.MeasureHandler = getClass(this.handlerName);
-                this.measureHandler = new this.MeasureHandler(this.equipment.slug,
+                this.measureHandler = new this.MeasureHandler(
+                    this.equipment.slug,
                     this.$refs.chart,
                     null,
                     null,
-                    this.$socketIO);
+                    this.$socketIO
+                );
                 this.measureHandler.init();
             },
             onNewMeasure() {
@@ -105,6 +116,7 @@
         beforeRouteUpdate(to, from, next) {
             this.setEquipment(to.params.slug);
             next();
+
         }
     }
 </script>

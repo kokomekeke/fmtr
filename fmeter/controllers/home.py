@@ -1,6 +1,8 @@
 from flask import (
     render_template,
-    Blueprint
+    Blueprint,
+    redirect,
+    url_for
 )
 
 
@@ -10,13 +12,14 @@ blueprint = Blueprint(
     template_folder='../templates'
 )
 
-
+#
 # @blueprint.route("/")
-# def index():
-#    return render_template("home/index.html")
+# def root():
+#     return redirect(url_for('home.index', title='dashboard'))
+#
 
-@blueprint.route("/", defaults={'title': ''})
-@blueprint.route("/#/<string:title>")
-def index(title):
-    return render_template("empty.html", title=title)
+
+@blueprint.route('/')
+def index():
+    return render_template("empty.html")
 
