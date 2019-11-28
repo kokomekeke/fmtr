@@ -17,10 +17,12 @@ import TimeSeriesView from './views/TimeSeriesView.vue';
 import QueueWidget from './components/QueueWidget.vue';
 import HomeView from './views/HomeView/index.vue';
 import TopMenuBar from './components/TopMenuBar/index.vue';
+import RightDrawer from './components/RightDrawer.vue';
 import BaseView from './views/BaseView.vue';
 
 import './styles/fmeter.scss';
 import {attachSocketIOListeners} from "./store/socketIOListeners";
+
 
 
 // Setup Vue Globals
@@ -46,6 +48,7 @@ TopMenuBar.router = router;
 StatusNavBar.router = router;
 
 Vue.customElement('base-view', BaseView, {});
+Vue.customElement('right-drawer', RightDrawer, {});
 Vue.customElement('top-menu-bar', TopMenuBar, {});
 Vue.customElement('status-nav-bar', StatusNavBar, {});
 Vue.customElement('system-clock', SystemClock, {});

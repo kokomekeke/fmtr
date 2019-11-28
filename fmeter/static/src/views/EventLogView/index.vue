@@ -1,46 +1,44 @@
 <template>
-        <el-dialog
-                :visible.sync="visible"
-                :append-to-body="true"
-                fullscreen
+    <div>
+        <h4 slot="title" class="sgx-blue-dotmatrix-title">{{ _('Event log') }}</h4>
+        <date-time-range-picker v-model="interval"/>
+        <el-table
+                ref="table"
+                :data="events"
+                :row-class-name="tableRowClassName"
+                :highlight-current-row="false"
+                height="450"
+                size="mini"
+                style="width: 100%"
+                @click="onRowClick"
         >
-            <h2 slot="title" class="sgx-blue-dotmatrix-title">{{ _('Event log') }}</h2>
-            <date-time-range-picker v-model="interval"/>
-
-            <el-table
-                    :data="events"
-                    :row-class-name="tableRowClassName"
-                    :highlight-current-row="false"
-                    height="450"
-                    size="mini"
-                    style="width: 100%">
-                <el-table-column type="expand">
-                    <template slot-scope="s">
-                        <p>{{ s.row.message }}</p>
-                        <p>ID: {{ s.row.id }}</p>
-                    </template>
-                </el-table-column>
-                <el-table-column
-                        :label="_('timestamp')"
-                        prop="timestamp">
-                </el-table-column>
-                <el-table-column
-                        :label="_('type')"
-                        width="100">
-                    <template slot-scope="s">
-                        <i v-if="s.row.type === 1000" class="el-icon-video-play"></i>
-                    </template>
-                </el-table-column>
-                <el-table-column
-                        :label="_('type')"
-                        prop="type">
-                </el-table-column>
-                <el-table-column
-                        :label="_('message')"
-                        prop="message">
-                </el-table-column>
-            </el-table>
-        </el-dialog>
+            <el-table-column type="expand">
+                <template slot-scope="s">
+                    <p>{{ s.row.message }}</p>
+                    <p>ID: {{ s.row.id }}</p>
+                </template>
+            </el-table-column>
+            <el-table-column
+                    :label="_('timestamp')"
+                    prop="timestamp">
+            </el-table-column>
+            <el-table-column
+                    :label="_('type')"
+                    width="100">
+                <template slot-scope="s">
+                    <i v-if="s.row.type === 1000" class="el-icon-video-play"></i>
+                </template>
+            </el-table-column>
+            <el-table-column
+                    :label="_('type')"
+                    prop="type">
+            </el-table-column>
+            <el-table-column
+                    :label="_('message')"
+                    prop="message">
+            </el-table-column>
+        </el-table>
+    </div>
 </template>
 
 <script>
@@ -66,6 +64,10 @@
         methods: {
             open() {
                 this.visible = true;
+            },
+
+            onRowClick(row, cell, event) {
+                this.$refs.table.toggleRowExpansion(row);
             },
 
             tableRowClassName({row, rowIndex}) {
@@ -98,7 +100,7 @@
             }
         },
         watch: {
-            interval: function() {
+            interval: function () {
                 this.fetchEventLog();
             }
         },

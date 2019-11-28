@@ -17,6 +17,14 @@ const routes = [
         name: 'measurements',
         component: () => import('./views/MeasureIndexView/index.vue')
     },
+    {
+        path: '/settings',
+        name: 'settings',
+        component: () => import('./views/SettingsView/index.vue'),
+        meta: {
+            title: _('Settings')
+        }
+    },
 ];
 
 

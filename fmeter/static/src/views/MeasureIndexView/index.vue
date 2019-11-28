@@ -1,5 +1,5 @@
 <template>
-    <div v-if="equipment" v-loading="loading">
+    <div v-if="equipment" v-loading.fullscreen.lock="loading">
         <el-row>
             <el-col :span="22"><h3 class="measure-title">{{equipment.name}}</h3></el-col>
             <el-col :span="2">
@@ -7,6 +7,7 @@
                         v-if="hasRightToCreateMeasure"
                         @click="onNewMeasure"
                         type="primary"
+                        size="small"
                         icon="el-icon-plus"
                 >{{_('New measure')}}
                 </el-button>

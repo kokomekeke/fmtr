@@ -20,7 +20,7 @@
                     </el-menu-item>
                 </el-submenu>
                 <el-menu-item class="nav-text" @click="openEventLogView">{{_('Event log')}}</el-menu-item>
-                <el-menu-item class="nav-text" @click="openSettingsView">{{_('Settings')}}</el-menu-item>
+                <el-menu-item class="nav-text" @click="nav(`/#/settings`)">{{_('Settings')}}</el-menu-item>
                 <el-menu-item class="nav-text" @click="logout">
                     {{_('Logout')}}<small>( {{ username }} )</small>
                 </el-menu-item>
@@ -33,9 +33,6 @@
             <system-clock class="float-right"/>
         </el-col>
 
-        <!--Floating views-->
-        <event-log-view ref="eventLogView"/>
-        <settings-view ref="settingsView"/>
     </el-row>
 </template>
 
@@ -44,13 +41,11 @@
 
     import SystemClock from '../SystemClock.vue';
     import LoggedInUsers from '../LoggedInUsers.vue';
-    import EventLogView from '../../views/EventLogView/index.vue';
-    import SettingsView from '../../views/SettingsView/index.vue';
 
     export default {
         name: 'TopMenuBar',
         props: ['workstationName', 'homeUrl'],
-        components: {SystemClock, LoggedInUsers, EventLogView, SettingsView},
+        components: {SystemClock, LoggedInUsers},
         computed: {
             ...mapState({
                 username: state => state.user.username,
@@ -67,10 +62,7 @@
                 window.location.href = url;
             },
             openEventLogView() {
-                this.$refs.eventLogView.open();
-            },
-            openSettingsView() {
-                this.$refs.settingsView.open();
+                this.$store.dispatch('setRightDrawer', true);
             },
             logout() {
                 window.location.href = '/logout'
