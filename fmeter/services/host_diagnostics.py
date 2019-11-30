@@ -23,6 +23,15 @@ class HostDiagnostics(FlaskExtension):
         self.thread.start()
 
     @property
+    def services(self) -> dict:
+        from fmeter.service_requests import get_service_state
+        return {
+            'db_cleanup': get_service_state('db_cleanup'),
+            'is_working': get_service_state('is_working'),
+            'db_replication': get_service_state('db_replication')
+        }
+
+    @property
     def interval(self) -> int:
         return self.DEFAULT_INTERVAL
 
@@ -102,7 +111,8 @@ class HostDiagnostics(FlaskExtension):
             'cpu':               self.cpu,
             'memory':            self.memory,
             'disks':             self.disks,
-            'db':                self.db
+            'db':                self.db,
+            'services':          self.services
         }
 
     def work(self):

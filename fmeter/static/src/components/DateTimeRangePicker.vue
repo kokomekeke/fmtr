@@ -4,6 +4,7 @@
         type="datetimerange"
         :picker-options="pickerOptions"
         range-separator=" - "
+        size="small"
         :start-placeholder="_('From')"
         :end-placeholder="_('To') "
     ></el-date-picker>

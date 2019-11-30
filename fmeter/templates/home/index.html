@@ -1,12 +1,7 @@
 {% extends "layout.html" %}
-
-{% block title %}{{ _('Dashboard') }}{% endblock %}
-
 {% block body %}
-
 <home-view
     queue-ids='{{ kernel.workstation.queue_ids }}'
 ></home-view>
-
 {% endblock %}
 

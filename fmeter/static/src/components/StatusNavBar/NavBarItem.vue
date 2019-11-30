@@ -30,7 +30,7 @@
                 toggleAudio(this.equipment.slug);
             },
             navigate(slug) {
-                window.location.href = `/measurements/${slug}`;
+                window.location.href = `/#/measurements/${slug}`
             }
         },
         computed: {

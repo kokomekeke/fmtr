@@ -120,13 +120,13 @@
                     slot-scope="s"
                 >{{ s.row.name }}</template>
             </el-table-column>
-            <el-table-column align="right">
+            <el-table-column align="right" column-key="actions">
                 <template slot-scope="s">
                     <el-row :gutter="15" class="noselect">
 
-                        <i v-if="!$storage" @click="openEditPage(s.row.id)" class="el-icon-s-tools icon"></i>
+                        <i v-if="!storage" @click="openEditPage(s.row.id)" class="el-icon-s-tools icon"></i>
                         <i @click="openTS(s.row.id)" class="el-icon-time icon"></i>
-                        <i v-if="!$storage" @click="onRunMeasure(s.row.id)" class="fas el-icon-fa-play-circle icon"></i>
+                        <i v-if="!storage" @click="onRunMeasure(s.row.id)" class="fas el-icon-fa-play-circle icon"></i>
 
                         <el-popover
                                 placement="top"
@@ -251,11 +251,19 @@
         mounted() {
             this.fetchMeasures();
         },
+        watch: {
+            equipment: function (value) {
+                this.fetchMeasures();
+            }  
+        },
+        computed: {
+            storage: function () {
+                return this.$store.state.workstation.isStorage;
+            }
+        },
         methods: {
             onRowClick(row, cell, event) {
-                if(cell.id !== "el-table_1_column_4") {
-                    this.$refs.table.toggleRowExpansion(row);
-                }
+                if (cell.columnKey !== 'actions') this.$refs.table.toggleRowExpansion(row);
             },
             highlightSelectedRow({row, rowIndex}) {
                 if (row.can_be_deleted) return '';
@@ -285,7 +293,6 @@
                 ).then(response => {
                     this.measures = response.data.items;
                     this.totalCount = response.data.total_count;
-
                     this.loading = false;
                 });
             },

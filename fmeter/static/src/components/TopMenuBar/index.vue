@@ -2,7 +2,7 @@
     <el-row id="menu-row">
         <el-col :span="3">
             <div class="fmeter-logo sgx-font">
-                <a class="fmeter-text" href="/">FMeter</a>
+                <a class="fmeter-text" href="/#/dashboard">FMeter</a>
                 <div>{{ workstation.name }}</div>
             </div>
         </el-col>
@@ -15,12 +15,12 @@
                     </template>
                     <el-menu-item v-for="item in workstation.equipments"
                                   :key="item.id"
-                                  @click="nav(`/measurements/${item.slug}`)"
+                                  @click="nav(`/#/measurements/${item.slug}`)"
                     >{{item.name}}
                     </el-menu-item>
                 </el-submenu>
                 <el-menu-item class="nav-text" @click="openEventLogView">{{_('Event log')}}</el-menu-item>
-                <el-menu-item class="nav-text" @click="openSettingsView">{{_('Settings')}}</el-menu-item>
+                <el-menu-item class="nav-text" @click="nav(`/#/settings`)">{{_('Settings')}}</el-menu-item>
                 <el-menu-item class="nav-text" @click="logout">
                     {{_('Logout')}}<small>( {{ username }} )</small>
                 </el-menu-item>
@@ -33,9 +33,6 @@
             <system-clock class="float-right"/>
         </el-col>
 
-        <!--Floating views-->
-        <event-log-view ref="eventLogView"/>
-        <settings-view ref="settingsView"/>
     </el-row>
 </template>
 
@@ -44,13 +41,11 @@
 
     import SystemClock from '../SystemClock.vue';
     import LoggedInUsers from '../LoggedInUsers.vue';
-    import EventLogView from '../../views/EventLogView/index.vue';
-    import SettingsView from '../../views/SettingsView/index.vue';
 
     export default {
         name: 'TopMenuBar',
         props: ['workstationName', 'homeUrl'],
-        components: {SystemClock, LoggedInUsers, EventLogView, SettingsView},
+        components: {SystemClock, LoggedInUsers},
         computed: {
             ...mapState({
                 username: state => state.user.username,
@@ -67,10 +62,7 @@
                 window.location.href = url;
             },
             openEventLogView() {
-                this.$refs.eventLogView.open();
-            },
-            openSettingsView() {
-                this.$refs.settingsView.open();
+                this.$store.commit('SET_DRAWER', true);
             },
             logout() {
                 window.location.href = '/logout'

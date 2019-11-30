@@ -210,8 +210,7 @@ class Kernel(Command, LoggableMixin):
 
         self.app.logger.info("Flask-Login - Session management initialized")
 
-        principals = Principal(self.app)
-
+        Principal(self.app)
         self.app.logger.info("Flask-Principal - Access management initialized")
 
         @identity_loaded.connect_via(self.app)

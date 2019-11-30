@@ -1,4 +1,4 @@
-const visualization = {
+window.visualization = {
     changeOptions(options, element) {
         console.debug('change chart[frequency_ek_fft] configuration');
 
@@ -115,22 +115,6 @@ class FrequencyEkFftMeasureHandler extends MeasureHandler {
         this.unit = 'dBuV';
         this.default_options.options.scales.yAxes[0].scaleLabel =  { display: true, labelString: 'dBuV' };
     }
-
-//    setRemainTime() {
-//        $('#remain_time span').html();
-//        //document.getElementById("remain_time").value = 15;
-//
-//        /*
-//            var timeleft = 10;
-//                var downloadTimer = setInterval(function(){
-//                document.getElementById("remain_time").value = 10 - --timeleft;
-//
-//                if(timeleft <= 0)
-//                clearInterval(downloadTimer);
-//                },1000);
-//             */
-//
-//    }
 
     postProcessData(data) {
         console.debug('FftFrequencyCorrMeasureHandler.postProcessData', data);

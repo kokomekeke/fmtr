@@ -1,46 +1,40 @@
 <template>
-        <el-dialog
-                :visible.sync="visible"
-                :append-to-body="true"
-                fullscreen
+    <div>
+        <date-time-range-picker v-model="interval"/>
+        <el-table
+                ref="table"
+                :data="events"
+                :row-class-name="tableRowClassName"
+                :highlight-current-row="false"
+                height="450"
+                size="mini"
+                style="width: 100%"
+                @row-click="onRowClick"
         >
-            <h2 slot="title" class="sgx-blue-dotmatrix-title">{{ _('Event log') }}</h2>
-            <date-time-range-picker v-model="interval"/>
-
-            <el-table
-                    :data="events"
-                    :row-class-name="tableRowClassName"
-                    :highlight-current-row="false"
-                    height="450"
-                    size="mini"
-                    style="width: 100%">
-                <el-table-column type="expand">
-                    <template slot-scope="s">
-                        <p>{{ s.row.message }}</p>
-                        <p>ID: {{ s.row.id }}</p>
-                    </template>
-                </el-table-column>
-                <el-table-column
-                        :label="_('timestamp')"
-                        prop="timestamp">
-                </el-table-column>
-                <el-table-column
-                        :label="_('type')"
-                        width="100">
-                    <template slot-scope="s">
-                        <i v-if="s.row.type === 1000" class="el-icon-video-play"></i>
-                    </template>
-                </el-table-column>
-                <el-table-column
-                        :label="_('type')"
-                        prop="type">
-                </el-table-column>
-                <el-table-column
-                        :label="_('message')"
-                        prop="message">
-                </el-table-column>
-            </el-table>
-        </el-dialog>
+            <el-table-column type="expand">
+                <template slot-scope="s">
+                    <pre>
+                        {{s.row}}
+                    </pre>
+                </template>
+            </el-table-column>
+            <el-table-column
+                    :label="_('timestamp')"
+                    prop="timestamp">
+            </el-table-column>
+            <el-table-column
+                    :label="_('type')"
+                    width="100">
+                <template slot-scope="s">
+                    <i v-if="s.row.type === 1000" class="el-icon-video-play"></i>
+                </template>
+            </el-table-column>
+            <el-table-column
+                    :label="_('message')"
+                    prop="message">
+            </el-table-column>
+        </el-table>
+    </div>
 </template>
 
 <script>
@@ -68,6 +62,10 @@
                 this.visible = true;
             },
 
+            onRowClick(row, cell, event) {
+                this.$refs.table.toggleRowExpansion(row);
+            },
+
             tableRowClassName({row, rowIndex}) {
                 if (row.type === 2000) {
                     return 'error-row';
@@ -83,22 +81,18 @@
 
                 const from = moment(this.interval[0]).format('YYYY-MM-DD HH:m:s');
                 const to = moment(this.interval[1]).format('YYYY-MM-DD HH:m:s');
-                fetch(`/api/eventlog/${this.page}?type=${0}&from=${from}&to=${to}`)
-                    .then(response => response.json())
-                    .then(json => {
 
-                        this.events = json.items;
-                        this.perPage = json.per_page;
-                        // this.set('page', json.page);
-                        this.totalCount = json.total_count;
-                        // setTimeout(this.pollServer.bind(this), this.TIMEOUT);
+                this.$axios.get(`/api/eventlog/${this.page}?type=${0}&from=${from}&to=${to}`).then(response => {
 
-                    })
-                    .catch(error => console.log(error));
+                        this.events = response.data.items;
+                        this.perPage = response.data.per_page;
+                        this.totalCount = response.data.total_count;
+
+                }).catch(error => console.log(error));
             }
         },
         watch: {
-            interval: function() {
+            interval: function () {
                 this.fetchEventLog();
             }
         },

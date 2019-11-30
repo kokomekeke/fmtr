@@ -42,6 +42,7 @@
 <div class="container-fluid content">
     {% block body %}{# Main content #}{% endblock %}
     {% block modals %}
+    {% endblock %}
     <fmeter-std-err-popup>
         <div slot="error_reporting_contact">
             <span class="pd-10">
@@ -52,10 +53,8 @@
             </span>
         </div>
     </fmeter-std-err-popup>
-    {% endblock %}
+    <bottom-drawer></bottom-drawer>
 </div>
-
-<hr>
 {% cache None %}
 <footer class="container">
     <a class="logo" href="https://sagaxcommunications.com" target="_blank">

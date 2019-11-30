@@ -2,9 +2,8 @@
 
 
 {% block head_scripts %}
-<script type="module" src="{{ url_for('static', filename='dist/fmeter-marker-view.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='dist/fmeter-marker-view.js') }}" xmlns=""></script>
 <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/' + equipment.slug + '.js') }}"></script>
-<script type="module" src="{{ url_for('static', filename='dist/fmeter-queue-widget.js') }}"></script>
 {% endblock %}
 
 {% block title %} {% if measure.id %} {{ measure.name  }} {% else %} {{ equipment.name }} {% endif %} {% endblock %}
@@ -57,9 +56,9 @@
                 </div>
 
                 <div class="col-sm-6">
-                    <fmeter-queue-widget
+                    <queue-widget
                         queue-id="{{ que_id }}">
-                    </fmeter-queue-widget>
+                    </queue-widget>
                 </div>
             </div>
         </div>

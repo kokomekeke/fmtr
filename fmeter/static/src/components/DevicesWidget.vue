@@ -1,7 +1,6 @@
 <template>
-    <el-card v-loading="loading">
-        <p class="sgx-blue-header-text" slot="header">{{ _('devices') }}</p>
-        <el-row v-for="device in devices" :key="device.address">
+    <div>
+        <el-row v-loading="loading" v-for="device in devices" :key="device.address">
             <el-col :span="4">
                 <!--<el-tag v-if="device.state === -1" effect="dark" size="mini" type="primary">SIM</el-tag>-->
                 <status-indicator :status="computeStatus(device.state)" pulse/>
@@ -11,12 +10,12 @@
                 <el-row><small><strong>{{ device.type }}</strong> {{ device.address }}</small></el-row>
             </el-col>
         </el-row>
-    </el-card>
+    </div>
 </template>
 
 <script>
     import { StatusIndicator } from 'vue-status-indicator';
-    import {getDevices} from '../../common/api.js';
+    import {getDevices} from '../common/api.js';
 
     export default {
         components: {

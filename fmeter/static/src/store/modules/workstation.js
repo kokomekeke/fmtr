@@ -4,12 +4,14 @@ export default {
     state: {
         equipments: [],
         loggedInUsers: [],
+        queueIds: [],
         name: '',
         slug: '',
         errorReportingTel: '',
         errorReportingEmail: '',
         isStorage: false,
-        systemClock: 0
+        systemClock: 0,
+        services: {}
     },
     mutations: {
 
@@ -33,10 +35,17 @@ export default {
             state.loggedInUsers = loggedInUsers;
         },
 
-        SET_SYSTEM_CLOCK: (state, timestamp) => {
+        SYNC_SYSTEM_CLOCK: (state, timestamp) => {
             state.systemClock = timestamp;
-        }
+        },
 
+        SET_QUEUE_IDS: (state, queueIds) => {
+            state.queueIds = queueIds;
+        },
+
+        SET_SERVICES: (state, services) => {
+            state.services = services;
+        }
     },
     actions: {
 
@@ -47,7 +56,9 @@ export default {
                 commit('SET_SLUG', response.data.slug);
                 commit('SET_IS_STORAGE', response.data.isStorage);
                 commit('SET_LOGGED_IN_USERS', response.data.loggedInUsers);
-                commit('SET_SYSTEM_CLOCK', response.data.systemClock);
+                commit('SYNC_SYSTEM_CLOCK', response.data.systemClock);
+                commit('SET_QUEUE_IDS', response.data.queue_ids);
+                commit('SET_SERVICES', response.data.services);
                 // commit('SET_ERROR_REPORTING_EMAIL', response.data.error_reporting_email);
                 // commit('SET_ERROR_REPORTING_TEL', response.data.error_reporting_tel);
             }).catch(error => console.error(error));

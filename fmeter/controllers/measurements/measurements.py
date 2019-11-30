@@ -493,7 +493,10 @@ def api_equipment_detail(equipment_slug):
             ))
         finally:
             rm.log()
-    return jsonify(equipment)
+    return jsonify({
+        'handlerName': kernel.service(equipment_slug).client_handler_name,
+        **equipment.to_json()
+    })
 
 
 @blueprint.route('/api/queues/<int:queue_id>')
@@ -506,9 +509,10 @@ def api_workstation():
 
     return jsonify({
         'systemClock':   kernel.service('system_clock').timestamp,
+        'services':      kernel.service('host_diagnostics').services,
         'isStorage':     kernel.app.config['DISABLE_UI_EDIT'],
         'loggedInUsers': User.get_logged_in_users(),
-        **kernel.workstation.to_json()
+        **kernel.workstation.to_json(additional_attributes=['queue_ids'])
     })
 
 

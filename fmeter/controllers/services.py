@@ -26,21 +26,6 @@ def toggle_audio_view(slug):
         'msg': "Success"
     })
 
-
-@blueprint.route('/api/services')
-def api_services_status():
-    """
-    Services status endpoint for <fmeter-services-widget>
-    :return: JSON of service info JSONs
-    """
-
-    return jsonify({
-        'db_cleanup':     get_service_state('db_cleanup'),
-        'is_working':     get_service_state('is_working'),
-        'db_replication': get_service_state('db_replication')
-    })
-
-
 @blueprint.route('/api/services/<service_slug>/toggle-enabled', methods=['POST'])
 @fmeter.administrator_permission.require(http_exception=403)
 def api_services_toggle_enabled(service_slug):

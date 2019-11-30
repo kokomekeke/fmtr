@@ -14,7 +14,7 @@ import { spinnerStyle, sharedStyles } from "../common/shared-styles.js";
 import '../common/icons.js';
 
 import '../components/fmeter-modal.js';
-import { errorNotification, successNotification } from "../common/notifications";
+
 
 class FmeterServicesWidget extends LitElement {
   static get properties() {
@@ -149,7 +149,7 @@ class FmeterServicesWidget extends LitElement {
     })
       .then(response => response.json())
       .then(json => {
-          successNotification(json.msg);
+          // successNotification(json.msg);
       })
       .catch(error => console.log(error));
   }
