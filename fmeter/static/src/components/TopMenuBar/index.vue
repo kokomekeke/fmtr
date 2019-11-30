@@ -62,7 +62,7 @@
                 window.location.href = url;
             },
             openEventLogView() {
-                this.$store.dispatch('setRightDrawer', true);
+                this.$store.commit('SET_DRAWER', true);
             },
             logout() {
                 window.location.href = '/logout'

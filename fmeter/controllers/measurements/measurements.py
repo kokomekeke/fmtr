@@ -509,6 +509,7 @@ def api_workstation():
 
     return jsonify({
         'systemClock':   kernel.service('system_clock').timestamp,
+        'services':      kernel.service('host_diagnostics').services,
         'isStorage':     kernel.app.config['DISABLE_UI_EDIT'],
         'loggedInUsers': User.get_logged_in_users(),
         **kernel.workstation.to_json(additional_attributes=['queue_ids'])

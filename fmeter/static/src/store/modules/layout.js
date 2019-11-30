@@ -1,21 +1,15 @@
-import {axios} from '../../common/api.js';
-
 export default {
         state: {
-            rightDrawer: false
+            drawer: false
         },
         mutations: {
 
-            SET_RIGHT_DRAWER: (state, value) => {
-                state.rightDrawer = value;
+            SET_DRAWER: (state, value) => {
+                state.drawer = value;
             }
 
         },
         actions: {
-
-            setRightDrawer({commit}, value) {
-                commit('SET_RIGHT_DRAWER', value);
-            }
 
         }
 }

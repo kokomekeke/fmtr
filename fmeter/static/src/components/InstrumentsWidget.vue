@@ -14,7 +14,7 @@
 </template>
 
 <script>
-    import {getInstruments} from '../../common/api.js';
+    import {getInstruments} from '../common/api.js';
 
     export default {
         data() {

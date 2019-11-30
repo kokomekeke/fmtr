@@ -34,7 +34,7 @@
         },
         methods: {
             openRightDrawer() {
-                this.$store.dispatch('setRightDrawer', true);
+                this.$store.commit('SET_DRAWER', true);
             }
         },
         mounted() {

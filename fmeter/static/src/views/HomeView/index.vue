@@ -22,7 +22,10 @@
                 <services-widget/>
             </el-row>
             <el-row>
-                <workstation-diagnostics-widget/>
+                <el-card>
+                    <p class="sgx-blue-header-text">{{ _('host diagnostics') }}</p>
+                    <workstation-diagnostics-widget/>
+                </el-card>
             </el-row>
         </el-col>
     </el-row>
@@ -30,10 +33,10 @@
 
 <script>
     import QueueWidget from '../../components/QueueWidget.vue';
-    import InstrumentsWidget from './InstrumentsWidget.vue';
-    import DevicesWidget from './DevicesWidget.vue';
+    import InstrumentsWidget from '../../components/InstrumentsWidget.vue';
+    import DevicesWidget from '../../components/DevicesWidget.vue';
     import ServicesWidget from './ServicesWidget/index.vue';
-    import WorkstationDiagnosticsWidget from './WorkstationDiagnosticsWidget.vue';
+    import WorkstationDiagnosticsWidget from '../../components/WorkstationDiagnosticsWidget.vue';
 
     export default {
         components: {

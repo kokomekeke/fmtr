@@ -45,19 +45,26 @@
                         size="small"
                         style="width: 100%">
                     <el-table-column prop="name" :label="_('name')"></el-table-column>
-                    <el-table-column prop="value" :label="_('value')"></el-table-column>
+                    <el-table-column prop="value" :label="_('value')">
+                        <template slot-scope="s">
+                            <quick-edit v-model="s.row.value" :classes="vueQuickEditClasses"></quick-edit>
+                        </template>
+                    </el-table-column>
                 </el-table>
             </el-tab-pane>
-            <!--<el-tab-pane :label="_('modify password')" name="modify password">
-                {{ _('modify password') }}
-            </el-tab-pane>-->
+            <el-tab-pane :label="_('user')" name="user">
+                <user></user>
+            </el-tab-pane>
         </el-tabs>
     </div>
 </template>
 
 <script>
+    import QuickEdit from './../../components/QuickEdit.vue';
+    import User from './User.vue';
 
     export default {
+        components: {QuickEdit, User},
         data() {
             return {
                 dialogVisible: false,

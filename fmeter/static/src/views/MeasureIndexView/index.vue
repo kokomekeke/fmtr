@@ -75,6 +75,8 @@
                 this.$axios.get(`/${slug}/api/equipment`).then(response => {
 
                     this.equipment = response.data;
+                    document.title = `${this.equipment.name} — FMeter`;
+
                     this.handlerName = response.data.handlerName;
 
                     if (!this.storage) {

@@ -1,6 +1,5 @@
 <template>
     <div>
-        <h4 slot="title" class="sgx-blue-dotmatrix-title">{{ _('Event log') }}</h4>
         <date-time-range-picker v-model="interval"/>
         <el-table
                 ref="table"

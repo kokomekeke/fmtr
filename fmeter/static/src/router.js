@@ -39,7 +39,7 @@ const router = new VueRouter({
 
 /* Setting ajax title */
 router.beforeEach((to, from, next) => {
-    document.title = `${to.meta.title} — FMeter`;
+    document.title = `${to.meta.title ? to.meta.title:''} — FMeter`;
     next()
 });
 

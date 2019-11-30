@@ -65,8 +65,11 @@ def schedules_api():
     return jsonify([schedule.to_json() for schedule in schedules])
 
 
-@blueprint.route("/api/schedulesV2", defaults={'page': 1, 'per_page': 5, 'window_size': 15})
-def api_schedule_index(page, per_page, window_size):
+@blueprint.route(
+    rule="/api/queues/<int:queue_id>/schedules",
+    defaults={'page': 1, 'per_page': 5, 'window_size': 15}
+)
+def api_schedule_index(queue_id, page, per_page, window_size):
     try:
         page = int(request.args.get('page') or page)
         per_page = int(request.args.get('per_page') or per_page)
@@ -75,10 +78,12 @@ def api_schedule_index(page, per_page, window_size):
         from_time = datetime.now()
         to_time = from_time + timedelta(minutes=window_size)
 
-        sq = db_session.query(Schedule).outerjoin(Schedule.job) \
+        sq = db_session.query(Schedule) \
+                       .outerjoin(Schedule.job) \
                        .outerjoin(Schedule.measure) \
                        .order_by(ScheduledJob.next_run_time.desc()) \
                        .filter(ScheduledJob.next_run_time is not None) \
+                       .filter(Schedule.equipment.has(que_id=int(queue_id))) \
                        .filter(Schedule.run_type != 'immediate') \
                        .filter(ScheduledJob.next_run_time > from_time.timestamp(),
                                ScheduledJob.next_run_time < to_time.timestamp())
@@ -102,6 +107,7 @@ def api_schedule_index(page, per_page, window_size):
         )
 
     return jsonify(
+        queue_id=queue_id,
         page=page,
         total_count=sq.count(),
         items=[m.to_json() for m in schedules],

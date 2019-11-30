@@ -15,7 +15,7 @@
 
 <script>
     import { StatusIndicator } from 'vue-status-indicator';
-    import {getDevices} from '../../common/api.js';
+    import {getDevices} from '../common/api.js';
 
     export default {
         components: {

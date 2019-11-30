@@ -1,10 +1,5 @@
 <template>
-    <el-card v-loading="loading">
-        <div slot="header">
-            <p class="sgx-blue-header-text">{{ _('host diagnostics') }}</p>
-        </div>
-
-        <el-row :gutter="15">
+        <el-row v-loading="loading" :gutter="15">
             <el-col :span="10">
                 <p>{{_('processor')}} <small>( {{cpu.load_freq}} Ghz )</small></p>
                 <el-progress
@@ -44,11 +39,10 @@
                 </el-row>
             </el-col>
         </el-row>
-    </el-card>
 </template>
 
 <script>
-    import {getWorkstationInfo} from '../../common/api.js';
+    import {getWorkstationInfo} from '../common/api.js';
 
     export default {
         data() {
