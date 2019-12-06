@@ -1,10 +1,4 @@
 <template>
-    <!--
-        <el-dialog
-                :visible.sync="dialogVisible"
-                :append-to-body="true"
-                fullscreen
-        >-->
     <div>
         <h4 slot="title" class="sgx-blue-dotmatrix-title">{{ _('Settings') }}</h4>
         <el-tabs v-model="activeTab" tab-position="left">
@@ -51,6 +45,9 @@
                         </template>
                     </el-table-column>
                 </el-table>
+            </el-tab-pane>
+            <el-tab-pane :label="_('services')" name="services">
+                <user></user>
             </el-tab-pane>
             <el-tab-pane :label="_('user')" name="user">
                 <user></user>

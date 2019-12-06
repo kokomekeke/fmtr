@@ -9,6 +9,7 @@ from fmeter.models import (
     Equipment
 )
 from fmeter.service_requests import get_service_state
+from fmeter.access_control import administrator_permission
 
 kernel = fmeter.get_kernel()
 
@@ -26,8 +27,9 @@ def toggle_audio_view(slug):
         'msg': "Success"
     })
 
+
 @blueprint.route('/api/services/<service_slug>/toggle-enabled', methods=['POST'])
-@fmeter.administrator_permission.require(http_exception=403)
+@administrator_permission.require(http_exception=403)
 def api_services_toggle_enabled(service_slug):
     """
     Endpoint to toggle service "enabled" flag

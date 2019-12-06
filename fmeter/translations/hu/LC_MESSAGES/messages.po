@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2019-11-20 19:22+0100\n"
+"POT-Creation-Date: 2019-12-03 11:23+0100\n"
 "PO-Revision-Date: 2019-08-01 21:46+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hu\n"
@@ -23,27 +23,23 @@ msgid "password successfully modified"
 msgstr "jelszó sikeresen módosítva"
 
 #: fmeter/controllers/auth.py:127
-msgid "confirmation does not match password"
-msgstr "a megadott jelszavak nem egyeznek"
-
-#: fmeter/controllers/auth.py:131
 msgid "invalid password"
 msgstr "érvénytelen jelszó"
 
-#: fmeter/controllers/measurements/measurements.py:818
+#: fmeter/controllers/measurements/measurements.py:871
 msgid "Measure does not exist"
 msgstr "A mérés nem létezik"
 
-#: fmeter/controllers/measurements/measurements.py:823
+#: fmeter/controllers/measurements/measurements.py:876
 #, python-format
 msgid "%(measure_name)s marked for deletion"
 msgstr "%(measure_name)s megjelölve törlése"
 
-#: fmeter/controllers/measurements/measurements.py:1028
+#: fmeter/controllers/measurements/measurements.py:1081
 msgid "Measure saved successfully, and scheduled."
 msgstr "Mérés sikeresen mentve, és ütemezve."
 
-#: fmeter/controllers/measurements/measurements.py:1063
+#: fmeter/controllers/measurements/measurements.py:1116
 msgid "Measure saved successfully."
 msgstr "Mérés sikeresen mentve"
 
@@ -92,7 +88,7 @@ msgstr "%(m_name)s:%(ts)s hiba mérés export közben ( %(excp)s )"
 msgid "Username"
 msgstr "Felhasználónév"
 
-#: fmeter/forms/login_form.py:16
+#: fmeter/forms/login_form.py:16 fmeter/templates/translate.html:109
 msgid "Password"
 msgstr "Jelszó"
 
@@ -151,18 +147,6 @@ msgstr "vagy"
 #: fmeter/templates/base_error.html:27
 msgid "Back to the dashboard"
 msgstr "Vissza a műszerfalhoz"
-
-#: fmeter/templates/nav.html:22 fmeter/templates/translate.html:79
-msgid "Schedules"
-msgstr "Ütemezések"
-
-#: fmeter/templates/measurements/index.html:13 fmeter/templates/nav.html:23
-msgid "Measures"
-msgstr "Mérések"
-
-#: fmeter/templates/nav.html:47
-msgid "Logout"
-msgstr "Kijelentkezés"
 
 #: fmeter/templates/translate.html:4
 msgid "qty"
@@ -465,6 +449,10 @@ msgstr "elöző hónap"
 msgid "custom"
 msgstr "egyedi"
 
+#: fmeter/templates/translate.html:79
+msgid "Schedules"
+msgstr "Ütemezések"
+
 #: fmeter/templates/translate.html:80
 msgid "timestamp"
 msgstr "időbélyeg"
@@ -561,9 +549,42 @@ msgstr "kiválasztott mérések"
 msgid "selected interval"
 msgstr "kiválasztott intervallum"
 
-#: fmeter/templates/home/index.html:3
+#: fmeter/templates/measurements/index.html:13
+#: fmeter/templates/translate.html:104
+msgid "Measures"
+msgstr "Mérések"
+
+#: fmeter/templates/translate.html:105
+msgid "parameters"
+msgstr "paraméterek"
+
+#: fmeter/templates/translate.html:106
+msgid "Logout"
+msgstr "Kijelentkezés"
+
+#: fmeter/templates/translate.html:107
 msgid "Dashboard"
 msgstr "Műszerfal"
+
+#: fmeter/templates/translate.html:108
+msgid "and"
+msgstr "és"
+
+#: fmeter/templates/translate.html:110
+msgid "Confirm"
+msgstr "Megerősítés"
+
+#: fmeter/templates/translate.html:111
+msgid "Current"
+msgstr "Jelenlegi"
+
+#: fmeter/templates/translate.html:112
+msgid "user"
+msgstr "felhasználó"
+
+#: fmeter/templates/translate.html:113
+msgid "actions"
+msgstr "müveletek"
 
 #: fmeter/templates/home/login.html:6 fmeter/templates/home/login.html:54
 msgid "Login"
@@ -581,11 +602,11 @@ msgstr "Verzió"
 msgid "Last update"
 msgstr "Utolsó frissítés"
 
-#: fmeter/templates/measurements/edit.html:49
+#: fmeter/templates/measurements/edit.html:48
 msgid "Results"
 msgstr "Eredmények"
 
-#: fmeter/templates/measurements/edit.html:79
+#: fmeter/templates/measurements/edit.html:78
 msgid "Configuration"
 msgstr "Konfiguráció"
 
@@ -632,4 +653,7 @@ msgstr "Ütemezés"
 
 #~ msgid "Custom"
 #~ msgstr "Egyéb"
+
+#~ msgid "confirmation does not match password"
+#~ msgstr "a megadott jelszavak nem egyeznek"
 

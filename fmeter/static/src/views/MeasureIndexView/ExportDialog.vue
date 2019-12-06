@@ -48,7 +48,7 @@
             <br>
 
             <div slot="footer" class="dialog-footer pdt-16">
-                <el-button @click="visible = false">{{_('cancel')}}</el-button>
+                <!--<el-button @click="visible = false">{{_('cancel')}}</el-button>-->
                 <el-button type="primary" @click="onExport">{{_('export')}}</el-button>
             </div>
         </div>
@@ -130,12 +130,12 @@
                     total: 0,
                     used: 0
                 },
-
+                exporting: false
             }
         },
         mounted() {
 
-            this.$socketIO.on('export_state', (payload) => {
+            this.$socketIO.on('export_state', payload => {
                 console.debug('[ExportDialog]', payload);
 
                 if (payload.finished) this.finishedExportCount += 1;
@@ -148,10 +148,27 @@
                 }
             });
 
-            this.$socketIO.on('host_diagnostics', (payload) => {
+            this.$socketIO.on('host_diagnostics', payload => {
                 this.cpu = payload.cpu;
                 this.memory = payload.memory;
             });
+            
+        },
+        watch: {
+            equipment: {
+                handler(nV) {
+
+                    this.parameters = {
+                        pictures: false,
+                        concat: false,
+                        includeIntervalInFilename: true
+                    };
+
+                    if(nV.slug === 'narda') this.parameters.concat = true;
+
+                },
+                immediate: true,
+            }
         },
         methods: {
             customColorMethod(percentage) {
@@ -167,22 +184,24 @@
                 this.visible = true;
             },
             exit() {
+                if(this.exporting) {
+                    alert("Export nem szakítható meg!");
+                    return
+                }
+
                 this.visible = false;
                 this.step = 1;
                 this.file = null;
                 this.finishedExportCount = 0;
                 this.log = [];
                 this.downloadProgress = null;
-                this.parameters = {
-                    pictures: false,
-                    concat: false,
-                    includeIntervalInFilename: true
-                };
+                this.setDefaultParameters();
+
                 console.log(`[ExportDialog] reset`)
             },
             onExport() {
                 this.step = 2;
-
+                this.exporting = true;
                 this.$axios.post(`/measurements/${this.equipment.slug}/export_batch`, {
                     from_str: formatDateTime(this.from),
                     to_str: formatDateTime(this.to),
@@ -200,6 +219,7 @@
                         }
                     }
                 }).then(response => {
+                    this.exporting = false;
                     this.file = {
                         url: window.URL.createObjectURL(new Blob([response.data])),
                         name: response.headers['content-disposition'].split(';')[1].split('=')[1]

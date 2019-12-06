@@ -88,7 +88,8 @@ class EquipmentURHBandMeasureHP(Equipment):
                 print('set to internal')
             '''
 
-            #self.write_instance('*RST')
+            self.write_instance('*RST')
+            time.sleep(4)
 
             self.write_instance(':UNIT:POW DBM')
             self.write_instance('SENS:SWE:POIN ' + str(self.points_num))

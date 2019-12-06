@@ -9,7 +9,7 @@
 </template>
 
 <script>
-    import NavBarItem from "./NavBarItem.vue";
+    import NavBarItem from './NavBarItem.vue';
 
     export default {
         name: 'StatusNavBar',

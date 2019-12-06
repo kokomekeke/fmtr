@@ -1,12 +1,15 @@
 <template>
     <el-card>
         <span slot="header" class="sgx-blue-header-text">{{_('modify password')}}</span>
-        <el-form :model="ruleForm" status-icon :rules="rules" ref="ruleForm" label-width="120px" class="demo-ruleForm">
+        <el-form :model="form" status-icon :rules="rules" ref="ruleForm" label-width="120px">
+            <el-form-item :label="_('Current')" prop="current">
+                <el-input size="mini" type="password" v-model="form.current" autocomplete="off"></el-input>
+            </el-form-item>
             <el-form-item :label="_('Password')" prop="pass">
-                <el-input type="password" v-model="ruleForm.pass" autocomplete="off"></el-input>
+                <el-input size="mini" type="password" v-model="form.pass" autocomplete="off"></el-input>
             </el-form-item>
             <el-form-item :label="_('Confirm')" prop="checkPass">
-                <el-input type="password" v-model="ruleForm.checkPass" autocomplete="off"></el-input>
+                <el-input size="mini" type="password" v-model="form.checkPass" autocomplete="off"></el-input>
             </el-form-item>
             <el-form-item>
                 <el-button
@@ -22,46 +25,30 @@
 <script>
   export default {
     data() {
-      var checkAge = (rule, value, callback) => {
-        if (!value) {
-          return callback(new Error('Please input the age'));
-        }
-        setTimeout(() => {
-          if (!Number.isInteger(value)) {
-            callback(new Error('Please input digits'));
-          } else {
-            if (value < 18) {
-              callback(new Error('Age must be greater than 18'));
-            } else {
-              callback();
-            }
-          }
-        }, 1000);
-      };
-      var validatePass = (rule, value, callback) => {
+      let validatePass = (rule, value, callback) => {
         if (value === '') {
           callback(new Error('Please input the password'));
         } else {
-          if (this.ruleForm.checkPass !== '') {
+          if (this.form.checkPass !== '') {
             this.$refs.ruleForm.validateField('checkPass');
           }
           callback();
         }
       };
-      var validatePass2 = (rule, value, callback) => {
+      let validatePass2 = (rule, value, callback) => {
         if (value === '') {
           callback(new Error('Please input the password again'));
-        } else if (value !== this.ruleForm.pass) {
+        } else if (value !== this.form.pass) {
           callback(new Error('Two inputs don\'t match!'));
         } else {
           callback();
         }
       };
       return {
-        ruleForm: {
+        form: {
+          current: '',
           pass: '',
-          checkPass: '',
-          age: ''
+          checkPass: ''
         },
         rules: {
           pass: [
@@ -69,9 +56,6 @@
           ],
           checkPass: [
             { validator: validatePass2, trigger: 'blur' }
-          ],
-          age: [
-            { validator: checkAge, trigger: 'blur' }
           ]
         }
       };
@@ -80,7 +64,25 @@
       submitForm(formName) {
         this.$refs[formName].validate((valid) => {
           if (valid) {
-            alert('submit!');
+
+              this.$axios.patch('/api/user/modify-password', {
+
+                  'current_password': this.form.current,
+                  'new_password':     this.form.pass
+
+              }).then(response => {
+
+                  this.$notify.success(response.data.message);
+
+              }).catch(error => {
+
+                  if (error.response.status === 401) {
+                      this.$notify.error(error.response.data.message);
+                  }
+                  console.error(error);
+
+              });
+
           } else {
             console.log('error submit!!');
             return false;

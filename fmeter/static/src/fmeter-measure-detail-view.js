@@ -484,19 +484,6 @@ class FmeterMeasureDetailView extends PolymerElement {
         }
     }
 
-    /* _processNewNodes(nodes) {
-         let self = this;
-         nodes.forEach((node, index, array) => {
-             console.debug('add ------------------');
-             node.frame = self.measureResults;
-         });
-     }
-     _processRemovedNodes(nodes) {
-         nodes.forEach((currentValue, index, array) => {
-             console.debug('remove ------------------');
-             //node.frame = null;
-         });
-     } */
 }
 
 customElements.define('fmeter-measure-detail-view', FmeterMeasureDetailView);

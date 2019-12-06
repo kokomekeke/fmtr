@@ -25,13 +25,14 @@
             </el-col>
         </el-row>
         <el-row :gutter="15" style="padding-top: 15px">
-            <el-col :span="2">
+            <el-col :span="1">
                 <el-checkbox @change="onSelectAll" class="checkbox-padding"></el-checkbox>
             </el-col>
-            <el-col :span="3">
+            <el-col :span="5">
+                <!--<span class="actions-text">{{_('actions')}}</span>-->
                 <el-dropdown @command="handleDropdown" ref="dropdown">
                     <el-button type="primary" size="mini" :disabled="selectedMeasures.length === 0">
-                        {{selectedMeasures.length}} / {{totalCount}} <i class="el-icon-arrow-down"></i>
+                        {{selectedMeasures.length}} / {{totalCount}} | {{_('actions')}} <i class="el-icon-arrow-down"></i>
                     </el-button>
                     <el-dropdown-menu slot="dropdown">
                         <el-dropdown-item
@@ -46,7 +47,7 @@
                     </el-dropdown-menu>
                 </el-dropdown>
             </el-col>
-            <el-col :span="19">
+            <el-col :span="18">
                 <el-pagination
                     style="float: right"
                     background
@@ -122,7 +123,7 @@
             </el-table-column>
             <el-table-column align="right" column-key="actions">
                 <template slot-scope="s">
-                    <el-row :gutter="15" class="noselect">
+                    <el-row :gutter="15" class="no-select">
 
                         <i v-if="!storage" @click="openEditPage(s.row.id)" class="el-icon-s-tools icon"></i>
                         <i @click="openTS(s.row.id)" class="el-icon-time icon"></i>
@@ -341,8 +342,8 @@
 
 <style scoped>
     .checkbox-padding {
-        padding-left: 15px;
-        padding-top: 10px;
+        padding-left: 13px;
+        padding-top: 5px;
     }
 
     .icon {
@@ -360,14 +361,11 @@
         cursor: pointer;
     }
 
-    .noselect {
-      -webkit-touch-callout: none; /* iOS Safari */
-        -webkit-user-select: none; /* Safari */
-         -khtml-user-select: none; /* Konqueror HTML */
-           -moz-user-select: none; /* Old versions of Firefox */
-            -ms-user-select: none; /* Internet Explorer/Edge */
-                user-select: none; /* Non-prefixed version, currently
-                                      supported by Chrome, Opera and Firefox */
+    .actions-text {
+        font-weight: normal;
+        color: #606266;
+        font-size: 13px;
+        line-height: 28px;
+        margin-right: 10px;
     }
-
 </style>

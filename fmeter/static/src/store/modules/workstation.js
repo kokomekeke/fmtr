@@ -68,7 +68,7 @@ export default {
             axios.get('/api/equipments').then(response => {
                 commit('SET_EQUIPMENTS', response.data);
             }).catch(error => console.error(error));
-        }
+        },
 
     }
 }

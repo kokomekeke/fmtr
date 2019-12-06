@@ -1,3 +1,4 @@
+from http import HTTPStatus
 from flask import (
     render_template,
     jsonify,
@@ -106,26 +107,21 @@ def logout():
     return redirect(url_for('home.index'))
 
 
-@blueprint.route("/api/user/modify-password", methods=['PUT'])
+@blueprint.route("/api/user/modify-password", methods=['PATCH'])
 def modify_password():
+
+    current_password = request.values.get('current_password')
+    new_password = request.values.get('new_password')
+
     user = current_user
-    current_password = request.data.get('current_password')
-    new_password = request.data.get('new_password')
-    confirm_new_password = request.data.get('confirm_new_password')
 
     if user.check_password(current_password):
 
-        if new_password == confirm_new_password:
+        user.set_password(new_password)
+        db_session.commit()
 
-            user.set_password(new_password)
-            db_session.commit()
-
-            return jsonify(message=_('password successfully modified'))
-
-        else:
-
-            return jsonify(message=_('confirmation does not match password'))
+        return jsonify(message=_('password successfully modified'))
 
     else:
 
-        return jsonify(message=_('invalid password'))
+        return jsonify(message=_('invalid password')), HTTPStatus.UNAUTHORIZED

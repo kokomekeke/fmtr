@@ -1,4 +1,4 @@
-const visualization = {
+window.visualization = {
     changeOptions(options, element) {
         console.debug('change chart[esmb_fft_frequency_corr] configuration');
 

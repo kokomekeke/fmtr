@@ -22,6 +22,8 @@
 </template>
 
 <script>
+    import {getSchedulesByQueueId} from '../../common/api.js';
+
     export default {
         name: "Col",
         props: ['queueId', 'windowSize'],
@@ -40,13 +42,11 @@
         },
         watch: {
             windowSize: function (newValue) {
-                this.$axios.get(`/api/queues/${this.queueId}/schedules?window_size=${newValue}`)
-                .then(response => {
+                getSchedulesByQueueId(this.queueId, newValue).then(response => {
                     this.items = response.data.items;
                     this.page = response.data.page;
                     this.totalCount = response.data.total_count;
-                })
-                .catch(error => console.log(error));
+                }).catch(error => console.log(error));
             }
         }
     }

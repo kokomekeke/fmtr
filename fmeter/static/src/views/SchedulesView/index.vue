@@ -1,5 +1,6 @@
 <template>
     <div>
+        <!--
         <el-radio-group
                 class="pd-10"
                 v-model="windowSize"
@@ -15,15 +16,23 @@
                 <ScheduleCol :queue-id="queueId" :window-size="windowSize"/>
             </el-col>
         </el-row>
+        -->
+        <el-row :gutter="10">
+            <el-col v-for="queueId in queueIds" :key="queueId" :span="8">
+                <queue-widget :queue-id="queueId"></queue-widget>
+            </el-col>
+        </el-row>
+
     </div>
 </template>
 
 <script>
     import ScheduleCol from './ScheduleCol.vue';
+    import QueueWidget from '../../components/QueueWidget.vue';
 
     export default {
         name: "SchedulesView",
-        components: {ScheduleCol},
+        components: {QueueWidget, ScheduleCol},
         computed: {
             queueIds: function() {
                 return this.$store.state.workstation.queueIds;

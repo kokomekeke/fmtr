@@ -1,5 +1,4 @@
-
-const visualization = {
+window.visualization = {
     changeOptions(options, element) {
         console.debug('change chart[field_strength_esmb] configuration');
 

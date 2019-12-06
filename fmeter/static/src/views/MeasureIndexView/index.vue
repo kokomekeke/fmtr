@@ -1,28 +1,27 @@
 <template>
     <div v-if="equipment" v-loading.fullscreen.lock="loading">
         <el-row>
-            <el-col :span="22"><h3 class="measure-title">{{equipment.name}}</h3></el-col>
-            <el-col :span="2">
+            <el-col :span="21"><h3 class="measure-title">{{equipment.name}}</h3></el-col>
+            <el-col :span="3">
                 <el-button
+                        class="float-right margin-left-10"
+                        type="text"
+                        size="small"
+                        icon="el-icon-question"
+                />
+                <el-button
+                        class="float-right"
                         v-if="hasRightToCreateMeasure"
                         @click="onNewMeasure"
                         type="primary"
                         size="small"
                         icon="el-icon-plus"
-                >{{_('New measure')}}
-                </el-button>
+                >{{_('New measure')}}</el-button>
             </el-col>
         </el-row>
         <el-row :gutter="10">
             <el-col v-if="!storage" :span="10">
-                <el-card ref="chartCard" shadow="always">
-                    <p class="sgx-blue-header-text" slot="header">{{_('running measure') }}</p>
-                    <canvas
-                            ref="chart"
-                            width="500"
-                            height="300">
-                    </canvas>
-                </el-card>
+                <chart-card :equipment="equipment"/>
                 <div class="pd-top-10">
                     <queue-widget :queue-id="equipment.que_id"/>
                 </div>
@@ -37,14 +36,17 @@
 <script>
     import DateTimeRangePicker from '../../components/DateTimeRangePicker.vue';
     import QueueWidget from '../../components/QueueWidget.vue';
+    import ChartCard from './ChartCard.vue';
     import MeasureTable from './MeasureTable.vue';
 
     import moment from 'moment';
     import {openInNewTab} from '../../common/utils.js';
 
+
     export default {
         name: 'MeasureIndexView',
         components: {
+            ChartCard,
             DateTimeRangePicker,
             QueueWidget,
             MeasureTable
@@ -75,40 +77,12 @@
                 this.$axios.get(`/${slug}/api/equipment`).then(response => {
 
                     this.equipment = response.data;
+                    this.equipment.handlerName = response.data.handlerName;
+
                     document.title = `${this.equipment.name} — FMeter`;
-
-                    this.handlerName = response.data.handlerName;
-
-                    if (!this.storage) {
-
-                        /* fethcing the visualization def file under static according to the current eq */
-                        let script = document.createElement('script');
-                        script.onload = this.createMeasureHandler.bind(this);
-                        script.async = true;
-                        script.src = `/static/js/measurements/${slug}.js`;
-                        document.head.appendChild(script);
-                    }
 
                     this.loading = false;
                 }).catch(error => console.error(error));
-            },
-            createMeasureHandler() {
-
-                if (this.measureHandler) {
-                    this.measureHandler.chart.destroy();
-                    delete this.MeasureHandler;
-                    delete this.measureHandler;
-                }
-
-                this.MeasureHandler = getClass(this.handlerName);
-                this.measureHandler = new this.MeasureHandler(
-                    this.equipment.slug,
-                    this.$refs.chart,
-                    null,
-                    null,
-                    this.$socketIO
-                );
-                this.measureHandler.init();
             },
             onNewMeasure() {
                 openInNewTab(`/measurement/${this.equipment.slug}/create`);
@@ -118,7 +92,6 @@
         beforeRouteUpdate(to, from, next) {
             this.setEquipment(to.params.slug);
             next();
-
         }
     }
 </script>
@@ -142,6 +115,10 @@
 
     .pd-top-10 {
         padding-top: 10px;
+    }
+
+    .margin-left-10 {
+        margin-left: 10px;
     }
 
     .mg-5 {

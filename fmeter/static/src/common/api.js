@@ -68,3 +68,7 @@ export function deleteMeasure(measureId) {
 export function getResults(measureId, page, perPage, begin, end) {
     return axios.get(`/api/measures/${measureId}/runs?page=${page}&per_page=${perPage}&begin=${begin}&end=${end}`)
 }
+
+export function getSchedulesByQueueId(queueId, windowSize) {
+    return axios.get(`/api/queues/${queueId}/schedules?window_size=${windowSize}`)
+}

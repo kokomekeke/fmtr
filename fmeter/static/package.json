@@ -1,6 +1,6 @@
 {
   "name": "fmeter_static",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
@@ -21,6 +21,7 @@
     "@polymer/iron-icon": "^3.0.1",
     "@polymer/iron-icons": "^3.0.1",
     "@polymer/iron-iconset-svg": "^3.0.1",
+    "@polymer/iron-input": "^3.0.1",
     "@polymer/iron-list": "^3.0.2",
     "@polymer/iron-pages": "^3.0.1",
     "@polymer/iron-resizable-behavior": "^3.0.1",
@@ -56,6 +57,7 @@
     "lit-html": "^1.0.0",
     "moment": "^2.24.0",
     "python-shell": "^0.5.0",
+    "sass": "^1.23.7",
     "socket.io-client": "^2.1.1",
     "vue": "^2.6.10",
     "vue-custom-element": "^3.2.10",
@@ -67,6 +69,7 @@
   "devDependencies": {
     "rollup": "^1.26.0",
     "rollup-plugin-analyzer": "^3.2.1",
+    "rollup-plugin-babel-minify": "^9.1.1",
     "rollup-plugin-commonjs": "^10.1.0",
     "rollup-plugin-gzip": "^2.2.0",
     "rollup-plugin-node-resolve": "^5.2.0",
@@ -77,5 +80,5 @@
     "rollup-plugin-vue": "^5.1.2"
   },
   "keywords": [],
-  "description": ""
+  "description": "Static dependencies of the FMeter project"
 }

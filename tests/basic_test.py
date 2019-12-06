@@ -6,6 +6,7 @@ from fmeter.kernel import Server
 
 from fmeter.exporters.base_measurement import ExportCompressor
 
+
 class BasicTests(unittest.TestCase):
 
     # executed prior to each test
@@ -16,12 +17,11 @@ class BasicTests(unittest.TestCase):
     def tearDown(self):
         self.socketio.stop()
 
-
     def test_main_page(self):
         with application.flask_app.app_context():
             self.server = Server(application.flask_app, self.kernel_registry)
 
-            self.server.run(workstation='tarnok', environment='development')
+            self.server.run(workstation='hun_tarnok_khrh', environment='development')
 
             response = application.flask_app.get('/', follow_redirects=True)
             self.assertEqual(response.status_code, 200)

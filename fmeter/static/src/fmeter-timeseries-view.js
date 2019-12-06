@@ -21,7 +21,6 @@ import './fmeter-measure-item-view.js';
 import './fmeter-pagination.js';
 import './fmeter-marker-view.js';
 import './components/fmeter-datetime-picker.js';
-import './components/fmeter-datetime-range-slider.js';
 
 import './common/icons.js';
 import { sharedStyles } from "./common/shared-styles";
@@ -85,14 +84,6 @@ class FmeterTimeseriesView extends ChartContextMixin(
                 last-response="{{inputs}}"
                 auto>
         </iron-ajax>
-        -->
-        <!--
-        <fmeter-datetime-range-slider
-            min="[[sliderRange.from]]"
-            max="[[sliderRange.to]]"
-            from="{{timeseriesParams.begin}}"
-            to="{{timeseriesParams.end}}"
-        ></fmeter-datetime-range-slider>
         -->
         <div class="layout horizontal">
             <div class="flex">

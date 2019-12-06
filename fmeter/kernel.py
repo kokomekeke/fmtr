@@ -997,38 +997,42 @@ class Server(Kernel, Command):
 
     def print_startup_info(self):
         import git
-        repo = git.Repo()
 
-        commit_message = "\n".join(["\t\t" + row for row in repo.head.object.message.strip().split("\n")])
+        try:
+            repo = git.Repo()
 
-        print(f"""
-        \033[0;34m
-        ==================================================================================
-        
-               _____                             ________  ___     __           
-              / ___/____ _____ _____ __  __     / ____/  |/  /__  / /____  _____
-              \__ \/ __ `/ __ `/ __ `/ |/_/    / /_  / /|_/ / _ \/ __/ _ \/ ___/
-             ___/ / /_/ / /_/ / /_/ />  <     / __/ / /  / /  __/ /_/  __/ /    
-            /____/\__,_/\__, /\__,_/_/|_|    /_/   /_/  /_/\___/\__/\___/_/     
-                       /____/                                                   
+            commit_message = "\n".join(["\t\t" + row for row in repo.head.object.message.strip().split("\n")])
 
-
-            Verzió: {__import__('fmeter').__version__}
-            Branch: {repo.active_branch.name}
-            Commit: {repo.head.object.hexsha[:7]}
-            {commit_message}
+            print(f"""
+            \033[0;34m
+            ==================================================================================
             
-            FMeter PID: {os.getpid()}
-        =================================================================================
-        \033[0m
-        """)
+                   _____                             ________  ___     __           
+                  / ___/____ _____ _____ __  __     / ____/  |/  /__  / /____  _____
+                  \__ \/ __ `/ __ `/ __ `/ |/_/    / /_  / /|_/ / _ \/ __/ _ \/ ___/
+                 ___/ / /_/ / /_/ / /_/ />  <     / __/ / /  / /  __/ /_/  __/ /    
+                /____/\__,_/\__, /\__,_/_/|_|    /_/   /_/  /_/\___/\__/\___/_/     
+                           /____/                                                   
+    
+    
+                Verzió: {__import__('fmeter').__version__}
+                Branch: {repo.active_branch.name}
+                Commit: {repo.head.object.hexsha[:7]}
+                {commit_message}
+                
+                FMeter PID: {os.getpid()}
+            =================================================================================
+            \033[0m
+            """)
 
-        services = "Services:\n"
+            services = "Services:\n"
 
-        for key, value in self.service_instances.items():
-            services += "\t%s[ %s ]" % (str(key).ljust(35), str(value))
+            for key, value in self.service_instances.items():
+                services += "\t%s[ %s ]" % (str(key).ljust(35), str(value))
 
-        self.app.logger.info(services)
+            self.app.logger.info(services)
+        except BaseException as ex:
+            self.app.logger.error(f"Unable to build and print startup info")
 
     def shutdown(self):
         try:

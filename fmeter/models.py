@@ -264,8 +264,9 @@ class Antenna(db.Model, ModelJsonable):
     @staticmethod
     def no_input_antenna():
         # TODO: kocskázatos, ha seed változik, ez is.
-        return db_session.query(Antenna).filter_by(workstation_id=fmeter.get_kernel().workstation.id).order_by(
-            desc(Antenna.id)).first()
+        # return db_session.query(Antenna).filter_by(workstation_id=fmeter.get_kernel().workstation.id).order_by(
+        #     desc(Antenna.id)).first()
+        return db_session.query(Antenna).filter_by(name="No antenna at input").first()
 
 
 class Instrument(db.Model, ModelJsonable):

@@ -71,7 +71,7 @@ class AlertPlayer(pyaudio.PyAudio):
     def play_stream(self):
         self.stream.start_stream()
         while self.stream.is_active():
-           time.sleep(0.1)
+            time.sleep(0.1)
 
     def terminate(self):
         self.stream.stop_stream()

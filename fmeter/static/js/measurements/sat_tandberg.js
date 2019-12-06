@@ -1,4 +1,4 @@
-const visualization = {
+window.visualization = {
     changeOptions(options, element) {
         console.debug('change chart[sat_tandberg] configuration');
 

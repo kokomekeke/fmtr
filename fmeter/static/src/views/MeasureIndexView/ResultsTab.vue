@@ -58,7 +58,7 @@
                 openInNewTab(`/measurements/${this.equipment.slug}/results/${measureRunId}`);
             },
             formatTimeStamp(str) {
-                return moment(str).format('YYYY-MM-DD hh:mm:ss')
+                return moment(str).format('YYYY-MM-DD HH:mm:ss')
             },
             fetchResults() {
                 this.loading = true;

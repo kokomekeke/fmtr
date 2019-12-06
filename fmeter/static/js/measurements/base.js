@@ -43,6 +43,14 @@ class MeasureHandler {
         this.postProcessData(this.chart_data);
     }
 
+    destroy() {
+        this.socket.off(`m_${this.name}_status`);
+        this.socket.off(`m_${this.name}`);
+        this.chart.reset();
+        this.chart.destroy();
+        console.log(`MeasureHandler[${this.name}] Chart cleared and destroyed`);
+    }
+
     /**
      Ha igazra állítjuk, akkor csak az utána következőleg elindított mérést adja ki a grafikonra.
      */
@@ -226,8 +234,8 @@ class MeasureHandler {
 
     initStream() {
         console.debug('MeasureHandler[' + this.name + ']', 'initialize stream');
-        this.socket.on(`m_${this.name}_status`, payload => this.onStateSocket(payload));
-        this.socket.on(`m_${this.name}`, payload => this.onDataSocket(payload));
+        this.socket.on(`m_${this.name}_status`, this.onStateSocket.bind(this));
+        this.socket.on(`m_${this.name}`, this.onDataSocket.bind(this));
     }
 
     postProcessData(data) {

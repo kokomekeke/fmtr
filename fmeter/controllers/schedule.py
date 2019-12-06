@@ -12,13 +12,15 @@ from flask import jsonify
 from datetime import datetime
 from datetime import timedelta
 from datetime import time as datetime_time
-from flask_sqlalchemy import event
 from sqlalchemy import (
     func,
     asc,
     desc
 )
 from apscheduler.jobstores.base import JobLookupError
+
+
+import fmeter
 
 from fmeter.label_map import LabelMap
 from fmeter.models import (
@@ -29,8 +31,7 @@ from fmeter.models import (
     MeasureResult,
     db_session
 )
-
-import fmeter
+from fmeter.access_control import all_schedule_permission
 from fmeter.pagination import Pagination
 from fmeter.schedulemanager import ScheduleManager
 from fmeter.forms.scheduler_form import SchedulerForm
@@ -48,21 +49,6 @@ blueprint = Blueprint(
 )
 
 kernel = fmeter.get_kernel()
-
-
-@blueprint.route('/api/schedules')
-def schedules_api():
-    """
-    # TODO: make it adjustable
-    Loading schedules in a 1 hour window
-    :return: upcoming schedules in JSON format response
-    """
-    from_time = datetime.now()
-    to_time = (datetime.now() + timedelta(minutes=15))  # Adding 1 hour window
-
-    schedules = Schedule.filtered_schedules_table_data(from_time, to_time)
-
-    return jsonify([schedule.to_json() for schedule in schedules])
 
 
 @blueprint.route(
@@ -206,7 +192,7 @@ def show(id):
 
 
 @blueprint.route("/schedule/<id>", methods=['DELETE'])
-@fmeter.all_schedule_permission.require()
+@all_schedule_permission.require()
 def delete(id):
     try:
         schedule = db_session.query(Schedule).get(int(id))
@@ -240,7 +226,7 @@ def delete(id):
 
 
 @blueprint.route("/schedule/<schedule_id>", methods=['POST'])
-@fmeter.all_schedule_permission.require()
+@all_schedule_permission.require()
 def edit(schedule_id):
     schedule_entity = db_session.query(Schedule).get(schedule_id)  # type: Schedule
 

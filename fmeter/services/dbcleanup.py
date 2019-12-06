@@ -23,6 +23,7 @@ class DbCleanup(FlaskExtension):
         self.pool = eventlet.GreenPool(size=self.pool_size)
         self.queue = deque()
         self.running_job = None
+        self.delete_older_than = 0
 
         self.thread = threading.Thread(
             name=f"Thread[{self.__class__.__name__}]",
@@ -46,6 +47,7 @@ class DbCleanup(FlaskExtension):
             'pending_jobs':           [item['name'] for item in self.queue],
             'pool_size':              self.pool_size,
             'check_interval':         self.check_interval,
+            'delete_older_than':      self.delete_older_than
         }
 
     @property

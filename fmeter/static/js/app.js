@@ -98,7 +98,11 @@ function getClass(name){
     // cache is not ready, fill it up
     if (name.match(/^[a-zA-Z0-9_]+$/)) {
       // proceed only if the name is a single word string
-      _cls_[name] = eval(name);
+      try {
+          _cls_[name] = eval(name);
+      } catch (e) {
+          return null;
+      }
     } else {
       // arbitrary code is detected
       throw new Error("Who let the dogs out?");
