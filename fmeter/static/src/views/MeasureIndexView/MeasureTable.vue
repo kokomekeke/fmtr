@@ -268,7 +268,7 @@
             },
             highlightSelectedRow({row, rowIndex}) {
                 if (row.can_be_deleted) return '';
-                if (this.selectedMeasures.includes(row.id)) return 'background-color: lightblue;';
+                // if (this.selectedMeasures.includes(row.id)) return 'background-color: lightblue;';
                 return '';
             },
             openTS(measureId) {
@@ -307,7 +307,7 @@
                 if (rows) {
                     rows.forEach(row => {
                         if (row) {
-                            this.selectedMeasures.push(row.id);
+                            this.selectedMeasures.push(row);
                         }
                     });
                 }
