@@ -15,37 +15,44 @@
                     content-position="left"
             >{{_('selected interval')}}
             </el-divider>
-            <p>{{from}} - {{to}}</p>
+            <p class="center">{{from}} - {{to}}</p>
 
+            <el-row :gutter="15">
+                <el-col :span="12">
+                    <el-divider
+                        class="uppercase"
+                        content-position="left"
+                    >{{_('selected measures')}}</el-divider>
 
-            <el-divider
-                    class="uppercase"
-                    content-position="left"
-            >{{_('selected measures')}}
-            </el-divider>
+                    <ul class="list">
+                        <li v-for="r in selectedMeasures">{{r.name}}</li>
+                    </ul>
 
-            <ul>
-                <li v-for="r in selectedMeasures">{{r}}</li>
-            </ul>
+                </el-col>
+                <el-col :span="12">
+                    <el-divider
+                        class="uppercase"
+                        content-position="left"
+                    >{{_('parameters')}}</el-divider>
 
-            <el-divider
-                    class="uppercase"
-                    content-position="left"
-            >{{_('parameters')}}
-            </el-divider>
-            <el-checkbox
-                    v-model="parameters.pictures"
-                    class="fw" :label="_('generate pictures')"
-            ></el-checkbox>
-            <el-checkbox
-                    v-model="parameters.concat"
-                    class="fw" :label="_('concat')"
-            ></el-checkbox>
-            <el-checkbox
-                    v-model="parameters.includeIntervalInFilename"
-                    class="fw" :label="_('include interval in filename')"
-            ></el-checkbox>
-            <br>
+                    <el-checkbox
+                            v-model="parameters.pictures"
+                            class="fw" :label="_('generate pictures')"
+                    ></el-checkbox>
+                    <br>
+                    <el-checkbox
+                            v-model="parameters.concat"
+                            class="fw" :label="_('concat')"
+                    ></el-checkbox>
+                    <br>
+                    <el-checkbox
+                            v-model="parameters.includeIntervalInFilename"
+                            class="fw" :label="_('include interval in filename')"
+                    ></el-checkbox>
+
+                </el-col>
+            </el-row>
+
 
             <div slot="footer" class="dialog-footer pdt-16">
                 <!--<el-button @click="visible = false">{{_('cancel')}}</el-button>-->
@@ -170,6 +177,15 @@
                 immediate: true,
             }
         },
+        computed: {
+            selectedMeasureIds: function () {
+                let ret = [];
+                this.selectedMeasures.map(item => {
+                    ret.push(item.id);
+                });
+                return ret;
+            }
+        },
         methods: {
             customColorMethod(percentage) {
                 if (percentage < 30) {
@@ -195,7 +211,6 @@
                 this.finishedExportCount = 0;
                 this.log = [];
                 this.downloadProgress = null;
-                this.setDefaultParameters();
 
                 console.log(`[ExportDialog] reset`)
             },
@@ -208,7 +223,7 @@
                     generate_images: this.parameters.pictures,
                     concat_measures: this.parameters.concat,
                     filter_to_filename: this.includeIntervalInFilename,
-                    checkbox_states: this.selectedMeasures,
+                    checkbox_states: this.selectedMeasureIds,
                 }, {
                     responseType: 'blob',
                     onDownloadProgress: e => {
@@ -240,7 +255,7 @@
     }
 </script>
 
-<style scoped>
+<style scoped type="scss">
     .log-box {
         margin: 15px;
         padding: 15px;
@@ -251,11 +266,21 @@
         color: white;
     }
 
+    .list {
+        overflow-y: scroll;
+        height: 270px;
+        list-style: none;
+    }
+
     .ts {
         color: green;
     }
 
     .uppercase {
         text-transform: uppercase;
+    }
+
+    .center {
+        text-align: center;
     }
 </style>
