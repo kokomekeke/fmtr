@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2019-12-03 11:23+0100\n"
+"POT-Creation-Date: 2019-12-11 10:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -106,11 +106,11 @@ msgstr ""
 msgid "Field must be greater than %(value)s."
 msgstr ""
 
-#: fmeter/services/dbcleanup.py:36
+#: fmeter/services/dbcleanup.py:37
 msgid "Database cleanup"
 msgstr ""
 
-#: fmeter/services/dbcleanup.py:107
+#: fmeter/services/dbcleanup.py:109
 #, python-format
 msgid "%s measure deleted successfully, ( %d qty - %f seconds )"
 msgstr ""
@@ -583,6 +583,14 @@ msgstr ""
 
 #: fmeter/templates/translate.html:113
 msgid "actions"
+msgstr ""
+
+#: fmeter/templates/translate.html:114
+msgid "Guide"
+msgstr ""
+
+#: fmeter/templates/translate.html:115
+msgid "manual export"
 msgstr ""
 
 #: fmeter/templates/home/login.html:6 fmeter/templates/home/login.html:54

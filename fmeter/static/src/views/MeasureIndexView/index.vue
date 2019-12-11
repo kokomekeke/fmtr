@@ -3,12 +3,7 @@
         <el-row>
             <el-col :span="21"><h3 class="measure-title">{{equipment.name}}</h3></el-col>
             <el-col :span="3">
-                <el-button
-                        class="float-right margin-left-10"
-                        type="text"
-                        size="small"
-                        icon="el-icon-question"
-                />
+                <user-guide class="float-right margin-left-10"/>
                 <el-button
                         class="float-right"
                         v-if="hasRightToCreateMeasure"
@@ -38,6 +33,7 @@
     import QueueWidget from '../../components/QueueWidget.vue';
     import ChartCard from './ChartCard.vue';
     import MeasureTable from './MeasureTable.vue';
+    import UserGuide from '../UserGuide.vue';
 
     import moment from 'moment';
     import {openInNewTab} from '../../common/utils.js';
@@ -49,7 +45,8 @@
             ChartCard,
             DateTimeRangePicker,
             QueueWidget,
-            MeasureTable
+            MeasureTable,
+            UserGuide
         },
         mounted() {
             this.setEquipment(this.$route.params.slug);
