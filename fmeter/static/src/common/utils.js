@@ -22,7 +22,6 @@ export function downloadCanvas(canvas, keepTransparency, filename) {
     tempImage.src = canvas.toDataURL("image/png");
 }
 
-
 export function openInNewTab(href) {
   Object.assign(document.createElement('a'), {
     target: '_blank',
@@ -32,4 +31,16 @@ export function openInNewTab(href) {
 
 export function formatDateTime(dt) {
     return moment(dt).format('YYYY-MM-DD 00:00:00')
+}
+
+export function playMeasureStartedTone() {
+    return new Audio('/static/media/measure-sound.wav').play();
+}
+
+export function playMeasureUnderTone() {
+    return new Audio('/static/media/under.wav').play();
+}
+
+export function playMeasureOverTone() {
+    return new Audio('/static/media/over.wav').play();
 }

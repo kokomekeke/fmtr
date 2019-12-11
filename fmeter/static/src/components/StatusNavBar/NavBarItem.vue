@@ -13,24 +13,39 @@
                 <el-button
                         type="text"
                         class="display-inline audio-control"
-                        :icon="equipment.audio ? 'fas el-icon-fa-volume-up':'fas el-icon-fa-volume-mute'"
-                        @click="toggleMute"
+                        :icon="alertsMuted ? 'fas el-icon-fa-volume-mute':'fas el-icon-fa-volume-up'"
+                        @click="alertsMuted = !alertsMuted"
                 ></el-button>
         </td>
     </el-tooltip>
 </template>
 
 <script>
-    import {toggleAudio} from '../../common/api.js';
+    import {playMeasureOverTone, playMeasureUnderTone} from '../../common/utils.js';
 
     export default {
         props: ['equipment'],
+        data() {
+            return {
+                alertsMuted: false
+            }
+        },
         methods: {
-            toggleMute() {
-                toggleAudio(this.equipment.slug);
-            },
             navigate(slug) {
                 window.location.href = `/#/measurements/${slug}`
+            },
+            processAlerts() {
+
+                if (!this.alertsMuted) {
+                    if(this.equipment.alert_level === 'over') {
+                        playMeasureOverTone();
+                    }
+                    if(this.equipment.alert_level === 'under') {
+                        playMeasureUnderTone();
+                    }
+                }
+
+                setTimeout(this.processAlerts, 1000);
             }
         },
         computed: {
@@ -45,6 +60,9 @@
                     return al;
                 }
             }
+        },
+        mounted() {
+            this.processAlerts();
         }
     }
 </script>

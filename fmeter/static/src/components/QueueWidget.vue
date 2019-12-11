@@ -121,6 +121,7 @@
         pauseOrResumeSchedulesInQueue,
         getSchedulesByQueueId
     } from '../common/api.js';
+    import {playMeasureStartedTone} from '../common/utils.js';
 
     export default {
         props: {
@@ -182,6 +183,11 @@
             }
         },
         watch: {
+            runningJob: function(newValue, oldValue) {
+                if (oldValue == null && newValue) {
+                    playMeasureStartedTone();
+                }
+            },
             queueId: {
                 handler(newValue, OldValue) {
                     /* Unsubscribe from previous QueueId then attach to the new */

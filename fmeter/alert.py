@@ -7,7 +7,7 @@ import pyaudio
 from flask import current_app
 
 
-AUDIO_ALERTS_BASE_PATH = './fmeter/media/audio_alerts/'
+AUDIO_ALERTS_BASE_PATH = './fmeter/static/media/'
 DEFAULT_ALERT_FILE = 'measure-sound.wav'
 
 
