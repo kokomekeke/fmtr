@@ -50,7 +50,7 @@
                 </label>
             </template>
 
-            <el-row v-else :gutter="10">
+            <el-row v-else :gutter="5">
                 <el-col :span="20">
                     <el-input
                         :type="type"
@@ -140,7 +140,7 @@
             },
             emptyText: {
                 type: String,
-                default: 'Empty',
+                default: ' --- ',
             },
             booleanYesText: {
                 type: String,
@@ -352,7 +352,7 @@
             color: $link-color;
 
             &--is-clickable {
-                border-bottom: 1px dashed $link-color;
+                // border-bottom: 1px dashed $link-color;
                 cursor: pointer;
 
                 &:hover {
