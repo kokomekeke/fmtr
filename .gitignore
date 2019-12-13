@@ -9,7 +9,6 @@ fmeter/static/node_modules/
 .eslintrc.js
 process.id
 process.pid
-fmeter/static/package-lock.json
 
 *.py[cod]
 .*.swp
