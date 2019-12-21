@@ -5,6 +5,7 @@ import traceback
 from datetime import datetime
 from datetime import timedelta
 from http import HTTPStatus
+from typing import List
 
 import jsonpickle
 from flask import Blueprint, after_this_request, make_response
@@ -16,7 +17,9 @@ from flask import request
 from flask import send_file
 from flask import url_for
 from flask import abort
+from flask_classful import route
 from flask_login import current_user
+from flask_sqlalchemy import Pagination
 from sqlalchemy import desc, asc
 from sqlalchemy import func
 from flask_babel import _
@@ -35,6 +38,7 @@ from fmeter.exporters import (
     MergedMeasurementExporter
 )
 
+from fmeter.controllers import BaseView
 from fmeter.forms.scheduler_form import SchedulerForm
 from fmeter.label_map import LabelMap
 from fmeter.measurements.factory import MeasureFactory
@@ -52,7 +56,7 @@ from fmeter.models import (
 )
 from fmeter.measurements.base import MeasureService
 
-from fmeter.pagination import Pagination
+from fmeter.pagination import Pagination as CustomPagination
 from fmeter.schedulemanager import ScheduleManager
 
 from fmeter.utils import __str2time
@@ -582,69 +586,98 @@ def api_queue_enable_disable_schedules(queue_id: int, cmd: str):
     ))
 
 
-@blueprint.route(
-    '/api/<string:equipment_slug>/measures/',
-    defaults={
-        'page': 1,
-        'per_page': 10,
-        'search_text': ''
-    }
-)
-def api_measure_index(equipment_slug, page, per_page, search_text):
+class MeasureRunView(BaseView):
 
-    page = int(request.args.get('page') or page)
-    per_page = int(request.args.get('per_page') or per_page)
-    search_text = request.args.get('search_text') or search_text
+    route_base = '/api/runs/'
 
-    with RuntimeMeasure() as rm:
-        try:
+    def index(self):
 
-            equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).one_or_none()
+        p = self._get_measure_runs_paginated(
+            begin=request.args.get('begin'),
+            end=request.args.get('end'),
+            measure_id=request.args.get('measureId')
+        )
 
-            if equipment is None:
-                abort(400)
+        self.logger.info('api-request run-index of "%s"' % p.total)
+        return jsonify({
+            'total_count': p.total,
+            'per_page': p.per_page,
+            'page': p.page,
+            'items': [
+                r.to_json(
+                    additional_attributes=['parameters'],
+                    blacklisted_attributes=['serialized_parameters']
+                ) for r in p.items
+            ]
+        })
 
-            measure_query = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
+    @staticmethod
+    def _get_measure_runs_paginated(begin=None, end=None, measure_id: int = None) -> Pagination:
+
+        filters = []
+
+        if measure_id is not None:
+            filters.append(MeasureRun.measure_id == measure_id)
+        if begin is not None:
+            filters.append(MeasureRun.start_at >= begin)
+        if end is not None:
+            filters.append(MeasureRun.start_at <= end)
+
+        return db_session.query(MeasureRun).filter(*filters).order_by(desc(MeasureRun.start_at)).paginate()
+
+
+class MeasureView(BaseView):
+
+    route_base = '/api/measures/'
+
+    def index(self):
+
+        p = self._get_measures_paginated(
+            equipment_slug=request.args.get('equipment_slug'),
+            search_text=request.args.get('search_text', '')
+        )
+
+        return jsonify({
+            'total_count': p.total,
+            'page':        p.page,
+            'per_page':    p.per_page,
+            'items':       [
+                m.to_json(
+                    additional_attributes=[],
+                    blacklisted_attributes=['config']
+                ) for m in p.items
+            ]
+        })
+
+    def get(self, id):
+        self.logger.info(f'<Measure[{id}]> fetched')
+        return jsonify(db_session.query(Measure).get(id))
+
+    @route('/<measure_id>/configuration')
+    def configuration(self, measure_id):
+
+        measure = db_session.query(Measure).filter(Measure.id == measure_id).one_or_none()
+        if measure is None:
+            abort(HTTPStatus.BAD_REQUEST)
+
+        return jsonify(measure.mapped_configuration)
+
+    @staticmethod
+    def _get_equipment(slug) -> Equipment:
+        return db_session.query(Equipment).filter_by(slug=slug).one_or_none()
+
+    def _get_measures_paginated(self, equipment_slug: str = None, search_text: str = '') -> Pagination:
+
+        if equipment_slug:
+            equipment = self._get_equipment(equipment_slug)
+            return db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
                 Equipment.id == equipment.id,
-                Measure.name.ilike("%" + search_text + "%")
-            ).order_by(asc(Measure.name))
-
-            measures = measure_query.paginate(page, per_page, False).items
-            measures_in_json = [m.to_json(additional_attributes=[],
-                                          blacklisted_attributes=['config']) for m in measures]
-
-            kernel.app.logger.info(
-                f"[API] measure-index of {equipment_slug} fetched {len(measures)}/{measure_query.count()} measures"
-            )
-
-        except BaseException as e:
-            traceback.print_exc()
-            return jsonify(message=str(e))
-        finally:
-            rm.log()
-
-    return jsonify(
-        items=measures_in_json,
-        total_count=measure_query.count()
-    )
-
-
-@blueprint.route("/api/measure/configuration/<int:measure_id>/")
-def api_measure_configuration(measure_id):
-    with RuntimeMeasure() as rm:
-        try:
-
-            measure = db_session.query(Measure).filter(Measure.id == measure_id).one_or_none()
-
-            if measure is None:
-                abort(400)
-
-        except BaseException as e:
-            return jsonify(message=str(e))
-        finally:
-            rm.log()
-            
-    return jsonify(measure.mapped_configuration)
+                Measure.name.ilike(f'%{search_text}%')
+            ).order_by(asc(Measure.name)).paginate()
+        else:
+            return db_session.query(Measure).filter_by(major=True).filter(
+                Measure.name.ilike(f'%{search_text}%')
+            ).order_by(asc(Measure.name)).paginate()
 
 
 @blueprint.route("/view/measure/configuration/<int:measure_id>/")
@@ -1281,7 +1314,7 @@ def results(equipment_slug, run_id, from_str, to_str, page, window):
     total_count = db_session.query(func.count(MeasureResult.id)) \
         .filter(*query_filter).scalar()
 
-    pagination = Pagination(total_count, page, PER_PAGE)
+    pagination = CustomPagination(total_count, page, PER_PAGE)
     if pagination.is_valid:
         offset = (page - 1) * PER_PAGE
         measure_query = db_session.query(MeasureResult) \

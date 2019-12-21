@@ -1,27 +1,29 @@
 import os
 import jsonpickle
-
-
-from flask import render_template
-from flask import Blueprint
-from flask import request
-from flask import redirect
-from flask import url_for
-from flask import send_file
-from flask import jsonify
 from datetime import datetime
 from datetime import timedelta
 from datetime import time as datetime_time
+
+
+from flask import (
+    render_template,
+    Blueprint,
+    request,
+    redirect,
+    url_for,
+    send_file,
+    jsonify
+)
 from sqlalchemy import (
     func,
     asc,
     desc
 )
 from apscheduler.jobstores.base import JobLookupError
+from flask_classful import route
 
 
 import fmeter
-
 from fmeter.label_map import LabelMap
 from fmeter.models import (
     Schedule,
@@ -39,6 +41,7 @@ from fmeter.forms.export_form import ExportForm
 from fmeter.exporters import SingleMeasurementExporter
 from fmeter.utils import __str2time
 from fmeter.exceptions import ApplicationException
+from . import BaseView
 
 PER_PAGE = 20
 

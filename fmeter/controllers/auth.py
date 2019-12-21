@@ -23,6 +23,7 @@ from fmeter.models import (
     EventType,
     db_session
 )
+
 from fmeter.service_requests import new_event_log
 from flask_babel import gettext as _
 
@@ -125,3 +126,5 @@ def modify_password():
     else:
 
         return jsonify(message=_('invalid password')), HTTPStatus.UNAUTHORIZED
+
+
