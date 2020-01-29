@@ -110,20 +110,20 @@ class Kernel(Command, LoggableMixin):
             self.init_workstation(workstation=self.workstation_slug)
 
         self.setup_application_logging()
-
         self.initialize_access_protection()
-
         self.setup_error_log()
         self.setup_scheduler_log()
 
     def initialize_access_protection(self):
         from flask_login import LoginManager
-        from flask_principal import Principal, Permission, identity_loaded
+        from flask_principal import (
+            Principal,
+            Permission,
+            identity_loaded
+        )
 
         # Flask-Login modul inicializálása
         login_manager = LoginManager(app=self.app)
-
-        # FMeter felület használata a Belépéshez
         login_manager.login_view = 'auth.login'
 
         # Principal(fmeter)
@@ -755,6 +755,7 @@ class Server(Kernel, Command):
             """
             for queue_id in self.workstation.queue_ids:
                 queue_handler = QueueHandler(
+                    app=self.app,
                     socketio=self.socketio,
                     que_id=queue_id
                 )
@@ -809,6 +810,10 @@ class Server(Kernel, Command):
             name=host_diagnostics.slug,
             service=host_diagnostics
         )
+
+        from fmeter.schedulemanager import ScheduleManager
+        schedule_manager = ScheduleManager()
+        self.register_service('schedule_manager', schedule_manager)
 
     def run_scheduler(self):
         class FMeterMeasureJobStore(SQLAlchemyJobStore):
@@ -870,28 +875,12 @@ class Server(Kernel, Command):
             )
 
             scheduler.start()
-            
+
             self.register_service('scheduler', scheduler)
-            self.resume_all_schedules()
 
         except BaseException as ex:
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='Scheduler initialization failed')
-
-    def resume_all_schedules(self):
-        """
-        Resume all automatic schedules on all queues at startup, then store state
-        in QueueHandler instances.
-
-        # TODO: Queue DB modell felvétele után nem szükséges
-        :return:
-        """
-        from fmeter.service_requests import toggle_automatic_jobs_in_queue
-
-        for queue_id in self.workstation.queue_ids:
-            toggle_automatic_jobs_in_queue(queue_id=queue_id, cmd='resume')
-
-        self.app.logger.info('All automatic jobs are resumed')
 
     def register_blueprints(self):
         import matplotlib
@@ -912,7 +901,7 @@ class Server(Kernel, Command):
         from fmeter.controllers.measurements.measurements import blueprint as measurements_blueprint
         from fmeter.controllers.home import blueprint as home_blueprint
         from fmeter.controllers.auth import blueprint as auth_blueprint
-        from fmeter.controllers.schedule import blueprint as schedule_blueprint
+        from fmeter.controllers.schedule import bp as schedule_blueprint
         from fmeter.controllers.services import blueprint as services_blueprint
         from fmeter.controllers.data import blueprint as data_blueprint
         from fmeter.controllers.eventlog import blueprint as eventlog_blueprint

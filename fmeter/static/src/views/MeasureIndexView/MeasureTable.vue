@@ -80,10 +80,9 @@
                     width="55">
             </el-table-column>
 
-            <el-table-column type="expand">
-
+            <el-table-column type="expand" class="expanded-table-col">
                 <template slot-scope="s">
-                    <el-tabs stretch tab-position="left">
+                    <el-tabs stretch tab-position="left" class="tabs">
                         <el-tab-pane>
                             <span slot="label">
                                 <el-tooltip effect="dark" :content="_('results')" placement="right">
@@ -160,7 +159,7 @@
             :selected-measures="selectedMeasures"
             :from="interval[0]"
             :to="interval[1]"
-        ></export-dialog>
+        />
 
     </div>
 </template>
@@ -341,6 +340,14 @@
 </script>
 
 <style scoped>
+    .tabs >>> .el-tab-pane {
+        margin: 10px;
+    }
+
+    .tabs {
+        background: #fafafa;
+    }
+
     .checkbox-padding {
         padding-left: 13px;
         padding-top: 5px;

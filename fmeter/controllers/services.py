@@ -51,21 +51,3 @@ def api_service_info(service_name: str):
     :return: JSON repr of current state of service
     """
     return jsonify(get_service_state(service_name))
-
-
-@blueprint.route('/debug/list-instruments')
-def instruments_list():
-    """
-    :return: HTML response listing all currently available Instruments
-    """
-    equipments = db_session.query(Equipment).all()
-
-    rtrn = ""
-
-    for equipment in equipments:
-        rtrn += "<strong>" + equipment.name + "</strong><br>"
-        for instrument in equipment.instruments:
-            rtrn += ("-" + instrument.name + ": " + instrument.visa_addr + "<br>")
-
-        rtrn += "<hr>"
-    return rtrn

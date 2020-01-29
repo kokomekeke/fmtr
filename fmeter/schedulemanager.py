@@ -361,3 +361,15 @@ class ScheduleManager:
             run_type=run_type,
             eq_name=equipment_name
         )
+
+    def resume(self, id: int):
+        schedule = db_session.query(Schedule).get(id)
+        self.bg_scheduler.resume_job(id)
+        schedule.status = True
+        db_session.commit()
+
+    def pause(self, id: int):
+        schedule = db_session.query(Schedule).get(id)
+        self.bg_scheduler.pause_job(id)
+        schedule.status = False
+        db_session.commit()
