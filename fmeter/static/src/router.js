@@ -18,6 +18,14 @@ const routes = [
         }
     },
     {
+        path: '/event-log',
+        name: 'event-log',
+        component: () => import('./views/EventLogView/index.vue'),
+        meta: {
+            title: _('Event log')
+        }
+    },
+    {
         path: '/measurements/:slug',
         name: 'measurements',
         component: () => import('./views/MeasureIndexView/index.vue')
