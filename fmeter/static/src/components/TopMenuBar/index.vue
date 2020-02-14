@@ -19,7 +19,7 @@
                     >{{item.name}}
                     </el-menu-item>
                 </el-submenu>
-                <el-menu-item class="nav-text" @click="openEventLogView">{{_('Event log')}}</el-menu-item>
+                <el-menu-item class="nav-text" @click="nav(`/#/event-log`)">{{_('Event log')}}</el-menu-item>
                 <el-menu-item class="nav-text" @click="nav(`/#/settings`)">{{_('Settings')}}</el-menu-item>
                 <el-menu-item class="nav-text" @click="logout">
                     {{_('Logout')}}<small>( {{ username }} )</small>

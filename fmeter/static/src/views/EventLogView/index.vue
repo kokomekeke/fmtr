@@ -94,13 +94,18 @@
                 const from = moment(this.interval[0]).format('YYYY-MM-DD HH:m:s');
                 const to = moment(this.interval[1]).format('YYYY-MM-DD HH:m:s');
 
-                this.$axios.get(`/api/eventlog/${this.page}?type=${0}&from=${from}&to=${to}`).then(response => {
-
+                this.$axios.get(`/api/eventlog/${this.page}`, {
+                    params: {
+                        types: JSON.stringify([2000]),
+                        from: from,
+                        to: to
+                    }
+                }).then(response => {
                         this.events = response.data.items;
                         this.perPage = response.data.per_page;
                         this.totalCount = response.data.total_count;
-
                 }).catch(error => console.log(error));
+
             }
         },
         watch: {
