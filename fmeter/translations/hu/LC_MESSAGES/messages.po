@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2019-12-11 10:14+0100\n"
+"POT-Creation-Date: 2019-12-13 11:57+0100\n"
 "PO-Revision-Date: 2019-08-01 21:46+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hu\n"
@@ -593,6 +593,14 @@ msgstr "Útmutató"
 #: fmeter/templates/translate.html:115
 msgid "manual export"
 msgstr "manuális export"
+
+#: fmeter/templates/translate.html:116
+msgid "Services"
+msgstr "Szervízek"
+
+#: fmeter/templates/translate.html:117
+msgid "Diagnostics"
+msgstr "Diagnosztika"
 
 #: fmeter/templates/home/login.html:6 fmeter/templates/home/login.html:54
 msgid "Login"

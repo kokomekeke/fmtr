@@ -17,10 +17,15 @@ from fmeter.kernel import (
     FmeterShell
 )
 
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from fmeter.kernel import Kernel
+
+
 logger = logging.getLogger(__name__)
 
 
-def get_kernel():
+def get_kernel() -> 'Kernel':
     """
     Used all over in FMeter for retrieving Kernel instance
     :return: Kernel instance

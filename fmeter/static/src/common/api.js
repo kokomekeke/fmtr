@@ -39,10 +39,14 @@ export function toggleAudio(equipmentSlug) {
 
 /* Measure */
 export function getMeasures(equipmentSlug, page, perPage, searchText) {
-    const baseUrl = `/api/${equipmentSlug}/measures/`;
-    return axios.get(
-        `${baseUrl}?page=${page}&per_page=${perPage}&search_text=${searchText}`
-    )
+    return axios.get(`/api/measures`, {
+        params: {
+            'equipment_slug': equipmentSlug,
+            'page':           page,
+            'per_page':       perPage,
+            'search_text':    searchText
+        }
+    })
 }
 
 export function scheduleMeasureNow(measureId) {
@@ -54,7 +58,7 @@ export function getSchedules(measureId) {
 }
 
 export function getConfiguration(measureId) {
-    return axios.get(`/api/measure/configuration/${measureId}/`)
+    return axios.get(`/api/measures/${measureId}/configuration`)
 }
 
 export function getConfigurationView(measureId) {

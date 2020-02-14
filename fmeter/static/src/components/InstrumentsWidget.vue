@@ -7,7 +7,7 @@
             </el-col>
             <el-col :span="20">
                 <el-row><strong>{{ instrument.name }}</strong></el-row>
-                <el-row><small><strong>{{ instrument.type }}</strong> {{ instrument.address }}</small></el-row>
+                <el-row><small><!--<strong>{{ instrument.type }}</strong>-->{{ instrument.visa_addr }}</small></el-row>
             </el-col>
         </el-row>
     </div>

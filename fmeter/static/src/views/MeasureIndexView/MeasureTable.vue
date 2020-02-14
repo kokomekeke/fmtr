@@ -295,6 +295,7 @@
                     this.totalCount = response.data.total_count;
                     this.loading = false;
                 });
+
             },
             onSelectAll() {
                 this.$refs.table.toggleAllSelection();

@@ -67,17 +67,17 @@
     "vuex": "^3.1.2"
   },
   "devDependencies": {
-    "rollup": "^1.26.0",
-    "rollup-plugin-analyzer": "^3.2.1",
+    "rollup": "1.27.12",
+    "rollup-plugin-analyzer": "3.2.2",
     "rollup-plugin-babel-minify": "^9.1.1",
-    "rollup-plugin-commonjs": "^10.1.0",
+    "rollup-plugin-commonjs": "10.1.0",
     "rollup-plugin-gzip": "^2.2.0",
     "rollup-plugin-node-resolve": "^5.2.0",
     "rollup-plugin-postcss": "^2.0.3",
     "rollup-plugin-progress": "^1.1.1",
     "rollup-plugin-replace": "^2.2.0",
-    "rollup-plugin-visualizer": "^2.6.0",
-    "rollup-plugin-vue": "^5.1.2"
+    "rollup-plugin-visualizer": "2.7.2",
+    "rollup-plugin-vue": "5.1.4"
   },
   "keywords": [],
   "description": "Static dependencies of the FMeter project"

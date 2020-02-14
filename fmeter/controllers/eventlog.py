@@ -1,19 +1,119 @@
 import json
+import fmeter
+from io import StringIO
+import csv
+from flask import make_response
 from datetime import datetime, timedelta
-
-from flask import jsonify
+from http import HTTPStatus
+from flask import (
+    jsonify,
+    url_for
+)
 from flask import render_template, Blueprint, Response, request
+from flask_babel import _
 from sqlalchemy import desc
+
+from . import BaseView
 
 from fmeter.models import EventLog
 from fmeter.models import db_session
 from fmeter.models import EventType
+
+kernel = fmeter.get_kernel()
 
 blueprint = Blueprint(
     name='eventlog',
     import_name=__name__,
     template_folder='../templates'
 )
+
+
+class EventLogView(BaseView):
+
+    route_base = '/api/event-log/'
+
+    def index(self):
+
+        q = self._filter_events(
+            begin=request.args.get('from'),
+            end=request.args.get('to'),
+            event_type=int(request.args.get('type', default=EventType.DEFAULT))
+        )
+
+        p = q.paginate(
+            page=request.args.get('page', 1),
+            per_page=request.args.get('perPage', 1),
+            error_out=False
+        )
+
+        return jsonify({
+            'totalCount': p.total,
+            'page':       p.page,
+            'perPage':    p.per_page,
+            'items':      [item.to_json() for item in p.items],
+            'exportUrl':  url_for('EventLogView:export')
+        })
+
+    def get(self, id):
+
+        event_log = db_session.query(EventLog).get(id).to_json()
+        self.logger.info(f"Fetched {EventLog}")
+
+        return jsonify(event_log)
+
+    def delete(self, id):
+
+        db_session.query(EventLog).get(id).delete()
+        db_session.commit()
+
+        self.logger.info(f"Deleted <EventLog[{id}]>")
+
+        return jsonify({
+            'message': _('Deleted event log')
+        })
+
+    def export(self):
+        buffer = StringIO()
+        cw = csv.writer(buffer)
+
+        cw.writerows([[10, 20, 30] for i in range(10000)])
+        output = make_response(buffer.getvalue())
+
+        dt = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        filename = f'{kernel.workstation_slug}_event_log_export_{dt}'
+        output.headers['Content-Disposition'] = f'attachment; filename={filename}.csv'
+        output.headers['Content-type'] = 'text/csv'
+
+        self.logger.info(f'Sending EventLog in CSV')
+        return output
+
+    def truncate(self):
+
+        num_of_rows_deleted = db_session.query(EventLog).delete()
+        db_session.commit()
+
+        self.logger.info(f'EventLogs successfully truncated ({num_of_rows_deleted})')
+        return jsonify({
+            'message':          _('Event logs successfully truncated'),
+            'numOfRowsDeleted': num_of_rows_deleted
+        })
+
+    @staticmethod
+    def _filter_events(begin, end, event_type=EventType.DEFAULT):
+        if event_type != EventType.DEFAULT:
+
+            q = db_session.query(EventLog) \
+                .filter_by(type=event_type) \
+                .filter(EventLog.timestamp.between(begin, end)) \
+                .order_by(desc(EventLog.timestamp))
+
+        else:
+
+            q = db_session.query(EventLog) \
+                .filter(EventLog.timestamp.between(begin, end)) \
+                .order_by(desc(EventLog.timestamp))
+
+        return q
 
 
 @blueprint.route('/api/eventlog/<int:page>')
@@ -29,6 +129,7 @@ def api_event_log(page: int = 1):
             .filter(EventLog.timestamp.between(begin, end))\
             .order_by(desc(EventLog.timestamp))
     else:
+
         q = db_session.query(EventLog) \
             .filter(EventLog.timestamp.between(begin, end)) \
             .order_by(desc(EventLog.timestamp))

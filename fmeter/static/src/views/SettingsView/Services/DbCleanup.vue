@@ -1,22 +1,27 @@
 <template>
-    <el-form>
-            <el-form-item v-if="state" :label="_('delete older than')">
-                <el-input
-                        size="mini"
-                        type="number"
-                        controls-position="right"
-                        v-model="state.delete_older_than"
-                >
-                    <template slot="append">{{_('days')}}</template>
-                </el-input>
-            </el-form-item>
-            <el-button size="small" type="primary" icon="fas el-icon-fa-save">{{ _('Save')}}</el-button>
-        </el-form>
+    <el-row v-if="state">
+        <el-divider content-position="left">
+            <strong>{{state.name}}</strong>
+            <el-switch
+                v-model="enabled"
+                class="switch"
+                active-color="#13ce66"
+            />
+        </el-divider>
+        <el-row>
+            <el-col :span="6">{{_('delete older than')}}</el-col>
+            <el-col :span="18"><quick-edit v-model="deleteOlderThan"/></el-col>
+        </el-row>
+        <pre>{{state}}</pre>
+    </el-row>
 </template>
 
 <script>
+    import QuickEdit from '../../../components/QuickEdit.vue';
+
     export default {
-        name: "DbCleanup",
+        name: 'DbCleanup',
+        components: {QuickEdit},
         data() {
             return {
                 state: null
@@ -25,13 +30,21 @@
         computed: {
             deleteOlderThan: {
                 get() {
-                    return this.state.deleteOlderThan;
+                    return this.state.delete_older_than;
                 },
                 set(value) {
 
                     // Do ajax
 
                     this.state.deleteOlderThan = value;
+                }
+            },
+            enabled: {
+                get() {
+                    return this.state.enabled;
+                },
+                set(value) {
+                    this.state.enabled = value;
                 }
             }
         },

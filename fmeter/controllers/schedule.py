@@ -16,6 +16,17 @@ from flask import (
 )
 
 from datetime import time as datetime_time
+
+
+from flask import (
+    render_template,
+    Blueprint,
+    request,
+    redirect,
+    url_for,
+    send_file,
+    jsonify
+)
 from sqlalchemy import (
     func,
     asc,
@@ -23,10 +34,10 @@ from sqlalchemy import (
 )
 from flask_babel import _
 from apscheduler.jobstores.base import JobLookupError
+from flask_classful import route
 
 
 import fmeter
-
 from fmeter.label_map import LabelMap
 from fmeter.models import (
     Schedule,
@@ -44,6 +55,7 @@ from fmeter.forms.export_form import ExportForm
 from fmeter.exporters import SingleMeasurementExporter
 from fmeter.utils import __str2time
 from fmeter.exceptions import ApplicationException
+from . import BaseView
 
 PER_PAGE = 20
 
