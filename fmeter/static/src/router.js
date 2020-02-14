@@ -18,6 +18,14 @@ const routes = [
         }
     },
     {
+        path: '/event-log',
+        name: 'event-log',
+        component: () => import('./views/EventLogView/index.vue'),
+        meta: {
+            title: _('Event log')
+        }
+    },
+    {
         path: '/measurements/:slug',
         name: 'measurements',
         component: () => import('./views/MeasureIndexView/index.vue')
@@ -30,6 +38,14 @@ const routes = [
             title: _('Settings')
         }
     },
+    {
+        path: '/under-the-hood',
+        name: 'under-the-hood',
+        component: () => import('./views/UnderTheHoodView/index.vue'),
+        meta: {
+            title: _('Under the hood')
+        }
+    }
 ];
 
 

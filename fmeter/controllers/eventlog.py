@@ -1,3 +1,4 @@
+import json
 import fmeter
 from io import StringIO
 import csv
@@ -120,17 +121,12 @@ def api_event_log(page: int = 1):
 
     begin = request.args.get('from')
     end = request.args.get('to')
+    types = json.loads(request.args.get('types', default='[]'))
 
-    print(begin)
-    print(end)
-
-    event_type = int(request.args.get('type', default=EventType.DEFAULT))
-
-    if event_type != EventType.DEFAULT:
-
+    if len(types) > 1:
         q = db_session.query(EventLog) \
-            .filter_by(type=type) \
-            .filter(EventLog.timestamp.between(begin, end)) \
+            .filter(EventLog.type.in_(types))\
+            .filter(EventLog.timestamp.between(begin, end))\
             .order_by(desc(EventLog.timestamp))
     else:
 
