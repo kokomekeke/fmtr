@@ -28,7 +28,8 @@ class HostDiagnostics(FlaskExtension):
         return {
             'db_cleanup': get_service_state('db_cleanup'),
             'is_working': get_service_state('is_working'),
-            'db_replication': get_service_state('db_replication')
+            'db_replication': get_service_state('db_replication'),
+            'export': get_service_state('export')
         }
 
     @property

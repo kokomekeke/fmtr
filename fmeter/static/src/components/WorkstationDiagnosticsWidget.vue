@@ -5,17 +5,17 @@
                 <el-progress
                         :percentage="cpu.load_percent"
                         :color="customColorMethod"
-                ></el-progress>
+                />
 
                 <p class="pdt-16">{{_('memory')}} <small>( {{memory.used}} / {{memory.total}} GB )</small></p>
                 <el-progress
                         :percentage="memory.percent"
                         :color="customColorMethod"
-                ></el-progress>
+                />
 
                 <p class="pdt-16">{{_('system')}}</p>
                 <div>
-                    <ul>
+                    <ul class="hide-list-marker">
                         <li><strong>OS: </strong>{{os.type}}</li>
                         <li><strong>{{_('version')}}: </strong>{{os.version}}</li>
                         <li><strong>{{_('name')}}: </strong>{{os.name}}</li>
@@ -35,7 +35,7 @@
                     <el-progress
                             :percentage="disk.usage_percent"
                             :color="customColorMethod"
-                    ></el-progress>
+                    />
                 </el-row>
             </el-col>
         </el-row>
@@ -109,5 +109,9 @@
 <style scoped>
     p {
         text-transform: uppercase;
+    }
+
+    .hide-list-marker {
+        list-style-type: none;
     }
 </style>

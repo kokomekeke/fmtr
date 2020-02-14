@@ -44,7 +44,7 @@ from fmeter.services import (
     SystemClock,
     DbHandler,
     HostDiagnostics,
-    AutoExport,
+    Export,
     DbReplication
 )
 
@@ -799,10 +799,10 @@ class Server(Kernel, Command):
             service=db_cleanup
         )
 
-        auto_export = AutoExport(app=self.app)
+        export = Export(app=self.app)
         self.register_service(
-            name=auto_export.slug,
-            service=auto_export
+            name=export.slug,
+            service=export
         )
 
         host_diagnostics = HostDiagnostics(app=self.app)
