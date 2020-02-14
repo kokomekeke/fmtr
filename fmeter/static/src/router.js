@@ -38,6 +38,14 @@ const routes = [
             title: _('Settings')
         }
     },
+    {
+        path: '/under-the-hood',
+        name: 'under-the-hood',
+        component: () => import('./views/UnderTheHoodView/index.vue'),
+        meta: {
+            title: _('Under the hood')
+        }
+    }
 ];
 
 
