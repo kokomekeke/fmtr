@@ -4,8 +4,8 @@ export function killQueueJob (queueId, scheduleId) {
     return axios.post(`/job/kill/${queueId}/${scheduleId}`)
 }
 
-export function pauseOrResumeSchedulesInQueue(queueId, cmd) {
-    return axios.post(`/api/queues/${queueId}/scheduling/${cmd}`)
+export function pauseOrResumeSchedulesInQueue(queueId) {
+    return axios.get(`/api/services/queue_handler_${queueId}/toggle`)
 }
 
 export function getQueueAutomaticJobsState(queueId) {

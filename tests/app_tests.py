@@ -1,6 +1,6 @@
 import tempfile
 import unittest
-import pytest
+
 
 import os
 
@@ -15,7 +15,7 @@ class AuthTestCase(unittest.TestCase):
         self.kernel_registry = KernelRegistry()
         self.kernel = Server(fmeter.flask_app, self.kernel_registry)
 
-        self.db_fd, self.kernel.app.config['DATABASE'] = tempfile.mkstemp()
+        # self.db_fd, self.kernel.app.config['DATABASE'] = tempfile.mkstemp()
         self.kernel.app.testing = True
         self.app = self.kernel.app.test_client()
         with self.kernel.app.app_context():
@@ -25,15 +25,12 @@ class AuthTestCase(unittest.TestCase):
                 visa_backend='../equipments/fmeter.yaml@sim',
                 disable_is_working=True,
                 disable_db_replication=True,
-                disable_scheduler=True
+                disable_scheduler=False
             )
 
     def tearDown(self):
         print("TEARDOWN")
-
         self.kernel.shutdown()
-        os.close(self.db_fd)
-        os.unlink(self.kernel.app.config['DATABASE'])
 
     def test_test(self):
         print("-------esrfsergsef")

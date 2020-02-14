@@ -51,11 +51,3 @@ def api_service_info(service_name: str):
     :return: JSON repr of current state of service
     """
     return jsonify(get_service_state(service_name))
-
-
-@blueprint.route('/debug')
-def instruments_list():
-    """
-    :return: HTML response listing all currently available Instruments
-    """
-    return '<h1>debug view</h1>'

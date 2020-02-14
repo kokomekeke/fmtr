@@ -2,6 +2,7 @@ import threading
 import time
 import traceback
 from flask_babel import _
+from flask import jsonify
 from sqlalchemy.orm import joinedload
 from collections import deque
 from fmeter.models import db_session
@@ -18,14 +19,21 @@ from fmeter.exceptions import OpenError
 
 from fmeter.alert import play_alert
 from fmeter.models import EventType
+from fmeter.services.base import FlaskExtension
 
 kernel = fmeter.get_kernel()
 
 
-class QueueHandler(LoggableMixin):
-    def __init__(self, socketio, que_id: str) -> None:
+class QueueHandler(FlaskExtension):
+    def __init__(self, app, socketio, que_id: str) -> None:
         self.que_id = que_id
-        super().__init__()
+        FlaskExtension.__init__(self, app=app)
+
+        self.app.add_url_rule(
+            rule=f'/api/services/{self.slug}/toggle',
+            endpoint=f"api_{self.slug}_toggle",
+            view_func=self.toggle_automatic_jobs
+        )
 
         self.socket = socketio
         self.queue = deque()
@@ -51,15 +59,29 @@ class QueueHandler(LoggableMixin):
         return f"<QueueHandler[{ self.que_id }]>"
 
     @property
-    def log_name(self):
+    def log_name(self) -> str:
         """
         :return: Textual id of the queue.
         """
-        return f"queue_{self.que_id}"
+        return self.name
+
+    @property
+    def slug(self) -> str:
+        return f"queue_handler_{self.que_id}"
 
     @property
     def overflow_handling_trigger_value(self):
         return fmeter.get_kernel().app.config.get('MEASURE_QUEUE_OVERFLOW') or 10
+
+    def toggle_automatic_jobs(self):
+        self.automatic_jobs = not self.automatic_jobs
+
+        if self.automatic_jobs:
+            msg = _('Automatic schedules enabled on %(queue_id)d', queue_id=self.que_id)
+        else:
+            msg = _('Automatic schedules disabled on %(queue_id)d', queue_id=self.que_id)
+
+        return jsonify(message=msg)
 
     def work(self):
         while True:
@@ -115,9 +137,9 @@ class QueueHandler(LoggableMixin):
 
                     if run_type == 'immediate':  # Immediate job added after the running job
                         self.queue.append(new_queue_item)
-
-                    else:  # Scheduled jobs to the end of the Queue
-                        self.queue.appendleft(new_queue_item)
+                    else:  # Scheduled jobs to the end of the Queue if not disabled
+                        if self.automatic_jobs:
+                            self.queue.appendleft(new_queue_item)
 
                 self.emit_state_to_ui()
 
@@ -196,7 +218,6 @@ class QueueHandler(LoggableMixin):
                     self.logger.error(str(ex))
                     traceback.print_exc()
                     self.measure_service.set_working(False)
-                    print("-------------------------------------------------------")
                     self.log_event(
                         message=str(ex),
                         event_type=EventType.MEASURE_EXCEPTION

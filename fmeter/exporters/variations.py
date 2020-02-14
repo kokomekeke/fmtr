@@ -5,7 +5,7 @@ import time
 import traceback
 from datetime import datetime
 
-from flask_babel import gettext as _
+from flask_babel import _
 
 
 import fmeter

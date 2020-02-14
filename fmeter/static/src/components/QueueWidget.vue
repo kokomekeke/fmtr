@@ -69,46 +69,47 @@
             </template>
             </tbody>
         </table>
-        <el-divider content-position="left">{{_('Schedules')}}
-            <el-radio-group
-                    class="pd-10 radio-btn-row"
-                    v-model="windowSize"
-            >
-                <el-radio-button size="mini" label="5">5 {{_('minutes')}}</el-radio-button>
-                <el-radio-button size="mini" label="15">15 {{_('minutes')}}</el-radio-button>
-                <el-radio-button size="mini" label="60">1 {{_('hour')}}</el-radio-button>
-                <el-radio-button size="mini" label="240">4 {{_('hour')}}</el-radio-button>
-            </el-radio-group>
-        </el-divider>
-
-        <el-timeline :reverse="true" class="pd-mini">
-            <el-timeline-item
-                    v-for="i in schedules.items"
-                    :key="i.id"
-                    :timestamp="i.next_run_time"
-                    placement="top"
-            >
-                <el-card class="tl-item" shadow="never" :body-style="{padding: '4px'}">
-                    <div class="tl-header">
-                        {{ i.measure_name }} <small>{{ i.equipment_name }}</small>
-                    </div>
-                    <p>
-                        {{i.start_date}} <i class="fas el-icon-fa-arrow-right"/> {{i.end_date}}
-                        <i v-if="i.type === 'infinite'" class="fas el-icon-fa-infinity"/>
-                    </p>
-                    <el-tag size="mini" effect="plain">
-                        <i class="el-icon-user-solid"/> {{ i.creator.username }} <small>{{ i.created_at }}</small>
-                    </el-tag>
-                    <el-tag size="mini" effect="plain">
-                        <i class="el-icon-timer"/> {{ i.measure_time }} {{ _('seconds') }}
-                    </el-tag>
-                    <el-tag size="mini" effect="plain">
-                        <i v-if="i.type === 'infinite'" class="fas el-icon-fa-infinity"/> {{ i.type_translated }} {{
-                        i.type_meta_text }}
-                    </el-tag>
-                </el-card>
-            </el-timeline-item>
-        </el-timeline>
+        <div v-if="automaticJobs">
+            <el-divider content-position="left">{{_('Schedules')}}
+                <el-radio-group
+                        class="pd-10 radio-btn-row"
+                        v-model="windowSize"
+                >
+                    <el-radio-button size="mini" label="5">5 {{_('minutes')}}</el-radio-button>
+                    <el-radio-button size="mini" label="15">15 {{_('minutes')}}</el-radio-button>
+                    <el-radio-button size="mini" label="60">1 {{_('hour')}}</el-radio-button>
+                    <el-radio-button size="mini" label="240">4 {{_('hour')}}</el-radio-button>
+                </el-radio-group>
+            </el-divider>
+            <el-timeline :reverse="true" class="pd-mini">
+                <el-timeline-item
+                        v-for="i in schedules.items"
+                        :key="i.id"
+                        :timestamp="i.next_run_time"
+                        placement="top"
+                >
+                    <el-card class="tl-item" shadow="never" :body-style="{padding: '4px'}">
+                        <div class="tl-header">
+                            {{ i.measure_name }} <small>{{ i.equipment_name }}</small>
+                        </div>
+                        <p>
+                            {{i.start_date}} <i class="fas el-icon-fa-arrow-right"/> {{i.end_date}}
+                            <i v-if="i.type === 'infinite'" class="fas el-icon-fa-infinity"/>
+                        </p>
+                        <el-tag size="mini" effect="plain">
+                            <i class="el-icon-user-solid"/> {{ i.creator.username }} <small>{{ i.created_at }}</small>
+                        </el-tag>
+                        <el-tag size="mini" effect="plain">
+                            <i class="el-icon-timer"/> {{ i.measure_time }} {{ _('seconds') }}
+                        </el-tag>
+                        <el-tag size="mini" effect="plain">
+                            <i v-if="i.type === 'infinite'" class="fas el-icon-fa-infinity"/> {{ i.type_translated }} {{
+                            i.type_meta_text }}
+                        </el-tag>
+                    </el-card>
+                </el-timeline-item>
+            </el-timeline>
+        </div>
         <!--<pre>{{schedules}}</pre>-->
     </el-card>
 
@@ -156,10 +157,7 @@
             },
             toggleAutomaticJobs() {
 
-                pauseOrResumeSchedulesInQueue(
-                    this.queueId,
-                    this.automaticJobs ? 'resume' : 'pause'
-                ).then(response => {
+                pauseOrResumeSchedulesInQueue(this.queueId).then(response => {
                     this.$notify.success(response.data.message);
                 }).catch(error => console.error(error));
 

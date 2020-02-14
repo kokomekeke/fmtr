@@ -4,14 +4,21 @@ import fmeter as application
 from fmeter import KernelRegistry
 from fmeter.kernel import Server
 
-from fmeter.exporters.base_measurement import ExportCompressor
-
 
 class BasicTests(unittest.TestCase):
 
     # executed prior to each test
     def setUp(self):
-        self.kernel_registry = KernelRegistry()
+        with application.flask_app.app_context():
+            self.kernel_registry = KernelRegistry()
+            self.server = Server(application.flask_app, self.kernel_registry)
+            self.server.run(
+                workstation='hun_tarnok_khrh',
+                environment='staging',
+                disable_is_working=True,
+                disable_db_replication=True,
+                disable_scheduler=False
+            )
 
     # executed after each test
     def tearDown(self):
@@ -19,13 +26,12 @@ class BasicTests(unittest.TestCase):
 
     def test_main_page(self):
         with application.flask_app.app_context():
-            self.server = Server(application.flask_app, self.kernel_registry)
 
-            self.server.run(workstation='hun_tarnok_khrh', environment='development')
+            print("Testing root path of webserver")
 
             response = application.flask_app.get('/', follow_redirects=True)
             self.assertEqual(response.status_code, 200)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     unittest.main()

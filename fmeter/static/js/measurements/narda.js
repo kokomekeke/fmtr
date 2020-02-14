@@ -112,7 +112,7 @@ class NardaMeasureHandler extends MeasureHandler {
         t.showCalculations(d.additional_calculation);
         t.chart_data = d;
         t.chart.data.datasets[0].data = d.data;
-        console.log('current min:'+Number(data.min));
+        // console.log('current min:'+Number(data.min));
 
         //this.chart.options.scales.yAxes[0].ticks.min = data.min;
         //this.chart.options.scales.yAxes[0].ticks.max = data.max;

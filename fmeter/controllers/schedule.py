@@ -1,7 +1,20 @@
 import os
 import jsonpickle
+from http import HTTPStatus
 from datetime import datetime
 from datetime import timedelta
+
+from flask import (
+    render_template,
+    Blueprint,
+    request,
+    abort,
+    redirect,
+    url_for,
+    send_file,
+    jsonify
+)
+
 from datetime import time as datetime_time
 
 
@@ -19,6 +32,7 @@ from sqlalchemy import (
     asc,
     desc
 )
+from flask_babel import _
 from apscheduler.jobstores.base import JobLookupError
 from flask_classful import route
 
@@ -45,7 +59,7 @@ from . import BaseView
 
 PER_PAGE = 20
 
-blueprint = Blueprint(
+bp = Blueprint(
     'schedule',
     __name__,
     template_folder='../templates'
@@ -54,7 +68,7 @@ blueprint = Blueprint(
 kernel = fmeter.get_kernel()
 
 
-@blueprint.route(
+@bp.route(
     rule="/api/queues/<int:queue_id>/schedules",
     defaults={'page': 1, 'per_page': 5, 'window_size': 15}
 )
@@ -105,9 +119,8 @@ def api_schedule_index(queue_id, page, per_page, window_size):
 
 
 # TODO: RM UNUSED
-@blueprint.route('/schedules/', defaults={'from_str': None,
-                                          'to_str': None})
-@blueprint.route('/schedules/fiter_by_date/<string:from_str>/<string:to_str>')
+@bp.route('/schedules/', defaults={'from_str': None, 'to_str': None})
+@bp.route('/schedules/fiter_by_date/<string:from_str>/<string:to_str>')
 def index(from_str, to_str):
     if not from_str and not to_str:
         from_time = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
@@ -131,34 +144,10 @@ def index(from_str, to_str):
                            now=datetime.now())
 
 
-@blueprint.route("/schedule/<id>/status/<string:state>")
-def status(id, state):
-    schedule = db_session.query(Schedule).get(int(id))
-    scheduler = fmeter.get_kernel().service('scheduler')  # type: BackgroundScheduler
-    if state == 'RESUME':
-        schedule.status = True
-        db_session.commit()
-        if schedule.job_id:
-            scheduler.resume_job(schedule.job_id)
-            return 'Sikeres modositas (RESUMED)'
-        else:
-            return 'Ehezz a schedule-hoz nincs felvett job_id.'
-    elif state == 'PAUSE':
-        schedule.status = False
-        db_session.commit()
-        if schedule.job_id:
-            scheduler.pause_job(schedule.job_id)
-            return 'Sikeres modositas (PAUSED)'
-        else:
-            return 'Ehezz a schedule-hoz nincs felvett job_id.'
-    elif state == 'QUERY':
-        return 'JOB jelenlegi állapota: {}'.format(schedule.status)
-
-
-@blueprint.route("/schedule/<int:id>", methods=['GET'])
-def show(id):
-    print("now showing with ", id)
-    schedule = db_session.query(Schedule).get(id)
+@bp.route("/schedule/<int:schedule_id>", methods=['GET'])
+def show(schedule_id: int):
+    print("now showing with ", schedule_id)
+    schedule = db_session.query(Schedule).get(schedule_id)
 
     if not schedule:
         return redirect(url_for('schedule.index'))
@@ -183,25 +172,24 @@ def show(id):
         if 'adam_id' in conf:
             measure.ek_measure = db_session.query(Measure).get(conf['adam_id'])
 
-    return render_template('schedules/view.html',
-                           schedule=schedule,
-                           measure=measure,
-                           measure_config=measure_config,
-                           handler_name=measure_service.client_handler_name,
-                           now=datetime.now(),
-                           shift_number=measure_service.SHIFT_NUMBER,
-                           sched_form=SchedulerForm()
-                           )
+    return render_template(
+        'schedules/view.html',
+        schedule=schedule,
+        measure=measure,
+        measure_config=measure_config,
+        handler_name=measure_service.client_handler_name,
+        now=datetime.now(),
+        shift_number=measure_service.SHIFT_NUMBER,
+        sched_form=SchedulerForm()
+    )
 
 
-@blueprint.route("/schedule/<id>", methods=['DELETE'])
+@bp.route("/schedule/<int:schedule_id>", methods=['DELETE'])
 @all_schedule_permission.require()
-def delete(id):
+def delete(schedule_id: int):
     try:
-        schedule = db_session.query(Schedule).get(int(id))
+        schedule = db_session.query(Schedule).get(schedule_id)
         job_id = schedule.job_id
-        schedule_id = schedule.id
-
         try:
 
             scheduler = fmeter.get_kernel().service('scheduler')  # type: BackgroundScheduler
@@ -222,13 +210,11 @@ def delete(id):
         kernel.app.logger.error(f"Job[{job_id}] lookup failed on delete of schedule[{schedule_id}]")
 
     return jsonify(
-        dict(
-            message=f"Mérési ütemezés {schedule_id} sikeresen törölve."
-        )
+        message=f"Mérési ütemezés {schedule_id} sikeresen törölve."
     )
 
 
-@blueprint.route("/schedule/<schedule_id>", methods=['POST'])
+@bp.route("/schedule/<schedule_id>", methods=['POST'])
 @all_schedule_permission.require()
 def edit(schedule_id):
     schedule_entity = db_session.query(Schedule).get(schedule_id)  # type: Schedule
@@ -252,8 +238,8 @@ def edit(schedule_id):
         return jsonify({'errors': {'global': 'Nem található ilyen feladat az ütemezőben.'}})
 
 
-@blueprint.route("/schedule/<int:schedule_id>/detail/<int:run_id>", defaults={'page': 1}, methods=['GET'])
-@blueprint.route("/schedule/<int:schedule_id>/detail/<int:run_id>/page/<int:page>", methods=['GET'])
+@bp.route("/schedule/<int:schedule_id>/detail/<int:run_id>", defaults={'page': 1}, methods=['GET'])
+@bp.route("/schedule/<int:schedule_id>/detail/<int:run_id>/page/<int:page>", methods=['GET'])
 def detail(schedule_id, run_id, page):
     print("now showing detail for ", schedule_id, " ", run_id)
     global PER_PAGE
@@ -310,7 +296,8 @@ def detail(schedule_id, run_id, page):
     )
 
 
-@blueprint.route("/measure-details/<int:id>/export", methods=['POST'])
+# TODO: POSSIBLE UNUSED ENDPOINT
+@bp.route("/measure-details/<int:id>/export", methods=['POST'])
 def export(id):
     print("exporting in measuremnet base")
     measure_run = db_session.query(MeasureRun).get(id)
@@ -327,9 +314,31 @@ def export(id):
         return export.download_response()
 
 
-@blueprint.route("/measure-details/<string:run_id>/export/download/<string:file_name>", methods=['GET'])
+# TODO: POSSIBLE UNUSED ENDPOINT
+@bp.route("/measure-details/<string:run_id>/export/download/<string:file_name>", methods=['GET'])
 def download_export(run_id, file_name):
     print("downloeading export in meas base")
     file_path = os.path.join(fmeter.get_kernel().app.config['EXPORT_FOLDER'], str(run_id), file_name)
 
     return send_file(os.path.realpath(file_path), mimetype='text/plain', as_attachment=True)
+
+
+@bp.route('/api/schedules/<int:schedule_id>/resume')
+@bp.route('/api/schedules/<int:schedule_id>/pause')
+def api_schedule_enabled(schedule_id: int):
+    """
+    Action endpoint to toggle the pause/resume state of a specific schedule
+    :param schedule_id:
+    :return:
+    """
+    schedule = db_session.query(Schedule).get(schedule_id)
+
+    if not schedule:
+        abort(HTTPStatus.NOT_FOUND)
+
+    if request.url.endswith('pause'):
+        kernel.service('schedule_manager').pause(schedule.job_id)
+        return jsonify(message=_('schedule paused'))
+    elif request.url.endswith('resume'):
+        kernel.service('schedule_manager').resume(schedule.job_id)
+        return jsonify(message=_('schedule resumed'))

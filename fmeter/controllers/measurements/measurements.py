@@ -63,8 +63,6 @@ from fmeter.utils import __str2time
 from fmeter.utils import _datetime
 from fmeter.common import RuntimeMeasure
 
-from fmeter.service_requests import toggle_automatic_jobs_in_queue
-
 MINOR_MEASUREMENT_NAME = 'Segédmérés "%s" méréshez'
 
 PER_PAGE = 10
@@ -555,38 +553,15 @@ def api_equipments():
         return jsonify(equipments)
 
 
-@blueprint.route("/api/queues/<int:queue_id>/scheduling/", defaults=dict(cmd=None), methods=['GET', 'POST'])
-@blueprint.route("/api/queues/<int:queue_id>/scheduling/<string:cmd>", methods=['GET', 'POST'])
-@fmeter.administrator_permission.require(http_exception=403)
-def api_queue_enable_disable_schedules(queue_id: int, cmd: str):
-    """
-    Endpoint to enable/disable all schedules in Queue
-    :param queue_id:
-    :param cmd:
-    :return:
-    """
-    # Return current state in GET requests
-    if request.method == 'GET':
-        return jsonify(automatic_jobs=kernel.service(f"queue_handler_{queue_id}").automatic_jobs)
-
-    # Handle invalid POST request
-    if cmd is None or '':
-        return jsonify(message="api cmd is either resume or pause")
-
-    try:
-        state = toggle_automatic_jobs_in_queue(queue_id=queue_id, cmd=cmd)
-        msg = 'engedélyezve' if state else 'letiltva'
-    except BaseException as e:
-        return jsonify(dict(
-            message=str(e)
-        ))
-
-    return jsonify(dict(
-        message='Minden automatikus mérés %s a %d mérési sorban.' % (msg, queue_id)
-    ))
-
-
-class MeasureRunView(BaseView):
+@blueprint.route(
+    '/api/<string:equipment_slug>/measures/',
+    defaults={
+        'page': 1,
+        'per_page': 10,
+        'search_text': ''
+    }
+)
+def api_measure_index(equipment_slug, page, per_page, search_text):
 
     route_base = '/api/runs/'
 
