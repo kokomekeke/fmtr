@@ -47,10 +47,10 @@
                 </el-table>
             </el-tab-pane>
             <el-tab-pane :label="_('services')" name="services">
-                <user></user>
+                <services/>
             </el-tab-pane>
             <el-tab-pane :label="_('user')" name="user">
-                <user></user>
+                <user/>
             </el-tab-pane>
         </el-tabs>
     </div>
@@ -59,9 +59,10 @@
 <script>
     import QuickEdit from './../../components/QuickEdit.vue';
     import User from './User.vue';
+    import Services from './Services/index.vue';
 
     export default {
-        components: {QuickEdit, User},
+        components: {Services, QuickEdit, User},
         data() {
             return {
                 dialogVisible: false,

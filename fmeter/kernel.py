@@ -926,6 +926,9 @@ class Server(Kernel, Command):
             self.app.logger.debug(f"<Blueprint[{blueprint.name}]> registered ")
             self.app.register_blueprint(blueprint)
 
+        from fmeter.controllers import register_base_views
+        register_base_views(self.app)
+
     def import_measurement_services(self):
         # FIXME: MeasureService registration
         # I know this looks weird...

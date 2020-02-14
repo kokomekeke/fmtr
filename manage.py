@@ -7,7 +7,9 @@ import fmeter
 from fmeter.exceptions import ApplicationException
 from fmeter.commands import (
     static_commands,
-    babel_commands
+    babel_commands,
+    debug_commands,
+    test_commands
 )
 
 
@@ -18,6 +20,8 @@ manager.add_command('dbseed', fmeter.dbseed)
 manager.add_command('db', MigrateCommand)
 manager.add_command('static', static_commands)
 manager.add_command('babel', babel_commands)
+manager.add_command('debug', debug_commands)
+manager.add_command('test', test_commands)
 
 if __name__ == "__main__":
     with open("process.pid", "w", encoding="utf-8") as id_container:
