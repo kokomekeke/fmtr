@@ -26,11 +26,11 @@ def register_base_views(app):
     from .eventlog import EventLogView
     from .measurements.measurements import (
         MeasureView,
-        MeasureRunView
+        # MeasureRunView
     )
 
     EventLogView.register(app, base_class=BaseView)
     MeasureView.register(app, base_class=BaseView)
-    MeasureRunView.register(app, base_class=BaseView)
+    # MeasureRunView.register(app, base_class=BaseView)
 
     app.logger.info(f'BaseViews registered')
