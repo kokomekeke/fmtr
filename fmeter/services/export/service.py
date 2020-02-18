@@ -1,8 +1,24 @@
 import threading
 import time
+from uuid import uuid4
 from collections import deque
 
 from ..base import FlaskExtension
+
+
+class ExportJob:
+    def __init__(self, parameters: dict):
+        self.uuid = uuid4()
+        self.parameters = parameters
+
+    def meta(self) -> dict:
+        return {
+            'id':         self.uuid,
+            'parameters': self.parameters
+        }
+
+    def execute(self):
+        raise NotImplementedError
 
 
 class Export(FlaskExtension):
@@ -15,6 +31,7 @@ class Export(FlaskExtension):
         FlaskExtension.__init__(self, app=app)
 
         self.queue = deque()
+
 
         self.thread = threading.Thread(
             name=f"Thread[{self}]",
