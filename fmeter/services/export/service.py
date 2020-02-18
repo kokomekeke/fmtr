@@ -8,10 +8,14 @@ from ..base import FlaskExtension
 
 class ExportJob:
     def __init__(self, parameters: dict):
-        self.uuid = uuid4()
+        self.uuid = str(uuid4())
         self.parameters = parameters
 
+    @property
     def meta(self) -> dict:
+        """
+        :return: Provides meta information about the export job for the UI
+        """
         return {
             'id':         self.uuid,
             'parameters': self.parameters
@@ -32,6 +36,17 @@ class Export(FlaskExtension):
 
         self.queue = deque()
 
+        self.queue.append(ExportJob(parameters={
+            'test': 'test'
+        }))
+
+        self.queue.append(ExportJob(parameters={
+            'test': 'test2'
+        }))
+
+        self.queue.append(ExportJob(parameters={
+            'test': 'test'
+        }))
 
         self.thread = threading.Thread(
             name=f"Thread[{self}]",
@@ -48,7 +63,7 @@ class Export(FlaskExtension):
         return {
             'name': self.name,
             'enabled': self.enabled,
-            'queue': list(self.queue)
+            'queue': [item.meta for item in self.queue]
         }
 
     def work(self):
