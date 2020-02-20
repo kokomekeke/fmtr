@@ -7,11 +7,12 @@ from datetime import datetime
 from datetime import timedelta
 from collections import deque
 
-from flask_babel import gettext as _
+from flask_babel import _
 
 from ..base import FlaskExtension
 
 from .dao import BackupDAO
+from .views import bp
 
 
 class DbReplication(FlaskExtension):
@@ -32,6 +33,8 @@ class DbReplication(FlaskExtension):
         self.log_messages = deque(maxlen=self.UI_LOG_MAX_LENGTH)
         self.state_message = ''
 
+        self.app.register_blueprint(bp)
+
         self.thread = threading.Thread(
             name=f"Thread[<{self.__class__.__name__}>]",
             target=self.work,
@@ -41,20 +44,20 @@ class DbReplication(FlaskExtension):
 
     @property
     def name(self) -> str:
-        return _("Database replication")
+        return self.localize("Database replication")
 
     @property
     def state(self) -> dict:
-        return dict(
-            name=self.name,
-            enabled=self.enabled,
-            working=self.working,
-            measure_run_state=self.measure_run_state,
-            measure_result_percent=self.measure_result_percent,
-            pool_size=self.pool_size,
-            state_message=self.state_message,
-            log_messages=list(self.log_messages)
-        )
+        return {
+            'name':                   self.name,
+            'enabled':                self.enabled,
+            'working':                self.working,
+            'measure_run_state':      self.measure_run_state,
+            'measure_result_percent': self.measure_result_percent,
+            'pool_size':              self.pool_size,
+            'state_message':          self.state_message,
+            'log_messages':           list(self.log_messages)
+        }
 
     @property
     def measure_run_state(self) -> str:
@@ -67,7 +70,10 @@ class DbReplication(FlaskExtension):
             backed_up_cnt = session.query(MeasureRun).filter_by(backup_state=BackupState.SUCCESS).count()
             all_cnt = session.query(MeasureRun).count()
 
-            return f"{round(backed_up_cnt / all_cnt * 100, 3)} % ( {backed_up_cnt}/{all_cnt} )"
+            if all_cnt == 0:
+                return ""
+            else:
+                return f"{round(backed_up_cnt / all_cnt * 100, 3)} % ( {backed_up_cnt}/{all_cnt} )"
 
     @property
     def measure_result_percent(self) -> str:
@@ -80,7 +86,10 @@ class DbReplication(FlaskExtension):
             backed_up_cnt = session.query(MeasureResult).filter_by(backup_state=BackupState.SUCCESS).count()
             all_cnt = session.query(MeasureResult).count()
 
-            return f"{round(backed_up_cnt / all_cnt * 100, 3) } % ( {backed_up_cnt}/{all_cnt} )"
+            if all_cnt == 0:
+                return ""
+            else:
+                return f"{round(backed_up_cnt / all_cnt * 100, 3) } % ( {backed_up_cnt}/{all_cnt} )"
 
     @property
     def pool_size(self) -> int:
@@ -89,8 +98,7 @@ class DbReplication(FlaskExtension):
     @property
     def target_dsn(self) -> str:
         from fmeter.models import Setting
-        # return Setting.get('db_replication_target_dsn')
-        return 'postgresql://fmeter:qwe123@localhost/fmeter_backup'
+        return Setting.get('db_replication_target_dsn')
 
     def log(self, message="Empty message"):
         self.state_message = message

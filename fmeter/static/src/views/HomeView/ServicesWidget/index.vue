@@ -4,6 +4,7 @@
 
         <db-cleanup-row v-if="services.db_cleanup" :service="services.db_cleanup"/>
         <export-row v-if="services.export" :service="services.export"/>
+        <db-replication-row v-if="services.db_replication"/>
     </el-card>
 </template>
 
@@ -12,6 +13,7 @@
     import ExportRow from './ExportRow.vue';
 
     export default {
+        components: {DbReplicationRow, DbCleanupRow},
         components: {DbCleanupRow, ExportRow},
         computed: {
             services: function () {

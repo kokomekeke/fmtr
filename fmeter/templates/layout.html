@@ -25,6 +25,14 @@
             };
         {% endif %}
     </script>
+    <style>
+        {% if current_user.username != 'sagax' %}
+            {# Hiding the <pre></pre> blocks for non devs #}
+            pre {
+                display: none;
+            }
+        {% endif %}
+    </style>
 </head>
 <body>
 

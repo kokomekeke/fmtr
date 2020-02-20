@@ -6,7 +6,7 @@
             :indeterminate="isIndeterminate"
             v-model="checkAll"
             @change="handleCheckAllChange"
-        >{{ _('Check all') }}</el-checkbox>
+        >{{ _('check all') }}</el-checkbox>
 
         <el-checkbox-group v-model="_value" @change="handleCheckedCitiesChange">
             <el-checkbox v-for="e in eventTypes" :label="e.value" :key="e.value">{{e.label}}</el-checkbox>
