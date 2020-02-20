@@ -23,7 +23,7 @@
             </el-row>
             <el-row>
                 <el-card>
-                    <p class="sgx-blue-header-text">{{ _('host diagnostics') }}</p>
+                    <p slot="header" class="sgx-blue-header-text">{{ _('host diagnostics') }}</p>
                     <workstation-diagnostics-widget/>
                 </el-card>
             </el-row>
