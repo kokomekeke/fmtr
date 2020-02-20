@@ -12,6 +12,7 @@
             <el-col :span="6">{{_('replication target')}}</el-col>
             <el-col :span="18"><quick-edit v-model="replicationTarget"/></el-col>
         </el-row>
+        <pre>{{state}}</pre>
     </el-row>
 </template>
 
@@ -31,8 +32,11 @@
                     return ''
                 },
                 set(value) {
-                    // Do ajax
-                    this.state.replicationTarget = value;
+                    this.$axios.patch(`/api/services/db_replication/set-dsn`, {
+                        newDSN: value
+                    }).then(response => {
+                        this.$notify.success(response.data.message);
+                    }).catch(error => console.error(error));
                 }
             }
         },

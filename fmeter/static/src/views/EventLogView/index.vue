@@ -1,7 +1,13 @@
 <template>
     <div>
         <date-time-range-picker v-model="interval"/>
-        <el-table
+        <el-row type="flex" :gutter="15">
+            <el-col :span="6">
+                <pre>{{selectedEventTypes}}</pre>
+                <event-type-filter v-model="selectedEventTypes"/>
+            </el-col>
+            <el-col>
+                <el-table
                 ref="table"
                 :data="events"
                 :row-class-name="tableRowClassName"
@@ -34,6 +40,9 @@
                     prop="message">
             </el-table-column>
         </el-table>
+            </el-col>
+        </el-row>
+
     </div>
 </template>
 
@@ -42,9 +51,11 @@
     import moment from "moment";
 
     import {today, tommorow} from '../../common/date-time-range-picker-shortcuts.js';
+    import EventTypeFilter from './EventTypeFilter.vue';
 
     export default {
         components: {
+            EventTypeFilter,
             DateTimeRangePicker
         },
         data() {
@@ -54,6 +65,7 @@
                 page: 1,
                 perPage: 15,
                 totalCount: 0,
+                selectedEventTypes: [],
                 events: [],
             }
         },
@@ -82,13 +94,18 @@
                 const from = moment(this.interval[0]).format('YYYY-MM-DD HH:m:s');
                 const to = moment(this.interval[1]).format('YYYY-MM-DD HH:m:s');
 
-                this.$axios.get(`/api/eventlog/${this.page}?type=${0}&from=${from}&to=${to}`).then(response => {
-
+                this.$axios.get(`/api/eventlog/${this.page}`, {
+                    params: {
+                        types: JSON.stringify([2000]),
+                        from: from,
+                        to: to
+                    }
+                }).then(response => {
                         this.events = response.data.items;
                         this.perPage = response.data.per_page;
                         this.totalCount = response.data.total_count;
-
                 }).catch(error => console.log(error));
+
             }
         },
         watch: {

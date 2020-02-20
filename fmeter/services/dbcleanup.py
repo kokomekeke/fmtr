@@ -34,7 +34,7 @@ class DbCleanup(FlaskExtension):
 
     @property
     def name(self) -> str:
-        return _("Database cleanup")
+        return self.localize("Database cleanup")
 
     @property
     def state(self) -> dict:

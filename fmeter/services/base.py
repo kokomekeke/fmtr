@@ -2,6 +2,10 @@ import re
 from contextlib import contextmanager
 from flask import Flask
 from flask import jsonify
+from flask_babel import (
+    force_locale,
+    gettext
+)
 from fmeter.common import LoggableMixin
 
 
@@ -91,3 +95,14 @@ class FlaskExtension(LoggableMixin):
             'name':    str(self),
             'enabled': self.enabled
         }
+
+    def localize(self, *args, **kwargs) -> str:
+        """
+        Provides option translate string without Flask request
+        Provides option translate string without Flask request
+        :param string_to_translate: 
+        :return: 
+        """
+        with self.app.test_request_context():
+            with force_locale(self.app.config.get('BABEL_DEFAULT_LOCALE', 'en')):
+                return gettext(*args, **kwargs)
