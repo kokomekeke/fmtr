@@ -42,7 +42,7 @@ class EventLogView(BaseView):
 
         p = q.paginate(
             page=int(request.args.get('page', 1)),
-            per_page=int(request.args.get('perPage', 1)),
+            per_page=int(request.args.get('perPage', 5)),
             error_out=False
         )
 

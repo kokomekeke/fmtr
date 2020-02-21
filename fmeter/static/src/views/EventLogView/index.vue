@@ -1,6 +1,18 @@
 <template>
     <div>
         <date-time-range-picker v-model="interval" class="pdb-15"/>
+        <el-pagination
+            style="float: right"
+            background
+            small
+            @size-change="fetchEventLog"
+            @current-change="fetchEventLog"
+            :current-page.sync="page"
+            :page-sizes="[1, 5, 10, 15, 25, 50, 100]"
+            :page-size.sync="perPage"
+            layout="sizes, prev, pager, next, jumper"
+            :total="totalCount"
+        />
         <el-row type="flex" :gutter="15">
             <el-col :span="6">
                 <pre>{{selectedEventTypes}}</pre>
@@ -104,8 +116,8 @@
                     }
                 }).then(response => {
                         this.events = response.data.items;
-                        this.perPage = response.data.per_page;
-                        this.totalCount = response.data.total_count;
+                        this.perPage = response.data.perPage;
+                        this.totalCount = response.data.totalCount;
                 }).catch(error => console.log(error));
 
             }
