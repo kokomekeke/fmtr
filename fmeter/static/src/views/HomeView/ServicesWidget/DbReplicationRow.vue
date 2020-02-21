@@ -5,14 +5,13 @@
     >
 
         <span slot="indicator">
-            <i v-if="service.running_job" class="el-icon-s-tools spinner icon"/>
+            <i v-if="service.working" class="el-icon-s-tools spinner icon"/>
             <i v-else class="el-icon-"/>
         </span>
 
         <div slot="row">
             <el-row>
-                {{_('active')}} {{service.running_job_name}}
-                {{_('pending')}} {{service.number_of_pending_jobs}} {{_('qty')}}
+                {{service.measure_result_percent}}
             </el-row>
         </div>
 

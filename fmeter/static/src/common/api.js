@@ -5,7 +5,7 @@ export function killQueueJob (queueId, scheduleId) {
 }
 
 export function pauseOrResumeSchedulesInQueue(queueId) {
-    return axios.get(`/api/services/queue_handler_${queueId}/toggle`)
+    return axios.get(`/api/services/queue_handler_${queueId}/toggle-automatic-jobs`)
 }
 
 export function toggleService(serviceSlug) {

@@ -3,7 +3,10 @@
         <el-row v-loading="loading" v-for="device in devices" :key="device.address">
             <el-col :span="4">
                 <!--<el-tag v-if="device.state === -1" effect="dark" size="mini" type="primary">SIM</el-tag>-->
-                <status-indicator :status="computeStatus(device.state)" pulse/>
+                <status-indicator
+                    :status="computeStatus(device.state)"
+                    :pulse="device.state === -1"
+                />
             </el-col>
             <el-col :span="20">
                 <el-row><strong>{{ device.name }}</strong></el-row>

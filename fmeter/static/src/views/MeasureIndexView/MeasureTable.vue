@@ -57,7 +57,7 @@
                     :current-page.sync="page"
                     :page-sizes="[1, 5, 10, 15, 25, 50, 100]"
                     :page-size.sync="perPage"
-                    layout="total, sizes, prev, pager, next, jumper"
+                    layout="sizes, prev, pager, next, jumper"
                     :total="totalCount"
                 />
             </el-col>

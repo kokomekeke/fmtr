@@ -1,6 +1,6 @@
 <template>
         <el-row v-loading="loading" :gutter="15">
-            <el-col :span="10">
+            <el-col :span="11">
                 <p>{{_('processor')}} <small>( {{cpu.load_freq}} Ghz )</small></p>
                 <el-progress
                         :percentage="cpu.load_percent"
@@ -13,6 +13,7 @@
                         :color="customColorMethod"
                 />
 
+                <!--
                 <p class="pdt-16">{{_('system')}}</p>
                 <div>
                     <ul class="hide-list-marker">
@@ -24,8 +25,10 @@
                     </ul>
                 </div>
                 <p class="pdt-16">{{_('database')}} {{_('connections')}} <small>{{db.pool_usage}}</small></p>
+                -->
+
             </el-col>
-            <el-col :span="14">
+            <el-col :span="13">
                 <p>{{_('drives')}}</p>
                 <el-row v-for="disk in disks" key="mountpoint">
                     <small>
