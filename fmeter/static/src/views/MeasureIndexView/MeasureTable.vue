@@ -20,7 +20,7 @@
                         size="mini"
                         v-model="searchText"
                         prefix-icon="el-icon-search"
-                        @change="fetchMeasures"
+                        @input="fetchMeasures"
                 />
             </el-col>
         </el-row>
