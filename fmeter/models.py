@@ -1,4 +1,5 @@
 import json
+import math
 from collections import OrderedDict
 from sqlalchemy import UniqueConstraint, desc, asc
 import datetime
@@ -268,6 +269,14 @@ class Antenna(db.Model, ModelJsonable):
         #     desc(Antenna.id)).first()
         return db_session.query(Antenna).filter_by(name="No antenna at input").first()
 
+    def calculate_precise_k_factor(self, frequency: float) -> float:
+        # TODO provide way to get these from UI
+        # a = 0.1329
+        a = 0.0
+        b = 0.5038
+
+        return self.k_factor + math.pow(a * frequency / (1000 * 1000), b)
+
 
 class Instrument(db.Model, ModelJsonable):
     __tablename__ = 'instruments'
@@ -408,7 +417,12 @@ class Measure(db.Model, ModelJsonable):
     @property
     def k_factor(self):
         if 'antenna' in self.configuration.keys():
-            return db_session.query(Antenna).get(self.configuration['antenna']).k_factor
+            if 'frequency_f' in self.configuration.keys():
+                return db_session.query(Antenna).get(self.configuration['antenna']).calculate_precise_k_factor(
+                    frequency=self.configuration['frequency_f']
+                )
+            else:
+                return db_session.query(Antenna).get(self.configuration['antenna']).k_factor
         else:
             return 0
 

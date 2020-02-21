@@ -626,6 +626,15 @@ class MeasureService(FlaskExtension):
         return {}
 
     @staticmethod
+    def calculate_precise_k_factor(base_k_factor: float, frequency) -> float:
+        # TODO provide way to get these from UI
+        a = 0.0
+        # a = 0.1329
+        b = 0.5038
+
+        return base_k_factor + math.pow(a * frequency / (1000 * 1000), b)
+
+    @staticmethod
     def do_calculation(value, k_factor, shift_number):
         return round(float(shift_number) + float(k_factor) + float(value), 6)
 

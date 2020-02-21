@@ -85,7 +85,11 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.visa_addr
-        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
+
+        self.equipment_params['k_factor'] = db_session.query(Antenna).get(
+            self.config['antenna']
+        ).calculate_precise_k_factor(self.config['frequency_f'])
+
         try:
             self.min_limit = config['min_limit_f'] #todo adaptive handling
             self.max_limit = config['max_limit_f']
