@@ -75,6 +75,11 @@
 
     export default {
         components: {ServiceRow},
+        data() {
+            return {
+                dialogVisible: false
+            }
+        },
         computed: {
             isAdmin: function () {
                 return this.$store.state.user.isAdmin;

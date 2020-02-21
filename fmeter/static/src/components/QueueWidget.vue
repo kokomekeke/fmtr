@@ -32,7 +32,11 @@
                 </td>
                 <td v-else><i class="fas el-icon-fa-hand-pointer"/></td>
                 <td><i class="spinner running-color fas el-icon-fa-cog"/></td>
-                <td>{{ runningJob.schedule.creator.username }}</td>
+                <td>
+                    <span v-if="runningJob.schedule.creator">
+                        {{ runningJob.schedule.creator.username }}
+                    </span>
+                </td>
                 <td>
                     <el-button
                             class="pd-rm"
@@ -56,7 +60,11 @@
                     <td>
                         <i class="fas el-icon-fa-hourglass glass-color"/>
                     </td>
-                    <td>{{ j.schedule.creator.username }}</td>
+                    <td>
+                        <span v-if="j.schedule.creator">
+                            {{ j.schedule.creator.username }}
+                        </span>
+                    </td>
                     <td>
                         <el-button
                                 type="text"
@@ -97,7 +105,11 @@
                             <i v-if="i.type === 'infinite'" class="fas el-icon-fa-infinity"/>
                         </p>
                         <el-tag size="mini" effect="plain">
-                            <i class="el-icon-user-solid"/> {{ i.creator.username }} <small>{{ i.created_at }}</small>
+                            <i class="el-icon-user-solid"/>
+                            <span v-if="i.creator">
+                             {{ i.creator.username }}
+                            </span>
+                            <small>{{ i.created_at }}</small>
                         </el-tag>
                         <el-tag size="mini" effect="plain">
                             <i class="el-icon-timer"/> {{ i.measure_time }} {{ _('seconds') }}

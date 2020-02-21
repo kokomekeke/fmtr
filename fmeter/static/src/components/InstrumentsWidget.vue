@@ -3,7 +3,11 @@
         <el-row v-loading="loading" v-for="instrument in instruments" :key="instrument.address">
             <el-col :span="4">
                 <el-tag v-if="instrument.state === 2" effect="dark" size="mini" type="primary">SIM</el-tag>
-                <status-indicator v-if="instrument.state !== 2" :status="computeStatus(instrument.state)" pulse/>
+                <status-indicator
+                    v-else
+                    :status="computeStatus(instrument.state)"
+                    :pulse="instrument.state === -1
+                "/>
             </el-col>
             <el-col :span="20">
                 <el-row><strong>{{ instrument.name }}</strong></el-row>
@@ -15,8 +19,10 @@
 
 <script>
     import {getInstruments} from '../common/api.js';
+    import { StatusIndicator } from 'vue-status-indicator';
 
     export default {
+        components: {StatusIndicator},
         data() {
             return {
                 instruments: [],
