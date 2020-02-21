@@ -1,28 +1,23 @@
 <template>
     <div>
-        <el-row class="row">
-            <el-col :span="2">
-                <i v-if="service.running_job" class="el-icon-s-tools spinner icon"></i>
-            </el-col>
-            <el-col :span="19" :offset="service.running_job ? 0:2">
-                <div @click="dialogVisible = true">
-                    <el-row><strong>{{service.name}}</strong></el-row>
-                    <el-row>
-                        {{_('active')}} {{service.running_job_name}}
-                        {{_('pending')}} {{service.number_of_pending_jobs}} {{_('qty')}}
-                    </el-row>
-                </div>
-            </el-col>
-            <el-col :span="3">
-                <el-switch
-                        class="switch"
-                        v-model="service.enabled"
-                        :disabled="!isAdmin"
-                        active-color="#13ce66"
-                ></el-switch>
-            </el-col>
-        </el-row>
+        <service-row
+                :service="service"
+                @row-click="dialogVisible = true"
+        >
 
+        <span slot="indicator">
+            <i v-if="service.running_job" class="el-icon-s-tools spinner icon"/>
+            <i v-else class="el-icon-"/>
+        </span>
+
+            <div slot="row">
+                <el-row>
+                    {{_('active')}} {{service.running_job_name}}
+                    {{_('pending')}} {{service.number_of_pending_jobs}} {{_('qty')}}
+                </el-row>
+            </div>
+
+        </service-row>
         <el-dialog
                 :title="service.name"
                 :visible.sync="dialogVisible"
@@ -52,17 +47,19 @@
                 <el-tab-pane>
                     <span slot="label">
                         <el-tooltip effect="dark" :content="_('Settings')" placement="right">
-                            <i class="el-icon-s-tools"></i>
+                            <i class="el-icon-s-tools"/>
                         </el-tooltip>
                     </span>
                     <el-form>
-                    <el-form-item :label="_('delete older than')">
-                        <el-input
-                            size="mini"
-                            type="number"
-                            controls-position="right"
-                        ><template slot="append">{{_('days')}}</template></el-input>
-                    </el-form-item>
+                        <el-form-item :label="_('delete older than')">
+                            <el-input
+                                    size="mini"
+                                    type="number"
+                                    controls-position="right"
+                            >
+                                <template slot="append">{{_('days')}}</template>
+                            </el-input>
+                        </el-form-item>
                     </el-form>
                     <el-button size="small" type="primary" icon="fas el-icon-fa-save">{{ _('Save')}}</el-button>
                 </el-tab-pane>
@@ -71,36 +68,36 @@
     </div>
 </template>
 
+
 <script>
+    import {toggleService} from '../../../common/api.js';
+    import ServiceRow from '../../../components/ServiceRow.vue';
+
     export default {
-        props: ['service'],
-        data() {
-            return {
-                isAdmin: window.current_user.is_admin,
-                dialogVisible: false
+        components: {ServiceRow},
+        computed: {
+            isAdmin: function () {
+                return this.$store.state.user.isAdmin;
+            },
+            service: function () {
+                return this.$store.state.workstation.services.db_cleanup;
             }
         },
-        methods: {}
+        methods: {
+            toggleService() {
+                toggleService(this.service.slug).then(response => {
+                    this.$notify.success(response.data.message)
+                }).catch(error => console.error(error));
+            }
+        }
     }
 </script>
 
 <style scoped>
-    .row {
-        padding-left: 20px;
-        padding-right: 20px;
-    }
-
-    .row:hover {
-        cursor: pointer;
-        background-color: #f8f8f8;
-    }
 
     .icon {
         padding: 10px;
         font-size: 1.2em;
     }
 
-    .switch {
-        padding-top: 15px;
-    }
 </style>

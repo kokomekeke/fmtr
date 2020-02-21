@@ -61,9 +61,10 @@ class Export(FlaskExtension):
     @property
     def state(self) -> dict:
         return {
-            'name': self.name,
-            'enabled': self.enabled,
-            'queue': [item.meta for item in self.queue]
+            'name':     self.name,
+            'slug':     self.slug,
+            'enabled':  self.enabled,
+            'queue':    [item.meta for item in self.queue]
         }
 
     def work(self):

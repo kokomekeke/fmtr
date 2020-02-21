@@ -21,7 +21,7 @@
                 </el-submenu>
                 <el-menu-item class="nav-text" @click="nav(`/#/event-log`)">{{_('Event log')}}</el-menu-item>
                 <el-menu-item class="nav-text" @click="nav(`/#/settings`)">{{_('Settings')}}</el-menu-item>
-                <el-menu-item class="nav-text" @click="nav(`/#/under-the-hood`)">
+                <el-menu-item v-if="isDev" class="nav-text" @click="nav(`/#/under-the-hood`)">
                     <i class="fas el-icon-fa-terminal"/>
                 </el-menu-item>
                 <el-menu-item class="nav-text" @click="logout">
@@ -50,6 +50,9 @@
         props: ['workstationName', 'homeUrl'],
         components: {SystemClock, LoggedInUsers},
         computed: {
+            isDev: function () {
+                return this.username == 'sagax'
+            },
             ...mapState({
                 username: state => state.user.username,
                 workstation: state => state.workstation

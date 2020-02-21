@@ -30,8 +30,8 @@ class QueueHandler(FlaskExtension):
         FlaskExtension.__init__(self, app=app)
 
         self.app.add_url_rule(
-            rule=f'/api/services/{self.slug}/toggle',
-            endpoint=f"api_{self.slug}_toggle",
+            rule=f'/api/services/{self.slug}/toggle-automatic-jobs',
+            endpoint=f"api_{self.slug}_toggle_automatic_jobs",
             view_func=self.toggle_automatic_jobs
         )
 

@@ -26,13 +26,13 @@
         </el-row>
         <el-row :gutter="15" style="padding-top: 15px">
             <el-col :span="1">
-                <el-checkbox @change="onSelectAll" class="checkbox-padding"></el-checkbox>
+                <el-checkbox @change="onSelectAll" class="checkbox-padding"/>
             </el-col>
             <el-col :span="5">
                 <!--<span class="actions-text">{{_('actions')}}</span>-->
                 <el-dropdown @command="handleDropdown" ref="dropdown">
                     <el-button type="primary" size="mini" :disabled="selectedMeasures.length === 0">
-                        {{selectedMeasures.length}} / {{totalCount}} | {{_('actions')}} <i class="el-icon-arrow-down"></i>
+                        {{selectedMeasures.length}} / {{totalCount}} | {{_('actions')}} <i class="el-icon-arrow-down"/>
                     </el-button>
                     <el-dropdown-menu slot="dropdown">
                         <el-dropdown-item
@@ -51,6 +51,7 @@
                 <el-pagination
                     style="float: right"
                     background
+                    small
                     @size-change="fetchMeasures"
                     @current-change="fetchMeasures"
                     :current-page.sync="page"

@@ -40,6 +40,7 @@ class DbCleanup(FlaskExtension):
     def state(self) -> dict:
         return {
             'name':                   self.name,
+            'slug':                   self.slug,
             'running_job':            True if self.running_job else False,
             'enabled':                self.enabled,
             'running_job_name':       self.running_job['name'] if self.running_job else ' - ',

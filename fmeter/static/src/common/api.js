@@ -8,6 +8,10 @@ export function pauseOrResumeSchedulesInQueue(queueId) {
     return axios.get(`/api/services/queue_handler_${queueId}/toggle`)
 }
 
+export function toggleService(serviceSlug) {
+    return axios.get(`/api/services/${serviceSlug}/toggle`)
+}
+
 export function getQueueAutomaticJobsState(queueId) {
     return axios.get(`/api/queues/${queueId}/scheduling`)
 }

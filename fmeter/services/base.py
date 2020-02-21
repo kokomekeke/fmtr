@@ -36,6 +36,12 @@ class FlaskExtension(LoggableMixin):
             view_func=lambda: jsonify(self.state),
         )
 
+        self.app.add_url_rule(
+            rule=f"/api/services/{self.slug}/toggle",
+            endpoint=f"api_{self.slug}_toggle",
+            view_func=self.toggle
+        )
+
         self.app.logger.info(f"{self.slug} instance created")
 
     def __str__(self):
@@ -95,6 +101,13 @@ class FlaskExtension(LoggableMixin):
             'name':    str(self),
             'enabled': self.enabled
         }
+
+    def toggle(self):
+        self.enabled = not self.enabled
+        return jsonify({
+            'message': gettext('Successfully toggled service!'),
+            'enabled': self.enabled
+        })
 
     def localize(self, *args, **kwargs) -> str:
         """

@@ -50,6 +50,7 @@ class DbReplication(FlaskExtension):
     def state(self) -> dict:
         return {
             'name':                   self.name,
+            'slug':                   self.slug,
             'enabled':                self.enabled,
             'working':                self.working,
             'measure_run_state':      self.measure_run_state,
