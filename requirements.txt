@@ -111,3 +111,4 @@ bokeh==1.1.0
 colorcet==2.0.1
 Flask-Babel==0.12.2
 Flask-Caching==1.7.2
+Flask-Classfull==0.4.12
