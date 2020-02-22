@@ -4,7 +4,9 @@
 
         <db-cleanup-row v-if="services.db_cleanup" :service="services.db_cleanup"/>
         <db-replication-row v-if="services.db_replication"/>
-        <export-row v-if="services.export" :service="services.export"/>
+        <!--
+            <export-row v-if="services.export" :service="services.export"/>
+        -->
 
     </el-card>
 </template>

@@ -20,10 +20,7 @@ export default {
 		/* Components */
 		'src/components/fmeter-std-err-popup.js',
 		'src/components/fmeter-map-visualization.js',
-		// 'src/components/fmeter-waterfall.js',
-		// 'src/components/fmeter-datetime-range-slider.js',
 		'src/components/fmeter-modal.js',
-		// 'src/components/fmeter-services-widget.js',
 		'src/components/fmeter-datetime-picker.js',
 
 		/* Views */

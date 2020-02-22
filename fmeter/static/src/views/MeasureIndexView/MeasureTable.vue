@@ -20,7 +20,7 @@
                         size="mini"
                         v-model="searchText"
                         prefix-icon="el-icon-search"
-                        @change="fetchMeasures"
+                        @input="fetchMeasures"
                 />
             </el-col>
         </el-row>
@@ -39,11 +39,15 @@
                             command="EXPORT"
                             icon="fas el-icon-fa-file-download"
                         >{{_('export selected')}}</el-dropdown-item>
+
+                        <!--
                         <el-dropdown-item
                             command="DELETE"
                             disabled
                             icon="el-icon-delete"
                         >{{_('delete selected')}}</el-dropdown-item>
+                        -->
+
                     </el-dropdown-menu>
                 </el-dropdown>
             </el-col>

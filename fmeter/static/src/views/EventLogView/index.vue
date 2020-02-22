@@ -1,10 +1,22 @@
 <template>
     <div>
-        <date-time-range-picker v-model="interval"/>
+        <date-time-range-picker v-model="interval" class="pdb-15"/>
+        <el-pagination
+            style="float: right"
+            background
+            small
+            @size-change="fetchEventLog"
+            @current-change="fetchEventLog"
+            :current-page.sync="page"
+            :page-sizes="[1, 5, 10, 15, 25, 50, 100]"
+            :page-size.sync="perPage"
+            layout="sizes, prev, pager, next, jumper"
+            :total="totalCount"
+        />
         <el-row type="flex" :gutter="15">
             <el-col :span="6">
                 <pre>{{selectedEventTypes}}</pre>
-                <event-type-filter v-model="selectedEventTypes"/>
+                <event-type-filter v-model="selectedEventTypes" @change="fetchEventLog"/>
             </el-col>
             <el-col>
                 <el-table
@@ -94,16 +106,18 @@
                 const from = moment(this.interval[0]).format('YYYY-MM-DD HH:m:s');
                 const to = moment(this.interval[1]).format('YYYY-MM-DD HH:m:s');
 
-                this.$axios.get(`/api/eventlog/${this.page}`, {
+                this.$axios.get(`/api/event-log`, {
                     params: {
-                        types: JSON.stringify([2000]),
+                    	page: this.page,
+                        perPage: this.perPage,
+                        types: JSON.stringify(this.selectedEventTypes),
                         from: from,
                         to: to
                     }
                 }).then(response => {
                         this.events = response.data.items;
-                        this.perPage = response.data.per_page;
-                        this.totalCount = response.data.total_count;
+                        this.perPage = response.data.perPage;
+                        this.totalCount = response.data.totalCount;
                 }).catch(error => console.log(error));
 
             }
@@ -120,6 +134,10 @@
 </script>
 
 <style>
+    .pdb-15 {
+        padding-bottom: 15px;
+    }
+
     .el-table .error-row {
         background: rgba(139, 0, 0, 0.5);
     }

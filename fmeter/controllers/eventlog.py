@@ -37,12 +37,12 @@ class EventLogView(BaseView):
         q = self._filter_events(
             begin=request.args.get('from'),
             end=request.args.get('to'),
-            event_type=int(request.args.get('type', default=EventType.DEFAULT))
+            event_types=json.loads(request.args.get('types', default='[]'))
         )
 
         p = q.paginate(
-            page=request.args.get('page', 1),
-            per_page=request.args.get('perPage', 1),
+            page=int(request.args.get('page', 1)),
+            per_page=int(request.args.get('perPage', 5)),
             error_out=False
         )
 
@@ -99,16 +99,14 @@ class EventLogView(BaseView):
         })
 
     @staticmethod
-    def _filter_events(begin, end, event_type=EventType.DEFAULT):
-        if event_type != EventType.DEFAULT:
+    def _filter_events(begin, end, event_types):
 
+        if len(event_types) >= 1:
             q = db_session.query(EventLog) \
-                .filter_by(type=event_type) \
+                .filter(EventLog.type.in_(event_types)) \
                 .filter(EventLog.timestamp.between(begin, end)) \
                 .order_by(desc(EventLog.timestamp))
-
         else:
-
             q = db_session.query(EventLog) \
                 .filter(EventLog.timestamp.between(begin, end)) \
                 .order_by(desc(EventLog.timestamp))
@@ -123,13 +121,15 @@ def api_event_log(page: int = 1):
     end = request.args.get('to')
     types = json.loads(request.args.get('types', default='[]'))
 
-    if len(types) > 1:
+    import pprint
+    pprint.pprint(types)
+
+    if len(types) >= 1:
         q = db_session.query(EventLog) \
             .filter(EventLog.type.in_(types))\
             .filter(EventLog.timestamp.between(begin, end))\
             .order_by(desc(EventLog.timestamp))
     else:
-
         q = db_session.query(EventLog) \
             .filter(EventLog.timestamp.between(begin, end)) \
             .order_by(desc(EventLog.timestamp))

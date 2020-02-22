@@ -107,7 +107,12 @@ class MeasureServiceNarda(MeasureService):
         self.equipment_params = {i: config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.visa_addr
 
-        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
+        # Center frequency is good enough for K factor calculation
+        center_f = (float(config['start_f']) + float(config['stop_f'])) / 2
+        self.equipment_params['k_factor'] = db_session.query(Antenna).get(
+            self.config['antenna']
+        ).calculate_precise_k_factor(center_f)
+
         # self.equipment_params['start_time']=self.get_schedule()
         # self.equipment_params['schedule_type']=self.get_sch_type()
         # print('ez a tipus'+str(self.get_sch_type()))

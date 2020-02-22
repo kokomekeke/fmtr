@@ -20,10 +20,10 @@
                 return this.$store.state.workstation.systemClock;
             },
             time: function () {
-                return moment(this.timestamp + this.timePassedSinceLastSync).format('HH:mm:ss');
+                return moment.utc(this.timestamp + this.timePassedSinceLastSync).format('HH:mm:ss');
             },
             date: function () {
-                return moment(this.timestamp + this.timePassedSinceLastSync).format('YYYY/MM/DD');
+                return moment.utc(this.timestamp + this.timePassedSinceLastSync).format('YYYY/MM/DD');
             }
         },
         watch: {

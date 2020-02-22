@@ -173,7 +173,6 @@ class QueueHandler(FlaskExtension):
 
                 """ Update UI, play measure_start Audio alert """
                 self.emit_state_to_ui()
-                play_alert("measure-sound.wav")
 
                 """
                  Measure Sandbox
