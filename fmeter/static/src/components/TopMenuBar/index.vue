@@ -8,7 +8,8 @@
         </el-col>
         <el-col :span="17">
             <el-menu mode="horizontal">
-                <el-menu-item class="nav-text" @click="nav('/schedules')">{{_('Schedules')}}</el-menu-item>
+                <el-menu-item class="nav-text" @click="nav(`/#/schedules`)">{{_('Schedules')}}</el-menu-item>
+
                 <el-submenu index="2">
                     <template slot="title">
                         <span class="nav-text">{{_('Measures')}}</span>
@@ -19,6 +20,7 @@
                     >{{item.name}}
                     </el-menu-item>
                 </el-submenu>
+
                 <el-menu-item class="nav-text" @click="nav(`/#/event-log`)">{{_('Event log')}}</el-menu-item>
                 <el-menu-item class="nav-text" @click="nav(`/#/settings`)">{{_('Settings')}}</el-menu-item>
                 <el-menu-item v-if="isDev" class="nav-text" @click="nav(`/#/under-the-hood`)">

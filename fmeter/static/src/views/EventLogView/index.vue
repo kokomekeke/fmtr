@@ -1,5 +1,7 @@
 <template>
     <div>
+        <h4 slot="title" class="sgx-blue-dotmatrix-title">{{ _('Event log') }}</h4>
+
         <date-time-range-picker v-model="interval" class="pdb-15"/>
         <el-pagination
             style="float: right"
@@ -15,8 +17,8 @@
         />
         <el-row type="flex" :gutter="15">
             <el-col :span="6">
-                <pre>{{selectedEventTypes}}</pre>
                 <event-type-filter v-model="selectedEventTypes" @change="fetchEventLog"/>
+                <pre>{{selectedEventTypes}}</pre>
             </el-col>
             <el-col>
                 <el-table

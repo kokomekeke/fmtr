@@ -18,19 +18,7 @@
                 </el-table>
             </el-tab-pane>
             <el-tab-pane :label="_('antennas')" name="antennas">
-                <el-table
-                        :data="antennas"
-                        height="400"
-                        size="small"
-                        style="width: 100%">
-                    <el-table-column prop="name" :label="_('name')"></el-table-column>
-                    <el-table-column prop="k_factor" :label="_('k factor')"></el-table-column>
-                    <el-table-column :label="_('assigned equipments')">
-                        <template slot-scope="s">
-                            <p v-for="eq in s.row.equipments">{{ eq.name }}</p>
-                        </template>
-                    </el-table-column>
-                </el-table>
+                <antennas :antennas="antennas"/>
             </el-tab-pane>
             <el-tab-pane :label="_('global variables')" name="global variables">
                 <el-table
@@ -60,9 +48,10 @@
     import QuickEdit from './../../components/QuickEdit.vue';
     import User from './User.vue';
     import Services from './Services/index.vue';
+    import Antennas from './Antennas.vue';
 
     export default {
-        components: {Services, QuickEdit, User},
+        components: {Antennas, Services, QuickEdit, User},
         data() {
             return {
                 dialogVisible: false,

@@ -18,13 +18,11 @@ export default {
 		'src/common/shared-styles.js',
 
 		/* Components */
-		'src/components/fmeter-std-err-popup.js',
 		'src/components/fmeter-map-visualization.js',
 		'src/components/fmeter-modal.js',
 		'src/components/fmeter-datetime-picker.js',
 
 		/* Views */
-		// 'src/fmeter-measure-index-view.js',
 		'src/fmeter-measure-detail-view.js',
 		'src/fmeter-marker-view.js',
 		'src/fmeter-chart-view.js',

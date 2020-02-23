@@ -43,24 +43,13 @@
     {# Equipment status nav bar ' #}
     <status-nav-bar
         equipment-states-json='{{ services['is_working'].dao.equipments | tojson }}'
-    >
-    </status-nav-bar>
+    ></status-nav-bar>
 {% endif %}
 
 <div class="container-fluid content">
     {% block body %}{# Main content #}{% endblock %}
     {% block modals %}
     {% endblock %}
-    <fmeter-std-err-popup>
-        <div slot="error_reporting_contact">
-            <span class="pd-10">
-                <strong>{{ _('Error reporting') }}: </strong>
-                {{ base.error_reporting_tel }}
-                {{ _('or') }}
-                {{ base.error_reporting_email }}
-            </span>
-        </div>
-    </fmeter-std-err-popup>
     <bottom-drawer></bottom-drawer>
 </div>
 {% cache None %}

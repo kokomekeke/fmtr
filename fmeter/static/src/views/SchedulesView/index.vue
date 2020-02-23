@@ -1,25 +1,68 @@
 <template>
     <div>
-        <!--
-        <el-radio-group
-                class="pd-10"
-                v-model="windowSize"
-                size="small"
-        >
-            <el-radio-button label="5">5 {{_('minutes')}}</el-radio-button>
-            <el-radio-button label="15">15 {{_('minutes')}}</el-radio-button>
-            <el-radio-button label="60">1 {{_('hour')}}</el-radio-button>
-            <el-radio-button label="240">4 {{_('hour')}}</el-radio-button>
-        </el-radio-group>
-        <el-row>
-            <el-col v-for="queueId in queueIds" :key="queueId" :span="6">
-                <ScheduleCol :queue-id="queueId" :window-size="windowSize"/>
+        <h4 slot="title" class="sgx-blue-dotmatrix-title">{{ _('Schedules') }}</h4>
+
+        <date-time-range-picker v-model="interval" class="pdb-15"/>
+        <el-pagination
+            style="float: right"
+            background
+            small
+            @size-change="fetchEventLog"
+            @current-change="fetchEventLog"
+            :current-page.sync="page"
+            :page-sizes="[1, 5, 10, 15, 25, 50, 100]"
+            :page-size.sync="perPage"
+            layout="sizes, prev, pager, next, jumper"
+            :total="totalCount"
+        />
+        <el-row type="flex" :gutter="15">
+            <el-col :span="6">
+                <event-type-filter v-model="selectedEventTypes" @change="fetchEventLog"/>
+                <pre>{{selectedEventTypes}}</pre>
             </el-col>
-        </el-row>
-        -->
-        <el-row :gutter="10">
-            <el-col v-for="queueId in queueIds" :key="queueId" :span="8">
-                <queue-widget :queue-id="queueId"></queue-widget>
+            <el-col>
+                <el-table
+                    ref="table"
+                    :data="events"
+                    :row-class-name="tableRowClassName"
+                    :highlight-current-row="false"
+                    height="450"
+                    size="mini"
+                    style="width: 100%"
+                    @row-click="onRowClick"
+                >
+                    <el-table-column type="expand">
+                        <template slot-scope="s">
+                            <pre>
+                                {{s.row}}
+                            </pre>
+                        </template>
+                    </el-table-column>
+                    <el-table-column
+                        :label="_('measure name')"
+                        prop="timestamp"
+                    />
+                    <el-table-column
+                        :label="_('measure time')"
+                        prop="timestamp"
+                    />
+                    <el-table-column
+                        :label="_('start time')"
+                        prop="timestamp"
+                    />
+                    <el-table-column
+                        :label="_('end time')"
+                        prop="timestamp"
+                    />
+                    <el-table-column
+                        :label="_('run type')"
+                        prop="message"
+                    />
+                    <el-table-column
+                        :label="_('actions')"
+                        prop="message"
+                    />
+                </el-table>
             </el-col>
         </el-row>
 
@@ -27,25 +70,94 @@
 </template>
 
 <script>
-    import ScheduleCol from './ScheduleCol.vue';
-    import QueueWidget from '../../components/QueueWidget.vue';
+    import DateTimeRangePicker from '../../components/DateTimeRangePicker.vue';
+    import moment from 'moment';
+
+    import {today, tommorow} from '../../common/date-time-range-picker-shortcuts.js';
+    import EventTypeFilter from '../EventLogView/EventTypeFilter.vue';
 
     export default {
-        name: "SchedulesView",
-        components: {QueueWidget, ScheduleCol},
-        computed: {
-            queueIds: function() {
-                return this.$store.state.workstation.queueIds;
-            }
+        components: {
+            EventTypeFilter,
+            DateTimeRangePicker
         },
         data() {
             return {
-                windowSize: 15
+                visible: false,
+                interval: [today, tommorow],
+                page: 1,
+                perPage: 15,
+                totalCount: 0,
+                selectedEventTypes: [],
+                events: [],
             }
+        },
+        methods: {
+            open() {
+                this.visible = true;
+            },
+
+            onRowClick(row, cell, event) {
+                this.$refs.table.toggleRowExpansion(row);
+            },
+
+            tableRowClassName({row, rowIndex}) {
+                if (row.type === 2000) {
+                    return 'error-row';
+                } else if (row.type === 2001) {
+                    return 'warning-row';
+                } else if (rowIndex === 3) {
+                    return 'success-row';
+                }
+                return '';
+            },
+
+            fetchEventLog() {
+
+                const from = moment(this.interval[0]).format('YYYY-MM-DD HH:m:s');
+                const to = moment(this.interval[1]).format('YYYY-MM-DD HH:m:s');
+
+                this.$axios.get(`/api/event-log`, {
+                    params: {
+                    	page: this.page,
+                        perPage: this.perPage,
+                        types: JSON.stringify(this.selectedEventTypes),
+                        from: from,
+                        to: to
+                    }
+                }).then(response => {
+                        this.events = response.data.items;
+                        this.perPage = response.data.perPage;
+                        this.totalCount = response.data.totalCount;
+                }).catch(error => console.log(error));
+
+            }
+        },
+        watch: {
+            interval: function () {
+                this.fetchEventLog();
+            }
+        },
+        mounted() {
+            this.fetchEventLog();
         }
     }
 </script>
 
-<style scoped>
+<style>
+    .pdb-15 {
+        padding-bottom: 15px;
+    }
 
+    .el-table .error-row {
+        background: rgba(139, 0, 0, 0.5);
+    }
+
+    .el-table .warning-row {
+        background: oldlace;
+    }
+
+    .el-table > .success-row {
+        background: #f0f9eb;
+    }
 </style>

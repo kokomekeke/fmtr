@@ -1,19 +1,12 @@
 <template>
-    <div>
-
-        <el-checkbox
-                class="check-all"
-                :indeterminate="isIndeterminate"
-                v-model="checkAll"
-                @change="handleCheckAllChange"
-        >{{ _('check all') }}
-        </el-checkbox>
-
-        <el-checkbox-group v-model="_value" @change="handleCheckedCitiesChange">
-            <el-checkbox v-for="e in eventTypes" :label="e.value" :key="e.value">{{e.label}}</el-checkbox>
-        </el-checkbox-group>
-
-    </div>
+	<el-tree
+		class="tree"
+		ref="tree"
+		:data="eventTypes"
+		show-checkbox
+		node-key="id"
+		@check-change="handleCheckChange"
+	/>
 </template>
 
 <script>
@@ -34,65 +27,59 @@
 		},
 		data() {
 			return {
+
+				eventTypes: [{
+					id: 1,
+					label: _('system'),
+					children: [{
+						id: 1000,
+						label: _('server started'),
+					}, {
+						id: 1001,
+						label: _('server stopped'),
+					}, {
+						id: 1002,
+						label: _('user logged in'),
+					}, {
+						id: 1003,
+						label: _('user logged out'),
+					}]
+				},
+					{
+						id: 2,
+						label: _('measure errors'),
+						children: [{
+							id: 2000,
+							label: _('measure exception'),
+						}]
+					}, {
+						id: 3,
+						label: _('limit errors'),
+						children: [{
+							id: 3000,
+							label: _('limit over'),
+						}, {
+							id: 3001,
+							label: _('limit under'),
+						}]
+					}, {
+						id: 4,
+						label: _('services'),
+						children: [{
+							id: 5000,
+							label: _('db cleanup - measure deleted'),
+						}]
+					}
+				],
+
 				checkAll: false,
 				isIndeterminate: true,
-				eventTypes: [
-					{
-						label: _('server started'),
-						value: 1000
-					},
-					{
-						label: _('server stopped'),
-						value: 1001
-					},
-					{
-						label: _('user logged in'),
-						value: 1002
-					},
-					{
-						label: _('user logged out'),
-						value: 1003
-					},
-					{
-						label: _('measure exception'),
-						value: 2000
-					},
-					{
-						label: _('limit over'),
-						value: 3000
-					},
-					{
-						label: _('limit under'),
-						value: 3001
-					},
-					{
-						label: _('open resource error'),
-						value: 4001
-					},
-					{
-						label: _('communication error'),
-						value: 4002
-					},
-					{
-						label: _('db cleanup - measure deleted'),
-						value: 5000
-					}],
 			}
 		},
 		methods: {
-			handleCheckAllChange(val) {
 
-				let eventValues = [];
-				this.eventTypes.map(e => eventValues.push(e.value));
-
-				this._value = val ? eventValues : [];
-				console.log(this._value);
-				this.isIndeterminate = false;
-			},
-			handleCheckedCitiesChange(value) {
-				let checkedCount = value.length;
-				this.checkAll = checkedCount === this.eventTypes.length;
-				this.isIndeterminate = checkedCount > 0 && checkedCount < this._value.length;
+			handleCheckChange() {
+				this._value = this.$refs.tree.getCheckedKeys(true);
 			}
 
 		}
@@ -100,7 +87,8 @@
 </script>
 
 <style scoped>
-    .check-all {
-        padding-bottom: 15px;
-    }
+	.tree {
+		margin-top: 15px;
+		margin-bottom: 15px;
+	}
 </style>
