@@ -627,6 +627,12 @@ class MeasureService(FlaskExtension):
 
     @staticmethod
     def calculate_precise_k_factor(base_k_factor: float, frequency) -> float:
+        """
+
+        :param base_k_factor:
+        :param frequency: in Hz
+        :return:
+        """
         # TODO provide way to get these from UI
 
         a = 0.1329

@@ -84,11 +84,12 @@
                     </div>
 
                     <div v-if="downloadProgress">
+
                         <el-divider
                                 class="uppercase"
                                 content-position="left"
-                        >{{_('download progress')}}
-                        </el-divider>
+                        >{{_('download progress')}}</el-divider>
+
                         <p>{{downloadProgress.loaded.toFixed(2)}} / {{downloadProgress.total.toFixed(2)}} mb</p>
                         <el-progress
                                 :percentage="downloadProgress.percent"
@@ -172,6 +173,7 @@
                     };
 
                     if(nV.slug === 'narda') this.parameters.concat = true;
+                    if(nV.slug === 'field_strength_hp') this.parameters.concat = true;
 
                 },
                 immediate: true,
@@ -274,13 +276,5 @@
 
     .ts {
         color: green;
-    }
-
-    .uppercase {
-        text-transform: uppercase;
-    }
-
-    .center {
-        text-align: center;
     }
 </style>

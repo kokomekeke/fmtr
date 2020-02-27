@@ -331,14 +331,9 @@ def api_schedule_enabled(schedule_id: int):
     :param schedule_id:
     :return:
     """
-    schedule = db_session.query(Schedule).get(schedule_id)
-
-    if not schedule:
-        abort(HTTPStatus.NOT_FOUND)
-
     if request.url.endswith('pause'):
-        kernel.service('schedule_manager').pause(schedule.job_id)
+        kernel.service('schedule_manager').pause(schedule_id)
         return jsonify(message=_('schedule paused'))
     elif request.url.endswith('resume'):
-        kernel.service('schedule_manager').resume(schedule.job_id)
+        kernel.service('schedule_manager').resume(schedule_id)
         return jsonify(message=_('schedule resumed'))

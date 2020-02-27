@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2019-12-13 11:57+0100\n"
+"POT-Creation-Date: 2020-02-27 11:18+0100\n"
 "PO-Revision-Date: 2019-08-01 21:46+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hu\n"
@@ -18,68 +18,96 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.7.0\n"
 
-#: fmeter/controllers/auth.py:123
+#: fmeter/queue_handler.py:80
+#, python-format
+msgid "Automatic schedules enabled on %(queue_id)d"
+msgstr "Automatikus ütemezések engedélyezve a %(queue_id)d mérési soron"
+
+#: fmeter/queue_handler.py:82
+#, python-format
+msgid "Automatic schedules disabled on %(queue_id)d"
+msgstr "Automatikus ütemezések letiltva a %(queue_id)d mérési soron"
+
+#: fmeter/controllers/auth.py:124
 msgid "password successfully modified"
 msgstr "jelszó sikeresen módosítva"
 
-#: fmeter/controllers/auth.py:127
+#: fmeter/controllers/auth.py:128
 msgid "invalid password"
 msgstr "érvénytelen jelszó"
 
-#: fmeter/controllers/measurements/measurements.py:871
+#: fmeter/controllers/eventlog.py:72
+msgid "Deleted event log"
+msgstr "Eseménynapló törölve"
+
+#: fmeter/controllers/eventlog.py:97
+msgid "Event logs successfully truncated"
+msgstr "Eseménynapló törölve"
+
+#: fmeter/controllers/schedule.py:336
+msgid "schedule paused"
+msgstr "ütemezés szüneteltetve"
+
+#: fmeter/controllers/schedule.py:339
+msgid "schedule resumed"
+msgstr "ütemezés újraindítva"
+
+#: fmeter/controllers/measurements/measurements.py:879
 msgid "Measure does not exist"
 msgstr "A mérés nem létezik"
 
-#: fmeter/controllers/measurements/measurements.py:876
+#: fmeter/controllers/measurements/measurements.py:884
 #, python-format
 msgid "%(measure_name)s marked for deletion"
 msgstr "%(measure_name)s megjelölve törlése"
 
-#: fmeter/controllers/measurements/measurements.py:1081
+#: fmeter/controllers/measurements/measurements.py:1089
 msgid "Measure saved successfully, and scheduled."
 msgstr "Mérés sikeresen mentve, és ütemezve."
 
-#: fmeter/controllers/measurements/measurements.py:1116
+#: fmeter/controllers/measurements/measurements.py:1124
 msgid "Measure saved successfully."
 msgstr "Mérés sikeresen mentve"
 
-#: fmeter/exporters/base.py:172
+#: fmeter/exporters/base.py:172 fmeter/services/export/exporters/base.py:176
 msgid "Exporting..."
 msgstr "Exportlálás..."
 
-#: fmeter/exporters/base.py:183
+#: fmeter/exporters/base.py:183 fmeter/services/export/exporters/base.py:187
 #, python-format
 msgid "Exporting completed, took %(time)lf seconds"
 msgstr "Exportálás befejzve, %(time)lf másodperc alatt"
 
-#: fmeter/exporters/base.py:190
+#: fmeter/exporters/base.py:190 fmeter/services/export/exporters/base.py:194
 #, python-format
 msgid "Server side exception during export ( %(excp)s )"
 msgstr "Szerver oldali hiba export közben ( %(excp)s )"
 
-#: fmeter/exporters/base.py:196
+#: fmeter/exporters/base.py:196 fmeter/services/export/exporters/base.py:200
 msgid "Packing..."
 msgstr "Csomagolás..."
 
-#: fmeter/exporters/base.py:207
+#: fmeter/exporters/base.py:207 fmeter/services/export/exporters/base.py:211
 #, python-format
 msgid "Packing completed, took %(time)lf seconds"
 msgstr "Csomagolás befejezve, %(time)lf másodperc alatt"
 
-#: fmeter/exporters/base.py:212
+#: fmeter/exporters/base.py:212 fmeter/services/export/exporters/base.py:216
 msgid "Cleanup started"
 msgstr "Takarítás ..."
 
-#: fmeter/exporters/base.py:232
+#: fmeter/exporters/base.py:232 fmeter/services/export/exporters/base.py:236
 msgid "Sending file"
 msgstr "Fájl küldése"
 
 #: fmeter/exporters/variations.py:262
+#: fmeter/services/export/exporters/variations.py:262
 #, python-format
 msgid "%(m_name)s:%(ts)s measure exported"
 msgstr "%(m_name)s:%(ts)s mérés exportálva"
 
 #: fmeter/exporters/variations.py:275
+#: fmeter/services/export/exporters/variations.py:275
 #, python-format
 msgid "%(m_name)s:%(ts)s exception during measure export ( %(excp)s )"
 msgstr "%(m_name)s:%(ts)s hiba mérés export közben ( %(excp)s )"
@@ -107,18 +135,18 @@ msgstr ""
 msgid "Field must be greater than %(value)s."
 msgstr ""
 
-#: fmeter/services/dbcleanup.py:37
-msgid "Database cleanup"
-msgstr "Adatbázis takarítás"
+#: fmeter/services/base.py:108
+msgid "Successfully toggled service!"
+msgstr ""
 
-#: fmeter/services/dbcleanup.py:109
+#: fmeter/services/dbcleanup.py:110
 #, python-format
 msgid "%s measure deleted successfully, ( %d qty - %f seconds )"
 msgstr "%s mérés sikeresen törölve, ( %d db - %f másodperc )"
 
-#: fmeter/services/db_replication/service.py:44
-msgid "Database replication"
-msgstr "Adatbázis replikáció"
+#: fmeter/services/db_replication/views.py:20
+msgid "New DB replication target DSN successfully set!"
+msgstr ""
 
 #: fmeter/templates/403.html:4
 msgid "access forbidden"
@@ -602,6 +630,18 @@ msgstr "Szervízek"
 msgid "Diagnostics"
 msgstr "Diagnosztika"
 
+#: fmeter/templates/translate.html:118
+msgid "Under the hood"
+msgstr "Motorháztető alatt"
+
+#: fmeter/templates/translate.html:119
+msgid "check all"
+msgstr "összes kijelölése"
+
+#: fmeter/templates/translate.html:120
+msgid "Are you sure you want to delete?"
+msgstr "Biztosan törölni szeretné?"
+
 #: fmeter/templates/home/login.html:6 fmeter/templates/home/login.html:54
 msgid "Login"
 msgstr "Bejelentkezés"
@@ -672,4 +712,10 @@ msgstr "Ütemezés"
 
 #~ msgid "confirmation does not match password"
 #~ msgstr "a megadott jelszavak nem egyeznek"
+
+#~ msgid "Database cleanup"
+#~ msgstr "Adatbázis takarítás"
+
+#~ msgid "Database replication"
+#~ msgstr "Adatbázis replikáció"
 

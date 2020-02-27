@@ -25,7 +25,7 @@
                     />
                     <el-popconfirm
                             :title="_('Are you sure to delete this?')"
-                            @onConfirm="onDelete"
+                            @onConfirm="onDelete(s.row.id)"
                             :confirm-button-text="_('OK')"
                             :cancel-button-text="_('CANCEL')"
                     >
@@ -63,13 +63,16 @@
 					this.schedules = response.data;
 				}).catch(error => console.log(error));
 			},
-			onDelete() {
+			onDelete(id) {
 				// Call API
-				this.$message({
-					type: 'success',
-					message: _('Delete completed')
-				});
-				this.reset();
+                this.$axios.delete(`/schedule/${id}`).then(response => {
+                    this.$message({
+                        type: 'success',
+                        message: response.data.message
+                    });
+                    this.reset();
+                }).catch(error => console.error(error));
+
 			},
 			onPauseResumeButton(schedule) {
 				this.$axios.get(`/api/schedules/${schedule.id}/${schedule.status ? 'pause' : 'resume'}`).then(response => {

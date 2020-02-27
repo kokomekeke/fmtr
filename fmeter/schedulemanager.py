@@ -364,12 +364,12 @@ class ScheduleManager:
 
     def resume(self, id: int):
         schedule = db_session.query(Schedule).get(id)
-        self.bg_scheduler.resume_job(id)
+        self.bg_scheduler.resume_job(schedule.job_id)
         schedule.status = True
         db_session.commit()
 
     def pause(self, id: int):
         schedule = db_session.query(Schedule).get(id)
-        self.bg_scheduler.pause_job(id)
+        self.bg_scheduler.pause_job(schedule.job_id)
         schedule.status = False
         db_session.commit()

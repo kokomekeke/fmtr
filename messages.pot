@@ -1,0 +1,684 @@
+# Translations template for PROJECT.
+# Copyright (C) 2020 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2020.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2020-02-27 11:18+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.7.0\n"
+
+#: fmeter/queue_handler.py:80
+#, python-format
+msgid "Automatic schedules enabled on %(queue_id)d"
+msgstr ""
+
+#: fmeter/queue_handler.py:82
+#, python-format
+msgid "Automatic schedules disabled on %(queue_id)d"
+msgstr ""
+
+#: fmeter/controllers/auth.py:124
+msgid "password successfully modified"
+msgstr ""
+
+#: fmeter/controllers/auth.py:128
+msgid "invalid password"
+msgstr ""
+
+#: fmeter/controllers/eventlog.py:72
+msgid "Deleted event log"
+msgstr ""
+
+#: fmeter/controllers/eventlog.py:97
+msgid "Event logs successfully truncated"
+msgstr ""
+
+#: fmeter/controllers/schedule.py:336
+msgid "schedule paused"
+msgstr ""
+
+#: fmeter/controllers/schedule.py:339
+msgid "schedule resumed"
+msgstr ""
+
+#: fmeter/controllers/measurements/measurements.py:879
+msgid "Measure does not exist"
+msgstr ""
+
+#: fmeter/controllers/measurements/measurements.py:884
+#, python-format
+msgid "%(measure_name)s marked for deletion"
+msgstr ""
+
+#: fmeter/controllers/measurements/measurements.py:1089
+msgid "Measure saved successfully, and scheduled."
+msgstr ""
+
+#: fmeter/controllers/measurements/measurements.py:1124
+msgid "Measure saved successfully."
+msgstr ""
+
+#: fmeter/exporters/base.py:172 fmeter/services/export/exporters/base.py:176
+msgid "Exporting..."
+msgstr ""
+
+#: fmeter/exporters/base.py:183 fmeter/services/export/exporters/base.py:187
+#, python-format
+msgid "Exporting completed, took %(time)lf seconds"
+msgstr ""
+
+#: fmeter/exporters/base.py:190 fmeter/services/export/exporters/base.py:194
+#, python-format
+msgid "Server side exception during export ( %(excp)s )"
+msgstr ""
+
+#: fmeter/exporters/base.py:196 fmeter/services/export/exporters/base.py:200
+msgid "Packing..."
+msgstr ""
+
+#: fmeter/exporters/base.py:207 fmeter/services/export/exporters/base.py:211
+#, python-format
+msgid "Packing completed, took %(time)lf seconds"
+msgstr ""
+
+#: fmeter/exporters/base.py:212 fmeter/services/export/exporters/base.py:216
+msgid "Cleanup started"
+msgstr ""
+
+#: fmeter/exporters/base.py:232 fmeter/services/export/exporters/base.py:236
+msgid "Sending file"
+msgstr ""
+
+#: fmeter/exporters/variations.py:262
+#: fmeter/services/export/exporters/variations.py:262
+#, python-format
+msgid "%(m_name)s:%(ts)s measure exported"
+msgstr ""
+
+#: fmeter/exporters/variations.py:275
+#: fmeter/services/export/exporters/variations.py:275
+#, python-format
+msgid "%(m_name)s:%(ts)s exception during measure export ( %(excp)s )"
+msgstr ""
+
+#: fmeter/forms/login_form.py:11
+msgid "Username"
+msgstr ""
+
+#: fmeter/forms/login_form.py:16 fmeter/templates/translate.html:109
+msgid "Password"
+msgstr ""
+
+#: fmeter/forms/validators.py:27 fmeter/forms/validators.py:61
+#, python-format
+msgid "Invalid field name '%s'."
+msgstr ""
+
+#: fmeter/forms/validators.py:35 fmeter/forms/validators.py:69
+#, python-format
+msgid "Field must be greater than %(other_name)s."
+msgstr ""
+
+#: fmeter/forms/validators.py:98
+#, python-format
+msgid "Field must be greater than %(value)s."
+msgstr ""
+
+#: fmeter/services/base.py:108
+msgid "Successfully toggled service!"
+msgstr ""
+
+#: fmeter/services/dbcleanup.py:110
+#, python-format
+msgid "%s measure deleted successfully, ( %d qty - %f seconds )"
+msgstr ""
+
+#: fmeter/services/db_replication/views.py:20
+msgid "New DB replication target DSN successfully set!"
+msgstr ""
+
+#: fmeter/templates/403.html:4
+msgid "access forbidden"
+msgstr ""
+
+#: fmeter/templates/404.html:4
+msgid "This page does not exists"
+msgstr ""
+
+#: fmeter/templates/500.html:4
+msgid "internal server error"
+msgstr ""
+
+#: fmeter/templates/501.html:4
+msgid "resource not found"
+msgstr ""
+
+#: fmeter/templates/base_error.html:16
+msgid "Error reporting"
+msgstr ""
+
+#: fmeter/templates/base_error.html:18
+msgid "or"
+msgstr ""
+
+#: fmeter/templates/base_error.html:27
+msgid "Back to the dashboard"
+msgstr ""
+
+#: fmeter/templates/translate.html:4
+msgid "qty"
+msgstr ""
+
+#: fmeter/templates/translate.html:5
+msgid "measure queue"
+msgstr ""
+
+#: fmeter/templates/translate.html:6
+msgid "measure"
+msgstr ""
+
+#: fmeter/templates/translate.html:7
+msgid "status"
+msgstr ""
+
+#: fmeter/templates/translate.html:8
+msgid "type"
+msgstr ""
+
+#: fmeter/templates/translate.html:9
+msgid "equipment"
+msgstr ""
+
+#: fmeter/templates/translate.html:10
+msgid "creator"
+msgstr ""
+
+#: fmeter/templates/translate.html:11
+msgid "host diagnostics"
+msgstr ""
+
+#: fmeter/templates/translate.html:12
+msgid "memory"
+msgstr ""
+
+#: fmeter/templates/translate.html:13
+msgid "processor"
+msgstr ""
+
+#: fmeter/templates/translate.html:14
+msgid "clock speed"
+msgstr ""
+
+#: fmeter/templates/translate.html:15
+msgid "core count"
+msgstr ""
+
+#: fmeter/templates/translate.html:16
+msgid "load"
+msgstr ""
+
+#: fmeter/templates/translate.html:17
+msgid "system"
+msgstr ""
+
+#: fmeter/templates/translate.html:18
+msgid "database"
+msgstr ""
+
+#: fmeter/templates/translate.html:19
+msgid "connections"
+msgstr ""
+
+#: fmeter/templates/translate.html:20
+msgid "drive"
+msgstr ""
+
+#: fmeter/templates/translate.html:21
+msgid "drives"
+msgstr ""
+
+#: fmeter/templates/translate.html:22
+msgid "device"
+msgstr ""
+
+#: fmeter/templates/translate.html:23
+msgid "version"
+msgstr ""
+
+#: fmeter/templates/translate.html:24
+msgid "startup"
+msgstr ""
+
+#: fmeter/templates/translate.html:25
+msgid "uptime"
+msgstr ""
+
+#: fmeter/templates/translate.html:26
+msgid "name"
+msgstr ""
+
+#: fmeter/templates/translate.html:27
+msgid "services"
+msgstr ""
+
+#: fmeter/templates/translate.html:28
+msgid "active"
+msgstr ""
+
+#: fmeter/templates/translate.html:29
+msgid "pending"
+msgstr ""
+
+#: fmeter/templates/translate.html:30
+msgid "job"
+msgstr ""
+
+#: fmeter/templates/translate.html:31
+msgid "jobs"
+msgstr ""
+
+#: fmeter/templates/translate.html:32
+msgid "devices"
+msgstr ""
+
+#: fmeter/templates/translate.html:33
+msgid "instruments"
+msgstr ""
+
+#: fmeter/templates/translate.html:34
+msgid "running measure"
+msgstr ""
+
+#: fmeter/templates/translate.html:35
+msgid "From"
+msgstr ""
+
+#: fmeter/templates/translate.html:36
+msgid "To"
+msgstr ""
+
+#: fmeter/templates/translate.html:37
+msgid "filter"
+msgstr ""
+
+#: fmeter/templates/translate.html:38
+msgid "export"
+msgstr ""
+
+#: fmeter/templates/translate.html:39
+msgid "generate pictures"
+msgstr ""
+
+#: fmeter/templates/translate.html:40
+msgid "concat"
+msgstr ""
+
+#: fmeter/templates/translate.html:41
+msgid "include interval in filename"
+msgstr ""
+
+#: fmeter/templates/translate.html:42
+msgid "Settings"
+msgstr ""
+
+#: fmeter/templates/translate.html:43
+msgid "delete older than"
+msgstr ""
+
+#: fmeter/templates/partials/measurements/edit/header.html:19
+#: fmeter/templates/translate.html:44
+msgid "Save"
+msgstr ""
+
+#: fmeter/templates/translate.html:45
+msgid "days"
+msgstr ""
+
+#: fmeter/templates/translate.html:46
+msgid "global variables"
+msgstr ""
+
+#: fmeter/templates/translate.html:47
+msgid "modify password"
+msgstr ""
+
+#: fmeter/templates/translate.html:48
+msgid "antennas"
+msgstr ""
+
+#: fmeter/templates/translate.html:49
+msgid "value"
+msgstr ""
+
+#: fmeter/templates/translate.html:50
+msgid "k factor"
+msgstr ""
+
+#: fmeter/templates/translate.html:51
+msgid "assigned equipments"
+msgstr ""
+
+#: fmeter/templates/translate.html:52
+msgid "current password"
+msgstr ""
+
+#: fmeter/templates/translate.html:53
+msgid "new password"
+msgstr ""
+
+#: fmeter/templates/translate.html:54
+msgid "confirm password"
+msgstr ""
+
+#: fmeter/templates/translate.html:55
+msgid "visa addres"
+msgstr ""
+
+#: fmeter/templates/translate.html:56
+msgid "antenna"
+msgstr ""
+
+#: fmeter/templates/translate.html:57
+msgid "equipments"
+msgstr ""
+
+#: fmeter/templates/translate.html:58
+msgid "Event log"
+msgstr ""
+
+#: fmeter/templates/translate.html:59
+msgid "Upcoming schedules"
+msgstr ""
+
+#: fmeter/templates/translate.html:60
+msgid "Length of measure"
+msgstr ""
+
+#: fmeter/templates/translate.html:61
+msgid "seconds"
+msgstr ""
+
+#: fmeter/templates/translate.html:62
+msgid "Su"
+msgstr ""
+
+#: fmeter/templates/translate.html:63
+msgid "Mo"
+msgstr ""
+
+#: fmeter/templates/translate.html:64
+msgid "Tu"
+msgstr ""
+
+#: fmeter/templates/translate.html:65
+msgid "We"
+msgstr ""
+
+#: fmeter/templates/translate.html:66
+msgid "Th"
+msgstr ""
+
+#: fmeter/templates/translate.html:67
+msgid "Fr"
+msgstr ""
+
+#: fmeter/templates/translate.html:68
+msgid "Sa"
+msgstr ""
+
+#: fmeter/templates/translate.html:69
+msgid "today"
+msgstr ""
+
+#: fmeter/templates/translate.html:70
+msgid "yesterday"
+msgstr ""
+
+#: fmeter/templates/translate.html:71
+msgid "last week"
+msgstr ""
+
+#: fmeter/templates/translate.html:72
+msgid "last 7 Days"
+msgstr ""
+
+#: fmeter/templates/translate.html:73
+msgid "last month"
+msgstr ""
+
+#: fmeter/templates/translate.html:74
+msgid "last 30 Days"
+msgstr ""
+
+#: fmeter/templates/translate.html:75
+msgid "last 3 months"
+msgstr ""
+
+#: fmeter/templates/translate.html:76
+msgid "this Month"
+msgstr ""
+
+#: fmeter/templates/translate.html:77
+msgid "last Month"
+msgstr ""
+
+#: fmeter/templates/translate.html:78
+msgid "custom"
+msgstr ""
+
+#: fmeter/templates/translate.html:79
+msgid "Schedules"
+msgstr ""
+
+#: fmeter/templates/translate.html:80
+msgid "timestamp"
+msgstr ""
+
+#: fmeter/templates/translate.html:81
+msgid "message"
+msgstr ""
+
+#: fmeter/templates/translate.html:82
+msgid "hour"
+msgstr ""
+
+#: fmeter/templates/translate.html:83
+msgid "minutes"
+msgstr ""
+
+#: fmeter/templates/translate.html:84
+msgid "cancel"
+msgstr ""
+
+#: fmeter/templates/translate.html:85
+msgid "manual"
+msgstr ""
+
+#: fmeter/templates/translate.html:86
+msgid "autoscale"
+msgstr ""
+
+#: fmeter/templates/translate.html:87
+msgid "draw"
+msgstr ""
+
+#: fmeter/templates/translate.html:88
+msgid "start date"
+msgstr ""
+
+#: fmeter/templates/translate.html:89
+msgid "end date"
+msgstr ""
+
+#: fmeter/templates/translate.html:90
+msgid "export selected"
+msgstr ""
+
+#: fmeter/templates/translate.html:91
+msgid "delete selected"
+msgstr ""
+
+#: fmeter/templates/translate.html:92
+msgid "configuration"
+msgstr ""
+
+#: fmeter/templates/translate.html:93
+msgid "schedules"
+msgstr ""
+
+#: fmeter/templates/translate.html:94
+msgid "results"
+msgstr ""
+
+#: fmeter/templates/translate.html:95
+msgid "New measure"
+msgstr ""
+
+#: fmeter/templates/translate.html:96
+msgid "CANCEL"
+msgstr ""
+
+#: fmeter/templates/translate.html:97
+msgid "OK"
+msgstr ""
+
+#: fmeter/templates/translate.html:98
+msgid "Please confirm the deletion of Measures"
+msgstr ""
+
+#: fmeter/templates/translate.html:99
+msgid "state"
+msgstr ""
+
+#: fmeter/templates/translate.html:100
+msgid "workstation diagnostics"
+msgstr ""
+
+#: fmeter/templates/translate.html:101
+msgid "download progress"
+msgstr ""
+
+#: fmeter/templates/translate.html:102
+msgid "selected measures"
+msgstr ""
+
+#: fmeter/templates/translate.html:103
+msgid "selected interval"
+msgstr ""
+
+#: fmeter/templates/measurements/index.html:13
+#: fmeter/templates/translate.html:104
+msgid "Measures"
+msgstr ""
+
+#: fmeter/templates/translate.html:105
+msgid "parameters"
+msgstr ""
+
+#: fmeter/templates/translate.html:106
+msgid "Logout"
+msgstr ""
+
+#: fmeter/templates/translate.html:107
+msgid "Dashboard"
+msgstr ""
+
+#: fmeter/templates/translate.html:108
+msgid "and"
+msgstr ""
+
+#: fmeter/templates/translate.html:110
+msgid "Confirm"
+msgstr ""
+
+#: fmeter/templates/translate.html:111
+msgid "Current"
+msgstr ""
+
+#: fmeter/templates/translate.html:112
+msgid "user"
+msgstr ""
+
+#: fmeter/templates/translate.html:113
+msgid "actions"
+msgstr ""
+
+#: fmeter/templates/translate.html:114
+msgid "Guide"
+msgstr ""
+
+#: fmeter/templates/translate.html:115
+msgid "manual export"
+msgstr ""
+
+#: fmeter/templates/translate.html:116
+msgid "Services"
+msgstr ""
+
+#: fmeter/templates/translate.html:117
+msgid "Diagnostics"
+msgstr ""
+
+#: fmeter/templates/translate.html:118
+msgid "Under the hood"
+msgstr ""
+
+#: fmeter/templates/translate.html:119
+msgid "check all"
+msgstr ""
+
+#: fmeter/templates/translate.html:120
+msgid "Are you sure you want to delete?"
+msgstr ""
+
+#: fmeter/templates/home/login.html:6 fmeter/templates/home/login.html:54
+msgid "Login"
+msgstr ""
+
+#: fmeter/templates/home/login.html:20
+msgid "station"
+msgstr ""
+
+#: fmeter/templates/home/login.html:60
+msgid "Version"
+msgstr ""
+
+#: fmeter/templates/home/login.html:61
+msgid "Last update"
+msgstr ""
+
+#: fmeter/templates/measurements/edit.html:48
+msgid "Results"
+msgstr ""
+
+#: fmeter/templates/measurements/edit.html:78
+msgid "Configuration"
+msgstr ""
+
+#: fmeter/templates/measurements/results.html:17
+#: fmeter/templates/measurements/results.html:36
+msgid "Detailed view"
+msgstr ""
+
+#: fmeter/templates/partials/measurements/edit/header.html:23
+msgid "Create"
+msgstr ""
+
+#: fmeter/templates/partials/measurements/edit/header.html:30
+msgid "Start"
+msgstr ""
+
+#: fmeter/templates/partials/measurements/edit/header.html:34
+msgid "Schedule"
+msgstr ""
+

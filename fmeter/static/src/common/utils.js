@@ -44,3 +44,15 @@ export function playMeasureUnderTone() {
 export function playMeasureOverTone() {
     return new Audio('/static/media/over.wav').play();
 }
+
+export function calculatePreciseKFactor(baseKFactor, frequency, a, b) {
+    let rv = a * Math.pow(frequency / 1000000, b);
+
+    console.log(rv);
+
+    return Math.round(rv * 100) / 100;
+}
+
+export function thousandNumberFormat(value) {
+    return value.toLocaleString().replace(/,/g, ' ');
+}

@@ -8,7 +8,7 @@
         </el-col>
         <el-col :span="17">
             <el-menu mode="horizontal">
-                <el-menu-item class="nav-text" @click="nav(`/#/schedules`)">{{_('Schedules')}}</el-menu-item>
+                <el-menu-item class="nav-text" @click="nav(`/schedules`)">{{_('Schedules')}}</el-menu-item>
 
                 <el-submenu index="2">
                     <template slot="title">
