@@ -46,11 +46,11 @@ export function playMeasureOverTone() {
 }
 
 export function calculatePreciseKFactor(baseKFactor, frequency, a, b) {
-    let rv = a * Math.pow(frequency / 1000000, b);
+    let rv = baseKFactor + a * Math.pow(frequency / 1000000, b);
 
     console.log(rv);
 
-    return Math.round(rv * 100) / 100;
+    return Math.round(rv * 100) / 100; // Round to .00
 }
 
 export function thousandNumberFormat(value) {

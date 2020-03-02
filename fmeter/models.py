@@ -274,7 +274,7 @@ class Antenna(db.Model, ModelJsonable):
         a = 0.1329
         b = 0.5038
 
-        return self.k_factor + math.pow(a * frequency / (1000 * 1000), b)
+        return self.k_factor + a * math.pow(frequency / 1000000, b)
 
 
 class Instrument(db.Model, ModelJsonable):

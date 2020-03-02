@@ -333,7 +333,13 @@ def api_schedule_enabled(schedule_id: int):
     """
     if request.url.endswith('pause'):
         kernel.service('schedule_manager').pause(schedule_id)
-        return jsonify(message=_('schedule paused'))
+        return jsonify(
+            message=_('schedule paused'),
+            status=False
+        )
     elif request.url.endswith('resume'):
         kernel.service('schedule_manager').resume(schedule_id)
-        return jsonify(message=_('schedule resumed'))
+        return jsonify(
+            message=_('schedule resumed'),
+            status=True
+        )

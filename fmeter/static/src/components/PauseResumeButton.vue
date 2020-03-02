@@ -4,7 +4,7 @@
             v-if="_value"
             @click="_value = !value"
             type="primary"
-            icon="fas el-icon-fa-play"
+            icon="fas el-icon-fa-pause"
             circle
             size="mini"
         />
@@ -12,7 +12,7 @@
             v-if="!_value"
             @click="_value = !value"
             type="primary"
-            icon="fas el-icon-fa-pause"
+            icon="fas el-icon-fa-play"
             circle
             size="mini"
         />

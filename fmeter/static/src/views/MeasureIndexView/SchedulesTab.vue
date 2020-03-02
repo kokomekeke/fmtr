@@ -35,6 +35,7 @@
                 </template>
             </el-table-column>
         </el-table>
+        <pre>{{schedules}}</pre>
     </div>
 </template>
 
@@ -75,7 +76,8 @@
 
 			},
 			onPauseResumeButton(schedule) {
-				this.$axios.get(`/api/schedules/${schedule.id}/${schedule.status ? 'pause' : 'resume'}`).then(response => {
+				this.$axios.get(`/api/schedules/${schedule.id}/${schedule.status ? 'resume' : 'pause'}`).then(response => {
+				    schedule.status = response.data.status;
 					this.$message({
 						type: 'success',
 						message: response.data.message

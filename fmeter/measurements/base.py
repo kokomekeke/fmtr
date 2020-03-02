@@ -638,7 +638,7 @@ class MeasureService(FlaskExtension):
         a = 0.1329
         b = 0.5038
 
-        return base_k_factor + math.pow(a * frequency / (1000 * 1000), b)
+        return base_k_factor + a * math.pow(frequency / 1000000, b)
 
     @staticmethod
     def do_calculation(value, k_factor, shift_number):
