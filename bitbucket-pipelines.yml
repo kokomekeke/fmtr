@@ -39,7 +39,7 @@ pipelines:
           - DOWNLOAD_FILE=$HOME/fmeter-$BITBUCKET_BUILD_NUMBER-$DOWNLOAD_SUFFIX_DATE.deb
           - mv distribution/fmeter.deb $DOWNLOAD_FILE
           - CURL_POST_URL="https://api.bitbucket.org/2.0/repositories/${BITBUCKET_WORKSPACE}/${BITBUCKET_REPO_SLUG}/downloads"
-          - curl -X POST --user "PIPELINE_BOT:rJ6hAEqJtMpmTgmYUBVa" "${CURL_POST_URL}" --form files=@"${DOWNLOAD_FILE}"
+          - curl -X POST "${CURL_POST_URL}" --user "PIPELINE_BOT:rJ6hAEqJtMpmTgmYUBVa" --form files=@"${DOWNLOAD_FILE}" -v
 #
 #    - step:
 #        name: deploy to tarnok-storage ( 10.0.2.3 )
