@@ -2,7 +2,7 @@ pipelines:
   branches:
     '{master,develop}':
     - step:
-        name: Building UI
+        name: building UI
         image: node:10
         caches:
           - node
@@ -14,7 +14,7 @@ pipelines:
           - fmeter/static/**
 
     - step:
-        name: Building .deb file in
+        name: building .deb file
         image: python:3.6
         caches:
           - pip
@@ -33,14 +33,15 @@ pipelines:
           - distribution/fmeter.deb
 
     - step:
-        name: Upload to downloads
+        name: upload to downloads
         script:
           - DOWNLOAD_SUFFIX_DATE=`date "+%F_%H-%M-%S"`
           - DOWNLOAD_FILE=$HOME/fmeter-$BITBUCKET_BUILD_NUMBER-$DOWNLOAD_SUFFIX_DATE.deb
           - mv distribution/fmeter.deb $DOWNLOAD_FILE
           - CURL_POST_URL="https://api.bitbucket.org/2.0/repositories/${BITBUCKET_WORKSPACE}/${BITBUCKET_REPO_SLUG}/downloads"
-          - curl -X POST "${CURL_POST_URL}" --user "PIPELINE_BOT:rJ6hAEqJtMpmTgmYUBVa" --form files=@"${DOWNLOAD_FILE}" -v
-#
+          # ! Attention ! Post won't work if kristof_g write access revoked from repository, please update repo vars with new APP user with write access.
+          - curl -X POST "${CURL_POST_URL}" --user "${PIPELINE_USER}:${PIPELINE_PASSWORD}" --form files=@"${DOWNLOAD_FILE}" -v
+
 #    - step:
 #        name: deploy to tarnok-storage ( 10.0.2.3 )
 #        image: gibby/openconnect
