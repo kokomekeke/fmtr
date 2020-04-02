@@ -38,10 +38,9 @@ pipelines:
           - DOWNLOAD_SUFFIX_DATE=`date "+%F_%H-%M-%S"`
           - DOWNLOAD_FILE=$HOME/fmeter-$BITBUCKET_BUILD_NUMBER-$DOWNLOAD_SUFFIX_DATE.deb
           - mv distribution/fmeter.deb $DOWNLOAD_FILE
-          - CURL_POST_URL="https://kristof_g:rJ6hAEqJtMpmTgmYUBVa@api.bitbucket.org/2.0/repositories/${BITBUCKET_WORKSPACE}/${BITBUCKET_REPO_SLUG}/downloads"
-          - echo $CURL_POST_URL
+          - POST_URL="https://${PIPELINE_USER}:${PIPELINE_PASSWORD}@api.bitbucket.org/2.0/repositories/${BITBUCKET_WORKSPACE}/${BITBUCKET_REPO_SLUG}/downloads"
           # ! Attention ! Post won't work if kristof_g write access revoked from repository, please update repo vars with new APP user with write access.
-          - curl -X POST "${CURL_POST_URL}" --form files=@"${DOWNLOAD_FILE}" -v
+          - curl -X POST "${POST_URL}" --form files=@"${DOWNLOAD_FILE}" -v
 
 # --user "${PIPELINE_USER}:${PIPELINE_PASSWORD}" 
 #    - step:
