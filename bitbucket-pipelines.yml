@@ -15,11 +15,13 @@ pipelines:
 
     - step:
         name: building .deb file
-        image: python:3.6
+        image: ubuntu:18.04
         caches:
           - pip
         script:
           - apt-get update
+          - apt-get install -y python3
+          - apt-get install -y python3-dev
           - apt-get install -y portaudio19-dev
           - apt-get install -y python3-pyaudio
           - apt-get install -y python3-setuptools
