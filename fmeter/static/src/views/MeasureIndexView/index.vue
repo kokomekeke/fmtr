@@ -1,8 +1,8 @@
 <template>
     <div v-if="equipment" v-loading.fullscreen.lock="loading">
-        <el-row>
-            <el-col :span="21"><h3 class="measure-title">{{equipment.name}}</h3></el-col>
-            <el-col :span="3">
+        <el-row type="flex">
+            <el-col><h3 class="measure-title">{{equipment.name}}</h3></el-col>
+            <el-col>
                 <user-guide class="float-right margin-left-10"/>
                 <el-button
                         class="float-right"

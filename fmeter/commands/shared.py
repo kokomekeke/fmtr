@@ -17,4 +17,11 @@ def print_header(txt):
         BOLD = '\033[1m'
         UNDERLINE = '\033[4m'
 
-    print(f"{Colors.HEADER}{Colors.BOLD}| FMeter |{Colors.ENDC}\t{txt}")
+    line = "".join(['-'] * 100)
+
+    header = f"{Colors.HEADER}{Colors.BOLD}{line}\n"
+    header += "| FMeter |"
+    header += f"{Colors.ENDC}\t{txt}"
+    header += f"{Colors.HEADER}{Colors.BOLD}\n{line}{Colors.ENDC}"
+
+    print(header)

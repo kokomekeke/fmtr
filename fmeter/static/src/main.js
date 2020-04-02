@@ -6,19 +6,15 @@ import ElementUI from 'element-ui';
 import store from './store';
 import router from './router';
 import locale from 'element-ui/lib/locale/lang/hu';
-import MeasureIndexView from './views/MeasureIndexView/index.vue';
 import DateTimeRangePicker from './components/DateTimeRangePicker.vue';
-import LoggedInUsers from './components/LoggedInUsers.vue';
-import SystemClock from './components/SystemClock.vue';
-import StatusNavBar from './components/StatusNavBar/index.vue';
-import SettingsView from './views/SettingsView/index.vue';
-import EventLogView from './views/EventLogView/index.vue';
+import StatusNavBar from './layout/StatusNavBar/index.vue';
 import TimeSeriesView from './views/TimeSeriesView.vue';
 import QueueWidget from './components/QueueWidget.vue';
-import HomeView from './views/HomeView/index.vue';
-import TopMenuBar from './components/TopMenuBar/index.vue';
-import Drawer from './components/Drawer.vue';
+import TopMenuBar from './layout/TopMenuBar/index.vue';
+import Footer from './layout/Footer/index.vue';
+import SideDrawer from './layout/SideDrawer/index.vue';
 import BaseView from './views/BaseView.vue';
+import LoginView from './views/LoginView/index.vue';
 
 import './styles/fmeter.scss';
 import {attachSocketIOListeners} from "./store/socketIOListeners";
@@ -37,6 +33,10 @@ Vue.prototype._ = window._;
 Vue.prototype.$socketIO = window.socketIO;
 Vue.prototype.$axios = window.axios;
 Vue.prototype.$storage = window.storage;
+Vue.prototype.$nav = function(url) {
+    window.location.href = url;
+};
+
 
 attachSocketIOListeners(socketIO, store);
 
@@ -46,19 +46,17 @@ attachSocketIOListeners(socketIO, store);
 BaseView.router = router;
 TopMenuBar.router = router;
 StatusNavBar.router = router;
+SideDrawer.router = router;
 
 Vue.customElement('base-view', BaseView, {});
-Vue.customElement('bottom-drawer', Drawer, {});
+Vue.customElement('side-drawer', SideDrawer, {});
 Vue.customElement('top-menu-bar', TopMenuBar, {});
 Vue.customElement('status-nav-bar', StatusNavBar, {});
-Vue.customElement('system-clock', SystemClock, {});
-Vue.customElement('logged-in-users', LoggedInUsers, {});
+Vue.customElement('bottom-footer', Footer);
+
 Vue.customElement('date-time-range-picker', DateTimeRangePicker, {});
 Vue.customElement('queue-widget', QueueWidget, {});
 
 // Views
-Vue.customElement('home-view', HomeView, {});
 Vue.customElement('time-series-view', TimeSeriesView, {});
-Vue.customElement('event-log-view', EventLogView, {});
-Vue.customElement('settings-view', SettingsView, {});
-Vue.customElement('measure-index-view', MeasureIndexView, {});
+Vue.customElement('login-view', LoginView, {});

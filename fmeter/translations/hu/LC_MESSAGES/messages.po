@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-02-27 11:18+0100\n"
+"POT-Creation-Date: 2020-03-23 11:44+0100\n"
 "PO-Revision-Date: 2019-08-01 21:46+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hu\n"
@@ -44,28 +44,28 @@ msgstr "Eseménynapló törölve"
 msgid "Event logs successfully truncated"
 msgstr "Eseménynapló törölve"
 
-#: fmeter/controllers/schedule.py:336
+#: fmeter/controllers/schedule.py:118
 msgid "schedule paused"
 msgstr "ütemezés szüneteltetve"
 
-#: fmeter/controllers/schedule.py:339
+#: fmeter/controllers/schedule.py:124
 msgid "schedule resumed"
 msgstr "ütemezés újraindítva"
 
-#: fmeter/controllers/measurements/measurements.py:879
+#: fmeter/controllers/measurements/measurements.py:514
 msgid "Measure does not exist"
 msgstr "A mérés nem létezik"
 
-#: fmeter/controllers/measurements/measurements.py:884
+#: fmeter/controllers/measurements/measurements.py:519
 #, python-format
 msgid "%(measure_name)s marked for deletion"
 msgstr "%(measure_name)s megjelölve törlése"
 
-#: fmeter/controllers/measurements/measurements.py:1089
+#: fmeter/controllers/measurements/measurements.py:724
 msgid "Measure saved successfully, and scheduled."
 msgstr "Mérés sikeresen mentve, és ütemezve."
 
-#: fmeter/controllers/measurements/measurements.py:1124
+#: fmeter/controllers/measurements/measurements.py:759
 msgid "Measure saved successfully."
 msgstr "Mérés sikeresen mentve"
 
@@ -146,7 +146,7 @@ msgstr "%s mérés sikeresen törölve, ( %d db - %f másodperc )"
 
 #: fmeter/services/db_replication/views.py:20
 msgid "New DB replication target DSN successfully set!"
-msgstr ""
+msgstr "Új DB replikáció cél DSN sikeresen beállítva!"
 
 #: fmeter/templates/403.html:4
 msgid "access forbidden"
@@ -642,19 +642,104 @@ msgstr "összes kijelölése"
 msgid "Are you sure you want to delete?"
 msgstr "Biztosan törölni szeretné?"
 
-#: fmeter/templates/home/login.html:6 fmeter/templates/home/login.html:54
+#: fmeter/templates/translate.html:121
+msgid "measure errors"
+msgstr "mérés hibák"
+
+#: fmeter/templates/translate.html:122
+msgid "measure exception"
+msgstr "mérés hiba"
+
+#: fmeter/templates/translate.html:123
+msgid "limit errors"
+msgstr "limit hibák"
+
+#: fmeter/templates/translate.html:124
+msgid "limit over"
+msgstr "limiten felül"
+
+#: fmeter/templates/translate.html:125
+msgid "limit under"
+msgstr "limiten alul"
+
+#: fmeter/templates/translate.html:126 fmeter/templates/translate.html:127
+msgid "server started"
+msgstr "szerver elindítva"
+
+#: fmeter/templates/translate.html:128 fmeter/templates/translate.html:129
+msgid "server stopped"
+msgstr "szerver megállítva"
+
+#: fmeter/templates/translate.html:130 fmeter/templates/translate.html:131
+msgid "user logged in"
+msgstr "felhasználó belépett"
+
+#: fmeter/templates/translate.html:132 fmeter/templates/translate.html:133
+msgid "user logged out"
+msgstr "felhasználó kilépett"
+
+#: fmeter/templates/translate.html:134 fmeter/templates/translate.html:135
+msgid "db cleanup - measure deleted"
+msgstr "adatbázis takarítás - mérés törölve"
+
+#: fmeter/templates/translate.html:136
+msgid "log files"
+msgstr "napló fájlok"
+
+#: fmeter/templates/home/login.html:6 fmeter/templates/home/login.html:55
+#: fmeter/templates/translate.html:137
 msgid "Login"
 msgstr "Bejelentkezés"
 
-#: fmeter/templates/home/login.html:20
+#: fmeter/templates/home/login.html:21 fmeter/templates/translate.html:138
 msgid "station"
 msgstr "állomás"
 
-#: fmeter/templates/home/login.html:60
+#: fmeter/templates/translate.html:139
+msgid "k factor configuration"
+msgstr "k faktor konfiguráció"
+
+#: fmeter/templates/translate.html:140
+msgid "base k factor"
+msgstr "alap k faktor"
+
+#: fmeter/templates/translate.html:141
+msgid "frequency"
+msgstr "frekvencia"
+
+#: fmeter/templates/translate.html:142
+msgid "run type"
+msgstr "futás típus"
+
+#: fmeter/templates/translate.html:143
+msgid "measure name"
+msgstr "mérés neve"
+
+#: fmeter/templates/translate.html:144
+msgid "measure time"
+msgstr "mérés időtartam"
+
+#: fmeter/templates/translate.html:145
+msgid "start time"
+msgstr "start idő"
+
+#: fmeter/templates/translate.html:146
+msgid "end time"
+msgstr "stop idő"
+
+#: fmeter/templates/translate.html:147
+msgid "k factor parameters"
+msgstr "k faktor paraméterek"
+
+#: fmeter/templates/translate.html:148
+msgid "modify"
+msgstr "módosítás"
+
+#: fmeter/templates/home/login.html:61
 msgid "Version"
 msgstr "Verzió"
 
-#: fmeter/templates/home/login.html:61
+#: fmeter/templates/home/login.html:62
 msgid "Last update"
 msgstr "Utolsó frissítés"
 

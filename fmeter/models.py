@@ -1,14 +1,24 @@
 import json
 import math
+from abc import ABC
+from enum import Enum
 from collections import OrderedDict
 from sqlalchemy import UniqueConstraint, desc, asc
 import datetime
 import jsonpickle
 from flask_login import UserMixin
+from flask_babel import _
 from flask_sqlalchemy import SQLAlchemy
 from jsonpickle import decode
 from sqlalchemy.orm import relationship, scoped_session, backref
-from sqlalchemy.types import Boolean, Unicode, Float, LargeBinary
+from sqlalchemy.types import (
+    Boolean,
+    Unicode,
+    Float,
+    LargeBinary,
+    TypeDecorator,
+    Integer
+)
 from werkzeug.security import generate_password_hash, check_password_hash
 import fmeter
 from fmeter.label_map import LabelMap
@@ -249,6 +259,8 @@ class Antenna(db.Model, ModelJsonable):
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
     k_factor = db.Column(db.Float(precision=11))
+    a = db.Column(db.Float(precision=11))
+    b = db.Column(db.Float(precision=11))
     equipments = relationship(
         "Equipment",
         secondary=equipment_antennas,
@@ -361,7 +373,7 @@ class Measure(db.Model, ModelJsonable):
         )
 
     def get_measure_runs_by_interval(self, from_ts=None, to_ts=None):
-        # q = None
+
         if from_ts is None and to_ts is None:
             q = db_session.query(MeasureRun).filter(*[
                 MeasureRun.measure_id == self.id
@@ -380,10 +392,12 @@ class Measure(db.Model, ModelJsonable):
                 MeasureRun.start_at <= to_ts,
             ])
 
+        q.order_by(asc(MeasureRun.start_at))
+
         return q
 
     def get_measure_results_by_interval(self, from_ts=None, to_ts=None):
-        q = None
+
         if from_ts is None and to_ts is None:
             return self.measure_runs
         elif to_ts is None and from_ts is not None:
@@ -399,6 +413,8 @@ class Measure(db.Model, ModelJsonable):
                 MeasureRun.start_at > from_ts,
                 MeasureRun.start_at < to_ts,
             ])
+
+        q.order_by(asc(MeasureRun.start_at))
 
         return q
 
@@ -1166,6 +1182,7 @@ class UserRoles(db.Model, ModelJsonable):
 
 
 class EventType:
+
     DEFAULT = 0
 
     # System
@@ -1187,6 +1204,25 @@ class EventType:
 
     # Services
     DB_CLEANUP_MEASURE_DELETED = 5000
+
+    @classmethod
+    def get_name(cls, type_number):
+        import inspect
+
+        items = []
+        for i in inspect.getmembers(cls):
+            # Ignores anything starting with underscore
+            # (that is, private and protected attributes)
+            if not i[0].startswith('_'):
+                # Ignores methods
+                if not inspect.ismethod(i[1]):
+                    items.append(i)
+
+        for item in items:
+            if item[1] == type_number:
+                return item[0]
+
+        raise KeyError
 
 
 class Category:
@@ -1249,13 +1285,24 @@ class EventLog(db.Model, ModelJsonable):
     def alert(self, value):
         self.serialized_alert = jsonpickle.encode(value)
 
-    def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
-        d = super().to_json(additional_attributes=additional_attributes,
-                            blacklisted_attributes=blacklisted_attributes)
+    def to_json(self, additional_attributes=None, blacklisted_attributes=None):
+
+        if blacklisted_attributes is None:
+            blacklisted_attributes = []
+
+        if additional_attributes is None:
+            additional_attributes = []
+
+        d = super().to_json(
+            additional_attributes=additional_attributes,
+            blacklisted_attributes=blacklisted_attributes
+        )
+
         d['timestamp'] = self.timestamp.strftime('%Y-%m-%d %H:%M:%S')
         d['alert'] = self.alert
         d['measure'] = self.measure
         d['equipment'] = self.equipment
+        d['typeAsText'] = EventType.get_name(self.type)
         return d
 
     def __str__(self):

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-02-27 11:18+0100\n"
+"POT-Creation-Date: 2020-03-23 11:44+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -43,28 +43,28 @@ msgstr ""
 msgid "Event logs successfully truncated"
 msgstr ""
 
-#: fmeter/controllers/schedule.py:336
+#: fmeter/controllers/schedule.py:118
 msgid "schedule paused"
 msgstr ""
 
-#: fmeter/controllers/schedule.py:339
+#: fmeter/controllers/schedule.py:124
 msgid "schedule resumed"
 msgstr ""
 
-#: fmeter/controllers/measurements/measurements.py:879
+#: fmeter/controllers/measurements/measurements.py:514
 msgid "Measure does not exist"
 msgstr ""
 
-#: fmeter/controllers/measurements/measurements.py:884
+#: fmeter/controllers/measurements/measurements.py:519
 #, python-format
 msgid "%(measure_name)s marked for deletion"
 msgstr ""
 
-#: fmeter/controllers/measurements/measurements.py:1089
+#: fmeter/controllers/measurements/measurements.py:724
 msgid "Measure saved successfully, and scheduled."
 msgstr ""
 
-#: fmeter/controllers/measurements/measurements.py:1124
+#: fmeter/controllers/measurements/measurements.py:759
 msgid "Measure saved successfully."
 msgstr ""
 
@@ -641,19 +641,104 @@ msgstr ""
 msgid "Are you sure you want to delete?"
 msgstr ""
 
-#: fmeter/templates/home/login.html:6 fmeter/templates/home/login.html:54
+#: fmeter/templates/translate.html:121
+msgid "measure errors"
+msgstr ""
+
+#: fmeter/templates/translate.html:122
+msgid "measure exception"
+msgstr ""
+
+#: fmeter/templates/translate.html:123
+msgid "limit errors"
+msgstr ""
+
+#: fmeter/templates/translate.html:124
+msgid "limit over"
+msgstr ""
+
+#: fmeter/templates/translate.html:125
+msgid "limit under"
+msgstr ""
+
+#: fmeter/templates/translate.html:126 fmeter/templates/translate.html:127
+msgid "server started"
+msgstr ""
+
+#: fmeter/templates/translate.html:128 fmeter/templates/translate.html:129
+msgid "server stopped"
+msgstr ""
+
+#: fmeter/templates/translate.html:130 fmeter/templates/translate.html:131
+msgid "user logged in"
+msgstr ""
+
+#: fmeter/templates/translate.html:132 fmeter/templates/translate.html:133
+msgid "user logged out"
+msgstr ""
+
+#: fmeter/templates/translate.html:134 fmeter/templates/translate.html:135
+msgid "db cleanup - measure deleted"
+msgstr ""
+
+#: fmeter/templates/translate.html:136
+msgid "log files"
+msgstr ""
+
+#: fmeter/templates/home/login.html:6 fmeter/templates/home/login.html:55
+#: fmeter/templates/translate.html:137
 msgid "Login"
 msgstr ""
 
-#: fmeter/templates/home/login.html:20
+#: fmeter/templates/home/login.html:21 fmeter/templates/translate.html:138
 msgid "station"
 msgstr ""
 
-#: fmeter/templates/home/login.html:60
-msgid "Version"
+#: fmeter/templates/translate.html:139
+msgid "k factor configuration"
+msgstr ""
+
+#: fmeter/templates/translate.html:140
+msgid "base k factor"
+msgstr ""
+
+#: fmeter/templates/translate.html:141
+msgid "frequency"
+msgstr ""
+
+#: fmeter/templates/translate.html:142
+msgid "run type"
+msgstr ""
+
+#: fmeter/templates/translate.html:143
+msgid "measure name"
+msgstr ""
+
+#: fmeter/templates/translate.html:144
+msgid "measure time"
+msgstr ""
+
+#: fmeter/templates/translate.html:145
+msgid "start time"
+msgstr ""
+
+#: fmeter/templates/translate.html:146
+msgid "end time"
+msgstr ""
+
+#: fmeter/templates/translate.html:147
+msgid "k factor parameters"
+msgstr ""
+
+#: fmeter/templates/translate.html:148
+msgid "modify"
 msgstr ""
 
 #: fmeter/templates/home/login.html:61
+msgid "Version"
+msgstr ""
+
+#: fmeter/templates/home/login.html:62
 msgid "Last update"
 msgstr ""
 

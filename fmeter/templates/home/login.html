@@ -1,4 +1,4 @@
-<!DOCYTPE html>
+<!DOCTYTPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/bootstrap/dist/css/bootstrap.css') }}"/>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}"/>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}"/>
+
 </head>
     <body>
         <div class="container belepes-doboz">
@@ -63,7 +64,12 @@
                     <hr>
                         <div class="row" style="text-align: center;">
                             <img src="{{ url_for('static',filename='images/sgxcomm-logo-2.jpg') }}" height=32px/>
-                            <p>&copy; 2019<p>
+                            <p>
+                                &copy;
+                                <script type="text/javascript">
+                                    document.write(new Date().getFullYear());
+                                </script>
+                            <p>
                         </div>
                 </div>
             </div>

@@ -684,6 +684,7 @@ class Server(Kernel, Command):
 
         self.print_startup_info()
 
+
         self.socketio.run(
             app=self.app,
             host=self.app.config['SOCKET_HOST'],
@@ -898,7 +899,9 @@ class Server(Kernel, Command):
         from fmeter.controllers.workstation_settings.globalvar import blueprint as ws_globals_blueprint
         from fmeter.controllers.workstation_settings.equipment import blueprint as ws_equipment_blueprint
         from fmeter.controllers.workstation_settings.user import blueprint as ws_user_blueprint
-        from fmeter.controllers.measurements.measurements import blueprint as measurements_blueprint
+        from fmeter.controllers.measurements.measurements import bp as measurements_blueprint
+        from fmeter.controllers.measurements.time_series import blueprint as time_series_blueprint
+        from fmeter.controllers.measurements.export import bp as export_blueprint
         from fmeter.controllers.home import blueprint as home_blueprint
         from fmeter.controllers.auth import blueprint as auth_blueprint
         from fmeter.controllers.schedule import bp as schedule_blueprint
@@ -909,6 +912,8 @@ class Server(Kernel, Command):
 
         blueprints = [
             measurements_blueprint,
+            export_blueprint,
+            time_series_blueprint,
             ws_antenna_blueprint,
             ws_globals_blueprint,
             ws_equipment_blueprint,
@@ -1051,7 +1056,7 @@ class Server(Kernel, Command):
 
 
 class FmeterShell(FlaskShell, Kernel):
-    help = description = "Runs a Python shell inside Flask application context, without IPython and BPython."
+    help = description = "Runs a Python shell inside Flask application context."
 
     option_list = Kernel.option_list
 

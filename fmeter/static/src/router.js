@@ -10,6 +10,14 @@ const routes = [
         redirect: { name: 'dashboard'}
     },
     {
+        path: '/login',
+        name: 'login',
+        component: () => import('./views/LoginView/index.vue'),
+        meta: {
+            title: _('Login')
+        }
+    },
+    {
         path: '/dashboard',
         name: 'dashboard',
         component: () => import('./views/HomeView/index.vue'),

@@ -367,7 +367,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
 
                 this.set('loading', true);
 
-                let baseUrl = `/api/time_series/${this.get('measureId')}/${this.get("measureDataToDraw")}`;
+                const baseUrl = `/api/time_series/${this.get('measureId')}/${this.get("measureDataToDraw")}`;
                 fetch(`${baseUrl}?begin=${this.get('timeseriesParams.begin')}&end=${this.get('timeseriesParams.end')}`)
                     .then(response => response.json())
                     .then(json => {
@@ -378,8 +378,8 @@ class FmeterTimeseriesView extends ChartContextMixin(
                             this.set('options.scales.xAxes.0.ticks.min', this.timeseriesParams.begin);
                             this.set('options.scales.xAxes.0.ticks.max', this.timeseriesParams.end);
 
-                            this.set('sliderRange.from', this.get('timeseriesParams.begin'));
-                            this.set('sliderRange.to', this.get('timeseriesParams.end'));
+                            // this.set('sliderRange.from', this.get('timeseriesParams.begin'));
+                            // this.set('sliderRange.to', this.get('timeseriesParams.end'));
 
                             this.set('data.labels', []);
 

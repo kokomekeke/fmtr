@@ -87,8 +87,7 @@
 </script>
 
 <style scoped>
-	.tree {
-		margin-top: 15px;
-		margin-bottom: 15px;
+	:root {
+
 	}
 </style>

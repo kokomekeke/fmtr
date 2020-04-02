@@ -1,0 +1,54 @@
+pipelines:
+  branches:
+    '{master,develop}':
+    - step:
+        name: Building UI
+        image: node:10
+        caches:
+          - node
+        script:
+          - cd fmeter/static
+          - npm install
+          - npm run rollup:linux
+        artifacts:
+          - fmeter/static/**
+
+    - step:
+        name: Building .deb file in
+        image: python:3.6
+        caches:
+          - pip
+        script:
+          - apt-get update
+          - apt-get install -y portaudio19-dev
+          - apt-get install -y python3-pyaudio
+          - apt-get install -y python3-setuptools
+          - apt-get install -y fakeroot
+          - pip3 install -r 'requirements.txt'  # Pip is used here because it is mandatory to run the build tool
+          - pyinstaller fmeter.spec -y
+          - cd distribution
+          - chmod -R 755 DEBIAN
+          - fakeroot dpkg-deb -b . fmeter.deb
+        artifacts:
+          - distribution/fmeter.deb
+
+    - step:
+        name: Upload to downloads
+        script:
+          - DOWNLOAD_SUFFIX_DATE=`date "+%F_%H-%M-%S"`
+          - DOWNLOAD_FILE=$HOME/fmeter-$BITBUCKET_BUILD_NUMBER-$DOWNLOAD_SUFFIX_DATE.deb
+          - mv distribution/fmeter.deb $DOWNLOAD_FILE
+          - CURL_POST_URL="https://api.bitbucket.org/2.0/repositories/${BITBUCKET_WORKSPACE}/${BITBUCKET_REPO_SLUG}/downloads"
+          - curl -X POST --user "PIPELINE_BOT:rJ6hAEqJtMpmTgmYUBVa" "${CURL_POST_URL}" --form files=@"${DOWNLOAD_FILE}"
+#
+#    - step:
+#        name: deploy to tarnok-storage ( 10.0.2.3 )
+#        image: gibby/openconnect
+#        deployment: Production
+#        script:
+#
+#          # Connect to vpn
+#          - bash -c 'echo $VPN_PASSWORD | openconnect -u $VPN_USER --interface=tun0 --script-tun -s "ocproxy -L61234:$SSH_HOST" $VPN_HOST' &
+#          - sleep 3
+#
+#          - scp -o StrictHostKeyChecking=no -P 61234 README.md bitbucket@localhost:/home/bitbucket

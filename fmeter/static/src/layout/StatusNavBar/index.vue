@@ -34,10 +34,9 @@
 <style scoped>
     table {
         border-collapse: collapse;
-        border: 1px solid #ddd;
+        border-bottom: 1px solid #ddd;
         margin-bottom: 10px;
         height: 50px;
         width: 100%;
-        margin-top: -20px;
     }
 </style>

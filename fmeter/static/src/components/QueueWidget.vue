@@ -1,7 +1,22 @@
 <template>
-    <el-card v-loading="loading" shadow="always" :body-style="{padding: '0px'}">
+    <el-card v-loading="loading" shadow="never" :body-style="{padding: '0px'}">
         <p class="sgx-blue-header-text" slot="header">
-            {{ _('measure queue') }} <small>( {{ this.queueId }} )</small>
+
+            <el-tooltip
+                class="item"
+                effect="dark"
+                placement="bottom-start"
+            >
+                <el-tag
+                    effect="dark"
+                    type="primary"
+                    size="mini"
+                >{{ queueId }}.</el-tag>
+                <div slot="content">
+                    <template v-for="e in equipments">{{e.name}}<br></template>
+                </div>
+            </el-tooltip>
+            {{ _('measure queue') }}
             <span class="float-right">
                     <el-switch
                             v-model="automaticJobs"
@@ -142,6 +157,8 @@
         },
         data() {
             return {
+                equipments: [],
+                popover: false,
                 isAdmin: window.current_user.is_admin,
                 loading: false,
                 automaticJobs: true,
@@ -206,6 +223,7 @@
 
                     this.loading = true;
                     getQueueState(newValue).then(response => {
+                        this.equipments = response.data.equipments;
                         this.automaticJobs = response.data.automatic_jobs;
                         this.runningJob = response.data.running_job;
                         this.pendingJobs = response.data.pending_jobs;
@@ -239,16 +257,6 @@
 
     .glass-color { color: #00b0ff; }
     .running-color { color: rgb(19, 206, 102); }
-
-    .tl-header {
-        font-size: 14px;
-        font-weight: bolder;
-    }
-
-    .tl-item {
-        font-size: 12px;
-        margin-bottom: 5px;
-    }
 
     .radio-btn-row ::v-deep .el-radio-button__inner {
         padding-top: 2px !important;

@@ -97,9 +97,9 @@
         },
         methods: {
             customColorMethod(percentage) {
-                if (percentage < 30) {
+                if (percentage < 50) {
                     return '#67c23a';
-                } else if (percentage < 70) {
+                } else if (percentage < 80) {
                     return '#e6a23c';
                 } else {
                     return '#e60800';

@@ -2,13 +2,13 @@
     <el-row :gutter="10">
         <el-col :span="6" v-if="!$storage">
             <el-row class="mb">
-                <el-card>
+                <el-card shadow="never">
                     <p class="sgx-blue-header-text" slot="header">{{ _('devices') }}</p>
                     <devices-widget/>
                 </el-card>
             </el-row>
             <el-row>
-                <el-card>
+                <el-card shadow="never">
                     <p class="sgx-blue-header-text" slot="header">{{ _('instruments') }}</p>
                     <instruments-widget/>
                 </el-card>
@@ -22,7 +22,7 @@
                 <services-widget/>
             </el-row>
             <el-row>
-                <el-card>
+                <el-card shadow="never">
                     <p slot="header" class="sgx-blue-header-text">{{ _('host diagnostics') }}</p>
                     <workstation-diagnostics-widget/>
                 </el-card>

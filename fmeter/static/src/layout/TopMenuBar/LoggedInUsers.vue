@@ -1,7 +1,7 @@
 <template>
     <el-tooltip id="indicator" placement="bottom" trigger="hover">
         <div slot="content">
-            <p v-for="u in loggedInUsers">{{ u }}</p>
+            <template v-for="u in loggedInUsers">{{ u }}<br></template>
         </div>
 
         <el-badge :value="loggedInUsers.length" class="item">
@@ -22,13 +22,20 @@
     }
 </script>
 
-<style scoped>
-  #indicator {
-      margin-top: 20px;
-  }
-  svg {
-    height: 24px;
-    width: 24px;
-    fill: #050457;
-  }
+<style type="scss" scoped>
+
+    #indicator {
+        margin-top: 20px;
+    }
+
+    svg {
+        height: 24px;
+        width: 24px;
+        fill: white;
+    }
+
+    .item >>> .el-badge__content {
+        border: 1px solid #050457;
+    }
+
 </style>

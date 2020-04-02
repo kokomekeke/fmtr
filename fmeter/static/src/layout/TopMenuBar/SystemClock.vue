@@ -52,8 +52,8 @@
         font-family: 'font-dotmatrix';
         text-align: right;
         font-size: 23px;
-        margin-top: 5px;
-        color: #050457;
+        margin-top: 10px;
+        color: white;
     }
 
     .date {

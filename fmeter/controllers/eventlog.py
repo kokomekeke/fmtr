@@ -3,6 +3,7 @@ import fmeter
 from io import StringIO
 import csv
 from flask import make_response
+from flask_classful import route
 from datetime import datetime, timedelta
 from http import HTTPStatus
 from flask import (
@@ -11,9 +12,12 @@ from flask import (
 )
 from flask import render_template, Blueprint, Response, request
 from flask_babel import _
-from sqlalchemy import desc
+from sqlalchemy import (
+    desc,
+    asc
+)
 
-from . import BaseView
+from . import Controller
 
 from fmeter.models import EventLog
 from fmeter.models import db_session
@@ -28,7 +32,7 @@ blueprint = Blueprint(
 )
 
 
-class EventLogView(BaseView):
+class EventLogView(Controller):
 
     route_base = '/api/event-log/'
 
@@ -72,6 +76,21 @@ class EventLogView(BaseView):
             'message': _('Deleted event log')
         })
 
+    @route('/<id>/add-message', methods=['POST'])
+    def add_message(self, id: int):
+        event_log = db_session.query(EventLog).get(id)
+
+        new_message = request.json.get('new_message')
+
+        import pprint
+        pprint.pprint([value for value in request.values.values()])
+        timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+        event_log.message += f"\n{timestamp}: {new_message}"
+        db_session.commit()
+
+        return jsonify(event_log)
+
     def export(self):
         buffer = StringIO()
         cw = csv.writer(buffer)
@@ -98,20 +117,25 @@ class EventLogView(BaseView):
             'numOfRowsDeleted': num_of_rows_deleted
         })
 
+    def latest(self):
+
+        q = self._filter_events()
+        events = q.limit(25).all()
+
+        return jsonify([event.to_json() for event in events])
+
     @staticmethod
-    def _filter_events(begin, end, event_types):
+    def _filter_events(begin=None, end=None, event_types=None):
 
-        if len(event_types) >= 1:
-            q = db_session.query(EventLog) \
-                .filter(EventLog.type.in_(event_types)) \
-                .filter(EventLog.timestamp.between(begin, end)) \
-                .order_by(desc(EventLog.timestamp))
-        else:
-            q = db_session.query(EventLog) \
-                .filter(EventLog.timestamp.between(begin, end)) \
-                .order_by(desc(EventLog.timestamp))
+        q = db_session.query(EventLog)
 
-        return q
+        if event_types and len(event_types) >= 1:
+            q.filter(EventLog.type.in_(event_types)) \
+
+        if begin and end:
+            q.filter(EventLog.timestamp.between(begin, end))
+
+        return q.order_by(asc(EventLog.timestamp))
 
 
 @blueprint.route('/api/eventlog/<int:page>')
@@ -204,20 +228,15 @@ def is_date_valid(date):
 MAX_EVENTS_TO_DISPLAY = 10000
 
 
-@blueprint.route("/eventlog/", methods=["GET"])
-def index():
-    return render_template("event_log/index.html")
-
-
-@blueprint.route("/eventlog/<string:from_date>&<string:to_date>", methods=["POST"])
-def events(from_date, to_date):
-    return render_template("event_log/index.html", from_date_validated=from_date, to_date_validated=to_date)
-
-
-@blueprint.route("/eventlog/get_events/<string:from_date>&<string:to_date>", methods=["POST"])
-def eventlog_get_events(from_date, to_date):
-    if not is_date_valid(from_date) or not is_date_valid(to_date):
-        return "FORMAT_ERROR"
-    if event_count_between(from_date, to_date) > MAX_EVENTS_TO_DISPLAY:
-        return "TOO_MANY_RECORD"
-    return jsonify(events_between(from_date, to_date).all())
+# @blueprint.route("/eventlog/<string:from_date>&<string:to_date>", methods=["POST"])
+# def events(from_date, to_date):
+#     return render_template("event_log/index.html", from_date_validated=from_date, to_date_validated=to_date)
+#
+#
+# @blueprint.route("/eventlog/get_events/<string:from_date>&<string:to_date>", methods=["POST"])
+# def eventlog_get_events(from_date, to_date):
+#     if not is_date_valid(from_date) or not is_date_valid(to_date):
+#         return "FORMAT_ERROR"
+#     if event_count_between(from_date, to_date) > MAX_EVENTS_TO_DISPLAY:
+#         return "TOO_MANY_RECORD"
+#     return jsonify(events_between(from_date, to_date).all())

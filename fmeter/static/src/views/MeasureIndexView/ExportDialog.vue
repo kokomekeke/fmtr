@@ -224,7 +224,7 @@
                     to_str: formatDateTime(this.to),
                     generate_images: this.parameters.pictures,
                     concat_measures: this.parameters.concat,
-                    filter_to_filename: this.includeIntervalInFilename,
+                    filter_to_filename: this.parameters.includeIntervalInFilename,
                     checkbox_states: this.selectedMeasureIds,
                 }, {
                     responseType: 'blob',

@@ -67,15 +67,8 @@ form .help-block {
   text-transform: uppercase;
   font-weight: 300;
 }
- 
-.navbar {
-  background-color: #FFFFFF;
-}
 
-.navbar-default .navbar-nav > li > a {
-    text-transform: uppercase;
-}
-
+/*
 .fmeter-text {
     color: #050457;
     font-size: 2.1em;
@@ -86,6 +79,7 @@ form .help-block {
 .fmeter-text:hover{
     color: #050457;
 }
+*/
 
 @media (min-width: 768px ) {
 

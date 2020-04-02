@@ -23,7 +23,7 @@
             <el-col>
                 <el-table
                     ref="table"
-                    :data="events"
+                    :data="schedules"
                     :row-class-name="tableRowClassName"
                     :highlight-current-row="false"
                     height="450"
@@ -61,7 +61,29 @@
                     <el-table-column
                         :label="_('actions')"
                         prop="message"
-                    />
+                    >
+                        <template slot-scope="scope">
+                           <pause-resume-button
+                                @click="onPauseResumeButton(scope.row)"
+                                v-model="scope.row.status"
+                           />
+
+                            <el-popconfirm
+                                    :title="_('Are you sure to delete this?')"
+                                    @onConfirm="onDelete(scope.row.id)"
+                                    :confirm-button-text="_('OK')"
+                                    :cancel-button-text="_('CANCEL')"
+                            >
+                                <el-button
+                                    slot="reference"
+                                    type="danger"
+                                    icon="el-icon-delete"
+                                    circle
+                                    size="mini"
+                                />
+                            </el-popconfirm>
+                        </template>
+                    </el-table-column>
                 </el-table>
             </el-col>
         </el-row>
@@ -71,6 +93,7 @@
 
 <script>
     import DateTimeRangePicker from '../../components/DateTimeRangePicker.vue';
+    import PauseResumeButton from '../../components/PauseResumeButton.vue';
     import moment from 'moment';
 
     import {today, tommorow} from '../../common/date-time-range-picker-shortcuts.js';
@@ -79,7 +102,8 @@
     export default {
         components: {
             EventTypeFilter,
-            DateTimeRangePicker
+            DateTimeRangePicker,
+            PauseResumeButton
         },
         data() {
             return {
@@ -89,7 +113,7 @@
                 perPage: 15,
                 totalCount: 0,
                 selectedEventTypes: [],
-                events: [],
+                schedules: [],
             }
         },
         methods: {
@@ -126,12 +150,34 @@
                         to: to
                     }
                 }).then(response => {
-                        this.events = response.data.items;
+                        this.schedules = response.data.items;
                         this.perPage = response.data.perPage;
                         this.totalCount = response.data.totalCount;
                 }).catch(error => console.log(error));
 
-            }
+            },
+
+            onDelete(id) {
+				// Call API
+                this.$axios.delete(`/schedule/${id}`).then(response => {
+                    this.$message({
+                        type: 'success',
+                        message: response.data.message
+                    });
+                    this.reset();
+                }).catch(error => console.error(error));
+
+			},
+			onPauseResumeButton(schedule) {
+				this.$axios.get(`/api/schedules/${schedule.id}/${schedule.status ? 'resume' : 'pause'}`).then(response => {
+				    schedule.status = response.data.status;
+					this.$message({
+						type: 'success',
+						message: response.data.message
+					});
+				}).catch(error => console.error(error));
+			}
+
         },
         watch: {
             interval: function () {

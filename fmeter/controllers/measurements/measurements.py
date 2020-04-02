@@ -1,22 +1,22 @@
 import json
-import os
 import threading
 import traceback
+
 from datetime import datetime
 from datetime import timedelta
 from http import HTTPStatus
-from typing import List
 
 import jsonpickle
-from flask import Blueprint, after_this_request, make_response
-from flask import jsonify
-from flask import redirect
-from flask import render_template
-from flask import render_template_string
-from flask import request
-from flask import send_file
-from flask import url_for
-from flask import abort
+from flask import (
+    Blueprint,
+    jsonify,
+    redirect,
+    render_template,
+    render_template_string,
+    request,
+    url_for,
+    abort
+)
 from flask_classful import route
 from flask_login import current_user
 from flask_sqlalchemy import Pagination
@@ -28,17 +28,12 @@ import fmeter
 from fmeter.exceptions import (
     MeasureException,
     PersistenceException,
-    ExportException,
     DisableFunctionException
 )
-
 from fmeter.exporters import (
-    SingleMeasurementExporter,
-    BatchMeasurementExporter,
-    MergedMeasurementExporter
+    SingleMeasurementExporter
 )
-
-from fmeter.controllers import BaseView
+from fmeter.controllers import Controller
 from fmeter.forms.scheduler_form import SchedulerForm
 from fmeter.label_map import LabelMap
 from fmeter.measurements.factory import MeasureFactory
@@ -55,19 +50,19 @@ from fmeter.models import (
     db_session,
 )
 from fmeter.measurements.base import MeasureService
-
 from fmeter.pagination import Pagination as CustomPagination
 from fmeter.schedulemanager import ScheduleManager
 
-from fmeter.utils import __str2time
-from fmeter.utils import _datetime
+from fmeter.utils import (
+    __str2time,
+    _datetime
+)
 from fmeter.common import RuntimeMeasure
 
 MINOR_MEASUREMENT_NAME = 'Segédmérés "%s" méréshez'
-
 PER_PAGE = 10
 
-blueprint = Blueprint(
+bp = Blueprint(
     name='measurements.measurements',
     import_name=__name__,
     template_folder='../../templates'
@@ -88,23 +83,6 @@ export_date_error_message = 'A szűrés záró dátuma nem lehet nagyobb mint a 
 socket = fmeter.get_kernel().socketio
 kernel = fmeter.get_kernel()
 
-measurement_slug_timeseries_data = dict(
-    fft_frequency_corr="freq_error",
-    frequency_ek_fft="seek_level",
-    field_strength_ek="median",
-    esmb_fft_frequency_corr="freq_error",
-    field_strength_esmb_fft="seek_level",
-    field_strength_esmb="median",
-    gps_request="locked",
-    occupancy_hp="sweep_time",
-    field_strength_hp="median",
-    narda="sweep_time",
-    duodem="max_index",
-    urh_band_measure_hp="obw_val",
-    esmb_urh='esmb_median',
-    sat_tandberg='signal_level'
-)
-
 
 @kernel.app.after_request
 def after_all_requests(response):
@@ -117,364 +95,13 @@ def after_all_requests(response):
     return response
 
 
-@blueprint.route("/timeseries/<int:measure_id>/", methods=['GET'])
-def timeseries(measure_id):
-    measure_entity = db_session.query(Measure).get(measure_id)
-
-    # first_measure_result = db_session.query(MeasureResult).filter(
-    #     MeasureRun.measure_id == measure_id
-    # ).one_or_none()
-    #
-    # try:
-    #     measurement_unit = first_measure_result.additional_calculation_data(
-    #         measurement_slug_timeseries_data[measure_entity.equipment.slug]
-    #     )
-    #     measurement_unit = measurement_unit.split(" ")[-1] if measurement_unit else ""
-    # except:
-    #     measurement_unit = None
-
-    from bokeh.resources import INLINE
-
-    return render_template(
-        'measurements/timeseries.html',
-        measure=measure_entity,
-        additionalCalculationLabels=json.dumps(LabelMap.get_labels("additional_calculations")),
-        measureDataToDraw=measurement_slug_timeseries_data[measure_entity.equipment.slug],
-        measureUnitName=json.dumps(LabelMap.get_labels("additional_calculations_units")),
-        bokeh_res=INLINE.render()
-    )
-
-
-@blueprint.route("/api/additional_calculations/", methods=['GET'])
+@bp.route("/api/additional_calculations/", methods=['GET'])
 def api_additional_calculations():
     return jsonify(LabelMap.get_label_value_map('additional_calculations'))  # FIXME: Ez így nem jó, most ki van
                                                                              # kommentelve ahol "használjuk", de ez így nem fut
 
 
-@blueprint.route("/api/time_series/<int:measure_id>/<string:key>", methods=['GET'])
-def api_time_series_v3(measure_id, key):
-    """
-    :param measure_id:
-    :param key:
-    :return: time_series data in JSON format
-    """
-    begin = datetime.strptime(request.args.get('begin'), '%Y-%m-%d %H:%M:%S')
-    end = datetime.strptime(request.args.get('end'), '%Y-%m-%d %H:%M:%S')
-    measure_entity = db_session.query(Measure).get(measure_id)  # type: Measure
-
-    # Duodem on fetch last results
-    if measure_entity.equipment.slug == 'duodem' and key == 'itu_calc_max' or key == 'max_index' or key == 'esmb_median' or key=='calc_over' or key=='max_pilot_index' or key=='max_rds_index':
-
-        measure_runs = measure_entity.get_measure_runs_by_interval(begin, end)
-        measure_results = list(filter(None, [measure_run.last_result for measure_run in measure_runs]))
-
-    elif measure_entity.equipment.slug == 'esmb_urh' and key == 'offset_freq_avg' or key == 'bandw_avg' or key=='median':
-
-        measure_runs = measure_entity.get_measure_runs_by_interval(begin, end)
-        measure_results = list(filter(None, [measure_run.last_result for measure_run in measure_runs]))
-
-    else:
-        measure_results = measure_entity.get_measure_results_by_interval(begin, end)
-
-    def value(d):
-        if d is None:
-            return d
-
-        if d == 'None':
-            return None
-
-        if measure_entity.equipment.slug == "gps_request":
-            return 1 if d == "IGEN" else 0
-        else:
-            return float(d.split(' ')[0])
-
-    return jsonify({
-        'label':                LabelMap.get_label('additional_calculations', key),
-        'type':                 'line',
-        'fill':                 False,
-        'lineTension':          0,
-        'pointRadius':          0,
-        'pointBorderWidth':     0,
-        'borderWidth':          1,
-        'pointBorderColor':     'transparent',
-        'pointBackgroundColor': 'transparent',
-        'borderColor':          'rgba(0, 76, 153, 0.9)',
-        'data': [{
-            'x': datetime.strftime(r.created_at, '%Y-%m-%d %H:%M:%S'),
-            'y': value(r.additional_calculation_map.get(key, None))
-        } for r in measure_results]
-    })
-
-
-@blueprint.route("/api/timeseries/<int:measure_id>/", methods=['POST'])
-def api_time_series(measure_id):
-    request_payload = request.get_json()
-
-    begin = datetime.strptime(request_payload['begin'], '%Y-%m-%d %H:%M:%S')
-    end = datetime.strptime(request_payload['end'], '%Y-%m-%d %H:%M:%S')
-    dataset_name = request_payload['keys']
-
-    measure_entity = db_session.query(Measure).get(measure_id)  # type: Measure
-
-    q = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(*[
-        MeasureRun.measure_id == measure_entity.id,
-        MeasureRun.start_at >= begin,
-        MeasureRun.start_at <= end
-    ]).order_by(asc(MeasureResult.created_at))
-
-    q = db_session.query(MeasureRun).join(MeasureRun).join(Measure).filter(*[
-        MeasureRun.measure_id == measure_entity.id,
-        MeasureRun.start_at >= begin,
-        MeasureRun.start_at <= end
-    ]).order_by(asc(MeasureResult.created_at))
-
-    lasts = []
-    for item in q:
-        lasts.append(item.last_result)
-
-    fmeter.get_kernel().app.logger.info(
-        'Filtered time series for measure[%s:%s] with %s results: %s',
-        measure_entity.equipment.slug,
-        measure_entity.name,
-        q.count(),
-        json.dumps(request_payload),
-    )
-
-    def value(d):
-        if d is None:
-            return d
-
-        if d == 'None':
-            return None
-
-        if measure_entity.equipment.slug == "gps_request":
-            return 1 if d == "IGEN" else 0
-        else:
-            return float(d.split(' ')[0])
-
-    data_sets = [
-        dict(
-            label=LabelMap.get_label('additional_calculations', d),
-            type='line',
-            fill=False,
-            lineTension=0,
-            pointRadius=0,
-            pointBorderWidth=0,
-            borderWidth=1,
-            pointBorderColor='transparent',
-            pointBackgroundColor='transparent',
-            borderColor='rgba(0, 76, 153, 0.9)',
-            data=[dict(
-                x=datetime.strftime(r.created_at, '%Y-%m-%d %H:%M:%S'),
-                y=value(r.additional_calculation_map.get(d, None))
-            ) for r in q]
-        ) for d in dataset_name
-    ]
-
-    if measure_entity.equipment.slug == 'duodem':
-        for d in data_sets:
-            for x in d['data']:
-                if x['y'] == 0:
-                    d['data'].remove(x)
-
-    return jsonify(data_sets)
-
-
-@blueprint.route("/api/timeseries-wf/<int:measure_id>/", methods=['POST'])
-def api_timeseries_wf(measure_id):
-    """
-    # TODO: Beta code integrate
-    :param measure_id:
-    :return:
-    """
-    # TODO: make it paginated
-
-    import numpy as np
-    import colorcet
-    from bokeh.plotting import figure, show, output_file, ColumnDataSource
-    from bokeh.models import HoverTool
-    from bokeh.models import CustomJSHover, ColorBar
-    from bokeh.models.ranges import Range1d
-    from bokeh.models import FuncTickFormatter
-    # from bokeh.models import SingleIntervalTicker
-    from bokeh.models import LinearAxis
-    from bokeh.models.mappers import LinearColorMapper
-
-    timeseries_params = request.get_json()
-    begin = datetime.strptime(timeseries_params['begin'], '%Y-%m-%d %H:%M:%S')
-    end = datetime.strptime(timeseries_params['end'], '%Y-%m-%d %H:%M:%S')
-
-    # dataset_name = timeseries_params['keys']
-    measure_entity = db_session.query(Measure).get(measure_id)  # type: Measure
-
-    q = measure_entity.get_measure_results_by_interval(begin, end)
-
-    # q = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(*[
-    #     MeasureRun.measure_id == measure_entity.id,
-    #     MeasureRun.start_at >= begin,
-    #     MeasureRun.start_at <= end
-    # ]).order_by(asc(MeasureResult.created_at))
-
-    kernel.app.logger.info(
-        'Filtered timeseries for measure[%s:%s] with %s results: %s',
-        measure_entity.equipment.slug,
-        measure_entity.name,
-        q.count(),
-        json.dumps(timeseries_params),
-
-    )
-
-    if q.count() == 0:
-        abort(422)
-
-    array = []
-    y_labels = []
-    for i in q.all():
-        y_labels.append(datetime.fromtimestamp(i.data['time']).strftime('%Y-%m-%d %H:%M:%S'))
-        array.append([int(b) for b in i.data['result'].split(",")])
-
-    array.reverse()
-    d = np.array(array)
-
-    if timeseries_params['autoscale']:
-        FROM = min(map(min, array))
-        TO = max(map(max, array))
-    else:
-        FROM = int(timeseries_params['from'])
-        TO = int(timeseries_params['to'])
-
-    p = figure(tools="pan,wheel_zoom,box_zoom,reset,crosshair,save")
-
-    overrides = {}
-    i = 0
-    y_labels.reverse()
-    for label in y_labels:
-        overrides[i] = label
-        i += 1
-
-    p.yaxis.major_label_overrides = overrides
-    p.sizing_mode = 'scale_width'
-
-    # Zero padding
-    p.x_range.range_padding = p.y_range.range_padding = 0
-
-    y_to_datetime_mapping = CustomJSHover(code=f""" 
-            const datetimeLookup = {json.dumps(y_labels)};
-            return datetimeLookup[(special_vars.y | 0)];
-    """)
-
-    freq_formatter = CustomJSHover(code=""" 
-             function mapFnc( x,  in_min,  in_max,  out_min,  out_max){
-               return (x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min;
-             }
-
-             return `${Math.round(mapFnc(special_vars.x, 0, %d, %d, %d)).toLocaleString('hu-HU')} Hz`;
-     """ % (max([len(l) for l in array]),
-            measure_entity.configuration['start_f'],
-            measure_entity.configuration['stop_f'])
-                                   )
-
-    color_bar = ColorBar(color_mapper=LinearColorMapper(
-                    low=FROM,
-                    high=TO,
-                    palette=colorcet.b_rainbow_bgyr_35_85_c73
-                ), width=16, location=(0, 0))
-
-    p.add_layout(color_bar, 'right')
-
-    if measure_entity.equipment.slug == 'urh_band_measure_hp':
-        source = ColumnDataSource(data=dict(
-            image=[d],
-            x=list(range(0, 6001))
-        ))
-
-        p.image(
-            'image',
-            source=source,
-            x=0,
-            y=0,
-            dw=max([len(l) for l in array]),
-            dh=len(array),
-            color_mapper=LinearColorMapper(
-                low=FROM,
-                high=TO,
-                palette=colorcet.b_rainbow_bgyr_35_85_c73
-            )
-        )
-
-        p.add_tools(HoverTool(
-            tooltips=[
-                ("Frekvencia", "@x{custom}"),
-                ("Időbélyeg", "@image{custom}"),  # TODO nincs oka hogy image-t hasznaljuk
-                ("Jelszint", "@image dBuV")
-            ],
-            formatters=dict(
-                x=freq_formatter,
-                image=y_to_datetime_mapping
-            )
-        ))
-
-    else:
-        source = ColumnDataSource(data=dict(
-            image=[d],
-            x=list(range(0, 6001))
-        ))
-
-        p.image(
-            'image',
-            source=source,
-            x=0,
-            y=0,
-            dw=6001,
-            dh=len(array),
-            color_mapper=LinearColorMapper(
-                low=FROM,
-                high=TO,
-                palette=colorcet.b_rainbow_bgyr_35_85_c73
-            )
-        )
-
-        p.add_tools(HoverTool(
-            tooltips=[
-                ("Frekvencia", "@x{custom}"),
-                ("Időbélyeg", "@image{custom}"),  # TODO nincs oka hogy image-t hasznaljuk
-                ("Jelszint", "@image dBuV/m")
-            ],
-            formatters=dict(
-                x=freq_formatter,
-                image=y_to_datetime_mapping
-            )
-        ))
-    p.xaxis.visible = None
-
-    p.extra_x_ranges = dict(
-        hz_range=Range1d(measure_entity.configuration['start_f'], measure_entity.configuration['stop_f'])
-    )
-
-    p.add_layout(
-        LinearAxis(
-            axis_label="Frekvencia [ Hz ]",
-            x_range_name='hz_range',
-            formatter=FuncTickFormatter(code="return `${tick} Hz`")
-        ),
-        place='below'
-    )
-
-    p.toolbar.logo = None
-    # output_file("image.html", title="wf")
-    # show(p)  # open a browser
-
-    from bokeh.embed import components
-
-    script, div = components(p, wrap_script=False)
-    return jsonify({
-        'bokehVersion': '1.1.0',
-        'div': div,
-        'script': script
-    })
-
-
-@blueprint.route("/<string:equipment_slug>/api/equipment/")
+@bp.route("/<string:equipment_slug>/api/equipment/")
 def api_equipment_detail(equipment_slug):
     """
     JSON endpoint to get equipment model.
@@ -501,12 +128,20 @@ def api_equipment_detail(equipment_slug):
     })
 
 
-@blueprint.route('/api/queues/<int:queue_id>')
+@bp.route('/api/queues/<int:queue_id>')
 def api_queue_state(queue_id: int):
-    return jsonify(kernel.service(f"queue_handler_{queue_id}").state)
+    equipments = db_session.query(Equipment).filter(*[
+        Equipment.que_id == queue_id,
+        Equipment.workstation_id == kernel.workstation.id
+    ]).all()
+
+    return jsonify({
+        'equipments': equipments,
+        **kernel.service(f"queue_handler_{queue_id}").state
+    })
 
 
-@blueprint.route('/api/workstation')
+@bp.route('/api/workstation')
 def api_workstation():
 
     return jsonify({
@@ -518,7 +153,7 @@ def api_workstation():
     })
 
 
-@blueprint.route('/api/user')
+@bp.route('/api/user')
 def api_user():
     return jsonify({
         'username':    current_user.username,
@@ -526,7 +161,7 @@ def api_user():
     })
 
 
-@blueprint.route('/api/equipments')
+@bp.route('/api/equipments')
 def api_equipments():
     if not current_user.is_authenticated:
         abort(HTTPStatus.UNAUTHORIZED)
@@ -553,7 +188,7 @@ def api_equipments():
         return jsonify(equipments)
 
 
-@blueprint.route(
+@bp.route(
     '/api/<string:equipment_slug>/measures/',
     defaults={
         'page': 1,
@@ -601,7 +236,7 @@ def api_measure_index(equipment_slug, page, per_page, search_text):
         return db_session.query(MeasureRun).filter(*filters).order_by(desc(MeasureRun.start_at)).paginate()
 
 
-class MeasureView(BaseView):
+class MeasureView(Controller):
 
     route_base = '/api/measures/'
 
@@ -655,7 +290,7 @@ class MeasureView(BaseView):
             ).order_by(asc(Measure.name)).paginate()
 
 
-@blueprint.route("/view/measure/configuration/<int:measure_id>/")
+@bp.route("/view/measure/configuration/<int:measure_id>/")
 def view_measure_configuration(measure_id):
     """
     TODO: kivenni, csak amiatt van benne, mert csak templatekent taroljuk a mertekegysegeket
@@ -686,7 +321,7 @@ def view_measure_configuration(measure_id):
     )
 
 
-@blueprint.route(
+@bp.route(
     '/api/measures/<int:measure_id>/runs/',
     defaults={'page': 1, 'per_page': 10, 'begin': None, 'end': None}
 )
@@ -740,8 +375,8 @@ def api_run_index(measure_id, page, per_page, begin, end):
     })
 
 
-@blueprint.route("/api/data/segments/run/<int:run_id>/", methods=['GET'],
-                 defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
+@bp.route("/api/data/segments/run/<int:run_id>/", methods=['GET'],
+          defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
 def api_segments(run_id, page, per_page, from_str, to_str):
     page = int(request.args.get('page') or page)
     per_page = int(request.args.get('per_page') or per_page)
@@ -762,9 +397,9 @@ def api_segments(run_id, page, per_page, from_str, to_str):
     })
 
 
-@blueprint.route("/api/results/", methods=['POST'])
-@blueprint.route("/api/data/results/<int:result_id>/", methods=['GET'],
-                 defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
+@bp.route("/api/results/", methods=['POST'])
+@bp.route("/api/data/results/<int:result_id>/", methods=['GET'],
+          defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
 def api_result_index(result_id, page, per_page, from_str, to_str):
     if request.method == 'POST':
         page = int(request.args.get('page'))
@@ -793,7 +428,7 @@ def api_result_index(result_id, page, per_page, from_str, to_str):
         ))
 
 
-@blueprint.route("/api/measure/schedules/<int:measure_id>/", defaults=dict(
+@bp.route("/api/measure/schedules/<int:measure_id>/", defaults=dict(
     page=1,
     per_page=10,
     from_str=None,
@@ -838,7 +473,7 @@ def api_schedule_index(measure_id, page, per_page, from_str, to_str):
     return jsonify([m.to_json() for m in schedules])
 
 
-@blueprint.route("/measurements/<string:equipment_slug>/", methods=['GET'])
+@bp.route("/measurements/<string:equipment_slug>/", methods=['GET'])
 def index(equipment_slug):
     """
     View function of the Equipment index page
@@ -863,14 +498,14 @@ def index(equipment_slug):
         abort(403)
 
 
-@blueprint.route("/measurement/<string:equipment_slug>/event_log", methods=['GET'])
+@bp.route("/measurement/<string:equipment_slug>/event_log", methods=['GET'])
 def event_log(equipment_slug):
     equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).one_or_none()
     return db_session.query(EventLog).filter(EventLog.equipment_id == equipment.id).order_by(
         desc(EventLog.timestamp)).all()
 
 
-@blueprint.route('/api/measures/<int:measure_id>', methods=['DELETE'])
+@bp.route('/api/measures/<int:measure_id>', methods=['DELETE'])
 def api_delete_measure(measure_id: int):
 
     measure_to_mark = db_session.query(Measure).filter_by(id=measure_id).one_or_none()
@@ -884,7 +519,7 @@ def api_delete_measure(measure_id: int):
     return jsonify(message=_("%(measure_name)s marked for deletion", measure_name=measure_to_mark.name))
 
 
-@blueprint.route("/measurement/<string:equipment_slug>/create", methods=['GET'])
+@bp.route("/measurement/<string:equipment_slug>/create", methods=['GET'])
 def main_create_measurement(equipment_slug):
     kernel.app.logger.info(f"Processing request to creat new {equipment_slug} measurement definition")
 
@@ -911,7 +546,7 @@ def main_create_measurement(equipment_slug):
     )
 
 
-@blueprint.route("/measurement/<string:equipment_slug>/edit/<int:measure_id>", methods=['GET'])
+@bp.route("/measurement/<string:equipment_slug>/edit/<int:measure_id>", methods=['GET'])
 def main_modify_measurement(equipment_slug, measure_id):
     kernel.app.logger.info(f"Measurement '{equipment_slug}' edit GET ...")
     measure_service = kernel.service(equipment_slug)  # type: Measure
@@ -944,7 +579,7 @@ def main_modify_measurement(equipment_slug, measure_id):
     )
 
 
-@blueprint.route("/job/kill/<int:que_id>/<int:schedule_id>", methods=['POST', 'GET'])
+@bp.route("/job/kill/<int:que_id>/<int:schedule_id>", methods=['POST', 'GET'])
 def kill_measurement_job(que_id, schedule_id):
     """
     This endpoint is used by the "Leállítás" button on the QueueWidget.
@@ -973,7 +608,7 @@ def kill_measurement_job(que_id, schedule_id):
         })
 
 
-@blueprint.route("/measurement/apply", methods=['POST'])
+@bp.route("/measurement/apply", methods=['POST'])
 def main_apply_measurement_changes():
     """
     Create new measurement at POST, get new view for GET
@@ -1132,7 +767,7 @@ def main_apply_measurement_changes():
             return jsonify(e)
 
 
-@blueprint.route("/measurement/<string:equipment_slug>/schedule", methods=['POST'])
+@bp.route("/measurement/<string:equipment_slug>/schedule", methods=['POST'])
 def main_schedule_measurement(equipment_slug):
     application = fmeter.get_kernel()  # type: Kernel
     # Get the measurement service intance from kernel
@@ -1186,7 +821,7 @@ def main_schedule_measurement(equipment_slug):
             return jsonify({"errors": {'global': de.args[0]}})
 
 
-@blueprint.route("/measurement/<string:equipment_slug>/validate", methods=['POST'])
+@bp.route("/measurement/<string:equipment_slug>/validate", methods=['POST'])
 def main_validate_measurement(equipment_slug):
     application = fmeter.get_kernel()  # type: Kernel
     # Get the measurement service intance from kernel
@@ -1207,7 +842,7 @@ def main_validate_measurement(equipment_slug):
             return jsonify({"status": 1})
 
 
-@blueprint.route("/markers/<int:result_id>", methods=['GET', 'POST'])
+@bp.route("/markers/<int:result_id>", methods=['GET', 'POST'])
 def markers(result_id):
     """
     List markers of the MeasureResult on GET, save markers on POST.
@@ -1231,20 +866,20 @@ def markers(result_id):
         return jsonify(measure_result.effective_markers)
 
 
-@blueprint.route(
+@bp.route(
     "/measurements/<string:equipment_slug>/results/<int:run_id>/<string:from_str>/<string:to_str>",
     defaults=dict(
         page=1,
         window=None
     ),
     methods=['GET'])
-@blueprint.route(
+@bp.route(
     "/measurements/<string:equipment_slug>/results/<int:run_id>/<string:from_str>/<string:to_str>/page/<int:page>",
     defaults=dict(
         window=None
     ),
     methods=['GET'])
-@blueprint.route(
+@bp.route(
     "/measurements/<string:equipment_slug>/results/<int:run_id>",
     defaults=dict(
         from_str=None,
@@ -1324,7 +959,7 @@ def results(equipment_slug, run_id, from_str, to_str, page, window):
     )
 
 
-@blueprint.route("/measurements/<string:equipment_slug>/result/delete/<int:run_id>", methods=['DELETE'])
+@bp.route("/measurements/<string:equipment_slug>/result/delete/<int:run_id>", methods=['DELETE'])
 def delete_run(equipment_slug, run_id):
     try:
         kernel.app.logger.warning("Measure-run %s-%s delete ..." % (
@@ -1358,142 +993,7 @@ def delete_run(equipment_slug, run_id):
 UI_TIME_FORMAT = '%Y-%m-%d %H:%M:%S'
 
 
-@blueprint.route("/measurements/export/cancel", methods=['POST'])
-def cancel_export():
-    try:
-        process_id = request.json['process_id']
-        return make_response(jsonify(dict(
-            process_id=process_id,
-            result='ok'
-        )))
-
-    except BaseException as e:
-
-        return make_response(jsonify(dict(
-            message=str(e),
-            result='failed'
-        )))
-
-
-@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export", methods=['POST'])
-def export(equipment_slug, run_id, to_zip=False):
-    start_timestamp = datetime.now()
-
-    @after_this_request
-    def cleanup(response):
-        meas_export.clean_up()
-        return response
-
-    equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
-    measure_run = db_session.query(MeasureRun).get(run_id)
-    from_time = __str2time(request.form.get('start_date'), '%Y-%m-%d %H:%M:%S')
-    to_time = __str2time(request.form.get('end_date'), '%Y-%m-%d %H:%M:%S')
-    meas_export = SingleMeasurementExporter(
-        measure_run=measure_run,
-        equipment=equipment,
-        # from_time=from_time,
-        # to_time=to_time,
-        workstation=fmeter.get_kernel().workstation
-    )
-
-    meas_export.run()
-
-    stop_timestamp = datetime.now()
-    delta_time = (stop_timestamp - start_timestamp).total_seconds()
-    fmeter.get_kernel().app.logger.warning('Export %s-%s took %s s' % (equipment_slug, run_id, delta_time))
-
-    return meas_export.download_response()
-
-
-@blueprint.route("/measurements/<string:equipment_slug>/export_batch", methods=['POST'])
-def export_batch(equipment_slug):
-    start_timestamp = datetime.now()
-    export_response = None
-
-    try:
-        batch_date = datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
-        request_json = request.get_json(silent=True)
-        from_time = __str2time(request_json['from_str'], '%Y-%m-%d %H:%M:%S')
-        to_time = __str2time(request_json['to_str'], '%Y-%m-%d %H:%M:%S')
-
-        equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).one_or_none()
-        measure_seq = request_json['checkbox_states']
-
-        kernel.socketio.emit("export_state", {
-            'text_log': '%d darab mérés kijelölve exportra' % len(measure_seq),
-        })
-
-        generate_images = request_json['generate_images']
-        concat_measures = request_json['concat_measures']
-
-        filter_to_filename = True
-
-        try:
-            if concat_measures:
-                meas_export = MergedMeasurementExporter(
-                    measure_seq=measure_seq,
-                    equipment=equipment,
-                    from_time=from_time,
-                    to_time=to_time,
-                    workstation=fmeter.get_kernel().workstation,
-                    with_images=generate_images,
-                    filter_to_filename=filter_to_filename,
-                )
-            else:
-                meas_export = BatchMeasurementExporter(
-                    measure_seq=measure_seq,
-                    equipment=equipment,
-                    from_time=from_time,
-                    to_time=to_time,
-                    workstation=fmeter.get_kernel().workstation,
-                    with_images=generate_images,
-                    filter_to_filename=filter_to_filename,
-                )
-
-            meas_export.run()
-            export_response = meas_export.download_response()
-
-        except BaseException as exception:
-            traceback.print_exc()
-            kernel.app.logger.error(exception)
-            raise exception
-
-        @after_this_request
-        def cleanup(response_after):
-            meas_export.clean_up()
-            return response_after
-
-    except ExportException as export_exception:
-        kernel.app.logger.error(export_exception)
-        export_response = make_response(
-            jsonify(message=str(export_exception)),
-            HTTPStatus.INTERNAL_SERVER_ERROR
-        )
-
-    finally:
-        stop_timestamp = datetime.now()
-        delta_time = (stop_timestamp - start_timestamp).total_seconds()
-        kernel.app.logger.warning('Export %s-%s took %s s' % (from_time, to_time, delta_time))
-
-        return export_response
-
-
-@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export/download/<string:file_name>",
-                 methods=['GET'])
-def download_export(equipment_slug, run_id, file_name):
-    file_path = os.path.join(kernel.app.config['EXPORT_FOLDER'], str(run_id), file_name)
-    return send_file(os.path.realpath(file_path), mimetype='text/plain', as_attachment=True)
-
-
-@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export/download_zipped/<string:file_name>",
-                 methods=['GET'])
-def download_export_zipped(equipment_slug, run_id, file_name):
-    file_path = os.path.join(kernel.app.config['EXPORT_FOLDER'], str(run_id), file_name)
-    zip_file_name = file_path.replace(".csv", ".zip")
-    return send_file(os.path.realpath(zip_file_name), mimetype='text/plain', as_attachment=True)
-
-
-@blueprint.route("/measurements/<int:measurement_id>/schedule", methods=['POST'])
+@bp.route("/measurements/<int:measurement_id>/schedule", methods=['POST'])
 @fmeter.all_schedule_permission.require()
 def schedule_measurement(measurement_id):
     print("schedule meas with", measurement_id)
@@ -1517,7 +1017,7 @@ def schedule_measurement(measurement_id):
     return jsonify({'status': 1, 'message': 'Measurement have been successfully scheduled.'})
 
 
-@blueprint.route("/measurements/<int:measurement_id>/schedule_now", methods=['POST'])
+@bp.route("/measurements/<int:measurement_id>/schedule_now", methods=['POST'])
 def schedule_measurement_now(measurement_id):
     """
     Schedule a measurement immediately
@@ -1556,28 +1056,28 @@ def schedule_measurement_now(measurement_id):
         abort(403)
 
 
-@blueprint.route("/measurements/<measure_id>/schedule", methods=['GET'])
+@bp.route("/measurements/<measure_id>/schedule", methods=['GET'])
 @fmeter.all_schedule_permission.require()
 def measurement_schedules(measure_id):
     schedules = db_session.query(Schedule).filter(Schedule.measure_id == measure_id).all()
     return jsonify({'schedules': schedules})
 
 
-@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/get_conf", methods=['GET'])
+@bp.route("/measurements/<string:equipment_slug>/results/<int:run_id>/get_conf", methods=['GET'])
 def get_conf(equipment_slug, run_id):
     measure_run = db_session.query(MeasureRun).get(run_id)
     json_conf = measure_run.measure.config
     return jsonify(json_conf)
 
 
-@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/get_keys", methods=['GET'])
+@bp.route("/measurements/<string:equipment_slug>/results/<int:run_id>/get_keys", methods=['GET'])
 def get_keys(equipment_slug, run_id):
     measure_run = db_session.query(MeasureRun).get(run_id)
     measure_keys = db_session.query(MeasureResult).filter(MeasureResult.measure_run_id == measure_run.id).all()
     return jsonify(measure_keys)
 
 
-@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/get_size", methods=['GET'])
+@bp.route("/measurements/<string:equipment_slug>/results/<int:run_id>/get_size", methods=['GET'])
 def get_size(equipment_slug, run_id):
     measure_run = db_session.query(MeasureRun).get(run_id)
     total_count = db_session.query(func.count(MeasureResult.id)).filter(
@@ -1585,8 +1085,8 @@ def get_size(equipment_slug, run_id):
     return jsonify(total_count)
 
 
-@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/get_result/<int:begin>/<int:end>",
-                 methods=['GET'])
+@bp.route("/measurements/<string:equipment_slug>/results/<int:run_id>/get_result/<int:begin>/<int:end>",
+          methods=['GET'])
 def get_result(equipment_slug, run_id, begin, end):
     measure_run = db_session.query(MeasureRun).get(run_id)
     limit = end - begin
@@ -1788,7 +1288,7 @@ def initialize_running_data(measure_service):
 
 
 # this method required only the Narda measure
-@blueprint.route('/get_k_factor', methods=['POST'])
+@bp.route('/get_k_factor', methods=['POST'])
 def get_narda_k_factor():
     antenna_id = request.form['antenna']
     k_fact = db_session.query(Antenna).get(antenna_id).k_factor

@@ -34,7 +34,11 @@ export function formatDateTime(dt) {
 }
 
 export function playMeasureStartedTone() {
-    return new Audio('/static/media/measure-sound.wav').play();
+    try {
+        return new Audio('/static/media/measure-sound.wav').play();
+    } catch (e) {
+        console.warn('Failed to Play tone, disabled by client?');
+    }
 }
 
 export function playMeasureUnderTone() {

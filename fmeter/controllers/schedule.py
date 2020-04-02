@@ -3,18 +3,6 @@ import jsonpickle
 from http import HTTPStatus
 from datetime import datetime
 from datetime import timedelta
-
-from flask import (
-    render_template,
-    Blueprint,
-    request,
-    abort,
-    redirect,
-    url_for,
-    send_file,
-    jsonify
-)
-
 from datetime import time as datetime_time
 
 
@@ -34,6 +22,7 @@ from sqlalchemy import (
 )
 from flask_babel import _
 from apscheduler.jobstores.base import JobLookupError
+from apscheduler.schedulers.background import BackgroundScheduler
 from flask_classful import route
 
 
@@ -55,7 +44,7 @@ from fmeter.forms.export_form import ExportForm
 from fmeter.exporters import SingleMeasurementExporter
 from fmeter.utils import __str2time
 from fmeter.exceptions import ApplicationException
-from . import BaseView
+from . import Controller
 
 PER_PAGE = 20
 
@@ -66,6 +55,75 @@ bp = Blueprint(
 )
 
 kernel = fmeter.get_kernel()
+
+
+class ScheduleController(Controller):
+    route_base = '/api/schedules'
+
+    @property
+    def scheduler(self) -> BackgroundScheduler:
+        return self.kernel.service('scheduler')
+
+    @property
+    def schedule_manager(self) -> ScheduleManager:
+        return self.kernel.service('schedule_manager')
+
+    def index(self):
+        schedules = Schedule.filtered_schedules_table_data()
+        return jsonify(schedules)
+
+    def get(self, id):
+
+        schedule = db_session.query(Schedule).filter_by(id=id).one_or_none()
+
+        return jsonify(schedule)
+
+    @all_schedule_permission.require()
+    def delete(self, schedule_id):
+        try:
+            schedule = db_session.query(Schedule).get(schedule_id)
+            job_id = schedule.job_id
+            try:
+
+                if job_id is not None:
+                    self.scheduler.remove_job(job_id)
+
+            except ApplicationException:
+                self.logger.error('Scheduler is not in kernel, Maybe scheduler is disabled?')
+
+            finally:
+                db_session.delete(schedule)
+                db_session.commit()
+                self.logger.info(f'Deleted <Schedule[{schedule_id}]> from DB.')
+
+        # FIXME: ez itt nagyon fura... usernek azt mondjuk minden ok, egyebkent meg JobLookUp error.
+        except JobLookupError as e:
+            self.logger.error(f"Job[{job_id}] lookup failed on delete of schedule[{schedule_id}]")
+
+        return jsonify({
+            'message': f"Mérési ütemezés {schedule_id} sikeresen törölve."
+        })
+
+    @route('/<int:schedule_id>/resume')
+    @route('/<int:schedule_id>/pause')
+    def pause_resume(self, schedule_id: int):
+        """
+        Action endpoint to toggle the pause/resume state of a specific schedule
+        :param schedule_id:
+        :return:
+        """
+        if request.url.endswith('pause'):
+            self.schedule_manager.pause(schedule_id)
+            return jsonify({
+                'message': _('schedule paused'),
+                'status':  False
+            })
+        elif request.url.endswith('resume'):
+            self.schedule_manager.resume(schedule_id)
+            return jsonify({
+                'message': _('schedule resumed'),
+                'status':  True
+            })
 
 
 @bp.route(
@@ -213,31 +271,32 @@ def delete(schedule_id: int):
         message=f"Mérési ütemezés {schedule_id} sikeresen törölve."
     )
 
+# # TODO: POSSIBLE UNUSED ENDPOINT
+# @bp.route("/schedule/<schedule_id>", methods=['POST'])
+# @all_schedule_permission.require()
+# def edit(schedule_id):
+#     schedule_entity = db_session.query(Schedule).get(schedule_id)  # type: Schedule
+#
+#     sched_form = SchedulerForm(obj=schedule_entity)
+#     if not sched_form.validate():
+#         return jsonify({"errors": sched_form.errors})
+#
+#     scheduler = ScheduleManager()
+#     scheduler.set_schedule_data(sched_form.data)
+#     try:
+#         scheduler.reschedule(schedule_entity.job_id)
+#         return jsonify(dict(
+#             status=1,
+#             message='Measurement have been successfully re-scheduled.',
+#             schedule_id=schedule_id,
+#             measure_id=schedule_entity.measure_id
+#         ))
+#     except JobLookupError as e:
+#         fmeter.get_kernel().app.logger.warning('Schedule[%s] not executed yet: %s' % (schedule_id, str(e)))
+#         return jsonify({'errors': {'global': 'Nem található ilyen feladat az ütemezőben.'}})
+#
 
-@bp.route("/schedule/<schedule_id>", methods=['POST'])
-@all_schedule_permission.require()
-def edit(schedule_id):
-    schedule_entity = db_session.query(Schedule).get(schedule_id)  # type: Schedule
-
-    sched_form = SchedulerForm(obj=schedule_entity)
-    if not sched_form.validate():
-        return jsonify({"errors": sched_form.errors})
-
-    scheduler = ScheduleManager()
-    scheduler.set_schedule_data(sched_form.data)
-    try:
-        scheduler.reschedule(schedule_entity.job_id)
-        return jsonify(dict(
-            status=1,
-            message='Measurement have been successfully re-scheduled.',
-            schedule_id=schedule_id,
-            measure_id=schedule_entity.measure_id
-        ))
-    except JobLookupError as e:
-        fmeter.get_kernel().app.logger.warning('Schedule[%s] not executed yet: %s' % (schedule_id, str(e)))
-        return jsonify({'errors': {'global': 'Nem található ilyen feladat az ütemezőben.'}})
-
-
+# TODO: POSSIBLE UNUSED ENDPOINT
 @bp.route("/schedule/<int:schedule_id>/detail/<int:run_id>", defaults={'page': 1}, methods=['GET'])
 @bp.route("/schedule/<int:schedule_id>/detail/<int:run_id>/page/<int:page>", methods=['GET'])
 def detail(schedule_id, run_id, page):
@@ -296,50 +355,50 @@ def detail(schedule_id, run_id, page):
     )
 
 
-# TODO: POSSIBLE UNUSED ENDPOINT
-@bp.route("/measure-details/<int:id>/export", methods=['POST'])
-def export(id):
-    print("exporting in measuremnet base")
-    measure_run = db_session.query(MeasureRun).get(id)
-    isZip = bool(request.form.get("to_zip"))
-    export = SingleMeasurementExporter(
-        measure_run_id=id,
-        workstation_id=measure_run.measure.equipment.workstation_id
-    )
-    export.run_export()
-    if isZip:
-        datetime_time.sleep(200)
-        return export.download_response_zipped()
-    else:
-        return export.download_response()
+# # TODO: POSSIBLE UNUSED ENDPOINT
+# @bp.route("/measure-details/<int:id>/export", methods=['POST'])
+# def export(id):
+#     print("exporting in measuremnet base")
+#     measure_run = db_session.query(MeasureRun).get(id)
+#     isZip = bool(request.form.get("to_zip"))
+#     export = SingleMeasurementExporter(
+#         measure_run_id=id,
+#         workstation_id=measure_run.measure.equipment.workstation_id
+#     )
+#     export.run_export()
+#     if isZip:
+#         datetime_time.sleep(200)
+#         return export.download_response_zipped()
+#     else:
+#         return export.download_response()
+
+#
+# # TODO: POSSIBLE UNUSED ENDPOINT
+# @bp.route("/measure-details/<string:run_id>/export/download/<string:file_name>", methods=['GET'])
+# def download_export(run_id, file_name):
+#     print("downloeading export in meas base")
+#     file_path = os.path.join(fmeter.get_kernel().app.config['EXPORT_FOLDER'], str(run_id), file_name)
+#
+#     return send_file(os.path.realpath(file_path), mimetype='text/plain', as_attachment=True)
 
 
-# TODO: POSSIBLE UNUSED ENDPOINT
-@bp.route("/measure-details/<string:run_id>/export/download/<string:file_name>", methods=['GET'])
-def download_export(run_id, file_name):
-    print("downloeading export in meas base")
-    file_path = os.path.join(fmeter.get_kernel().app.config['EXPORT_FOLDER'], str(run_id), file_name)
-
-    return send_file(os.path.realpath(file_path), mimetype='text/plain', as_attachment=True)
-
-
-@bp.route('/api/schedules/<int:schedule_id>/resume')
-@bp.route('/api/schedules/<int:schedule_id>/pause')
-def api_schedule_enabled(schedule_id: int):
-    """
-    Action endpoint to toggle the pause/resume state of a specific schedule
-    :param schedule_id:
-    :return:
-    """
-    if request.url.endswith('pause'):
-        kernel.service('schedule_manager').pause(schedule_id)
-        return jsonify(
-            message=_('schedule paused'),
-            status=False
-        )
-    elif request.url.endswith('resume'):
-        kernel.service('schedule_manager').resume(schedule_id)
-        return jsonify(
-            message=_('schedule resumed'),
-            status=True
-        )
+# @bp.route('/api/schedules/<int:schedule_id>/resume')
+# @bp.route('/api/schedules/<int:schedule_id>/pause')
+# def api_schedule_enabled(schedule_id: int):
+#     """
+#     Action endpoint to toggle the pause/resume state of a specific schedule
+#     :param schedule_id:
+#     :return:
+#     """
+#     if request.url.endswith('pause'):
+#         kernel.service('schedule_manager').pause(schedule_id)
+#         return jsonify(
+#             message=_('schedule paused'),
+#             status=False
+#         )
+#     elif request.url.endswith('resume'):
+#         kernel.service('schedule_manager').resume(schedule_id)
+#         return jsonify(
+#             message=_('schedule resumed'),
+#             status=True
+#         )

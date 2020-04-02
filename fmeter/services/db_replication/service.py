@@ -170,6 +170,7 @@ class DbReplication(FlaskExtension):
             )
             self.working = True
 
+            # FIXME BackupState.FAILED not handled causing to block the replication
             measures = db_session.query(Measure).filter_by(backup_state=BackupState.DEFAULT)
             if measures.count() > 0:
                 for measure in measures:
