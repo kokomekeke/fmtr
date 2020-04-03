@@ -63,6 +63,7 @@ a = Analysis(['manage.py'],
              noarchive=False)
 
 a.datas += Tree('fmeter/templates', prefix='fmeter/templates', typecode='DATA')
+a.datas += Tree('fmeter/translations', prefix='fmeter/translations', typecode='DATA')
 a.datas += Tree('fmeter/static', prefix='fmeter/static', typecode='DATA')
 a.datas += Tree('equipments', prefix='equipments', typecode='DATA')
 
