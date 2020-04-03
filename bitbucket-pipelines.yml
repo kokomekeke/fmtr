@@ -1,59 +1,58 @@
 pipelines:
   branches:
     '{master,develop}':
-    - step:
-        name: building UI
-        image: node:10
-        caches:
-          - node
-        script:
-          - cd fmeter/static
-          - npm install
-          - npm run rollup:linux
-        artifacts:
-          - fmeter/static/**
+      - step:
+          name: building UI
+          image: node:10
+          caches:
+            - node
+          script:
+            - cd fmeter/static
+            - npm install
+            - npm run rollup:linux
+          artifacts:
+            - fmeter/static/**
 
-    - step:
-        name: building .deb file
-        image: ubuntu:18.04
-        caches:
-          - pip
-        script:
-          - apt-get update
-          - apt-get install -y python3
-          - apt-get install -y python3-pip
-          - apt-get install -y python3-dev
-          - apt-get install -y portaudio19-dev
-          - apt-get install -y python3-pyaudio
-          - apt-get install -y python3-setuptools
-          - apt-get install -y fakeroot
-          - pip3 install -r 'requirements.txt'  # Pip is used here because it is mandatory to run the build tool
-          - pyinstaller fmeter.spec -y
-          - cd distribution
-          - chmod -R 755 DEBIAN
-          - fakeroot dpkg-deb -b . fmeter.deb
-        artifacts:
-          - distribution/fmeter.deb
+      - step:
+          name: building .deb file
+          image: ubuntu:18.04
+          caches:
+            - pip
+          script:
+            - apt-get update
+            - apt-get install -y python3
+            - apt-get install -y python3-pip
+            - apt-get install -y python3-dev
+            - apt-get install -y portaudio19-dev
+            - apt-get install -y python3-pyaudio
+            - apt-get install -y python3-setuptools
+            - apt-get install -y fakeroot
+            - pip3 install -r 'requirements.txt'  # Pip is used here because it is mandatory to run the build tool
+            - pyinstaller fmeter.spec -y
+            - cd distribution
+            - chmod -R 755 DEBIAN
+            - fakeroot dpkg-deb -b . fmeter.deb
+          artifacts:
+            - distribution/fmeter.deb
 
-    - step:
-        name: upload to downloads
-        script:
-          - DOWNLOAD_SUFFIX_DATE=`date "+%F_%H-%M-%S"`
-          - DOWNLOAD_FILE=$HOME/fmeter-$BITBUCKET_BUILD_NUMBER-$DOWNLOAD_SUFFIX_DATE.deb
-          - mv distribution/fmeter.deb $DOWNLOAD_FILE
-          - POST_URL="https://${PIPELINE_USER}:${PIPELINE_PASSWORD}@api.bitbucket.org/2.0/repositories/${BITBUCKET_WORKSPACE}/${BITBUCKET_REPO_SLUG}/downloads"
-          # ! Attention ! Post won't work if kristof_g write access revoked from repository, please update repo vars with new APP user with write access.
-          - curl -X POST "${POST_URL}" --form files=@"${DOWNLOAD_FILE}" -v
+      - step:
+          name: upload to downloads
+          script:
+            - DOWNLOAD_FILE=$HOME/fmeter$BITBUCKET_BUILD_NUMBER.deb
+            - cp distribution/fmeter.deb $DOWNLOAD_FILE
+            - POST_URL="https://${PIPELINE_USER}:${PIPELINE_PASSWORD}@api.bitbucket.org/2.0/repositories/${BITBUCKET_WORKSPACE}/${BITBUCKET_REPO_SLUG}/downloads"
+            # ! Attention ! Post won't work if kristof_g write access revoked from repository, please update repo vars with new APP user with write access.
+            - curl -X POST "${POST_URL}" --form files=@"${DOWNLOAD_FILE}"
 
-# --user "${PIPELINE_USER}:${PIPELINE_PASSWORD}" 
-#    - step:
-#        name: deploy to tarnok-storage ( 10.0.2.3 )
-#        image: gibby/openconnect
-#        deployment: Production
-#        script:
-#
-#          # Connect to vpn
-#          - bash -c 'echo $VPN_PASSWORD | openconnect -u $VPN_USER --interface=tun0 --script-tun -s "ocproxy -L61234:$SSH_HOST" $VPN_HOST' &
-#          - sleep 3
-#
-#          - scp -o StrictHostKeyChecking=no -P 61234 README.md bitbucket@localhost:/home/bitbucket
+      - step:
+          name: deploy to tarnok-storage
+          image: gibby/openconnect
+          deployment: AH-TARNOK-STORAGE
+          trigger: manual
+          script:
+
+            # Connect to OpenConnect based VPNs
+            - bash -c 'echo $VPN_PASSWORD | openconnect -u $VPN_USER --interface=tun0 --script-tun -s "ocproxy -L61234:$SERVER_IP" $VPN_GATEWAY' &
+            - sleep 3
+
+            - scp -o StrictHostKeyChecking=no -P 61234 distribution/fmeter.deb bitbucket@localhost:/tmp/fmeter/downloads
