@@ -55,7 +55,14 @@ pipelines:
             - apt-get install -y sshpass
 
             # Connect to OpenConnect based VPNs
-            - bash -c 'echo $VPN_PASSWORD | openconnect -u $VPN_USER --interface=tun0 --script-tun -s "ocproxy -L61234:$SERVER_IP" $VPN_GATEWAY' &
+            - bash -c 'echo $VPN_PASSWORD | openconnect -u $VPN_USER --interface=tun0 --script-tun -s "ocproxy -L61234:$SSH_ADDRESS" $VPN_GATEWAY' &
             - sleep 3
+            - echo 'VPN connection estabilished'
 
+            - echo $SSH_PASSWORD | ssh -tt StrictHostKeyChecking=no -p 61234 $SSH_USER@localhost mkdir /tmp/fmeter/downloads
             - sshpass -p $SSH_PASSWORD scp -o StrictHostKeyChecking=no -P 61234 distribution/fmeter.deb $SSH_USER@localhost:/tmp/fmeter/downloads
+            - echo 'Copied fmeter.deb to deployment target'
+            - echo $SSH_PASSWORD | ssh -tt StrictHostKeyChecking=no -p 61234 $SSH_USER@localhost sudo systemctl stop fmeter_khrh
+            - echo $SSH_PASSWORD | ssh -tt StrictHostKeyChecking=no -p 61234 $SSH_USER@localhost sudo dpkg -i /tmp/fmeter/downloads/fmeter.deb
+            - echo $SSH_PASSWORD | ssh -tt StrictHostKeyChecking=no -p 61234 $SSH_USER@localhost sudo systemctl start fmeter_khrh
+            - echo 'Updated and restarted FMeter'
