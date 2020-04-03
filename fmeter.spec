@@ -14,7 +14,9 @@ a = Analysis(['manage.py'],
              ],
              hiddenimports=[
                 'engineio.async_eventlet',
+
                 'pyvisa-sim',
+                'pyvisa-py',
 
                 'dns.dnssec',
                 'dns.e164',
