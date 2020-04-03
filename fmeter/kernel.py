@@ -812,9 +812,12 @@ class Server(Kernel, Command):
             service=host_diagnostics
         )
 
-        from fmeter.schedulemanager import ScheduleManager
-        schedule_manager = ScheduleManager()
-        self.register_service('schedule_manager', schedule_manager)
+        if not self.app.config['DISABLE_SCHEDULER']:
+            from fmeter.schedulemanager import ScheduleManager
+            schedule_manager = ScheduleManager()
+            self.register_service('schedule_manager', schedule_manager)
+        else:
+            self.app.logger.warning('Schedule manager is disabled')
 
     def run_scheduler(self):
         class FMeterMeasureJobStore(SQLAlchemyJobStore):
