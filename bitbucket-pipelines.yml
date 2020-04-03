@@ -46,13 +46,16 @@ pipelines:
 
       - step:
           name: deploy to tarnok-storage
-          image: gibby/openconnect
+          image: debian:jessie
           deployment: AH-TARNOK-STORAGE
           trigger: manual
           script:
+            - apt-get update
+            - apt-get install -y openconnect netcat-traditional ocproxy dnsutils telnet unbound gettext
+            - apt-get install -y sshpass
 
             # Connect to OpenConnect based VPNs
             - bash -c 'echo $VPN_PASSWORD | openconnect -u $VPN_USER --interface=tun0 --script-tun -s "ocproxy -L61234:$SERVER_IP" $VPN_GATEWAY' &
             - sleep 3
 
-            - scp -o StrictHostKeyChecking=no -P 61234 distribution/fmeter.deb bitbucket@localhost:/tmp/fmeter/downloads
+            - sshpass -p $SSH_PASSWORD scp -o StrictHostKeyChecking=no -P 61234 distribution/fmeter.deb $SSH_USER@localhost:/tmp/fmeter/downloads
