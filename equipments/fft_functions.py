@@ -1,8 +1,8 @@
 import numpy as np
-import app
-from app.exceptions import MeasureException
+import fmeter
+from fmeter.exceptions import MeasureException
 from equipments.equipment_base import *
-current_kernel = app.kernel()
+current_kernel = fmeter.get_kernel()
 class Fft_functions():
 
 

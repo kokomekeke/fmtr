@@ -1,0 +1,57 @@
+{% extends "layout.html" %}
+
+{% block head_scripts %}
+
+<script type="module" src="{{ url_for('static', filename='dist/fmeter-measure-index-view.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='dist/fmeter-marker-view.js') }}"></script>
+
+<script type="text/javascript" src="{{ url_for('static', filename='js/measurements/' + equipment.slug + '.js') }}"></script>
+<script type="text/javascript" src="{{ url_for('static', filename='js/measurements/measurement_list.js') }}"></script>
+{% endblock %}
+
+
+{% block title %}{{ _('Measures') }} - {{ equipment.name }}{% endblock %}
+
+
+{% block body %}
+
+    <div id="alerts">
+        {% include 'partials/flashes.html' %}
+    </div>
+
+    {#
+    <div>
+        {% if current_user.has_role(role='administrator') or current_user.has_equipment_permission(equipment_id=equipment.id) %}
+            {% if not storage %}
+                <div class="form-inline pull-right">
+                    <div class="form-group text-right">
+                        
+                        <a href="{{ url_for('measurements.measurements.main_create_measurement', equipment_slug=equipment.slug) }}"
+                           class="sgx-btn sgx-btn-blue"
+                           target="_blank">
+                            {{ _('New measure') }}
+                        </a>
+
+                    </div>
+                </div>
+            {% endif %}
+        {% endif %}
+
+        <h3 class="measure-title">
+            {{ equipment.name }}
+        </h3>
+
+    </div>
+    #}
+
+<div>
+    <measure-index-view
+        measurement-index-endpoint="{{ url_for('measurements.measurements.api_measure_index', equipment_slug=equipment.slug) }}"
+        equipment-detail-endpoint="{{ url_for('measurements.measurements.api_equipment_detail', equipment_slug=equipment.slug) }}"
+        batch-export-endpoint="{{ url_for('measurements.measurements.export_batch', equipment_slug=equipment.slug) }}"
+        total-count="{{ equipment.number_of_measures }}"
+        handler-name="{{ handler_name }}"
+        equipment-json='{{ equipment | tojson }}'
+    ></measure-index-view>
+</div>
+{% endblock %}

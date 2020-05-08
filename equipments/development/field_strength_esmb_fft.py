@@ -6,7 +6,7 @@ import numpy as np
 from pyvisa import constants
 from equipments.development import gaussian_distribution
 from equipments import  fft_functions as fft_func
-from app.models import GlobalVar
+from fmeter.models import GlobalVar
 
 @kernel.service_decorator('field_strength_esmb_fft_eq')
 class EquipmentFieldStrengthESMBFFT(Equipment):

@@ -16,7 +16,7 @@ branch_labels = None
 depends_on = None
 
 
-# Exact copy of app.models.BackupState
+# Exact copy of fmeter.models.BackupState
 class BackupState:
     """
     Used for indicating the backup state of a given record

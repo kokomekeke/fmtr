@@ -8,9 +8,9 @@ import zipfile
 import datetime
 from collections import Counter
 
-from app.exporters.base_measurement import ExportCompressor, ExportFileWriter, ExportImageFileWriter
-from app.measurements.base import MeasureService
-from app.models import Workstation, Measure, MeasureRun, Equipment, Antenna, MeasureResult
+from fmeter.exporters.base_measurement import ExportCompressor, ExportFileWriter, ExportImageFileWriter
+from fmeter.measurements.base import MeasureService
+from fmeter.models import Workstation, Measure, MeasureRun, Equipment, Antenna, MeasureResult
 
 logger = logging.getLogger()
 logger.level = logging.DEBUG

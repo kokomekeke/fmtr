@@ -108,7 +108,7 @@ class Config(object):
     CLEANUP_AFTER_EXPORT = True
 
     # Megmondja az export soran az adatbzais olvasasra hasznalt pool maximalis meretet
-    EXPORT_POOL_SIZE = 5
+    EXPORT_POOL_SIZE = 3
 
     # Debug mod
     DEBUG = False
@@ -127,11 +127,11 @@ class Config(object):
     DISABLE_IS_WORKING = False
 
     # <DbCleanupService>
-    FMETER_CLEANUP_SERVICE_POOL_SIZE = 3
-    FMETER_CLEANUP_SERVICE_CHECK_INTERVAL = 30
+    FMETER_CLEANUP_SERVICE_POOL_SIZE = 1
+    FMETER_CLEANUP_SERVICE_CHECK_INTERVAL = 45
 
     # <SystemClock>
-    FMETER_SYSTEM_CLOCK_REFRESH_INTERVAL = 1
+    FMETER_SYSTEM_CLOCK_REFRESH_INTERVAL = 30
 
     # Meresi sor torlodast meghatarozo kuszobe
     MEASURE_QUEUE_OVERFLOW = 20

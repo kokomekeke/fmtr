@@ -1,0 +1,81 @@
+{# FAVICON #}
+<link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='node_modules/bootstrap/dist/css/bootstrap.min.css') }}"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='node_modules/c3/c3.css') }}"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap-datetimepicker.min.css') }}"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}"/>
+<script type="module" src="{{ url_for('static', filename='dist/main.js') }}"></script>
+
+
+{# 3rd Party JavaScript #}
+<script
+        type="text/javascript"
+        src="{{ url_for('static', filename='node_modules/jquery/dist/jquery.min.js') }}">
+</script>
+<script
+        type="text/javascript"
+        src="{{ url_for('static', filename='node_modules/bootstrap/dist/js/bootstrap.min.js') }}">
+</script>
+<script
+        type="text/javascript"
+        src="{{ url_for('static', filename='node_modules/socket.io-client/dist/socket.io.slim.js') }}">
+</script>
+<script
+        type="text/javascript"
+        src="{{ url_for('static', filename='node_modules/moment/min/moment.min.js') }}">
+</script>
+<script
+        type="text/javascript"
+        src="{{ url_for('static', filename='node_modules/chart.js/dist/Chart.bundle.js') }}">
+</script>
+<script
+        type="text/javascript"
+        src="{{ url_for('static', filename='node_modules/chartjs-plugin-datalabels/dist/chartjs-plugin-datalabels.js') }}">
+</script>
+<script
+        type="text/javascript"
+        src="{{ url_for('static', filename='js/bootstrap-datetimepicker.min.js') }}">
+</script>
+<script
+        type="text/javascript"
+        src="{{ url_for('static', filename='js/hu.js') }}">
+</script>
+<script
+        type="text/javascript"
+        src="{{ url_for('static', filename='node_modules/cleave.js/dist/cleave.min.js') }}">
+</script>
+<script
+        type="text/javascript"
+        src="{{ url_for('static', filename='node_modules/axios/dist/axios.min.js') }}">
+</script>
+
+
+{# HammerJS gesture lib, dep of ChartJS Zoom ( https://hammerjs.github.io ) #}
+<script
+        type="text/javascript"
+        src="{{ url_for('static', filename='node_modules/hammerjs/hammer.min.js') }}">
+</script>
+
+{# ChartJS zoom plugin ( https://github.com/chartjs/chartjs-plugin-zoom ) #}
+{#
+<script
+        type="text/javascript"
+        src="{{ url_for('static', filename='node_modules/chartjs-plugin-zoom/dist/chartjs-plugin-zoom.min.js') }}">
+</script>
+#}
+
+{# Leaflet map plugin ( https://leafletjs.com ) #}
+<script src="{{ url_for('static', filename='node_modules/leaflet/dist/leaflet.js') }}"></script>
+
+
+{# Application specfifc JavaScript #}
+<script type="text/javascript" src="{{ url_for('static', filename='js/charts/measure_chart.js') }}"></script>
+<script type="text/javascript" src="{{ url_for('static', filename='js/charts/measure_result.js') }}"></script>
+<script type="text/javascript" src="{{ url_for('static', filename='js/measurements/base.js') }}"></script>
+
+<script type="text/javascript" src="{{ url_for('static', filename='js/schedulehandler.js') }}"></script>
+<script type="text/javascript" src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+{# Global registered WebComponents #}
+<script type="module" src="{{ url_for('static', filename='dist/fmeter-modal.js') }}"></script>

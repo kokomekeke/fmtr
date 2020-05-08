@@ -4,11 +4,11 @@ from pyvisa import constants
 import time
 import visa
 from equipments import  fft_functions as fft_func
-from app.common import AddressPeel as peel
+from fmeter.common import AddressPeel as peel
 
 from flask import current_app
-from app.exceptions import CommunicationError, OpenError
-from app.exceptions import MeasureException
+from fmeter.exceptions import CommunicationError, OpenError
+from fmeter.exceptions import MeasureException
 from equipments.production import field_strength_ek
 
 

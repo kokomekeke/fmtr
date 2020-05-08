@@ -1,0 +1,44 @@
+{% extends "layout.html" %}
+
+{% block head_scripts %}
+
+
+    <script type="module" src="{{ url_for('static', filename='dist/fmeter-datetime-range-slider.js') }}"></script>
+<script type="text/javascript"
+        src="{{ url_for('static', filename='js/measurements/' + measure.equipment.slug + '.js') }}">
+</script>
+
+{% endblock %}
+
+{% block title %}Idősor nézet{% endblock %}
+
+{% block body %}
+
+        <div>
+            <h3 class="sgx-title-uppercase">Idősor nézet</h3>
+            <h4>{{ measure.name }}<small> {{ measure.equipment.name }}</small></h4>
+        </div>
+
+        {% if measure.equipment.slug == 'narda' or measure.equipment.slug == 'urh_band_measure_hp'%}
+            {# Use Waterfall display for Narda timeseries #}
+            {{ bokeh_res|safe }}
+            <time-series-view
+                measure-id="{{ measure.id }}"
+            >
+            </time-series-view>
+        {% else %}
+            <script
+                type="module"
+                src="{{ url_for('static', filename='dist/fmeter-timeseries-view.js') }}"
+            ></script>
+            <fmeter-timeseries-view
+                    measure-id="{{ measure.id }}"
+                    measure-name="{{ measure.name }}"
+                    equipment-slug="{{ measure.equipment.slug }}"
+                    additional-calculation-labels="{{additionalCalculationLabels}}"
+                    measure-data-to-draw="{{ measureDataToDraw }}"
+                    measure-unit-name="{{ measureUnitName }}"
+            ></fmeter-timeseries-view>
+        {% endif %}
+
+{% endblock %}

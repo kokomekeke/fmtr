@@ -1,7 +1,7 @@
 from equipments.equipment_base import *
 from pyvisa import constants
 import time
-current_kernel = app.kernel()
+current_kernel = fmeter.get_kernel()
 
 @kernel.service_decorator('furh_demodulation_eq')
 class EquipmentURHDemodulation(Equipment):

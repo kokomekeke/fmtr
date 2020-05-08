@@ -83,7 +83,7 @@ def effort_test_fft():
 
     card.write('++addr 8')
     time.sleep(0.5)
-    #app.kernel().app.logger.warning("eth gpib write for hp addr:" + str(self.addressing))
+    #fmeter.kernel().fmeter.logger.warning("eth gpib write for hp addr:" + str(self.addressing))
 
     card.write('YSCUPDB40')
     time.sleep(2)

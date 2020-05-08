@@ -35,7 +35,7 @@ A telepítés alatt stabil internetkapcsolatra van szükség!
 
 ### Felhasználói felület
 
-13. Be kell lépni a statikus gyökérkönyvtárba: `cd app/static`, ha az forrrás gyökér mappájában vagyunk
+13. Be kell lépni a statikus gyökérkönyvtárba: `cd fmeter/static`, ha az forrrás gyökér mappájában vagyunk
 14. Buildelni kell a JS frontend-et `npm run rollup:linux` Windows rendszer esetén pedig `npm run rollup:windows`
 
 
@@ -147,17 +147,17 @@ pybabel extract -F babel.cfg -o messages.pot .
 
 Új nyelv felvétele 
 ```bash
-pybabel init -i messages.pot -d app/translations -l hu
+pybabel init -i messages.pot -d fmeter/translations -l hu
 ```
-
+2
 Új stringek felvétele a fordítandók közé
 ```bash
-pybabel update -i messages.pot -d app/translations
+pybabel update -i messages.pot -d fmeter/translations
 ```
 
 Nyelvi fájlok fordítása használathoz:
 ```bash
-pybabel compile -d app/translations
+pybabel compile -d fmeter/translations
 ```
 
 

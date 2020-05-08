@@ -3,7 +3,7 @@ import time
 from equipments.production import esmb_urh, antenna_rotator, miki_selector
 import visa
 import datetime
-from app.exceptions import CommunicationError, OpenError
+from fmeter.exceptions import CommunicationError, OpenError
 from statistics import median
 
 
@@ -80,7 +80,7 @@ class EquipmentEsmbURH(Equipment):
         except (OpenError, CommunicationError): #old version
 
 
-            app.kernel().app.logger.warning("Exception occured in esmb_urh configuration;" )
+            fmeter.get_kernel().app.logger.warning("Exception occured in esmb_urh configuration;")
 
             raise
 
@@ -169,7 +169,7 @@ class EquipmentEsmbURH(Equipment):
 
             # release miki and rotator
 
-            app.kernel().app.logger.warning("Exception occured in duodem esmb_urh;")
+            fmeter.get_kernel().app.logger.warning("Exception occured in duodem esmb_urh;")
 
             raise
 
@@ -273,7 +273,7 @@ class EquipmentEsmbURH(Equipment):
         #except Exception as ex:
         except (OpenError, CommunicationError): #old version
             #release miki and rotator
-            app.kernel().app.logger.warning("Exception occured in esmb_urh;" )
+            fmeter.get_kernel().app.logger.warning("Exception occured in esmb_urh;")
 
         finally:
             self.miki_module = miki_selector.EquipmentMikiSELECTOR()

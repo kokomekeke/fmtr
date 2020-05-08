@@ -3,5 +3,5 @@ include README.md
 include requirements.txt
 recursive-include requirements *
 include manage.py
-recursive-include app/static *
+recursive-include fmeter/static *
 recursive-include docs *

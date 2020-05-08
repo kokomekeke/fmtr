@@ -1,7 +1,7 @@
 from equipments.equipment_base import *
 import time
 import calendar
-from app.exceptions import MeasureException
+from fmeter.exceptions import MeasureException
 import visa
 
 
@@ -105,9 +105,7 @@ class EquipmentNarda(Equipment):
 
         start_time = time.time()
 
-        for x in range(0, int(interval / period)):
-            start_time = start_time + (int(period))
-
+        for x in range(0, int(interval / period)):    
             try:
                 results = self.query_instance(query_command)
             except visa.VisaIOError:
@@ -151,7 +149,9 @@ class EquipmentNarda(Equipment):
             end_time = time.time()
             seconds_to_sleep = period - (end_time - start_time)
 
-            if seconds_to_sleep > 0:  # Sleep if needed
+            if seconds_to_sleep > 0 and int(interval / period) > 1:  # Sleep if needed
                 time.sleep(seconds_to_sleep)
+
+            start_time = start_time + (int(period))
 
         self.logger.info('Narda measurement code finished')

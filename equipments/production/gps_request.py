@@ -2,9 +2,9 @@ from equipments.equipment_base import *
 import time
 import socket
 import visa
-from app.common import AddressPeel as peel
+from fmeter.common import AddressPeel as peel
 from flask import current_app
-from app.exceptions import CommunicationError, OpenError
+from fmeter.exceptions import CommunicationError, OpenError
 
 class MockSocket:
 
@@ -98,7 +98,7 @@ class EquipmentGPSRequest(Equipment):
             raise OpenError
 
     def create_gps_serial_socket(self):
-        if app.kernel().app.config['SIMULATE_TIBBO']:
+        if fmeter.get_kernel().app.config['SIMULATE_TIBBO']:
             return MockSocket()
         else:
             return socket.socket(socket.AF_INET, socket.SOCK_STREAM)

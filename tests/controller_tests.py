@@ -8,16 +8,16 @@ from threading import Thread
 import datetime
 from eventlet.green import time
 
-import app
-from app import KernelRegistry
-from app.controllers.measurements.measurements import schedule_related_forms, generate_scheduler_forms
-from app.forms.scheduler_form import SchedulerForm
-from app.kernel import Kernel, Server
+import fmeter
+from fmeter import KernelRegistry
+from fmeter.controllers.measurements.measurements import schedule_related_forms, generate_scheduler_forms
+from fmeter.forms.scheduler_form import SchedulerForm
+from fmeter.kernel import Kernel, Server
 
-# from app.measurements.narda import MeasureServiceNarda
-# from app.models import Equipment
-from app.measurements.factory import MeasureFactory
-from app.models import Measure, db_session
+# from fmeter.measurements.narda import MeasureServiceNarda
+# from fmeter.models import Equipment
+from fmeter.measurements.factory import MeasureFactory
+from fmeter.models import Measure, db_session
 
 
 class ControllerTestCase(unittest.TestCase):
@@ -40,7 +40,7 @@ class ControllerTestCase(unittest.TestCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.kernel_registry = KernelRegistry()
-        cls.kernel = Server(app.flask_app, cls.kernel_registry)
+        cls.kernel = Server(fmeter.flask_app, cls.kernel_registry)
         cls.db_fd, cls.kernel.app.config['DATABASE'] = tempfile.mkstemp()
         cls.kernel.app.testing = True
         cls.app = cls.kernel.app.test_client()
@@ -59,7 +59,7 @@ class ControllerTestCase(unittest.TestCase):
             cls.kernel.run_scheduler()
             cls.kernel.init_queues()
 
-            # self.socketio.run(self.app, host=self.app.config['SOCKET_HOST'])
+            # self.socketio.run(self.fmeter, host=self.fmeter.config['SOCKET_HOST'])
             cls.kernel.socketio = cls.kernel.socketio.test_client(cls.kernel.app)
 
     def setUp(self):

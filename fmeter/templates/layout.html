@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="hu" xmlns="http://www.w3.org/1999/html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{# Page Title #}{% endblock %} — FMeter</title>
+
+    {% cache None %}
+    {% include 'translate.html' %}
+    {% include 'assets.html' %}
+    {% endcache %}
+    {% block head_scripts %}{# JavaScript code injected here on subpages #}{% endblock %}
+
+    {#
+        Window level variable to hide or show componets based on enviroment 
+            # TODO: Conside using some sort of state managment
+    #}
+    <script>
+        window.storage = {% if storage %}true{% else %}false{% endif %};
+
+        {% if current_user.is_authenticated %}
+            window.current_user = {
+                is_admin: {% if current_user.has_role(role='administrator') %}true{% else %}false{% endif %},
+                username: "{{ current_user.username }}"
+            };
+        {% endif %}
+    </script>
+    <style>
+        {% if current_user.username != 'sagax' %}
+            {# Hiding the <pre></pre> blocks for non devs #}
+            pre {
+                display: none;
+            }
+        {% endif %}
+    </style>
+</head>
+<body>
+
+
+<top-menu-bar>{# Top main navbar#}</top-menu-bar>
+
+{% if current_user.is_authenticated and 'is_working' in services %}
+    {# Equipment status nav bar ' #}
+    <status-nav-bar
+        equipment-states-json='{{ services['is_working'].dao.equipments | tojson }}'
+    ></status-nav-bar>
+{% endif %}
+
+<div class="container-fluid content">
+    {% block body %}{# Main content #}{% endblock %}
+    {% block modals %}
+    {% endblock %}
+    <side-drawer></side-drawer>
+</div>
+
+<bottom-footer
+    version="{{ base.version }}"
+    last-update="{{ base.last_update }}"
+    error-reporting-tel="{{ base.error_reporting_tel }}"
+    error-reporting-email="{{ base.error_reporting_email }}"
+    image-url="{{ url_for('static',filename='images/sgxcomm-logo-2.jpg') }}"
+></bottom-footer>
+
+<script type=text/javascript>
+  $SCRIPT_ROOT = {{ request.script_root|tojson|safe }};
+</script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

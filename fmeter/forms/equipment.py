@@ -1,0 +1,19 @@
+from flask_wtf import FlaskForm
+from wtforms import StringField, BooleanField
+from wtforms.ext.sqlalchemy.fields import QuerySelectMultipleField
+from wtforms.validators import DataRequired, IPAddress
+from fmeter.models import Antenna
+
+
+def antennas():
+    print("returing antennas for equipments")
+    return Antenna.query.all()
+
+
+class EquipmentForm(FlaskForm):
+    name = StringField('Eszköz név', validators=[DataRequired('Name field is required')])
+    ip_addr = StringField('Ip cím')
+    port = StringField('Port')
+    is_working = BooleanField('Aktív')
+    antennas = QuerySelectMultipleField('Antennák', validators=[],
+                               query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)

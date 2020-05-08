@@ -4,14 +4,14 @@ import threading
 
 from flask_socketio import disconnect
 
-from app.common import LoggableMixin
+from fmeter.common import LoggableMixin
 
 from pyvisa.resources import Resource
 
-import app
-from app.exceptions import MeasureException
+import fmeter
+from fmeter.exceptions import MeasureException
 
-kernel = app.kernel()
+kernel = fmeter.get_kernel()
 
 
 # TODO áthelyezni a kernelhez.
@@ -34,7 +34,7 @@ class Equipment(LoggableMixin):
         """
 
         try:
-            if ((kernel.environment) == ('staging')):
+            if kernel.environment == 'staging':
                 serial_port = address_part.replace('ASRL', '').replace('::INSTR', '')
                 if platform.platform() == 'win32' or (
                         kernel.app.config['VISA_BACKEND'] != '@py' or kernel.app.config['VISA_BACKEND'] != '@ni'):
@@ -56,8 +56,6 @@ class Equipment(LoggableMixin):
             else:
                 serial_resource_name = '%s::INSTR' % address_part
 
-
-
             return serial_resource_name
         except BaseException as e:
             self.logger.error('Serial addres resolving not succeed: %s -> %s, %s, %s' % (
@@ -77,32 +75,32 @@ class Equipment(LoggableMixin):
         return str(self.__class__.__name__)
 
     def config(self, parameters):
-        self.logger.info('[%s] config %s' % (app.kernel().environment, parameters))
+        self.logger.info('[%s] config %s' % (fmeter.get_kernel().environment, parameters))
 
     def set_measure_schedule(self, sch_star, sch_typ):
-        self.logger.info('[%s] schedule %s' % (app.kernel().environment, sch_star, sch_typ))
+        self.logger.info('[%s] schedule %s' % (fmeter.get_kernel().environment, sch_star, sch_typ))
         self.sch_star = sch_star
         self.sch_typ = sch_typ
 
     def measure(self, parameters, measurement_service):
-        self.logger.info('[%s] measure "%s"' % (app.kernel().environment, parameters))
+        self.logger.info('[%s] measure "%s"' % (fmeter.get_kernel().environment, parameters))
 
     def write_instance(self, command):
-        self.logger.info('[%s] write "%s"' % (app.kernel().environment, command))
+        self.logger.info('[%s] write "%s"' % (fmeter.get_kernel().environment, command))
         self.instance.write(command)
 
     def wait_for_srq(self):
-        self.logger.info('[%s] write "%s"' % (app.kernel().environment, 'srq waiting'))
+        self.logger.info('[%s] write "%s"' % (fmeter.get_kernel().environment, 'srq waiting'))
         self.instance.srq_wait()
 
     def read_instance(self):
         result = self.instance.read()
-        self.logger.info('[%s] read "%s"' % (app.kernel().environment, str(result)))
+        self.logger.info('[%s] read "%s"' % (fmeter.get_kernel().environment, str(result)))
         return result
 
     def query_instance(self, command):
         result = self.instance.query(command)
-        self.logger.info('[%s] query "%s" -> "%s"' % (app.kernel().environment, command, str(result)))
+        self.logger.info('[%s] query "%s" -> "%s"' % (fmeter.get_kernel().environment, command, str(result)))
         return result
 
     def enable_logging(self):
@@ -135,7 +133,7 @@ class Equipment(LoggableMixin):
             delay_name = "Hátralévő idő"
 
         while elapsed_time <= delay and delay - elapsed_time >= 0 and not self.terminated:
-            socket = app.kernel().socketio
+            socket = fmeter.get_kernel().socketio
             socket.emit('m_' + self.name, dict(
                 context=dict(current_delay_time=delay - elapsed_time, current_delay_name=delay_name),
                 **kwargs

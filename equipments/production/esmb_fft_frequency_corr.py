@@ -2,16 +2,16 @@ import datetime
 import time
 import visa
 from equipments.equipment_base import *
-from app.models import GlobalVar
+from fmeter.models import GlobalVar
 import numpy as np
 from equipments import  fft_functions as fft_func
-from app.exceptions import MeasureException
+from fmeter.exceptions import MeasureException
 
 from flask import current_app
-from app.exceptions import CommunicationError
+from fmeter.exceptions import CommunicationError
 
 
-current_kernel = app.kernel()
+current_kernel = fmeter.get_kernel()
 
 @kernel.service_decorator('esmb_fft_frequency_corr_eq',slug='esmb_fft_frequency_corr')
 class EquipmentFftFrequencyCorr(Equipment):

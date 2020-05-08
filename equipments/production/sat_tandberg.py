@@ -5,8 +5,8 @@ from pysnmp.hlapi import *
 from equipments.equipment_base import *
 from pprint import pprint
 import json
-from app.common import AddressPeel as peel
-from app.exceptions import CommunicationError
+from fmeter.common import AddressPeel as peel
+from fmeter.exceptions import CommunicationError
 
 
 SNMP_PORT = 161

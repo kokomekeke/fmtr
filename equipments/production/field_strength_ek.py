@@ -3,9 +3,9 @@ import datetime
 from equipments.equipment_base import *
 import time
 from pyvisa import constants
-from app.common import AddressPeel as peel
+from fmeter.common import AddressPeel as peel
 from flask import current_app
-from app.exceptions import CommunicationError
+from fmeter.exceptions import CommunicationError
 
 
 @kernel.service_decorator('field_strength_ek_eq')

@@ -1,0 +1,22 @@
+$--font-path: '/static/fonts';
+$sgx-blue: #050457;
+$__color-primary: $sgx-blue;
+
+/* Base theme */
+@import '~element-ui/packages/theme-chalk/src/index';
+
+
+/* FontAwesome icon pack */
+$fa-css-prefix: 'el-icon-fa';
+$fa-font-path: '/static/fonts';
+
+@import '~@fortawesome/fontawesome-free/scss/fontawesome.scss';
+@import '~@fortawesome/fontawesome-free/scss/solid.scss';
+
+.fas {
+  font-family: 'Font Awesome 5 Free' !important;
+}
+
+/* Custom */
+.el-card__header {padding: 0;}
+.el-table__expanded-cell {padding: 0 !important;}

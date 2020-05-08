@@ -1,4 +1,5 @@
 import os
+from pprint import pprint
 from setuptools import setup, find_packages
 from pip._internal.req import parse_requirements
 from distutils.util import convert_path
@@ -13,8 +14,9 @@ os.chdir(os.path.normpath(os.path.join(os.path.abspath(__file__), os.pardir)))
 # ========================================
 install_reqs = parse_requirements(filename=os.path.join('.', 'requirements.txt'), session='update')
 reqs = [str(ir.req) for ir in install_reqs]
-print('---------------------------------------------------------------------------')
-print(str(reqs))
+print('-[ requirements.txt ]------------------------------------------------------')
+for r in reqs:
+    print(r)
 print('---------------------------------------------------------------------------')
 
 # ========================================
@@ -27,7 +29,7 @@ with open(os.path.join('.', 'README.md')) as readme:
 # Version parsing
 # ========================================
 main_ns = {}
-ver_path = convert_path('app/version.py')
+ver_path = convert_path('fmeter/version.py')
 with open(ver_path) as ver_file:
     exec(ver_file.read(), main_ns)
 
@@ -36,12 +38,12 @@ setup(
     version=main_ns['__version__'],
     packages=find_packages(),
     include_package_data=True,
-    author='lordoftheflies',
-    author_email='laszlo.hegedus@cherubits.hu',
+    author='sagax',
+    author_email='',
     license='Apache 2.0 License',  # example license
-    description='Crawler application for scraping single page apps.',
+    description='FMeter',
     long_description=README,
-    url='https://github.com/lordoftheflies/fmeter/',
+    url='',
     classifiers=[
         'Environment :: Web Environment',
         'Intended Audience :: Developers',
@@ -51,7 +53,7 @@ setup(
         'Programming Language :: Python :: 2.7',
         'Programming Language :: Python :: 3.4',
         'Programming Language :: Python :: 3.6',
-        'Development Status :: 2 - Pre-Alpha'
+        'Development Status :: 2 - Beta'
     ],
     install_requires=reqs,
 

@@ -7,7 +7,7 @@ from equipments.production import antenna_rotator, miki_selector, adam_relay
 from equipments.equipment_base import *
 import visa
 import math
-from app.exceptions import CommunicationError, OpenError
+from fmeter.exceptions import CommunicationError, OpenError
 import multiprocessing
 import serial
 import struct
@@ -88,7 +88,8 @@ class EquipmentURHBandMeasureHP(Equipment):
                 print('set to internal')
             '''
 
-            #self.write_instance('*RST')
+            self.write_instance('*RST')
+            time.sleep(4)
 
             self.write_instance(':UNIT:POW DBM')
             self.write_instance('SENS:SWE:POIN ' + str(self.points_num))
@@ -231,7 +232,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         #except Exception as ex:
         except (OpenError, CommunicationError): #old version
             # release miki and rotator
-            app.kernel().app.logger.warning("Exception occured in agilent config;")
+            fmeter.get_kernel().app.logger.warning("Exception occured in agilent config;")
 
             raise
 
@@ -359,7 +360,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         #except Exception as ex:
         except (OpenError, CommunicationError): #old version
             # release miki and rotator
-            app.kernel().app.logger.warning("Exception occured in agilent measure;")
+            fmeter.get_kernel().app.logger.warning("Exception occured in agilent measure;")
 
             raise
 

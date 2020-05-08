@@ -1,0 +1,79 @@
+body {
+    background-color: #f8f8f8;
+}
+
+.belepes-doboz {
+    width: 55rem;
+    margin-top: 50px;
+}
+
+.title {
+    color: rgb(5, 4, 87);
+    font-family: font-dotmatrix;
+    font-size: 65px;
+}
+
+.small-text {
+    font-size: 15px;
+    text-transform: uppercase;
+    font-weight: 300;
+}
+
+.text-align-center {
+    text-align: center;
+}
+
+.error-msg {
+    color: darkred;
+    font-weight: bold;
+}
+
+
+.form-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 0 0 20px;
+}
+
+.form-group:last-child {
+  margin: 0;
+}
+.form-group label {
+  display: block;
+  margin: 0 0 10px;
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: .2em;
+}
+.two .form-group label {
+  color: #FFFFFF;
+}
+.form-group input {
+  outline: none;
+  display: block;
+  background: #f8f8f8;
+  width: 100%;
+  border: 0;
+  border-radius: 4px;
+  box-sizing: border-box;
+  padding: 12px 20px;
+  color: rgba(0, 0, 0, 0.6);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 500;
+  line-height: inherit;
+  transition: 0.3s ease;
+}
+.form-group input:focus {
+  color: rgba(0, 0, 0, 0.8);
+}
+.two .form-group input {
+  color: #FFFFFF;
+}
+.two .form-group input:focus {
+  color: #FFFFFF;
+}
