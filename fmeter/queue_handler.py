@@ -214,12 +214,16 @@ class QueueHandler(FlaskExtension):
                     )
 
                 except BaseException as ex:
+                    """
+                    Any unhandled exception catched at this level
+                    """
                     self.logger.error(str(ex))
-                    traceback.print_exc()
                     self.measure_service.set_working(False)
+
                     self.log_event(
-                        message=str(ex),
-                        event_type=EventType.MEASURE_EXCEPTION
+                        message="Ismeretlen hibajelenség",
+                        event_type=EventType.MEASURE_EXCEPTION,
+                        exception_traceback=traceback.format_exc()
                     )
 
                 finally:

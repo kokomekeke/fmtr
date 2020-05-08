@@ -1277,6 +1277,8 @@ class EventLog(db.Model, ModelJsonable):
     result_id = db.Column(db.Integer, db.ForeignKey('measure_results.id'))
     result = relationship(MeasureResult, backref=backref("events", cascade="all,delete"))
 
+    exception_traceback = db.Column(db.Text, nullable=True)
+
     @property
     def alert(self):
         return None if self.serialized_alert is None else jsonpickle.decode(self.serialized_alert)

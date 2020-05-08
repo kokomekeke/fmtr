@@ -49,41 +49,15 @@
 <style scoped>
     .clock {
         cursor: pointer;
-        font-family: 'font-dotmatrix';
+        font-family: 'font-dotmatrix', fantasy;
         text-align: right;
         font-size: 23px;
-        margin-top: 10px;
+        margin-top: 1rem;
+        margin-right: 1rem;
         color: white;
     }
 
     .date {
         font-size: 12px;
-    }
-
-    .pd-10 {
-        padding: 10px;
-    }
-
-    #modal {
-        border-radius: 7px;
-    }
-
-    .sgx-blue {
-        color: #050457;
-    }
-
-    .small-text {
-        text-transform: uppercase;
-        font-weight: 300;
-    }
-
-    .title {
-        color: #050457;
-        text-transform: uppercase;
-        font-weight: 300;
-    }
-
-    h3 {
-        margin-top: 0;
     }
 </style>

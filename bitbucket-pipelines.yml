@@ -1,6 +1,6 @@
 pipelines:
   branches:
-    '{master,develop}':
+    '{master}':
       - step:
           name: building UI
           image: node:10

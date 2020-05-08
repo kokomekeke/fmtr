@@ -909,8 +909,9 @@ class MeasureService(FlaskExtension):
                 'traceback': traceback.format_exc()
             })
             self.log_event(
-                message=str(e),
-                event_type=EventType.MEASURE_EXCEPTION
+                message="Ismeretlen hibajelenség",
+                event_type=EventType.MEASURE_EXCEPTION,
+                exception_traceback=traceback.format_exc()
             )
         finally:
             self.session.close()

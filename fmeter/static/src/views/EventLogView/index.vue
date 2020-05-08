@@ -1,6 +1,6 @@
 <template>
     <div>
-    <p>
+        <p>
         <h4 slot="title" class="sgx-blue-dotmatrix-title">{{ _('Event log') }}</h4>
 
         <el-row type="flex" class="action-row" justify="space-between">
@@ -14,18 +14,18 @@
 
                     <el-button @click="truncateDialog = true" size="small" type="danger" icon="el-icon-delete"/>
                     <el-dialog
-                      :title="_('This action flushes EventLog!')"
-                      :visible.sync="truncateDialog"
-                      width="30%"
-                      center
-                      :show-close="false"
+                            :title="_('This action flushes EventLog!')"
+                            :visible.sync="truncateDialog"
+                            width="30%"
+                            center
+                            :show-close="false"
                     >
                       <span slot="footer" class="dialog-footer">
                         <el-button @click="truncateDialog = false">Cancel</el-button>
                         <el-button
-                            icon="el-icon-delete"
-                            type="danger"
-                            @click="truncateDialog = false"
+                                icon="el-icon-delete"
+                                type="danger"
+                                @click="truncateDialog = false"
                         >{{_('truncate')}}</el-button>
                       </span>
                     </el-dialog>
@@ -49,62 +49,132 @@
                 />
             </el-col>
         </el-row>
-        <el-row type="flex" :gutter="15">
-            <el-col :span="4">
+        <el-row type="flex" :gutter="25">
+            <el-col :span="5">
                 <event-type-filter
-                    v-model="selectedEventTypes"
-                    @change="fetchEventLog"
+                        v-model="selectedEventTypes"
+                        @change="fetchEventLog"
                 />
             </el-col>
             <el-col>
 
-                <el-collapse>
-                  <el-collapse-item
-                      v-for="event in events"
-                      :name="event.id"
-                      :key="event.id"
-                  >
-                      <template slot="title">
-                          <div class="event-row">
+                <el-timeline :reverse="true" class="pd-mini timeline sgx-scrollbar">
+                    <el-timeline-item
+                            v-for="event in events"
+                            :key="event.id"
+                            :timestamp="event.timestamp"
+                            placement="top"
+                            hide-timestamp
+                    >
+                        <timeline-label
+                                slot="dot"
+                                :event="event"
+                        />
 
-                              <el-tag effect="dark" type="primary">
-                                <el-checkbox
-                                  v-model="event.approved"
-                                  size="medium"
-                              ></el-checkbox>
-                                  {{event.timestamp}}
-                                  <event-log-type-icon :type="event.type"/> {{ _(event.typeAsText) }}
-                              </el-tag>
-                              <el-tag size="medium" v-if="event.measure" type="info">
-                                  <strong>Equipment: </strong> {{ event.equipment }}
-                              </el-tag>
-                              <el-tag size="medium" v-if="event.measure" type="info">
-                                  <strong>Measure: </strong> {{ event.measure }}
-                              </el-tag>
-                          </div>
-                      </template>
-                      <div class="event-content">
-                          <hr>
-                          <strong>{{ _('message') }}: </strong>
-                          <div class="messages">{{ event.message }}</div>
+                        <el-card shadow="hover">
+
+
+                            <traceback
+                                    v-if="event.exception_traceback"
+                                    :event="event"
+                            />
+
+
+                            <strong>{{ _('message') }}: </strong>
+                            <div class="messages">{{ event.message }}</div>
 
                             <el-input
-                                  type="textarea"
-                                  :autosize="{ minRows: 2, maxRows: 4}"
-                                  v-model="event.newMessage"
+                                    type="textarea"
+                                    :autosize="{ minRows: 2, maxRows: 4}"
+                                    v-model="event.newMessage"
                             ></el-input>
                             <el-button
-                                size="mini"
-                                class="padding-top float-right"
-                                type="primary"
-                                icon="fas el-icon-fa-edit"
-                                @click="addMessage(event)"
-                            >{{_('note')}}</el-button>
+                                    size="mini"
+                                    class="margin-top float-right"
+                                    type="primary"
+                                    icon="fas el-icon-fa-edit"
+                                    @click="addMessage(event)"
+                            >{{_('note')}}
+                            </el-button>
+
+                        </el-card>
+                    </el-timeline-item>
+                </el-timeline>
+
+                <!--
+                 <el-collapse>
+                     <el-collapse-item
+                             v-for="event in events"
+                             :name="event.id"
+                             :key="event.id"
+                             class="collapse-content"
+                     >
+                         <template slot="title">
+                             <div class="event-row">
+                                 <span class="timestamp">{{event.timestamp}}</span>
+
+                                 <el-tag size="medium" type="primary">
+
+                                     <el-checkbox
+                                       v-model="event.approved"
+                                       size="medium"
+                                     ></el-checkbox>
+                                     <event-log-type-icon :type="event.type"/>
+                                     {{ _(event.typeAsText) }}
+                                 </el-tag>
+                                 <el-tag size="medium" v-if="event.measure" type="info">
+                                     <strong>Equipment: </strong> {{ event.equipment }}
+                                 </el-tag>
+                                 <el-tag size="medium" v-if="event.measure" type="info">
+                                     <strong>Measure: </strong> {{ event.measure }}
+                                 </el-tag>
+                             </div>
+                         </template>
+
+                         <div>
+
+                             <template v-if="event.exception_traceback">
 
 
-                      </div>
-                  </el-collapse-item>
-                </el-collapse>
+                                 <el-row type="flex" justify="end">
+                                     <el-col :span="6">
+                                         <el-button
+                                                 size="small"
+                                                 type="text"
+                                                 icon="el-icon-download"
+                                                 @click="downloadTraceback(event)"
+                                         >{{`exception_traceback_${event.id}.log`}}
+                                         </el-button>
+                                     </el-col>
+                                 </el-row>
+                                 <el-row>
+                                     <el-col>
+                                         <pre>{{event.exception_traceback}}</pre>
+                                     </el-col>
+                                 </el-row>
+                             </template>
+
+
+                             <strong>{{ _('message') }}: </strong>
+                             <div class="messages">{{ event.message }}</div>
+
+                             <el-input
+                                     type="textarea"
+                                     :autosize="{ minRows: 2, maxRows: 4}"
+                                     v-model="event.newMessage"
+                             ></el-input>
+                             <el-button
+                                     size="mini"
+                                     class="margin-top float-right"
+                                     type="primary"
+                                     icon="fas el-icon-fa-edit"
+                                     @click="addMessage(event)"
+                             >{{_('note')}}
+                             </el-button>
+                         </div>
+
+                     </el-collapse-item>
+                 </el-collapse>-->
 
             </el-col>
         </el-row>
@@ -118,10 +188,14 @@
     import {today, tommorow} from '../../common/date-time-range-picker-shortcuts.js';
     import EventTypeFilter from './EventTypeFilter.vue';
     import EventLogTypeIcon from './EventLogTypeIcon.vue';
+    import TimelineLabel from './TimelineLabel.vue';
+    import Traceback from './Traceback.vue';
 
     export default {
         name: 'EventLogView',
         components: {
+            TimelineLabel,
+            Traceback,
             EventLogTypeIcon,
             EventTypeFilter,
             DateTimeRangePicker
@@ -158,24 +232,33 @@
                 return '';
             },
 
-            fetchEventLog() {
+            async fetchEventLog() {
 
                 const from = moment(this.interval[0]).format('YYYY-MM-DD HH:m:s');
                 const to = moment(this.interval[1]).format('YYYY-MM-DD HH:m:s');
 
-                this.$axios.get(`/api/event-log`, {
-                    params: {
-                        page: this.page,
-                        perPage: this.perPage,
-                        types: JSON.stringify(this.selectedEventTypes),
-                        from: from,
-                        to: to
-                    }
-                }).then(response => {
+                try {
+
+                    const response = await this.$axios.get(`/api/event-log`, {
+                        params: {
+                            page: this.page,
+                            perPage: this.perPage,
+                            types: JSON.stringify(this.selectedEventTypes),
+                            from: from,
+                            to: to
+                        }
+                    });
+
                     this.events = response.data.items;
+                    this.events.map(event => {
+                        event.collapsed = true;
+                    });
                     this.perPage = response.data.perPage;
                     this.totalCount = response.data.totalCount;
-                }).catch(error => console.log(error));
+
+                } catch (e) {
+                    console.error(e);
+                }
 
             },
 
@@ -189,6 +272,22 @@
                     event.newMessage = '';
                 }).catch(error => console.error(error));
 
+            },
+
+            downloadTraceback(event) {
+                const element = document.createElement('a');
+                element.setAttribute(
+                    'href',
+                    `data:text/plain;charset=utf-8,${encodeURIComponent(event.exception_traceback)}`
+                );
+                element.setAttribute('download', `exception_traceback_${event.id}.log`);
+
+                element.style.display = 'none';
+                document.body.appendChild(element);
+
+                element.click();
+
+                document.body.removeChild(element);
             }
         },
         watch: {
@@ -203,6 +302,10 @@
 </script>
 
 <style scoped>
+    .margin-top {
+        margin-top: 0.5rem;
+    }
+
     .pdb-small {
         padding-bottom: 1rem;
     }
@@ -227,8 +330,9 @@
         padding-left: 1rem;
     }
 
-    .event-content {
-        padding: 0 1rem 1rem;
+    .collapse-content >>> .el-collapse-item__wrap {
+        padding: 1.5rem;
+        background-color: #FAFAFA;
     }
 
     hr {
@@ -239,4 +343,22 @@
     .messages {
         white-space: pre-wrap;
     }
+
+    ul {
+        list-style: none;
+    }
+
+    .timeline {
+        height: 650px;
+        overflow-y: scroll;
+    }
+
+    .timeline >>> .el-timeline-item__wrapper {
+        padding-top: 5rem;
+    }
+
+    .timeline-header {
+        padding: 0.8rem;
+    }
+
 </style>
