@@ -14,13 +14,11 @@ from .dao import IsWorkingDataAccessObject
 
 class IsWorking(FlaskExtension):
     REFRESH_INTERVAL = 1
-    INSTRUMENT_REFRESH_INTERVAL = 20
-    POOL_SIZE = 10
+    INSTRUMENT_REFRESH_INTERVAL = 45
 
     def __init__(self, app=None):
         FlaskExtension.__init__(self, app=app)
 
-        self.pool = eventlet.GreenPool(size=self.POOL_SIZE)
         self.dao = IsWorkingDataAccessObject()
 
         self.app.add_url_rule(
@@ -62,12 +60,15 @@ class IsWorking(FlaskExtension):
         return self.dao.instruments
 
     def update_equipments(self):
+        """
+        Providing data for the equipment bar
+        """
         try:
             import fmeter
             for equipment in self.dao.equipments:
                 slug = equipment['slug']
 
-                running_job = fmeter.get_kernel().service('queue_handler_%d' % equipment['que_id']).running_job
+                running_job = fmeter.get_kernel().service(f"queue_handler_{equipment['que_id']}").running_job
 
                 equipment['is_running'] = fmeter.get_kernel().service(slug).get_is_working()
                 equipment['alert_level'] = fmeter.get_kernel().service(slug).get_alert_level()
@@ -76,15 +77,6 @@ class IsWorking(FlaskExtension):
 
         except BaseException as ex:
             self.app.logger.error('Failed to update equipment states. %s' % str(ex))
-
-    def update_instruments(self):
-
-        for instrument in self.dao.instruments:
-
-            self.pool.spawn(self.update_instrument,
-                            instrument['slug'],
-                            instrument['visa_addr'],
-                            instrument['parameters'])
 
     def update_instrument(self, slug, visa_addr, instr_parameters):
         try:
@@ -100,10 +92,6 @@ class IsWorking(FlaskExtension):
 
         except BaseException as ex:
             self.app.logger.error('Failed to update instrument (%s) state. %s' % str(slug, ex))
-
-    def update_devices(self):
-        for device in self.dao.devices:
-            self.pool.spawn(self.update_device, device)
 
     def update_device(self, device):
         """
@@ -130,8 +118,17 @@ class IsWorking(FlaskExtension):
         self.update_equipments()
 
         if self.stopwatch > self.INSTRUMENT_REFRESH_INTERVAL:
-            self.update_instruments()
-            self.update_devices()
+
+            for instrument in self.instruments:
+                self.update_instrument(
+                    instrument['slug'],
+                    instrument['visa_addr'],
+                    instrument['parameters']
+                )
+
+            for device in self.devices:
+                self.update_device(device)
+
             self.stopwatch = 0
 
         self.stopwatch += self.REFRESH_INTERVAL

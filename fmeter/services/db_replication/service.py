@@ -19,7 +19,7 @@ class DbReplication(FlaskExtension):
     """
     Daemon service for backing up records to backup server
     """
-    DEFAULT_POOL_SIZE = 10
+    DEFAULT_POOL_SIZE = 5
     DEFAULT_INTERVAL = 120  # seconds
     BULK_SIZE = 1000
     UI_LOG_MAX_LENGTH = 500
