@@ -33,150 +33,85 @@
                 </el-button-group>
             </el-col>
         </el-row>
-        <el-row justify="end" class="pdb-small">
-            <el-col>
-                <el-pagination
-                        class="float-right pagination"
-                        background
-                        small
-                        @size-change="fetchEventLog"
-                        @current-change="fetchEventLog"
-                        :current-page.sync="page"
-                        :page-sizes="[1, 5, 10, 15, 25, 50, 100]"
-                        :page-size.sync="perPage"
-                        layout="sizes, prev, pager, next, jumper"
-                        :total="totalCount"
-                />
-            </el-col>
-        </el-row>
+
         <el-row type="flex" :gutter="25">
-            <el-col :span="5">
+            <el-col :span="4">
                 <event-type-filter
                         v-model="selectedEventTypes"
                         @change="fetchEventLog"
                 />
             </el-col>
-            <el-col>
+            <el-col :span="10">
+                <el-pagination
+                        class="pagination"
+                        background
+                        small
+                        @size-change="fetchEventLog"
+                        @current-change="fetchEventLog"
+                        :current-page.sync="page"
+                        :page-size.sync="perPage"
+                        layout="prev, pager, next, jumper"
+                        :total="totalCount"
+                />
+                <el-table
+                        ref="singleTable"
+                        :data="events"
+                        highlight-current-row
+                        @current-change="handleCurrentChange"
+                        size="mini"
+                        :show-header="false"
+                >
 
-                <el-timeline :reverse="true" class="pd-mini timeline sgx-scrollbar">
-                    <el-timeline-item
-                            v-for="event in events"
-                            :key="event.id"
-                            :timestamp="event.timestamp"
-                            placement="top"
-                            hide-timestamp
-                    >
-                        <timeline-label
-                                slot="dot"
-                                :event="event"
-                        />
+                    <el-table-column width="50">
+                        <template slot-scope="scope">
+                            <event-log-type-icon :type="scope.row.type"/>
+                        </template>
+                    </el-table-column>
 
-                        <el-card shadow="hover">
+                    <el-table-column>
+                        <template slot-scope="scope">
+                            <span class="timestamp">{{scope.row.timestamp}}</span>
+                        </template>
+                    </el-table-column>
 
+                    <el-table-column>
+                        <template slot-scope="scope">
+                            <span class="type-text">{{ _(scope.row.typeAsText) }}</span>
+                        </template>
+                    </el-table-column>
 
-                            <traceback
-                                    v-if="event.exception_traceback"
-                                    :event="event"
-                            />
-
-
-                            <strong>{{ _('message') }}: </strong>
-                            <div class="messages">{{ event.message }}</div>
-
-                            <el-input
-                                    type="textarea"
-                                    :autosize="{ minRows: 2, maxRows: 4}"
-                                    v-model="event.newMessage"
-                            ></el-input>
-                            <el-button
-                                    size="mini"
-                                    class="margin-top float-right"
-                                    type="primary"
-                                    icon="fas el-icon-fa-edit"
-                                    @click="addMessage(event)"
-                            >{{_('note')}}
-                            </el-button>
-
-                        </el-card>
-                    </el-timeline-item>
-                </el-timeline>
-
-                <!--
-                 <el-collapse>
-                     <el-collapse-item
-                             v-for="event in events"
-                             :name="event.id"
-                             :key="event.id"
-                             class="collapse-content"
-                     >
-                         <template slot="title">
-                             <div class="event-row">
-                                 <span class="timestamp">{{event.timestamp}}</span>
-
-                                 <el-tag size="medium" type="primary">
-
-                                     <el-checkbox
-                                       v-model="event.approved"
-                                       size="medium"
-                                     ></el-checkbox>
-                                     <event-log-type-icon :type="event.type"/>
-                                     {{ _(event.typeAsText) }}
-                                 </el-tag>
-                                 <el-tag size="medium" v-if="event.measure" type="info">
-                                     <strong>Equipment: </strong> {{ event.equipment }}
-                                 </el-tag>
-                                 <el-tag size="medium" v-if="event.measure" type="info">
-                                     <strong>Measure: </strong> {{ event.measure }}
-                                 </el-tag>
-                             </div>
-                         </template>
-
-                         <div>
-
-                             <template v-if="event.exception_traceback">
-
-
-                                 <el-row type="flex" justify="end">
-                                     <el-col :span="6">
-                                         <el-button
-                                                 size="small"
-                                                 type="text"
-                                                 icon="el-icon-download"
-                                                 @click="downloadTraceback(event)"
-                                         >{{`exception_traceback_${event.id}.log`}}
-                                         </el-button>
-                                     </el-col>
-                                 </el-row>
-                                 <el-row>
-                                     <el-col>
-                                         <pre>{{event.exception_traceback}}</pre>
-                                     </el-col>
-                                 </el-row>
-                             </template>
-
-
-                             <strong>{{ _('message') }}: </strong>
-                             <div class="messages">{{ event.message }}</div>
-
-                             <el-input
-                                     type="textarea"
-                                     :autosize="{ minRows: 2, maxRows: 4}"
-                                     v-model="event.newMessage"
-                             ></el-input>
-                             <el-button
-                                     size="mini"
-                                     class="margin-top float-right"
-                                     type="primary"
-                                     icon="fas el-icon-fa-edit"
-                                     @click="addMessage(event)"
-                             >{{_('note')}}
-                             </el-button>
-                         </div>
-
-                     </el-collapse-item>
-                 </el-collapse>-->
-
+                </el-table>
             </el-col>
+
+            <el-col :span="10">
+                <el-card v-if="selected" shadow="hover">
+                    <h3>{{selected.timestamp}}</h3>
+                    <p>{{_(selected.typeAsText)}}</p>
+
+                    <pre>{{selected}}</pre>
+                    <traceback
+                            v-if="selected.exception_traceback"
+                            :event="selected"
+                    />
+
+                    <strong>{{ _('message') }}: </strong>
+                    <div class="messages">{{ selected.message }}</div>
+
+                    <el-input
+                            type="textarea"
+                            :autosize="{ minRows: 2, maxRows: 4}"
+                            v-model="selected.newMessage"
+                    ></el-input>
+                    <el-button
+                            size="mini"
+                            class="margin-top margin-bottom float-right"
+                            type="primary"
+                            icon="fas el-icon-fa-edit"
+                            @click="addMessage(selected)"
+                    >{{_('note')}}</el-button>
+                </el-card>
+            </el-col>
+
         </el-row>
     </div>
 </template>
@@ -195,10 +130,10 @@
         name: 'EventLogView',
         components: {
             TimelineLabel,
-            Traceback,
             EventLogTypeIcon,
             EventTypeFilter,
-            DateTimeRangePicker
+            DateTimeRangePicker,
+            Traceback
         },
         data() {
             return {
@@ -206,15 +141,20 @@
                 truncateDialog: false,
                 interval: [today, tommorow],
                 page: 1,
-                perPage: 15,
+                perPage: 14,
                 totalCount: 0,
                 selectedEventTypes: [],
                 events: [],
+                selected: null
             }
         },
         methods: {
             open() {
                 this.visible = true;
+            },
+
+            handleCurrentChange(val) {
+                this.selected = val;
             },
 
             onRowClick(row, cell, event) {
@@ -306,8 +246,8 @@
         margin-top: 0.5rem;
     }
 
-    .pdb-small {
-        padding-bottom: 1rem;
+    .margin-bottom {
+        margin-bottom: 1rem;
     }
 
     .el-table .error-row {
@@ -359,6 +299,19 @@
 
     .timeline-header {
         padding: 0.8rem;
+    }
+
+    .timestamp {
+        padding-left: 1.0rem;
+        padding-right: 1.0rem;
+        font-family: font-dotmatrix, monospace;
+        color:  #050457;
+        font-size: 1.0em;
+    }
+
+    .type-text {
+        text-transform: uppercase;
+        font-size: 1.0em;
     }
 
 </style>

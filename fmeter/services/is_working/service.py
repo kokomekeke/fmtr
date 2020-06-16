@@ -86,7 +86,7 @@ class IsWorking(FlaskExtension):
 
             state = test_resource_manager(visa_addr, comm_parameters=instr_parameters)
             if state == -1:
-                self.log_event(slug)
+                self.log_communication_error_event(slug)
 
             self.set_instrument_state(slug, state)
 
@@ -169,15 +169,21 @@ class IsWorking(FlaskExtension):
         fmeter.get_kernel().socketio.emit('is_working', self.dao.mapped_to_dict)
 
     @staticmethod
-    def log_event(inst_slug):
+    def log_communication_error_event(instrument_slug: str):
         import fmeter
-        from fmeter.models import db_session
-        from fmeter.models import EventLog
+        from fmeter.models import (
+            db_session,
+            EventLog
+        )
+
         with fmeter.get_kernel().app.app_context():
-            db_session.add(EventLog(
-                timestamp=datetime.now(),
-                message="Kommunikációs hiba %s műszeren" % inst_slug
-            ))
+
+            event_log = EventLog()
+
+            event_log.timestamp = datetime.now()
+            event_log.message = f"Kommunikációs hiba {instrument_slug} műszeren"
+
+            db_session.add(event_log)
             db_session.commit()
             db_session.close_session(thread_id=threading.get_ident())
 

@@ -135,7 +135,7 @@ class EventLogView(Controller):
         if begin and end:
             q.filter(EventLog.timestamp.between(begin, end))
 
-        return q.order_by(asc(EventLog.timestamp))
+        return q.order_by(desc(EventLog.timestamp))
 
 
 @blueprint.route('/api/eventlog/<int:page>')

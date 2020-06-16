@@ -282,11 +282,7 @@ class Antenna(db.Model, ModelJsonable):
         return db_session.query(Antenna).filter_by(name="No antenna at input").first()
 
     def calculate_precise_k_factor(self, frequency: float) -> float:
-        # TODO provide way to get these from UI
-        a = 0.1329
-        b = 0.5038
-
-        return self.k_factor + a * math.pow(frequency / 1000000, b)
+        return self.k_factor + self.a * math.pow(frequency / 1000000, self.b)
 
 
 class Instrument(db.Model, ModelJsonable):
@@ -1222,7 +1218,7 @@ class EventType:
             if item[1] == type_number:
                 return item[0]
 
-        raise KeyError
+        return type_number
 
 
 class Category:
