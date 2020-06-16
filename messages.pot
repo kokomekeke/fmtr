@@ -8,14 +8,986 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-03-23 11:44+0100\n"
+"POT-Creation-Date: 2020-05-29 22:49+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.7.0\n"
+"Generated-By: Babel 2.8.0\n"
+
+#: dist/fmeter/fmeter/templates/403.html:4
+#: distribution/opt/fmeter/fmeter/templates/403.html:4
+#: fmeter/templates/403.html:4
+msgid "access forbidden"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/404.html:4
+#: distribution/opt/fmeter/fmeter/templates/404.html:4
+#: fmeter/templates/404.html:4
+msgid "This page does not exists"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/500.html:4
+#: distribution/opt/fmeter/fmeter/templates/500.html:4
+#: fmeter/templates/500.html:4
+msgid "internal server error"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/501.html:4
+#: distribution/opt/fmeter/fmeter/templates/501.html:4
+#: fmeter/templates/501.html:4
+msgid "resource not found"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/base_error.html:16
+#: dist/fmeter/fmeter/templates/translate.html:152
+#: distribution/opt/fmeter/fmeter/templates/base_error.html:16
+#: distribution/opt/fmeter/fmeter/templates/translate.html:152
+#: fmeter/templates/base_error.html:16 fmeter/templates/translate.html:152
+msgid "Error reporting"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/base_error.html:18
+#: dist/fmeter/fmeter/templates/translate.html:153
+#: distribution/opt/fmeter/fmeter/templates/base_error.html:18
+#: distribution/opt/fmeter/fmeter/templates/translate.html:153
+#: fmeter/templates/base_error.html:18 fmeter/templates/translate.html:153
+msgid "or"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/base_error.html:27
+#: distribution/opt/fmeter/fmeter/templates/base_error.html:27
+#: fmeter/templates/base_error.html:27
+msgid "Back to the dashboard"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:4
+#: distribution/opt/fmeter/fmeter/templates/translate.html:4
+#: fmeter/templates/translate.html:4
+msgid "qty"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:5
+#: distribution/opt/fmeter/fmeter/templates/translate.html:5
+#: fmeter/templates/translate.html:5
+msgid "measure queue"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:6
+#: distribution/opt/fmeter/fmeter/templates/translate.html:6
+#: fmeter/templates/translate.html:6
+msgid "measure"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:7
+#: distribution/opt/fmeter/fmeter/templates/translate.html:7
+#: fmeter/templates/translate.html:7
+msgid "status"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:8
+#: distribution/opt/fmeter/fmeter/templates/translate.html:8
+#: fmeter/templates/translate.html:8
+msgid "type"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:9
+#: distribution/opt/fmeter/fmeter/templates/translate.html:9
+#: fmeter/templates/translate.html:9
+msgid "equipment"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:10
+#: distribution/opt/fmeter/fmeter/templates/translate.html:10
+#: fmeter/templates/translate.html:10
+msgid "creator"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:11
+#: distribution/opt/fmeter/fmeter/templates/translate.html:11
+#: fmeter/templates/translate.html:11
+msgid "host diagnostics"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:12
+#: distribution/opt/fmeter/fmeter/templates/translate.html:12
+#: fmeter/templates/translate.html:12
+msgid "memory"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:13
+#: distribution/opt/fmeter/fmeter/templates/translate.html:13
+#: fmeter/templates/translate.html:13
+msgid "processor"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:14
+#: distribution/opt/fmeter/fmeter/templates/translate.html:14
+#: fmeter/templates/translate.html:14
+msgid "clock speed"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:15
+#: distribution/opt/fmeter/fmeter/templates/translate.html:15
+#: fmeter/templates/translate.html:15
+msgid "core count"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:16
+#: distribution/opt/fmeter/fmeter/templates/translate.html:16
+#: fmeter/templates/translate.html:16
+msgid "load"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:17
+#: distribution/opt/fmeter/fmeter/templates/translate.html:17
+#: fmeter/templates/translate.html:17
+msgid "system"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:18
+#: distribution/opt/fmeter/fmeter/templates/translate.html:18
+#: fmeter/templates/translate.html:18
+msgid "database"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:19
+#: distribution/opt/fmeter/fmeter/templates/translate.html:19
+#: fmeter/templates/translate.html:19
+msgid "connections"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:20
+#: distribution/opt/fmeter/fmeter/templates/translate.html:20
+#: fmeter/templates/translate.html:20
+msgid "drive"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:21
+#: distribution/opt/fmeter/fmeter/templates/translate.html:21
+#: fmeter/templates/translate.html:21
+msgid "drives"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:22
+#: distribution/opt/fmeter/fmeter/templates/translate.html:22
+#: fmeter/templates/translate.html:22
+msgid "device"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:23
+#: distribution/opt/fmeter/fmeter/templates/translate.html:23
+#: fmeter/templates/translate.html:23
+msgid "version"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:24
+#: distribution/opt/fmeter/fmeter/templates/translate.html:24
+#: fmeter/templates/translate.html:24
+msgid "startup"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:25
+#: distribution/opt/fmeter/fmeter/templates/translate.html:25
+#: fmeter/templates/translate.html:25
+msgid "uptime"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:26
+#: distribution/opt/fmeter/fmeter/templates/translate.html:26
+#: fmeter/templates/translate.html:26
+msgid "name"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:27
+#: distribution/opt/fmeter/fmeter/templates/translate.html:27
+#: fmeter/templates/translate.html:27
+msgid "services"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:28
+#: distribution/opt/fmeter/fmeter/templates/translate.html:28
+#: fmeter/templates/translate.html:28
+msgid "active"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:29
+#: distribution/opt/fmeter/fmeter/templates/translate.html:29
+#: fmeter/templates/translate.html:29
+msgid "pending"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:30
+#: distribution/opt/fmeter/fmeter/templates/translate.html:30
+#: fmeter/templates/translate.html:30
+msgid "job"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:31
+#: distribution/opt/fmeter/fmeter/templates/translate.html:31
+#: fmeter/templates/translate.html:31
+msgid "jobs"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:32
+#: distribution/opt/fmeter/fmeter/templates/translate.html:32
+#: fmeter/templates/translate.html:32
+msgid "devices"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:33
+#: distribution/opt/fmeter/fmeter/templates/translate.html:33
+#: fmeter/templates/translate.html:33
+msgid "instruments"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:34
+#: distribution/opt/fmeter/fmeter/templates/translate.html:34
+#: fmeter/templates/translate.html:34
+msgid "running measure"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:35
+#: distribution/opt/fmeter/fmeter/templates/translate.html:35
+#: fmeter/templates/translate.html:35
+msgid "From"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:36
+#: distribution/opt/fmeter/fmeter/templates/translate.html:36
+#: fmeter/templates/translate.html:36
+msgid "To"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:37
+#: distribution/opt/fmeter/fmeter/templates/translate.html:37
+#: fmeter/templates/translate.html:37
+msgid "filter"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:38
+#: distribution/opt/fmeter/fmeter/templates/translate.html:38
+#: fmeter/templates/translate.html:38
+msgid "export"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:39
+#: distribution/opt/fmeter/fmeter/templates/translate.html:39
+#: fmeter/templates/translate.html:39
+msgid "generate pictures"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:40
+#: distribution/opt/fmeter/fmeter/templates/translate.html:40
+#: fmeter/templates/translate.html:40
+msgid "concat"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:41
+#: distribution/opt/fmeter/fmeter/templates/translate.html:41
+#: fmeter/templates/translate.html:41
+msgid "include interval in filename"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:42
+#: distribution/opt/fmeter/fmeter/templates/translate.html:42
+#: fmeter/templates/translate.html:42
+msgid "Settings"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:43
+#: distribution/opt/fmeter/fmeter/templates/translate.html:43
+#: fmeter/templates/translate.html:43
+msgid "delete older than"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/partials/measurements/edit/header.html:19
+#: dist/fmeter/fmeter/templates/translate.html:44
+#: distribution/opt/fmeter/fmeter/templates/partials/measurements/edit/header.html:19
+#: distribution/opt/fmeter/fmeter/templates/translate.html:44
+#: fmeter/templates/partials/measurements/edit/header.html:19
+#: fmeter/templates/translate.html:44
+msgid "Save"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:45
+#: distribution/opt/fmeter/fmeter/templates/translate.html:45
+#: fmeter/templates/translate.html:45
+msgid "days"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:46
+#: distribution/opt/fmeter/fmeter/templates/translate.html:46
+#: fmeter/templates/translate.html:46
+msgid "global variables"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:47
+#: distribution/opt/fmeter/fmeter/templates/translate.html:47
+#: fmeter/templates/translate.html:47
+msgid "modify password"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:48
+#: distribution/opt/fmeter/fmeter/templates/translate.html:48
+#: fmeter/templates/translate.html:48
+msgid "antennas"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:49
+#: distribution/opt/fmeter/fmeter/templates/translate.html:49
+#: fmeter/templates/translate.html:49
+msgid "value"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:50
+#: distribution/opt/fmeter/fmeter/templates/translate.html:50
+#: fmeter/templates/translate.html:50
+msgid "k factor"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:51
+#: distribution/opt/fmeter/fmeter/templates/translate.html:51
+#: fmeter/templates/translate.html:51
+msgid "assigned equipments"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:52
+#: distribution/opt/fmeter/fmeter/templates/translate.html:52
+#: fmeter/templates/translate.html:52
+msgid "current password"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:53
+#: distribution/opt/fmeter/fmeter/templates/translate.html:53
+#: fmeter/templates/translate.html:53
+msgid "new password"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:54
+#: distribution/opt/fmeter/fmeter/templates/translate.html:54
+#: fmeter/templates/translate.html:54
+msgid "confirm password"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:55
+#: distribution/opt/fmeter/fmeter/templates/translate.html:55
+#: fmeter/templates/translate.html:55
+msgid "visa addres"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:56
+#: distribution/opt/fmeter/fmeter/templates/translate.html:56
+#: fmeter/templates/translate.html:56
+msgid "antenna"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:57
+#: distribution/opt/fmeter/fmeter/templates/translate.html:57
+#: fmeter/templates/translate.html:57
+msgid "equipments"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:58
+#: distribution/opt/fmeter/fmeter/templates/translate.html:58
+#: fmeter/templates/translate.html:58
+msgid "Event log"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:59
+#: distribution/opt/fmeter/fmeter/templates/translate.html:59
+#: fmeter/templates/translate.html:59
+msgid "Upcoming schedules"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:60
+#: distribution/opt/fmeter/fmeter/templates/translate.html:60
+#: fmeter/templates/translate.html:60
+msgid "Length of measure"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:61
+#: distribution/opt/fmeter/fmeter/templates/translate.html:61
+#: fmeter/templates/translate.html:61
+msgid "seconds"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:62
+#: distribution/opt/fmeter/fmeter/templates/translate.html:62
+#: fmeter/templates/translate.html:62
+msgid "Su"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:63
+#: distribution/opt/fmeter/fmeter/templates/translate.html:63
+#: fmeter/templates/translate.html:63
+msgid "Mo"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:64
+#: distribution/opt/fmeter/fmeter/templates/translate.html:64
+#: fmeter/templates/translate.html:64
+msgid "Tu"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:65
+#: distribution/opt/fmeter/fmeter/templates/translate.html:65
+#: fmeter/templates/translate.html:65
+msgid "We"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:66
+#: distribution/opt/fmeter/fmeter/templates/translate.html:66
+#: fmeter/templates/translate.html:66
+msgid "Th"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:67
+#: distribution/opt/fmeter/fmeter/templates/translate.html:67
+#: fmeter/templates/translate.html:67
+msgid "Fr"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:68
+#: distribution/opt/fmeter/fmeter/templates/translate.html:68
+#: fmeter/templates/translate.html:68
+msgid "Sa"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:69
+#: distribution/opt/fmeter/fmeter/templates/translate.html:69
+#: fmeter/templates/translate.html:69
+msgid "today"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:70
+#: distribution/opt/fmeter/fmeter/templates/translate.html:70
+#: fmeter/templates/translate.html:70
+msgid "yesterday"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:71
+#: distribution/opt/fmeter/fmeter/templates/translate.html:71
+#: fmeter/templates/translate.html:71
+msgid "last week"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:72
+#: distribution/opt/fmeter/fmeter/templates/translate.html:72
+#: fmeter/templates/translate.html:72
+msgid "last 7 Days"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:73
+#: distribution/opt/fmeter/fmeter/templates/translate.html:73
+#: fmeter/templates/translate.html:73
+msgid "last month"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:74
+#: distribution/opt/fmeter/fmeter/templates/translate.html:74
+#: fmeter/templates/translate.html:74
+msgid "last 30 Days"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:75
+#: distribution/opt/fmeter/fmeter/templates/translate.html:75
+#: fmeter/templates/translate.html:75
+msgid "last 3 months"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:76
+#: distribution/opt/fmeter/fmeter/templates/translate.html:76
+#: fmeter/templates/translate.html:76
+msgid "this Month"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:77
+#: distribution/opt/fmeter/fmeter/templates/translate.html:77
+#: fmeter/templates/translate.html:77
+msgid "last Month"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:78
+#: distribution/opt/fmeter/fmeter/templates/translate.html:78
+#: fmeter/templates/translate.html:78
+msgid "custom"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:79
+#: distribution/opt/fmeter/fmeter/templates/translate.html:79
+#: fmeter/templates/translate.html:79
+msgid "Schedules"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:80
+#: distribution/opt/fmeter/fmeter/templates/translate.html:80
+#: fmeter/templates/translate.html:80
+msgid "timestamp"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:81
+#: distribution/opt/fmeter/fmeter/templates/translate.html:81
+#: fmeter/templates/translate.html:81
+msgid "message"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:82
+#: distribution/opt/fmeter/fmeter/templates/translate.html:82
+#: fmeter/templates/translate.html:82
+msgid "hour"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:83
+#: distribution/opt/fmeter/fmeter/templates/translate.html:83
+#: fmeter/templates/translate.html:83
+msgid "minutes"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:84
+#: distribution/opt/fmeter/fmeter/templates/translate.html:84
+#: fmeter/templates/translate.html:84
+msgid "cancel"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:85
+#: distribution/opt/fmeter/fmeter/templates/translate.html:85
+#: fmeter/templates/translate.html:85
+msgid "manual"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:86
+#: distribution/opt/fmeter/fmeter/templates/translate.html:86
+#: fmeter/templates/translate.html:86
+msgid "autoscale"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:87
+#: distribution/opt/fmeter/fmeter/templates/translate.html:87
+#: fmeter/templates/translate.html:87
+msgid "draw"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:88
+#: distribution/opt/fmeter/fmeter/templates/translate.html:88
+#: fmeter/templates/translate.html:88
+msgid "start date"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:89
+#: distribution/opt/fmeter/fmeter/templates/translate.html:89
+#: fmeter/templates/translate.html:89
+msgid "end date"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:90
+#: distribution/opt/fmeter/fmeter/templates/translate.html:90
+#: fmeter/templates/translate.html:90
+msgid "export selected"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:91
+#: distribution/opt/fmeter/fmeter/templates/translate.html:91
+#: fmeter/templates/translate.html:91
+msgid "delete selected"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:92
+#: distribution/opt/fmeter/fmeter/templates/translate.html:92
+#: fmeter/templates/translate.html:92
+msgid "configuration"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:93
+#: distribution/opt/fmeter/fmeter/templates/translate.html:93
+#: fmeter/templates/translate.html:93
+msgid "schedules"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:94
+#: distribution/opt/fmeter/fmeter/templates/translate.html:94
+#: fmeter/templates/translate.html:94
+msgid "results"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:95
+#: distribution/opt/fmeter/fmeter/templates/translate.html:95
+#: fmeter/templates/translate.html:95
+msgid "New measure"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:96
+#: distribution/opt/fmeter/fmeter/templates/translate.html:96
+#: fmeter/templates/translate.html:96
+msgid "CANCEL"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:97
+#: distribution/opt/fmeter/fmeter/templates/translate.html:97
+#: fmeter/templates/translate.html:97
+msgid "OK"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:98
+#: distribution/opt/fmeter/fmeter/templates/translate.html:98
+#: fmeter/templates/translate.html:98
+msgid "Please confirm the deletion of Measures"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:99
+#: distribution/opt/fmeter/fmeter/templates/translate.html:99
+#: fmeter/templates/translate.html:99
+msgid "state"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:100
+#: distribution/opt/fmeter/fmeter/templates/translate.html:100
+#: fmeter/templates/translate.html:100
+msgid "workstation diagnostics"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:101
+#: distribution/opt/fmeter/fmeter/templates/translate.html:101
+#: fmeter/templates/translate.html:101
+msgid "download progress"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:102
+#: distribution/opt/fmeter/fmeter/templates/translate.html:102
+#: fmeter/templates/translate.html:102
+msgid "selected measures"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:103
+#: distribution/opt/fmeter/fmeter/templates/translate.html:103
+#: fmeter/templates/translate.html:103
+msgid "selected interval"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/measurements/index.html:13
+#: dist/fmeter/fmeter/templates/translate.html:104
+#: distribution/opt/fmeter/fmeter/templates/measurements/index.html:13
+#: distribution/opt/fmeter/fmeter/templates/translate.html:104
+#: fmeter/templates/measurements/index.html:13
+#: fmeter/templates/translate.html:104
+msgid "Measures"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:105
+#: distribution/opt/fmeter/fmeter/templates/translate.html:105
+#: fmeter/templates/translate.html:105
+msgid "parameters"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:106
+#: distribution/opt/fmeter/fmeter/templates/translate.html:106
+#: fmeter/templates/translate.html:106
+msgid "Logout"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:107
+#: distribution/opt/fmeter/fmeter/templates/translate.html:107
+#: fmeter/templates/translate.html:107
+msgid "Dashboard"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:108
+#: distribution/opt/fmeter/fmeter/templates/translate.html:108
+#: fmeter/templates/translate.html:108
+msgid "and"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:109
+#: distribution/opt/fmeter/fmeter/templates/translate.html:109
+#: fmeter/forms/login_form.py:16 fmeter/templates/translate.html:109
+msgid "Password"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:110
+#: distribution/opt/fmeter/fmeter/templates/translate.html:110
+#: fmeter/templates/translate.html:110
+msgid "Confirm"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:111
+#: distribution/opt/fmeter/fmeter/templates/translate.html:111
+#: fmeter/templates/translate.html:111
+msgid "Current"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:112
+#: distribution/opt/fmeter/fmeter/templates/translate.html:112
+#: fmeter/templates/translate.html:112
+msgid "user"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:113
+#: distribution/opt/fmeter/fmeter/templates/translate.html:113
+#: fmeter/templates/translate.html:113
+msgid "actions"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:114
+#: distribution/opt/fmeter/fmeter/templates/translate.html:114
+#: fmeter/templates/translate.html:114
+msgid "Guide"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:115
+#: distribution/opt/fmeter/fmeter/templates/translate.html:115
+#: fmeter/templates/translate.html:115
+msgid "manual export"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:116
+#: distribution/opt/fmeter/fmeter/templates/translate.html:116
+#: fmeter/templates/translate.html:116
+msgid "Services"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:117
+#: distribution/opt/fmeter/fmeter/templates/translate.html:117
+#: fmeter/templates/translate.html:117
+msgid "Diagnostics"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:118
+#: distribution/opt/fmeter/fmeter/templates/translate.html:118
+#: fmeter/templates/translate.html:118
+msgid "Under the hood"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:119
+#: distribution/opt/fmeter/fmeter/templates/translate.html:119
+#: fmeter/templates/translate.html:119
+msgid "check all"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:120
+#: distribution/opt/fmeter/fmeter/templates/translate.html:120
+#: fmeter/templates/translate.html:120
+msgid "Are you sure you want to delete?"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:121
+#: distribution/opt/fmeter/fmeter/templates/translate.html:121
+#: fmeter/templates/translate.html:121
+msgid "measure errors"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:122
+#: dist/fmeter/fmeter/templates/translate.html:134
+#: distribution/opt/fmeter/fmeter/templates/translate.html:122
+#: distribution/opt/fmeter/fmeter/templates/translate.html:134
+#: fmeter/templates/translate.html:122 fmeter/templates/translate.html:134
+msgid "measure exception"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:123
+#: distribution/opt/fmeter/fmeter/templates/translate.html:123
+#: fmeter/templates/translate.html:123
+msgid "limit errors"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:124
+#: distribution/opt/fmeter/fmeter/templates/translate.html:124
+#: fmeter/templates/translate.html:124
+msgid "limit over"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:125
+#: distribution/opt/fmeter/fmeter/templates/translate.html:125
+#: fmeter/templates/translate.html:125
+msgid "limit under"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:126
+#: dist/fmeter/fmeter/templates/translate.html:127
+#: distribution/opt/fmeter/fmeter/templates/translate.html:126
+#: distribution/opt/fmeter/fmeter/templates/translate.html:127
+#: fmeter/templates/translate.html:126 fmeter/templates/translate.html:127
+msgid "server started"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:128
+#: dist/fmeter/fmeter/templates/translate.html:129
+#: distribution/opt/fmeter/fmeter/templates/translate.html:128
+#: distribution/opt/fmeter/fmeter/templates/translate.html:129
+#: fmeter/templates/translate.html:128 fmeter/templates/translate.html:129
+msgid "server stopped"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:130
+#: dist/fmeter/fmeter/templates/translate.html:131
+#: distribution/opt/fmeter/fmeter/templates/translate.html:130
+#: distribution/opt/fmeter/fmeter/templates/translate.html:131
+#: fmeter/templates/translate.html:130 fmeter/templates/translate.html:131
+msgid "user logged in"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:132
+#: dist/fmeter/fmeter/templates/translate.html:133
+#: distribution/opt/fmeter/fmeter/templates/translate.html:132
+#: distribution/opt/fmeter/fmeter/templates/translate.html:133
+#: fmeter/templates/translate.html:132 fmeter/templates/translate.html:133
+msgid "user logged out"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:135
+#: dist/fmeter/fmeter/templates/translate.html:136
+#: distribution/opt/fmeter/fmeter/templates/translate.html:135
+#: distribution/opt/fmeter/fmeter/templates/translate.html:136
+#: fmeter/templates/translate.html:135 fmeter/templates/translate.html:136
+msgid "db cleanup - measure deleted"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:137
+#: distribution/opt/fmeter/fmeter/templates/translate.html:137
+#: fmeter/templates/translate.html:137
+msgid "log files"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/home/login.html:6
+#: dist/fmeter/fmeter/templates/home/login.html:55
+#: dist/fmeter/fmeter/templates/translate.html:138
+#: distribution/opt/fmeter/fmeter/templates/home/login.html:6
+#: distribution/opt/fmeter/fmeter/templates/home/login.html:55
+#: distribution/opt/fmeter/fmeter/templates/translate.html:138
+#: fmeter/templates/home/login.html:6 fmeter/templates/home/login.html:55
+#: fmeter/templates/translate.html:138
+msgid "Login"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/home/login.html:21
+#: dist/fmeter/fmeter/templates/translate.html:139
+#: distribution/opt/fmeter/fmeter/templates/home/login.html:21
+#: distribution/opt/fmeter/fmeter/templates/translate.html:139
+#: fmeter/templates/home/login.html:21 fmeter/templates/translate.html:139
+msgid "station"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:140
+#: distribution/opt/fmeter/fmeter/templates/translate.html:140
+#: fmeter/templates/translate.html:140
+msgid "k factor configuration"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:141
+#: distribution/opt/fmeter/fmeter/templates/translate.html:141
+#: fmeter/templates/translate.html:141
+msgid "base k factor"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:142
+#: distribution/opt/fmeter/fmeter/templates/translate.html:142
+#: fmeter/templates/translate.html:142
+msgid "frequency"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:143
+#: distribution/opt/fmeter/fmeter/templates/translate.html:143
+#: fmeter/templates/translate.html:143
+msgid "run type"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:144
+#: distribution/opt/fmeter/fmeter/templates/translate.html:144
+#: fmeter/templates/translate.html:144
+msgid "measure name"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:145
+#: distribution/opt/fmeter/fmeter/templates/translate.html:145
+#: fmeter/templates/translate.html:145
+msgid "measure time"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:146
+#: distribution/opt/fmeter/fmeter/templates/translate.html:146
+#: fmeter/templates/translate.html:146
+msgid "start time"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:147
+#: distribution/opt/fmeter/fmeter/templates/translate.html:147
+#: fmeter/templates/translate.html:147
+msgid "end time"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:148
+#: distribution/opt/fmeter/fmeter/templates/translate.html:148
+#: fmeter/templates/translate.html:148
+msgid "k factor parameters"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:149
+#: distribution/opt/fmeter/fmeter/templates/translate.html:149
+#: fmeter/templates/translate.html:149
+msgid "modify"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/home/login.html:61
+#: dist/fmeter/fmeter/templates/translate.html:150
+#: distribution/opt/fmeter/fmeter/templates/home/login.html:61
+#: distribution/opt/fmeter/fmeter/templates/translate.html:150
+#: fmeter/templates/home/login.html:61 fmeter/templates/translate.html:150
+msgid "Version"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/home/login.html:62
+#: dist/fmeter/fmeter/templates/translate.html:151
+#: distribution/opt/fmeter/fmeter/templates/home/login.html:62
+#: distribution/opt/fmeter/fmeter/templates/translate.html:151
+#: fmeter/templates/home/login.html:62 fmeter/templates/translate.html:151
+msgid "Last update"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/translate.html:154
+#: distribution/opt/fmeter/fmeter/templates/translate.html:154
+#: fmeter/templates/translate.html:154
+msgid "note"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/measurements/edit.html:48
+#: distribution/opt/fmeter/fmeter/templates/measurements/edit.html:48
+#: fmeter/templates/measurements/edit.html:48
+msgid "Results"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/measurements/edit.html:78
+#: distribution/opt/fmeter/fmeter/templates/measurements/edit.html:78
+#: fmeter/templates/measurements/edit.html:78
+msgid "Configuration"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/measurements/results.html:17
+#: dist/fmeter/fmeter/templates/measurements/results.html:36
+#: distribution/opt/fmeter/fmeter/templates/measurements/results.html:17
+#: distribution/opt/fmeter/fmeter/templates/measurements/results.html:36
+#: fmeter/templates/measurements/results.html:17
+#: fmeter/templates/measurements/results.html:36
+msgid "Detailed view"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/partials/measurements/edit/header.html:23
+#: distribution/opt/fmeter/fmeter/templates/partials/measurements/edit/header.html:23
+#: fmeter/templates/partials/measurements/edit/header.html:23
+msgid "Create"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/partials/measurements/edit/header.html:30
+#: distribution/opt/fmeter/fmeter/templates/partials/measurements/edit/header.html:30
+#: fmeter/templates/partials/measurements/edit/header.html:30
+msgid "Start"
+msgstr ""
+
+#: dist/fmeter/fmeter/templates/partials/measurements/edit/header.html:34
+#: distribution/opt/fmeter/fmeter/templates/partials/measurements/edit/header.html:34
+#: fmeter/templates/partials/measurements/edit/header.html:34
+msgid "Schedule"
+msgstr ""
 
 #: fmeter/queue_handler.py:80
 #, python-format
@@ -35,11 +1007,11 @@ msgstr ""
 msgid "invalid password"
 msgstr ""
 
-#: fmeter/controllers/eventlog.py:72
+#: fmeter/controllers/eventlog.py:76
 msgid "Deleted event log"
 msgstr ""
 
-#: fmeter/controllers/eventlog.py:97
+#: fmeter/controllers/eventlog.py:116
 msgid "Event logs successfully truncated"
 msgstr ""
 
@@ -115,10 +1087,6 @@ msgstr ""
 msgid "Username"
 msgstr ""
 
-#: fmeter/forms/login_form.py:16 fmeter/templates/translate.html:109
-msgid "Password"
-msgstr ""
-
 #: fmeter/forms/validators.py:27 fmeter/forms/validators.py:61
 #, python-format
 msgid "Invalid field name '%s'."
@@ -145,625 +1113,5 @@ msgstr ""
 
 #: fmeter/services/db_replication/views.py:20
 msgid "New DB replication target DSN successfully set!"
-msgstr ""
-
-#: fmeter/templates/403.html:4
-msgid "access forbidden"
-msgstr ""
-
-#: fmeter/templates/404.html:4
-msgid "This page does not exists"
-msgstr ""
-
-#: fmeter/templates/500.html:4
-msgid "internal server error"
-msgstr ""
-
-#: fmeter/templates/501.html:4
-msgid "resource not found"
-msgstr ""
-
-#: fmeter/templates/base_error.html:16
-msgid "Error reporting"
-msgstr ""
-
-#: fmeter/templates/base_error.html:18
-msgid "or"
-msgstr ""
-
-#: fmeter/templates/base_error.html:27
-msgid "Back to the dashboard"
-msgstr ""
-
-#: fmeter/templates/translate.html:4
-msgid "qty"
-msgstr ""
-
-#: fmeter/templates/translate.html:5
-msgid "measure queue"
-msgstr ""
-
-#: fmeter/templates/translate.html:6
-msgid "measure"
-msgstr ""
-
-#: fmeter/templates/translate.html:7
-msgid "status"
-msgstr ""
-
-#: fmeter/templates/translate.html:8
-msgid "type"
-msgstr ""
-
-#: fmeter/templates/translate.html:9
-msgid "equipment"
-msgstr ""
-
-#: fmeter/templates/translate.html:10
-msgid "creator"
-msgstr ""
-
-#: fmeter/templates/translate.html:11
-msgid "host diagnostics"
-msgstr ""
-
-#: fmeter/templates/translate.html:12
-msgid "memory"
-msgstr ""
-
-#: fmeter/templates/translate.html:13
-msgid "processor"
-msgstr ""
-
-#: fmeter/templates/translate.html:14
-msgid "clock speed"
-msgstr ""
-
-#: fmeter/templates/translate.html:15
-msgid "core count"
-msgstr ""
-
-#: fmeter/templates/translate.html:16
-msgid "load"
-msgstr ""
-
-#: fmeter/templates/translate.html:17
-msgid "system"
-msgstr ""
-
-#: fmeter/templates/translate.html:18
-msgid "database"
-msgstr ""
-
-#: fmeter/templates/translate.html:19
-msgid "connections"
-msgstr ""
-
-#: fmeter/templates/translate.html:20
-msgid "drive"
-msgstr ""
-
-#: fmeter/templates/translate.html:21
-msgid "drives"
-msgstr ""
-
-#: fmeter/templates/translate.html:22
-msgid "device"
-msgstr ""
-
-#: fmeter/templates/translate.html:23
-msgid "version"
-msgstr ""
-
-#: fmeter/templates/translate.html:24
-msgid "startup"
-msgstr ""
-
-#: fmeter/templates/translate.html:25
-msgid "uptime"
-msgstr ""
-
-#: fmeter/templates/translate.html:26
-msgid "name"
-msgstr ""
-
-#: fmeter/templates/translate.html:27
-msgid "services"
-msgstr ""
-
-#: fmeter/templates/translate.html:28
-msgid "active"
-msgstr ""
-
-#: fmeter/templates/translate.html:29
-msgid "pending"
-msgstr ""
-
-#: fmeter/templates/translate.html:30
-msgid "job"
-msgstr ""
-
-#: fmeter/templates/translate.html:31
-msgid "jobs"
-msgstr ""
-
-#: fmeter/templates/translate.html:32
-msgid "devices"
-msgstr ""
-
-#: fmeter/templates/translate.html:33
-msgid "instruments"
-msgstr ""
-
-#: fmeter/templates/translate.html:34
-msgid "running measure"
-msgstr ""
-
-#: fmeter/templates/translate.html:35
-msgid "From"
-msgstr ""
-
-#: fmeter/templates/translate.html:36
-msgid "To"
-msgstr ""
-
-#: fmeter/templates/translate.html:37
-msgid "filter"
-msgstr ""
-
-#: fmeter/templates/translate.html:38
-msgid "export"
-msgstr ""
-
-#: fmeter/templates/translate.html:39
-msgid "generate pictures"
-msgstr ""
-
-#: fmeter/templates/translate.html:40
-msgid "concat"
-msgstr ""
-
-#: fmeter/templates/translate.html:41
-msgid "include interval in filename"
-msgstr ""
-
-#: fmeter/templates/translate.html:42
-msgid "Settings"
-msgstr ""
-
-#: fmeter/templates/translate.html:43
-msgid "delete older than"
-msgstr ""
-
-#: fmeter/templates/partials/measurements/edit/header.html:19
-#: fmeter/templates/translate.html:44
-msgid "Save"
-msgstr ""
-
-#: fmeter/templates/translate.html:45
-msgid "days"
-msgstr ""
-
-#: fmeter/templates/translate.html:46
-msgid "global variables"
-msgstr ""
-
-#: fmeter/templates/translate.html:47
-msgid "modify password"
-msgstr ""
-
-#: fmeter/templates/translate.html:48
-msgid "antennas"
-msgstr ""
-
-#: fmeter/templates/translate.html:49
-msgid "value"
-msgstr ""
-
-#: fmeter/templates/translate.html:50
-msgid "k factor"
-msgstr ""
-
-#: fmeter/templates/translate.html:51
-msgid "assigned equipments"
-msgstr ""
-
-#: fmeter/templates/translate.html:52
-msgid "current password"
-msgstr ""
-
-#: fmeter/templates/translate.html:53
-msgid "new password"
-msgstr ""
-
-#: fmeter/templates/translate.html:54
-msgid "confirm password"
-msgstr ""
-
-#: fmeter/templates/translate.html:55
-msgid "visa addres"
-msgstr ""
-
-#: fmeter/templates/translate.html:56
-msgid "antenna"
-msgstr ""
-
-#: fmeter/templates/translate.html:57
-msgid "equipments"
-msgstr ""
-
-#: fmeter/templates/translate.html:58
-msgid "Event log"
-msgstr ""
-
-#: fmeter/templates/translate.html:59
-msgid "Upcoming schedules"
-msgstr ""
-
-#: fmeter/templates/translate.html:60
-msgid "Length of measure"
-msgstr ""
-
-#: fmeter/templates/translate.html:61
-msgid "seconds"
-msgstr ""
-
-#: fmeter/templates/translate.html:62
-msgid "Su"
-msgstr ""
-
-#: fmeter/templates/translate.html:63
-msgid "Mo"
-msgstr ""
-
-#: fmeter/templates/translate.html:64
-msgid "Tu"
-msgstr ""
-
-#: fmeter/templates/translate.html:65
-msgid "We"
-msgstr ""
-
-#: fmeter/templates/translate.html:66
-msgid "Th"
-msgstr ""
-
-#: fmeter/templates/translate.html:67
-msgid "Fr"
-msgstr ""
-
-#: fmeter/templates/translate.html:68
-msgid "Sa"
-msgstr ""
-
-#: fmeter/templates/translate.html:69
-msgid "today"
-msgstr ""
-
-#: fmeter/templates/translate.html:70
-msgid "yesterday"
-msgstr ""
-
-#: fmeter/templates/translate.html:71
-msgid "last week"
-msgstr ""
-
-#: fmeter/templates/translate.html:72
-msgid "last 7 Days"
-msgstr ""
-
-#: fmeter/templates/translate.html:73
-msgid "last month"
-msgstr ""
-
-#: fmeter/templates/translate.html:74
-msgid "last 30 Days"
-msgstr ""
-
-#: fmeter/templates/translate.html:75
-msgid "last 3 months"
-msgstr ""
-
-#: fmeter/templates/translate.html:76
-msgid "this Month"
-msgstr ""
-
-#: fmeter/templates/translate.html:77
-msgid "last Month"
-msgstr ""
-
-#: fmeter/templates/translate.html:78
-msgid "custom"
-msgstr ""
-
-#: fmeter/templates/translate.html:79
-msgid "Schedules"
-msgstr ""
-
-#: fmeter/templates/translate.html:80
-msgid "timestamp"
-msgstr ""
-
-#: fmeter/templates/translate.html:81
-msgid "message"
-msgstr ""
-
-#: fmeter/templates/translate.html:82
-msgid "hour"
-msgstr ""
-
-#: fmeter/templates/translate.html:83
-msgid "minutes"
-msgstr ""
-
-#: fmeter/templates/translate.html:84
-msgid "cancel"
-msgstr ""
-
-#: fmeter/templates/translate.html:85
-msgid "manual"
-msgstr ""
-
-#: fmeter/templates/translate.html:86
-msgid "autoscale"
-msgstr ""
-
-#: fmeter/templates/translate.html:87
-msgid "draw"
-msgstr ""
-
-#: fmeter/templates/translate.html:88
-msgid "start date"
-msgstr ""
-
-#: fmeter/templates/translate.html:89
-msgid "end date"
-msgstr ""
-
-#: fmeter/templates/translate.html:90
-msgid "export selected"
-msgstr ""
-
-#: fmeter/templates/translate.html:91
-msgid "delete selected"
-msgstr ""
-
-#: fmeter/templates/translate.html:92
-msgid "configuration"
-msgstr ""
-
-#: fmeter/templates/translate.html:93
-msgid "schedules"
-msgstr ""
-
-#: fmeter/templates/translate.html:94
-msgid "results"
-msgstr ""
-
-#: fmeter/templates/translate.html:95
-msgid "New measure"
-msgstr ""
-
-#: fmeter/templates/translate.html:96
-msgid "CANCEL"
-msgstr ""
-
-#: fmeter/templates/translate.html:97
-msgid "OK"
-msgstr ""
-
-#: fmeter/templates/translate.html:98
-msgid "Please confirm the deletion of Measures"
-msgstr ""
-
-#: fmeter/templates/translate.html:99
-msgid "state"
-msgstr ""
-
-#: fmeter/templates/translate.html:100
-msgid "workstation diagnostics"
-msgstr ""
-
-#: fmeter/templates/translate.html:101
-msgid "download progress"
-msgstr ""
-
-#: fmeter/templates/translate.html:102
-msgid "selected measures"
-msgstr ""
-
-#: fmeter/templates/translate.html:103
-msgid "selected interval"
-msgstr ""
-
-#: fmeter/templates/measurements/index.html:13
-#: fmeter/templates/translate.html:104
-msgid "Measures"
-msgstr ""
-
-#: fmeter/templates/translate.html:105
-msgid "parameters"
-msgstr ""
-
-#: fmeter/templates/translate.html:106
-msgid "Logout"
-msgstr ""
-
-#: fmeter/templates/translate.html:107
-msgid "Dashboard"
-msgstr ""
-
-#: fmeter/templates/translate.html:108
-msgid "and"
-msgstr ""
-
-#: fmeter/templates/translate.html:110
-msgid "Confirm"
-msgstr ""
-
-#: fmeter/templates/translate.html:111
-msgid "Current"
-msgstr ""
-
-#: fmeter/templates/translate.html:112
-msgid "user"
-msgstr ""
-
-#: fmeter/templates/translate.html:113
-msgid "actions"
-msgstr ""
-
-#: fmeter/templates/translate.html:114
-msgid "Guide"
-msgstr ""
-
-#: fmeter/templates/translate.html:115
-msgid "manual export"
-msgstr ""
-
-#: fmeter/templates/translate.html:116
-msgid "Services"
-msgstr ""
-
-#: fmeter/templates/translate.html:117
-msgid "Diagnostics"
-msgstr ""
-
-#: fmeter/templates/translate.html:118
-msgid "Under the hood"
-msgstr ""
-
-#: fmeter/templates/translate.html:119
-msgid "check all"
-msgstr ""
-
-#: fmeter/templates/translate.html:120
-msgid "Are you sure you want to delete?"
-msgstr ""
-
-#: fmeter/templates/translate.html:121
-msgid "measure errors"
-msgstr ""
-
-#: fmeter/templates/translate.html:122
-msgid "measure exception"
-msgstr ""
-
-#: fmeter/templates/translate.html:123
-msgid "limit errors"
-msgstr ""
-
-#: fmeter/templates/translate.html:124
-msgid "limit over"
-msgstr ""
-
-#: fmeter/templates/translate.html:125
-msgid "limit under"
-msgstr ""
-
-#: fmeter/templates/translate.html:126 fmeter/templates/translate.html:127
-msgid "server started"
-msgstr ""
-
-#: fmeter/templates/translate.html:128 fmeter/templates/translate.html:129
-msgid "server stopped"
-msgstr ""
-
-#: fmeter/templates/translate.html:130 fmeter/templates/translate.html:131
-msgid "user logged in"
-msgstr ""
-
-#: fmeter/templates/translate.html:132 fmeter/templates/translate.html:133
-msgid "user logged out"
-msgstr ""
-
-#: fmeter/templates/translate.html:134 fmeter/templates/translate.html:135
-msgid "db cleanup - measure deleted"
-msgstr ""
-
-#: fmeter/templates/translate.html:136
-msgid "log files"
-msgstr ""
-
-#: fmeter/templates/home/login.html:6 fmeter/templates/home/login.html:55
-#: fmeter/templates/translate.html:137
-msgid "Login"
-msgstr ""
-
-#: fmeter/templates/home/login.html:21 fmeter/templates/translate.html:138
-msgid "station"
-msgstr ""
-
-#: fmeter/templates/translate.html:139
-msgid "k factor configuration"
-msgstr ""
-
-#: fmeter/templates/translate.html:140
-msgid "base k factor"
-msgstr ""
-
-#: fmeter/templates/translate.html:141
-msgid "frequency"
-msgstr ""
-
-#: fmeter/templates/translate.html:142
-msgid "run type"
-msgstr ""
-
-#: fmeter/templates/translate.html:143
-msgid "measure name"
-msgstr ""
-
-#: fmeter/templates/translate.html:144
-msgid "measure time"
-msgstr ""
-
-#: fmeter/templates/translate.html:145
-msgid "start time"
-msgstr ""
-
-#: fmeter/templates/translate.html:146
-msgid "end time"
-msgstr ""
-
-#: fmeter/templates/translate.html:147
-msgid "k factor parameters"
-msgstr ""
-
-#: fmeter/templates/translate.html:148
-msgid "modify"
-msgstr ""
-
-#: fmeter/templates/home/login.html:61
-msgid "Version"
-msgstr ""
-
-#: fmeter/templates/home/login.html:62
-msgid "Last update"
-msgstr ""
-
-#: fmeter/templates/measurements/edit.html:48
-msgid "Results"
-msgstr ""
-
-#: fmeter/templates/measurements/edit.html:78
-msgid "Configuration"
-msgstr ""
-
-#: fmeter/templates/measurements/results.html:17
-#: fmeter/templates/measurements/results.html:36
-msgid "Detailed view"
-msgstr ""
-
-#: fmeter/templates/partials/measurements/edit/header.html:23
-msgid "Create"
-msgstr ""
-
-#: fmeter/templates/partials/measurements/edit/header.html:30
-msgid "Start"
-msgstr ""
-
-#: fmeter/templates/partials/measurements/edit/header.html:34
-msgid "Schedule"
 msgstr ""
 

@@ -626,21 +626,6 @@ class MeasureService(FlaskExtension):
         return {}
 
     @staticmethod
-    def calculate_precise_k_factor(base_k_factor: float, frequency) -> float:
-        """
-
-        :param base_k_factor:
-        :param frequency: in Hz
-        :return:
-        """
-        # TODO provide way to get these from UI
-
-        a = 0.1329
-        b = 0.5038
-
-        return base_k_factor + a * math.pow(frequency / 1000000, b)
-
-    @staticmethod
     def do_calculation(value, k_factor, shift_number):
         return round(float(shift_number) + float(k_factor) + float(value), 6)
 
@@ -909,8 +894,9 @@ class MeasureService(FlaskExtension):
                 'traceback': traceback.format_exc()
             })
             self.log_event(
-                message=str(e),
-                event_type=EventType.MEASURE_EXCEPTION
+                message="Ismeretlen hibajelenség",
+                event_type=EventType.MEASURE_EXCEPTION,
+                exception_traceback=traceback.format_exc()
             )
         finally:
             self.session.close()

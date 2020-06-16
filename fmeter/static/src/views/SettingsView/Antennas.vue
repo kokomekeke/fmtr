@@ -18,10 +18,10 @@
                                 <el-input-number v-model="scope.row.k_factor" size="mini"/>
                             </el-form-item>
                             <el-form-item label="a:">
-                                <el-input-number v-model="a" size="mini"/>
+                                <el-input-number v-model="scope.row.a" size="mini"/>
                             </el-form-item>
                             <el-form-item label="b:">
-                                <el-input-number v-model="b" size="mini"/>
+                                <el-input-number v-model="scope.row.b" size="mini"/>
                             </el-form-item>
                         </el-form>
 
@@ -30,7 +30,7 @@
 
                         <el-slider
                                 class="slider"
-                                v-model="frequency"
+                                v-model="scope.row.testFrequency"
                                 show-input
                                 :format-tooltip="formatTooltip"
                                 :min="0"
@@ -39,18 +39,18 @@
                         />
 
                         <div class="eq">
-                            {{calculateKFactor(scope.row.k_factor, a, b, frequency)}} =
+                            {{calculateKFactor(scope.row.k_factor, scope.row.a, scope.row.b, scope.row.testFrequency)}} =
                             <span><!--{{_('base k factor')}}:--><strong>{{scope.row.k_factor}}</strong></span> +
-                            <span><!--a:--><strong>{{a}}</strong></span>
-                            <span> * <!--{{_('frequency')}}:--><strong>{{thousandNumberFormat(frequency / 1000000)}}</strong></span>
-                            <sup><!--b:--><strong>{{b}}</strong></sup>
+                            <span><!--a:--><strong>{{scope.row.a}}</strong></span>
+                            <span> * <!--{{_('frequency')}}:--><strong>{{thousandNumberFormat(scope.row.testFrequency / 1000000)}}</strong></span>
+                            <sup><!--b:--><strong>{{scope.row.b}}</strong></sup>
                         </div>
 
                         <el-button
                             size="mini"
                             icon="fas el-icon-fa-save"
                             type="success"
-                            @click="saveKFactor"
+                            @click="saveKFactor(scope.row)"
                         >{{_('modify')}}</el-button>
 
                     </el-col>
@@ -60,7 +60,7 @@
             </template>
         </el-table-column>
 
-        <el-table-column :label="_('assigned equipments')">
+        <el-table-column :label="_('assigned equipments')"  width="250px">
             <template slot-scope="scope">
                 <p v-for="equipment in scope.row.equipments">{{ equipment.name }}</p>
             </template>
@@ -69,19 +69,14 @@
 </template>
 
 <script>
-    import QuickEdit from '../../components/QuickEdit.vue';
     import {calculatePreciseKFactor, thousandNumberFormat} from '../../common/utils.js';
 
     export default {
         name: "Antennas",
-        components: {QuickEdit},
+        components: {},
         props: ['antennas'],
         data() {
             return {
-                kFactorDialogVisible: false,
-                frequency: 30.0,
-                a: 0.1329,
-                b: 0.5038
             }
         },
         methods: {
@@ -93,15 +88,25 @@
             },
             thousandNumberFormat: (value) => thousandNumberFormat(value),
 
-            saveKFactor(antenna) {
+            async saveKFactor(antenna) {
 
-                this.$axios.patch(`/api/antennas/${antenna.id}`, {
-                    a: antenna.a,
-                    b: antenna.b,
-                    k_factor: antenna.k_factor
-                }).then(response => {
+                try {
 
-                }).catch(error => console.error(error));
+                    const response = await this.$axios.patch(
+                        `/api/antennas/${antenna.id}`,
+                        {
+                            a: antenna.a,
+                            b: antenna.b,
+                            k_factor: antenna.k_factor
+                        }
+                    )
+
+                    console.log(response)
+                    this.$notify.success(`Új értékek beállítva!`)
+
+                } catch(error) {
+                    console.error(error)
+                }
 
             }
         }

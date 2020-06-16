@@ -1,4 +1,3 @@
-import os
 import logging
 import traceback
 from datetime import datetime
@@ -97,7 +96,8 @@ class LoggableMixin:
         measure_id=None,
         run_id=None,
         result_id=None,
-        event_type=None
+        event_type=None,
+        exception_traceback=None
     ):
         from fmeter.models import EventLog, db_session, EventType
         event_log = EventLog()
@@ -111,6 +111,7 @@ class LoggableMixin:
             event_log.run_id = run_id
             event_log.result_id = result_id
             event_log.type = event_type
+            event_log.exception_traceback = exception_traceback
 
             if alert is not None:
                 event_log.alert = alert.to_dict()
