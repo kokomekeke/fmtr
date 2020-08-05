@@ -1,5 +1,5 @@
 <template>
-    <el-card v-loading="loading" shadow="never" :body-style="{padding: '0px'}">
+    <el-card v-loading="loading" shadow="hover" :body-style="{padding: '0px'}">
         <p class="sgx-blue-header-text" slot="header">
 
             <el-tooltip

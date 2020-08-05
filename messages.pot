@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-05-29 22:49+0200\n"
+"POT-Creation-Date: 2020-07-24 23:39+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -989,12 +989,12 @@ msgstr ""
 msgid "Schedule"
 msgstr ""
 
-#: fmeter/queue_handler.py:80
+#: fmeter/queue_handler.py:85
 #, python-format
 msgid "Automatic schedules enabled on %(queue_id)d"
 msgstr ""
 
-#: fmeter/queue_handler.py:82
+#: fmeter/queue_handler.py:87
 #, python-format
 msgid "Automatic schedules disabled on %(queue_id)d"
 msgstr ""
@@ -1023,20 +1023,16 @@ msgstr ""
 msgid "schedule resumed"
 msgstr ""
 
-#: fmeter/controllers/measurements/measurements.py:514
-msgid "Measure does not exist"
-msgstr ""
-
-#: fmeter/controllers/measurements/measurements.py:519
+#: fmeter/controllers/measurements/measurements.py:523
 #, python-format
 msgid "%(measure_name)s marked for deletion"
 msgstr ""
 
-#: fmeter/controllers/measurements/measurements.py:724
+#: fmeter/controllers/measurements/measurements.py:728
 msgid "Measure saved successfully, and scheduled."
 msgstr ""
 
-#: fmeter/controllers/measurements/measurements.py:759
+#: fmeter/controllers/measurements/measurements.py:763
 msgid "Measure saved successfully."
 msgstr ""
 
@@ -1113,5 +1109,21 @@ msgstr ""
 
 #: fmeter/services/db_replication/views.py:20
 msgid "New DB replication target DSN successfully set!"
+msgstr ""
+
+#: fmeter/templates/translate.html:155
+msgid "Changelog"
+msgstr ""
+
+#: fmeter/templates/translate.html:156
+msgid "Database cleanup"
+msgstr ""
+
+#: fmeter/templates/translate.html:157
+msgid "Database replication"
+msgstr ""
+
+#: fmeter/templates/translate.html:158
+msgid "queue overflow"
 msgstr ""
 

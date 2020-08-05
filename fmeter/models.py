@@ -106,14 +106,16 @@ class Workstation(db.Model, ModelJsonable):
     error_reporting_tel = db.Column(db.String(255))
 
     @property
-    def queue_ids(self):
-        queues = []
+    def queue_ids(self) -> list:
+        """
+        :return: set of queue ids
+        """
+        queues = set()  # using set to avoid duplicate queues
 
         for equipment in self.equipments:
-            if equipment.que_id not in queues:
-                queues.append(equipment.que_id)
+            queues.add(equipment.que_id)
 
-        return queues
+        return list(queues)
 
 
 class Equipment(db.Model, ModelJsonable):
@@ -282,7 +284,10 @@ class Antenna(db.Model, ModelJsonable):
         return db_session.query(Antenna).filter_by(name="No antenna at input").first()
 
     def calculate_precise_k_factor(self, frequency: float) -> float:
-        return self.k_factor + self.a * math.pow(frequency / 1000000, self.b)
+        k_factor = self.k_factor or 0
+        a = self.a or 0
+        b = self.b or 0
+        return k_factor + a * math.pow(frequency / 1000000, b)
 
 
 class Instrument(db.Model, ModelJsonable):
@@ -388,9 +393,7 @@ class Measure(db.Model, ModelJsonable):
                 MeasureRun.start_at <= to_ts,
             ])
 
-        q.order_by(asc(MeasureRun.start_at))
-
-        return q
+        return q.order_by(asc(MeasureRun.start_at))
 
     def get_measure_results_by_interval(self, from_ts=None, to_ts=None):
 
@@ -410,9 +413,7 @@ class Measure(db.Model, ModelJsonable):
                 MeasureRun.start_at < to_ts,
             ])
 
-        q.order_by(asc(MeasureRun.start_at))
-
-        return q
+        return q.order_by(asc(MeasureRun.start_at))
 
     def get_label_value_map(self):
         return LabelMap.get_label_value_map(self.equipment.slug, jsonpickle.decode(self.config))
@@ -1189,6 +1190,7 @@ class EventType:
 
     # Measure errors
     MEASURE_EXCEPTION = 2000
+    QUEUE_OVERFLOW = 2001
 
     # Limit errors
     LIMIT_OVER = 3000
@@ -1240,7 +1242,8 @@ class Category:
     ]
 
     MEASURE_ERRORS = [
-        EventType.MEASURE_EXCEPTION
+        EventType.MEASURE_EXCEPTION,
+        EventType.QUEUE_OVERFLOW
     ]
 
 

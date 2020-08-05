@@ -45,7 +45,7 @@ def new_event_log(
         session.commit()
 
 
-def get_service_state(service_slug):
+def get_service_state(service_slug: str) -> dict:
     """
     :param service_slug: slug that identifies service instance
     :return: dict of current state of service or None

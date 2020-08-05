@@ -438,8 +438,8 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         self.obw_data['right_freq'] = right_freq
         self.obw_data['band'] = right_freq - left_freq
-        self.obw_data['calc_cf']=((right_freq - left_freq)/2)+self.center_freq
-        self.obw_data['ch_power']=self.ch_power_dbm
+        self.obw_data['calc_cf'] = ((right_freq - left_freq) / 2) + left_freq
+        self.obw_data['ch_power'] = self.ch_power_dbm
 
     def parse_trace(self, trac):
         splitted_trac = trac.split(",")

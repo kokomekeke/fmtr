@@ -47,6 +47,11 @@ const routes = [
         component: () => import('./views/MeasureIndexView/index.vue')
     },
     {
+        path: '/timeseries/:measure_id',
+        name: 'timeseries',
+        component: () => import('./views/TimeSeriesView/index.vue')
+    },
+    {
         path: '/settings',
         name: 'settings',
         component: () => import('./views/SettingsView/index.vue'),

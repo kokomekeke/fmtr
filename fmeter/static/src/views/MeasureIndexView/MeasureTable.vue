@@ -26,10 +26,10 @@
         </el-row>
         <el-row :gutter="15" style="padding-top: 15px">
             <el-col :span="1">
-                <el-checkbox @change="onSelectAll" class="checkbox-padding"/>
+                <el-checkbox  @change="onSelectAll" class="checkbox-padding"/>
             </el-col>
             <el-col :span="5">
-                <!--<span class="actions-text">{{_('actions')}}</span>-->
+                <!-- Multiple select actions -->
                 <el-dropdown @command="handleDropdown" ref="dropdown">
                     <el-button type="primary" size="mini" :disabled="selectedMeasures.length === 0">
                         {{selectedMeasures.length}} / {{totalCount}} | {{_('actions')}} <i class="el-icon-arrow-down"/>
@@ -40,16 +40,13 @@
                             icon="fas el-icon-fa-file-download"
                         >{{_('export selected')}}</el-dropdown-item>
 
-                        <!--
                         <el-dropdown-item
                             command="DELETE"
-                            disabled
                             icon="el-icon-delete"
                         >{{_('delete selected')}}</el-dropdown-item>
-                        -->
-
                     </el-dropdown-menu>
                 </el-dropdown>
+                <!--/ Multiple select actions -->
             </el-col>
             <el-col :span="18">
                 <el-pagination
@@ -72,7 +69,7 @@
                 :data="measures"
                 @selection-change="onSelectionChange"
                 @row-click="onRowClick"
-                :row-style="highlightSelectedRow"
+                :row-class-name="calculateRowClass"
                 row-key="id"
                 :show-header="false"
                 size="mini"
@@ -127,10 +124,13 @@
             </el-table-column>
             <el-table-column align="right" column-key="actions">
                 <template slot-scope="s">
-                    <el-row :gutter="15" class="no-select">
+                    <el-row
+                        :gutter="15"
+                        class="no-select"
+                    >
 
                         <i v-if="!storage" @click="openEditPage(s.row.id)" class="el-icon-s-tools icon"></i>
-                        <i @click="openTS(s.row.id)" class="el-icon-time icon"></i>
+                        <i @click="$refs.timeseriesDialog.open(s.row.id)" class="el-icon-time icon"></i>
                         <i v-if="!storage" @click="onRunMeasure(s.row.id)" class="fas el-icon-fa-play-circle icon"></i>
 
                         <el-popover
@@ -143,7 +143,7 @@
                                     {{_('CANCEL')}}
                                 </el-button>
                                 <el-button type="primary" size="mini"
-                                           @click="onDeleteMeasure(s.row.id)">{{_('OK')}}
+                                           @click="delete([s.row.id])">{{_('OK')}}
                                 </el-button>
                             </div>
                             <i
@@ -166,6 +166,10 @@
             :to="interval[1]"
         />
 
+        <time-series-dialog
+            ref="timeseriesDialog"
+        />
+
     </div>
 </template>
 
@@ -175,18 +179,20 @@
     import {openInNewTab} from '../../common/utils.js';
     import {
         getMeasures,
-        deleteMeasure,
+        deleteMeasures,
         scheduleMeasureNow
     } from '../../common/api.js';
     import SchedulesTab from './SchedulesTab.vue';
     import ConfigurationTab from './ConfigurationTab.vue';
     import ResultsTab from './ResultsTab.vue';
     import ExportDialog from './ExportDialog.vue';
+    import TimeSeriesDialog from '../TimeSeriesView/TimeSeriesDialog.vue';
 
 
     export default {
         components: {
             ExportDialog,
+            TimeSeriesDialog,
             ResultsTab,
             ConfigurationTab,
             SchedulesTab
@@ -208,15 +214,10 @@
                     moment().add("days", 1).format('YYYY-MM-DD 00:00:00')
                 ],
 
-                exportParameters: {
-                    concat: false,
-                    pictures: false,
-                    includeIntervalInFilename: true
-                },
-
                 loading: false,
 
                 pickerOptions: {
+                    firstDayOfWeek: 1,
                     shortcuts: [{
                         text: _('last week'),
                         onClick(picker) {
@@ -257,51 +258,57 @@
             this.fetchMeasures();
         },
         watch: {
-            equipment: function (value) {
-                this.fetchMeasures();
-            }  
+            equipment(value) { this.fetchMeasures() }
         },
         computed: {
-            storage: function () {
-                return this.$store.state.workstation.isStorage;
-            }
+            storage() { return this.$store.state.workstation.isStorage },
+            selectedMeasureIds() { return this.selectedMeasures.map(item => item.id) }
         },
         methods: {
+
             onRowClick(row, cell, event) {
                 if (cell.columnKey !== 'actions') this.$refs.table.toggleRowExpansion(row);
             },
-            highlightSelectedRow({row, rowIndex}) {
-                if (row.can_be_deleted) return '';
+
+            calculateRowClass({row, rowIndex}) {
+                if (row.can_be_deleted) return 'row-marked-for-deletion';
                 // if (this.selectedMeasures.includes(row.id)) return 'background-color: lightblue;';
                 return '';
             },
-            openTS(measureId) {
-                openInNewTab(`/timeseries/${measureId}`);
-            },
+
             openEditPage(measureId) {
                 window.location.href = `/measurement/${this.equipment.slug}/edit/${measureId}`;
             },
+
             onRunMeasure(measureId) {
                 scheduleMeasureNow(measureId).then(response => {
                     // this.$notify.success()
                     console.log(`[${this.equipment.slug}] ${measureId} scheduled to run immediately`);
                 }).catch(error => console.error(error));
             },
-            fetchMeasures() {
-                this.loading = true;
 
-                getMeasures(
-                    this.equipment.slug,
-                    this.page,
-                    this.perPage,
-                    this.searchText
-                ).then(response => {
+            async fetchMeasures() {
+
+                try {
+                    this.loading = true;
+
+                    const response = await getMeasures(
+                        this.equipment.slug,
+                        this.page,
+                        this.perPage,
+                        this.searchText
+                    );
+
                     this.measures = response.data.items;
                     this.totalCount = response.data.total_count;
                     this.loading = false;
-                });
+
+                } catch (error) {
+                    console.error(error);
+                }
 
             },
+
             onSelectAll() {
                 this.$refs.table.toggleAllSelection();
             },
@@ -319,6 +326,7 @@
                 console.log(this.selectedMeasures);
 
             },
+
             handleDropdown(command) {
                 this.$refs.dropdown.hide();
 
@@ -327,25 +335,29 @@
                         this.$refs.exportDialog.open();
                         break;
                     case 'DELETE':
-                        alert("Batch delete is not implemented :(");
+                        this.delete(this.selectedMeasureIds);
                         break;
                 }
-
-                //this.$refs.dropdown.
             },
-            onDeleteMeasure(measureId) {
-                deleteMeasure(measureId).then(response => {
+
+            async delete(measureIds) {
+
+                try {
+                    const response = await deleteMeasures(measureIds);
                     this.$notify.success(response.data.message);
-                    this.fetchMeasures();
-                }).catch(
-                    error => this.$notify.error(error)
-                );
+
+                    await this.fetchMeasures();
+                } catch (error) {
+                    this.$notify.error(error);
+                }
+
             }
+
         }
     }
 </script>
 
-<style scoped>
+<style>
     .tabs >>> .el-tab-pane {
         margin: 10px;
     }
@@ -381,4 +393,11 @@
         line-height: 28px;
         margin-right: 10px;
     }
+
+    .el-table .row-marked-for-deletion {
+        background: lightcoral;
+        color: darkred;
+        font-weight: bold;
+    }
+
 </style>

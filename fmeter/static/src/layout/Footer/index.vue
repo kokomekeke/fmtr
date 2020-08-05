@@ -9,12 +9,12 @@
             />
         </a>
 
-        <span class="pd-10">
+        <changelog :version="version" :last-update="lastUpdate">
+            <!--
             <strong>{{ _('Version') }}: </strong>{{ version }}
-        </span>
-        <span class="pd-10">
             <strong>{{ _('Last update') }}: </strong>{{ lastUpdate }}
-        </span>
+            -->
+        </changelog>
         <span class="pd-10">
             <strong>{{ _('Error reporting') }}: </strong> {{ errorReportingTel }}  {{ _('or') }} {{ errorReportingEmail }}
         </span>
@@ -23,8 +23,11 @@
 </template>
 
 <script>
+    import Changelog from '../../components/Changelog.vue';
+
     export default {
         name: 'Footer',
+        components: { Changelog },
         props: {
             version: String,
             lastUpdate: String,

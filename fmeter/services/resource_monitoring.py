@@ -12,8 +12,8 @@ from .base import FlaskExtension
 
 
 class ResourceMonitoring(FlaskExtension):
-    DEFAULT_INTERVAL = 15  # seconds
-    SOCKETIO_CHANNEL = 'resource_monitoring'
+    DEFAULT_INTERVAL: int = 15  # seconds
+    SOCKETIO_CHANNEL: str = 'resource_monitoring'
 
     def __init__(self, app=None):
         FlaskExtension.__init__(self, app=app)

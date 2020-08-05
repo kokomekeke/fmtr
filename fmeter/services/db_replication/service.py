@@ -17,12 +17,13 @@ from .views import bp
 
 class DbReplication(FlaskExtension):
     """
-    Daemon service for backing up records to backup server
+    Background service for backing up records to a remote server
+    Thread based, using a GreenPool
     """
-    DEFAULT_POOL_SIZE = 5
-    DEFAULT_INTERVAL = 120  # seconds
-    BULK_SIZE = 1000
-    UI_LOG_MAX_LENGTH = 500
+    DEFAULT_POOL_SIZE: int = 3
+    DEFAULT_INTERVAL: int = 120  # seconds
+    BULK_SIZE: int = 1000
+    UI_LOG_MAX_LENGTH: int = 500
 
     def __init__(self, app=None):
         FlaskExtension.__init__(self, app=app)
@@ -162,6 +163,10 @@ class DbReplication(FlaskExtension):
         return tuple(getattr(obj, key) for key in obj.__mapper__.c.keys())
 
     def replicate(self):
+        """
+        Function making the actual replication happeen
+        """
+
         with self.app.app_context():
             from fmeter.models import (
                 db_session,
@@ -171,7 +176,11 @@ class DbReplication(FlaskExtension):
             self.working = True
 
             # FIXME BackupState.FAILED not handled causing to block the replication
+
+            # getting all the records which are not yet replicated.
             measures = db_session.query(Measure).filter_by(backup_state=BackupState.DEFAULT)
+
+            # Replicating the measure objects
             if measures.count() > 0:
                 for measure in measures:
 
@@ -200,6 +209,8 @@ class DbReplication(FlaskExtension):
                 get_items=self.get_measure_runs
             )
 
+            time.sleep(5)
+
             self.insert(
                 type='MeasureResult',
                 sql="""
@@ -217,6 +228,8 @@ class DbReplication(FlaskExtension):
                 get_items=self.get_measure_results,
                 min_items=100
             )
+
+            time.sleep(5)
             #
             # self.insert(
             #     type='Schedule',
@@ -247,7 +260,10 @@ class DbReplication(FlaskExtension):
     def work(self):
         while True:
             if self.enabled:
-                self.replicate()
+                try:
+                    self.replicate()
+                except Exception as ex:
+                    self.log(f"Általános hiba történt replikáció közben: {ex}")
 
             time.sleep(self.DEFAULT_INTERVAL)
 
@@ -288,6 +304,8 @@ class DbReplication(FlaskExtension):
                     self.logger.error(f"Could not replicate {type} {ex}")
                     for item in items:
                         item.backup_state = BackupState.DEFAULT
+
+                    time.sleep(self.DEFAULT_INTERVAL)  # To avoid blocking on replication failure
 
                 finally:
 

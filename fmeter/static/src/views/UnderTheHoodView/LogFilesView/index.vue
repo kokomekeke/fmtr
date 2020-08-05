@@ -25,14 +25,11 @@
         },
         methods: {
         },
-        mounted() {
-
-            this.$axios.get('/api/log-files').then(response => {
-
+        async mounted() {
+            try {
+                const response = await this.$axios.get('/api/log-files');
                 this.logFiles = response.data;
-
-            }).catch(error => console.error(error))
-
+            } catch (error) { console.log(error); }
         }
     }
 </script>

@@ -23,6 +23,7 @@ from fmeter.models import EventLog
 from fmeter.models import db_session
 from fmeter.models import EventType
 
+
 kernel = fmeter.get_kernel()
 
 blueprint = Blueprint(
@@ -95,7 +96,13 @@ class EventLogView(Controller):
         buffer = StringIO()
         cw = csv.writer(buffer)
 
-        cw.writerows([[10, 20, 30] for i in range(10000)])
+        q = self._filter_events(
+            begin=request.args.get('from'),
+            end=request.args.get('to'),
+            event_types=json.loads(request.args.get('types', default='[]'))
+        )
+
+        cw.writerows([[event.timestamp, event.id, event.type] for event in q.all()])
         output = make_response(buffer.getvalue())
 
         dt = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
@@ -127,15 +134,16 @@ class EventLogView(Controller):
     @staticmethod
     def _filter_events(begin=None, end=None, event_types=None):
 
+        filters = set()
         q = db_session.query(EventLog)
 
         if event_types and len(event_types) >= 1:
-            q.filter(EventLog.type.in_(event_types)) \
+            filters.add(EventLog.type.in_(event_types))
 
         if begin and end:
-            q.filter(EventLog.timestamp.between(begin, end))
+            filters.add(EventLog.timestamp.between(begin, end))
 
-        return q.order_by(desc(EventLog.timestamp))
+        return q.filter(*filters).order_by(desc(EventLog.timestamp))
 
 
 @blueprint.route('/api/eventlog/<int:page>')
@@ -150,8 +158,8 @@ def api_event_log(page: int = 1):
 
     if len(types) >= 1:
         q = db_session.query(EventLog) \
-            .filter(EventLog.type.in_(types))\
-            .filter(EventLog.timestamp.between(begin, end))\
+            .filter(EventLog.type.in_(types)) \
+            .filter(EventLog.timestamp.between(begin, end)) \
             .order_by(desc(EventLog.timestamp))
     else:
         q = db_session.query(EventLog) \
@@ -165,78 +173,3 @@ def api_event_log(page: int = 1):
         'per_page': 15,
         'items': [item.to_json() for item in items]
     })
-
-
-def get_event_log_body(event_log, column_separator, line_separator):
-    return_string = ""
-    for event in event_log:
-        return_string += line_separator + str(event.id) + column_separator + \
-                         event.timestamp.strftime("%Y-%m-%d %H:%M:%S") + \
-                         column_separator + event.message + column_separator
-        if event.equipment is not None:
-            return_string += event.equipment.name + column_separator
-        else:
-            return_string += column_separator
-        if event.measure is not None:
-            return_string += event.measure.name
-    return return_string
-
-
-def get_event_log_as_csv_string(event_log):
-    return_string = "id;időbélyeg;üzenet;eszköz;mérés" + get_event_log_body(event_log, ";", "\n")
-    return bytes(return_string, "UTF-8")
-
-
-def get_event_log_as_string(event_log):
-    return_string = "id, időbélyeg, üzenet, eszköz, mérés" + get_event_log_body(event_log, ", ", "\n")
-    return bytes(return_string, "UTF-8")
-
-
-@blueprint.route("/eventlog/export/<string:export_format>&<string:from_date>&<string:to_date>")
-def event_log_export(export_format, from_date, to_date):
-    if is_date_valid(from_date) and is_date_valid(to_date):
-        event_log = events_between(from_date, to_date)
-        if export_format == "csv":
-            return Response(b"\xEF\xBB\xBF" + get_event_log_as_csv_string(event_log), mimetype="text/csv",
-                            headers={"Content-Type": "text/csv; charset=utf-8", "Content-disposition":
-                                     "attachment; filename=eventlog_" + from_date + "_" + to_date + ".csv"})
-        elif export_format == "plain":
-            return Response(get_event_log_as_string(event_log), mimetype="text/plain",
-                            headers={"Content-Type": "text/plain; charset=utf-8",
-                                     "Content-disposition": "attachment; filename=event_log_" + from_date +
-                                                            "_" + to_date + ".txt"})
-    return "FORMAT_ERROR"
-
-
-def events_between(from_date, to_date):
-    return db_session.query(EventLog).filter(EventLog.timestamp.between(from_date, to_date)).order_by(
-        desc(EventLog.timestamp))
-
-
-def event_count_between(from_date, to_date):
-    return db_session.query(EventLog).filter(EventLog.timestamp.between(from_date, to_date)).count()
-
-
-def is_date_valid(date):
-    try:
-        datetime.strptime(date, "%Y-%m-%d")
-    except ValueError:
-        return False
-    return True
-
-
-MAX_EVENTS_TO_DISPLAY = 10000
-
-
-# @blueprint.route("/eventlog/<string:from_date>&<string:to_date>", methods=["POST"])
-# def events(from_date, to_date):
-#     return render_template("event_log/index.html", from_date_validated=from_date, to_date_validated=to_date)
-#
-#
-# @blueprint.route("/eventlog/get_events/<string:from_date>&<string:to_date>", methods=["POST"])
-# def eventlog_get_events(from_date, to_date):
-#     if not is_date_valid(from_date) or not is_date_valid(to_date):
-#         return "FORMAT_ERROR"
-#     if event_count_between(from_date, to_date) > MAX_EVENTS_TO_DISPLAY:
-#         return "TOO_MANY_RECORD"
-#     return jsonify(events_between(from_date, to_date).all())

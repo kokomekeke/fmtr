@@ -11,12 +11,19 @@ a = Analysis(['manage.py'],
              datas=[
                 ('equipments/fmeter.yaml', 'equipments/'),
                 ('fmeter.sh', '.'),
+                ('changelog', '.'),
              ],
              hiddenimports=[
                 'engineio.async_eventlet',
 
                 'pyvisa-sim',
                 'pyvisa-py',
+                'pysnmp',
+                'pysnmp.hlapi',
+                'pymodbus3',
+                'pymodbus3.client',
+                'pymodbus3.client.common',
+                'pymodbus3.client.sync',
 
                 'dns.dnssec',
                 'dns.e164',
@@ -66,6 +73,7 @@ a.datas += Tree('fmeter/templates', prefix='fmeter/templates', typecode='DATA')
 a.datas += Tree('fmeter/translations', prefix='fmeter/translations', typecode='DATA')
 a.datas += Tree('fmeter/static', prefix='fmeter/static', typecode='DATA')
 a.datas += Tree('equipments', prefix='equipments', typecode='DATA')
+a.datas += Tree('.git', prefix='.git', typecode='DATA')
 
 pyz = PYZ(
     a.pure,

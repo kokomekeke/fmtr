@@ -29,8 +29,10 @@ from flask import (
     session,
     redirect,
     url_for,
-    request
+    request,
+    abort
 )
+from http import HTTPStatus
 
 from fmeter.middlewares import StaticMiddleware
 from fmeter.common import LoggableMixin
@@ -136,33 +138,33 @@ class Kernel(Command, LoggableMixin):
             from fmeter.models import User
             return db_session.query(User).get(user_id)
 
-        # API kulcs alapján fejlécből is beállítható authentikációs token.
-        @login_manager.request_loader
-        def load_user_from_request(request):
-            from fmeter.models import db_session
-            from fmeter.models import User
-
-            # Először megpróbálunk api_key alapján url argból bejelentkezni
-            api_key = request.args.get('api_key')
-            if api_key:
-                user = db_session.query(User).filter_by(api_key=api_key).first()
-                if user:
-                    return user
-
-            # Ha nem iskerült, akkor megpróbáljuk HTTP authorizációs fejléc alapján
-            api_key = request.headers.get('Authorization')
-            if api_key:
-                api_key = api_key.replace('Basic ', '', 1)
-                try:
-                    api_key = base64.b64decode(api_key)
-                except TypeError:
-                    pass
-                user = db_session.query(User).filter_by(api_key=api_key).first()
-                if user:
-                    return user
-
-            # None, ha minden erőfeszítésünket bukás kísérte
-            return None
+        # # API kulcs alapján fejlécből is beállítható authentikációs token.
+        # @login_manager.request_loader
+        # def load_user_from_request(request):
+        #     from fmeter.models import db_session
+        #     from fmeter.models import User
+        #
+        #     # Először megpróbálunk api_key alapján url argból bejelentkezni
+        #     api_key = request.args.get('api_key')
+        #     if api_key:
+        #         user = db_session.query(User).filter_by(api_key=api_key).first()
+        #         if user:
+        #             return user
+        #
+        #     # Ha nem iskerült, akkor megpróbáljuk HTTP authorizációs fejléc alapján
+        #     api_key = request.headers.get('Authorization')
+        #     if api_key:
+        #         api_key = api_key.replace('Basic ', '', 1)
+        #         try:
+        #             api_key = base64.b64decode(api_key)
+        #         except TypeError:
+        #             pass
+        #         user = db_session.query(User).filter_by(api_key=api_key).first()
+        #         if user:
+        #             return user
+        #
+        #     # None, ha minden erőfeszítésünket bukás kísérte
+        #     return None
 
         @self.app.before_first_request
         def force_logout_users():
@@ -206,6 +208,10 @@ class Kernel(Command, LoggableMixin):
                     current_user.is_authenticated:
                 return
             else:
+                if request.is_xhr:
+                    print("ABORTING REQUEST")
+                    abort(HTTPStatus.UNAUTHORIZED)
+
                 return redirect(url_for('auth.login'))
 
         self.app.logger.info("Flask-Login - Session management initialized")
@@ -409,8 +415,7 @@ class Kernel(Command, LoggableMixin):
 
     def init_persistence(self):
         """
-        Adatbáziskezelő szervíz elindítása
-        :return:
+        Initiate Database connection with ORM, create Session handling DbHandler instance
         """
         try:
             self.app.logger.info(f"Connect to database: {self.app.config['SQLALCHEMY_DATABASE_URI']}")
@@ -438,8 +443,6 @@ class Kernel(Command, LoggableMixin):
     def instantiate_resource_manager(self):
         """
         Resource manager instantiation and exception handling for the VISA subsystem.
-        :param backend:
-        :return:
         """
         try:
             import importlib
@@ -469,7 +472,7 @@ class Kernel(Command, LoggableMixin):
             raise ApplicationException(e, f"Could not initialize VISA backend[{visa_backend}]!")
         return rm
 
-    def register_service(self, name, service):
+    def register_service(self, name: str, service):
         self.app.logger.info(f"Registered KernelService services['{name}']")
         if isinstance(service, object):
             self.service_instances[name] = service
@@ -477,7 +480,7 @@ class Kernel(Command, LoggableMixin):
         else:
             self.services[name] = service
 
-    def service(self, name):
+    def service(self, name: str):
         try:
 
             if name not in self.service_instances:
@@ -492,7 +495,7 @@ class Kernel(Command, LoggableMixin):
                  message="Missing services, please check your installation."
             )
 
-    def is_service_enabled(self, name) -> bool:
+    def is_service_enabled(self, name: str) -> bool:
         return name in self.service_instances
 
     def service_decorator(self, name, **options):
@@ -516,10 +519,11 @@ class Kernel(Command, LoggableMixin):
 
 
 class Server(Kernel, Command):
-    socketio = None
-    db_session = None
-    is_working = None
-    system_clock = None
+    socketio: SocketIO = None
+    db_session: DbHandler = None
+    is_working: IsWorking = None
+    system_clock: SystemClock = None
+    cache: Cache = None
     help = description = "Run FMeter server."
 
     option_list = (
@@ -551,6 +555,12 @@ class Server(Kernel, Command):
             dest='disable_db_replication',
             action='store_true',
             help="Disable <DbReplication>"
+        ),
+        Option(
+            '--disable-db-cleanup',
+            dest='disable_db_cleanup',
+            action='store_true',
+            help="Disable <DbCleanup>"
         ),
         Option(
             '--disable-is-working',
@@ -620,6 +630,9 @@ class Server(Kernel, Command):
 
         self.instantiate_resource_manager()
 
+        self.app.logger.info('Initialize matplotlib')
+        self.init_matplotlib()
+
         # from fmeter.extensions import login_manager
         # login_manager.init_app(self.fmeter)
         self.app.logger.info('Initialize socket communication')
@@ -684,7 +697,6 @@ class Server(Kernel, Command):
 
         self.print_startup_info()
 
-
         self.socketio.run(
             app=self.app,
             host=self.app.config['SOCKET_HOST'],
@@ -694,14 +706,17 @@ class Server(Kernel, Command):
 
     @property
     def current_workstation(self):
+        """
+        :return: Always returns the currently set workstation, ? duplicate of 'self.workstation' ?
+        """
         if self.workstation is None:
             from fmeter.models import Workstation, db_session
             self.workstation = db_session.query(Workstation).filter_by(slug=self.workstation_slug).one_or_none()
         return self.workstation
 
-    def init_workstation(self, workstation):
+    def init_workstation(self, workstation: str):
         """
-        Állomásvezérlő felállítása, és kapcsolása az adatbázishoz
+        Setting the kernel level workstation
         :param workstation: Name of workstation ( slug )
         :return:
         """
@@ -728,6 +743,10 @@ class Server(Kernel, Command):
             )
 
     def startup_parameter_validation(self, kwargs):
+        """
+        Safety check that all the neccesary parameters are provided.
+        :param kwargs: startup parameters
+        """
         if 'workstation' not in kwargs.keys():
             raise ApplicationException(message='Parameter "workstation" is missing')
         elif 'environment' not in kwargs.keys():
@@ -747,18 +766,19 @@ class Server(Kernel, Command):
             raise ApplicationException(cause=ex, message='SocketIO communication initialization failed')
 
     def init_queues(self):
+        """
+         Creating instances of QueueHandler, one per queue.
+        """
+
         try:
             from fmeter.models import Workstation, db_session
             from fmeter.queue_handler import QueueHandler
 
-            """
-             Creating instances of QueueHandler, one per queue.
-            """
             for queue_id in self.workstation.queue_ids:
                 queue_handler = QueueHandler(
                     app=self.app,
                     socketio=self.socketio,
-                    que_id=queue_id
+                    queue_id=queue_id
                 )
 
                 self.register_service(f"queue_handler_{queue_id}", queue_handler)
@@ -769,6 +789,10 @@ class Server(Kernel, Command):
             raise ApplicationException(cause=ex, message='Measurement queues initialization failed')
 
     def init_services(self):
+        """
+        Create all the initial service instances
+        """
+
         if not self.app.config['DISABLE_IS_WORKING']:
             is_working = IsWorking(app=self.app)
             self.app.logger.info('Initialized IsWorking')
@@ -794,11 +818,14 @@ class Server(Kernel, Command):
         else:
             self.app.logger.warning('DbReplication is disabled')
 
-        db_cleanup = DbCleanup(app=self.app)
-        self.register_service(
-            name=db_cleanup.slug,
-            service=db_cleanup
-        )
+        if not self.app.config['DISABLE_DB_CLEANUP']:
+            db_cleanup = DbCleanup(app=self.app)
+            self.register_service(
+                name=db_cleanup.slug,
+                service=db_cleanup
+            )
+        else:
+            self.app.logger.warning('DbCleanup is disabled')
 
         export = Export(app=self.app)
         self.register_service(
@@ -818,6 +845,16 @@ class Server(Kernel, Command):
             self.register_service('schedule_manager', schedule_manager)
         else:
             self.app.logger.warning('Schedule manager is disabled')
+
+    def init_matplotlib(self):
+        import matplotlib
+        matplotlib.use('Agg')
+        if matplotlib.get_backend() == 'agg':
+            self.app.logger.debug(f"Matplotlib backend is set to {matplotlib.get_backend()}")
+        else:
+            raise ApplicationException(
+                message=f"Unable to set Matplotlib backend to Agg, current is {matplotlib.get_backend()}"
+            )
 
     def run_scheduler(self):
         class FMeterMeasureJobStore(SQLAlchemyJobStore):
@@ -887,25 +924,18 @@ class Server(Kernel, Command):
             raise ApplicationException(cause=ex, message='Scheduler initialization failed')
 
     def register_blueprints(self):
-        import matplotlib
-
-        matplotlib.use('Agg')
-        if matplotlib.get_backend() == 'agg':
-            self.app.logger.debug(f"Matplotlib backend is set to {matplotlib.get_backend()}")
-        else:
-            raise ApplicationException(
-                message=f"Unable to set Matplotlib backend to Agg, current is {matplotlib.get_backend()}"
-            )
-
-        current_app.logger.info("Registering blueprints ...")
+        """
+        Importing all the blueprints then registering them with the 'app' instance
+        """
+        self.app.logger.info("Registering blueprints ...")
         from fmeter.controllers.workstation_settings.antenna import blueprint as ws_antenna_blueprint
         from fmeter.controllers.workstation_settings.globalvar import blueprint as ws_globals_blueprint
         from fmeter.controllers.workstation_settings.equipment import blueprint as ws_equipment_blueprint
         from fmeter.controllers.workstation_settings.user import blueprint as ws_user_blueprint
         from fmeter.controllers.measurements.measurements import bp as measurements_blueprint
-        from fmeter.controllers.measurements.time_series import blueprint as time_series_blueprint
+        from fmeter.controllers.measurements.time_series import bp as time_series_blueprint
         from fmeter.controllers.measurements.export import bp as export_blueprint
-        from fmeter.controllers.home import blueprint as home_blueprint
+        from fmeter.controllers.home import bp as home_blueprint
         from fmeter.controllers.auth import blueprint as auth_blueprint
         from fmeter.controllers.schedule import bp as schedule_blueprint
         from fmeter.controllers.services import blueprint as services_blueprint
@@ -913,7 +943,7 @@ class Server(Kernel, Command):
         from fmeter.controllers.eventlog import blueprint as eventlog_blueprint
         from fmeter.controllers.map_tiles import blueprint as map_tiles_blueprint
 
-        blueprints = [
+        blueprints = {
             measurements_blueprint,
             export_blueprint,
             time_series_blueprint,
@@ -928,7 +958,7 @@ class Server(Kernel, Command):
             eventlog_blueprint,
             auth_blueprint,
             ws_user_blueprint
-        ]
+        }
 
         for blueprint in blueprints:
             self.app.logger.debug(f"<Blueprint[{blueprint.name}]> registered ")
@@ -942,8 +972,8 @@ class Server(Kernel, Command):
         # I know this looks weird...
         # These imports are necessary for MeasureServices to register, ! DO NOT DELETE !
         from fmeter.measurements import measurement_class_list
-        for Class in measurement_class_list:
-            instance = Class(app=self.app)
+        for MeasurementClass in measurement_class_list:
+            instance = MeasurementClass(app=self.app)
             self.register_service(name=instance.name, service=instance)
 
         # These imports are necessary for MeasureForms to register, ! DO NOT DELETE !
@@ -987,10 +1017,10 @@ class Server(Kernel, Command):
         """
         self.app.wsgi_app = SQLTapMiddleware(app=self.app.wsgi_app)
 
-        cache = Cache(
+        self.cache = Cache(
             app=self.app,
             config={
-                'CACHE_TYPE': "simple",  # Flask-Caching related configs
+                'CACHE_TYPE':             "simple",  # Flask-Caching related configs
                 'CACHE_DEFAULT_TIMEOUT':  300
             }
         )
@@ -1028,7 +1058,7 @@ class Server(Kernel, Command):
             services = "Services:\n"
 
             for key, value in self.service_instances.items():
-                services += "\t%s[ %s ]" % (str(key).ljust(35), str(value))
+                services += "\t%s[ %s ]\n" % (str(key).ljust(35), str(value))
 
             self.app.logger.info(services)
         except BaseException as ex:
@@ -1063,7 +1093,15 @@ class FmeterShell(FlaskShell, Kernel):
 
     option_list = Kernel.option_list
 
-    def __init__(self, app, kernel_registry, banner=None, make_context=None, use_ipython=True, use_bpython=True):
+    def __init__(
+        self,
+        app,
+        kernel_registry,
+        banner=None,
+        make_context=None,
+        use_ipython=True,
+        use_bpython=True
+    ):
         FmeterShell.__bases__[1].__init__(self, app, kernel_registry)
         FmeterShell.__bases__[0].__init__(self, banner, make_context, use_ipython, use_bpython)
 
@@ -1089,8 +1127,8 @@ class FmeterShell(FlaskShell, Kernel):
 
 
 class KernelRegistry:
-    commands = {}
-    current_kernel = None
+    commands: set = {}
+    current_kernel: Kernel = None
 
     def set_current_kernel(self, _kernel):
         self.current_kernel = _kernel

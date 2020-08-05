@@ -1,0 +1,9 @@
+## [0.14.0] - 2020-07-29
+- EventLog szűrés javítva
+- EventLog exportálás
+- Idősor nézetek hibás kijelzésének javítása
+
+## [0.13.1] - 2020-07-08
+- Időválasztó modul hétfővel kezdődik.
+- DB finomhangolása
+- Changelog funkció

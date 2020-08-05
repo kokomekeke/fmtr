@@ -2,6 +2,7 @@ from equipments.equipment_base import Equipment, kernel
 import time
 import random
 
+
 @kernel.service_decorator('urh_band_measure_hp_tandberg_eq')
 class EquipmentURHBandMeasureHP(Equipment):
 
@@ -35,12 +36,18 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             print('hp measure started'+str(start_time)+':'+str(x))
 
-
-            yield dict(
-                time=start_time,
-                result=(', '.join([str(random.randint(-120, -80)) for k in range(no_of_values)]).strip("\r\n\t").split(',')),
-                sweep_time=random.randint(0, 100)
-            )
+            yield {
+                'obw_data': {
+                    'left_freq':  1.13,
+                    'calc_cf':    1.23,
+                    'right_freq': 1.33,
+                    'band':       0.2,
+                    'ch_power':   int(-80)
+                },
+                'time': start_time,
+                'result': (', '.join([str(random.randint(-120, -80)) for k in range(no_of_values)]).strip("\r\n\t").split(',')),
+                'sweep_time': random.randint(0, 100)
+            }
 
             end_time = time.time()
             sl = period - (end_time - start_time)

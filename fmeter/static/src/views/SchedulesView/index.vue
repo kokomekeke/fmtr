@@ -1,25 +1,25 @@
 <template>
     <div>
         <h4 slot="title" class="sgx-blue-dotmatrix-title">{{ _('Schedules') }}</h4>
-
-        <date-time-range-picker v-model="interval" class="pdb-15"/>
-        <el-pagination
-            style="float: right"
-            background
-            small
-            @size-change="fetchEventLog"
-            @current-change="fetchEventLog"
-            :current-page.sync="page"
-            :page-sizes="[1, 5, 10, 15, 25, 50, 100]"
-            :page-size.sync="perPage"
-            layout="sizes, prev, pager, next, jumper"
-            :total="totalCount"
-        />
         <el-row type="flex" :gutter="15">
-            <el-col :span="6">
-                <event-type-filter v-model="selectedEventTypes" @change="fetchEventLog"/>
-                <pre>{{selectedEventTypes}}</pre>
+            <el-col><date-time-range-picker v-model="interval" class="pdb-15"/></el-col>
+            <el-col><schedule-filter v-model="filter"/></el-col>
+            <el-col>
+                <el-pagination
+                    style="float: right"
+                    background
+                    small
+                    @size-change="fetchEventLog"
+                    @current-change="fetchEventLog"
+                    :current-page.sync="page"
+                    :page-sizes="[1, 5, 10, 15, 25, 50, 100]"
+                    :page-size.sync="perPage"
+                    layout="sizes, prev, pager, next, jumper"
+                    :total="totalCount"
+                />
             </el-col>
+        </el-row>
+        <el-row type="flex" :gutter="15">
             <el-col>
                 <el-table
                     ref="table"
@@ -38,30 +38,11 @@
                             </pre>
                         </template>
                     </el-table-column>
-                    <el-table-column
-                        :label="_('measure name')"
-                        prop="timestamp"
-                    />
-                    <el-table-column
-                        :label="_('measure time')"
-                        prop="timestamp"
-                    />
-                    <el-table-column
-                        :label="_('start time')"
-                        prop="timestamp"
-                    />
-                    <el-table-column
-                        :label="_('end time')"
-                        prop="timestamp"
-                    />
-                    <el-table-column
-                        :label="_('run type')"
-                        prop="message"
-                    />
-                    <el-table-column
-                        :label="_('actions')"
-                        prop="message"
-                    >
+                    <el-table-column :label="_('equipment name')" prop="equipment_name"/>
+                    <el-table-column :label="_('measure name')" prop="measure_name"/>
+                    <el-table-column :label="_('start time')" prop="start_date"/>
+                    <el-table-column :label="_('end time')" prop="next_run_time"/>
+                    <el-table-column :label="_('actions')">
                         <template slot-scope="scope">
                            <pause-resume-button
                                 @click="onPauseResumeButton(scope.row)"
@@ -98,9 +79,12 @@
 
     import {today, tommorow} from '../../common/date-time-range-picker-shortcuts.js';
     import EventTypeFilter from '../EventLogView/EventTypeFilter.vue';
+    import ScheduleFilter from './ScheduleFilter.vue';
 
     export default {
+        name: 'SchedulesView',
         components: {
+            ScheduleFilter,
             EventTypeFilter,
             DateTimeRangePicker,
             PauseResumeButton
@@ -136,24 +120,28 @@
                 return '';
             },
 
-            fetchEventLog() {
+            async fetchEventLog() {
 
                 const from = moment(this.interval[0]).format('YYYY-MM-DD HH:m:s');
                 const to = moment(this.interval[1]).format('YYYY-MM-DD HH:m:s');
 
-                this.$axios.get(`/api/event-log`, {
-                    params: {
-                    	page: this.page,
-                        perPage: this.perPage,
-                        types: JSON.stringify(this.selectedEventTypes),
-                        from: from,
-                        to: to
-                    }
-                }).then(response => {
-                        this.schedules = response.data.items;
-                        this.perPage = response.data.perPage;
-                        this.totalCount = response.data.totalCount;
-                }).catch(error => console.log(error));
+                try {
+                    const response = await this.$axios.get(`/api/schedules`, {
+                        params: {
+                            page: this.page,
+                            perPage: this.perPage,
+                            types: JSON.stringify(this.selectedEventTypes),
+                            from: from,
+                            to: to
+                        }
+                    });
+
+                    this.schedules = response.data;
+                    // this.perPage = response.data.perPage;
+                    // this.totalCount = response.data.totalCount;
+                } catch(error) {
+                    console.error(error);
+                }
 
             },
 

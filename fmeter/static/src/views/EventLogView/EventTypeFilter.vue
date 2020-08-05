@@ -51,9 +51,25 @@
 						children: [{
 							id: 2000,
 							label: _('measure exception'),
+						},
+						{
+							id: 2001,
+							label: _('queue overflow'),
 						}]
-					}, {
+					},
+					{
 						id: 3,
+						label: _('RESOURCE_ERRORS'),
+						children: [{
+							id: 4001,
+							label: _('OPEN_RESOURCE_ERROR'),
+						}, {
+							id: 4002,
+							label: _('COMMUNICATION_ERROR'),
+						}]
+					},
+					{
+						id: 4,
 						label: _('limit errors'),
 						children: [{
 							id: 3000,
@@ -63,7 +79,7 @@
 							label: _('limit under'),
 						}]
 					}, {
-						id: 4,
+						id: 5,
 						label: _('services'),
 						children: [{
 							id: 5000,

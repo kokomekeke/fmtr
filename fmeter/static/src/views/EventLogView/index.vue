@@ -1,17 +1,21 @@
 <template>
     <div>
-        <p>
         <h4 slot="title" class="sgx-blue-dotmatrix-title">{{ _('Event log') }}</h4>
-
         <el-row type="flex" class="action-row" justify="space-between">
             <el-col :span="6">
                 <date-time-range-picker v-model="interval" class="pdb-15"/>
             </el-col>
             <el-col :span="6">
                 <el-button-group class="float-right">
-                    <el-button size="small" type="primary" icon="el-icon-setting"/>
-                    <el-button size="small" type="primary" icon="el-icon-download"/>
-
+                    <!--
+                    <el-button size="small" type="primary" icon="el-icon-setting"/>-->
+                    <el-button
+                        @click="exportEventLog"
+                        size="small"
+                        type="primary"
+                        icon="el-icon-download"
+                    />
+                    <!--
                     <el-button @click="truncateDialog = true" size="small" type="danger" icon="el-icon-delete"/>
                     <el-dialog
                             :title="_('This action flushes EventLog!')"
@@ -29,7 +33,8 @@
                         >{{_('truncate')}}</el-button>
                       </span>
                     </el-dialog>
-
+                    -->
+                    
                 </el-button-group>
             </el-col>
         </el-row>
@@ -62,9 +67,10 @@
                         :show-header="false"
                 >
 
-                    <el-table-column width="50">
+                    <el-table-column>
                         <template slot-scope="scope">
                             <event-log-type-icon :type="scope.row.type"/>
+                            <span class="type-text">{{ _(scope.row.typeAsText) }}</span>
                         </template>
                     </el-table-column>
 
@@ -76,7 +82,7 @@
 
                     <el-table-column>
                         <template slot-scope="scope">
-                            <span class="type-text">{{ _(scope.row.typeAsText) }}</span>
+                            <span>{{scope.row.message}}</span>
                         </template>
                     </el-table-column>
 
@@ -85,13 +91,14 @@
 
             <el-col :span="10">
                 <el-card v-if="selected" shadow="hover">
-                    <h3>{{selected.timestamp}}</h3>
+                    <h3>
+                        {{selected.timestamp}}
+                        <dev-drawer><pre>{{selected}}</pre></dev-drawer>
+                    </h3>
                     <p>{{_(selected.typeAsText)}}</p>
-
-                    <pre>{{selected}}</pre>
                     <traceback
-                            v-if="selected.exception_traceback"
-                            :event="selected"
+                        v-if="selected.exception_traceback"
+                        :event="selected"
                     />
 
                     <strong>{{ _('message') }}: </strong>
@@ -125,6 +132,7 @@
     import EventLogTypeIcon from './EventLogTypeIcon.vue';
     import TimelineLabel from './TimelineLabel.vue';
     import Traceback from './Traceback.vue';
+    import {virtualLinkTag} from '../../common/utils.js';
 
     export default {
         name: 'EventLogView',
@@ -148,7 +156,18 @@
                 selected: null
             }
         },
+        computed: {
+            exportURL: function () {
+                const from = moment(this.interval[0]).format('YYYY-MM-DD HH:m:s');
+                const to = moment(this.interval[1]).format('YYYY-MM-DD HH:m:s');
+                return `/api/event-log/export?types=${JSON.stringify(this.selectedEventTypes)}&from=${from}&to=${to}`;
+            }
+        },
         methods: {
+            exportEventLog() {
+                virtualLinkTag(this.exportURL);
+            },
+
             open() {
                 this.visible = true;
             },
@@ -178,7 +197,6 @@
                 const to = moment(this.interval[1]).format('YYYY-MM-DD HH:m:s');
 
                 try {
-
                     const response = await this.$axios.get(`/api/event-log`, {
                         params: {
                             page: this.page,
@@ -195,39 +213,23 @@
                     });
                     this.perPage = response.data.perPage;
                     this.totalCount = response.data.totalCount;
-
                 } catch (e) {
                     console.error(e);
                 }
 
             },
 
-            addMessage(event) {
-
-                this.$axios.post(`/api/event-log/${event.id}/add-message`, {
-                    new_message: event.newMessage
-                }).then(response => {
+            async addMessage(event) {
+                try {
+                    const response = await this.$axios.post(`/api/event-log/${event.id}/add-message`, {
+                        new_message: event.newMessage
+                    });
                     // const index = this.events.findIndex(item => item.id === event.id );
                     event.message = response.data.message;
                     event.newMessage = '';
-                }).catch(error => console.error(error));
-
-            },
-
-            downloadTraceback(event) {
-                const element = document.createElement('a');
-                element.setAttribute(
-                    'href',
-                    `data:text/plain;charset=utf-8,${encodeURIComponent(event.exception_traceback)}`
-                );
-                element.setAttribute('download', `exception_traceback_${event.id}.log`);
-
-                element.style.display = 'none';
-                document.body.appendChild(element);
-
-                element.click();
-
-                document.body.removeChild(element);
+                } catch(error) {
+                    console.error(error);
+                }
             }
         },
         watch: {
@@ -304,9 +306,10 @@
     .timestamp {
         padding-left: 1.0rem;
         padding-right: 1.0rem;
-        font-family: font-dotmatrix, monospace;
+        /*font-family: font-dotmatrix, monospace;*/
         color:  #050457;
-        font-size: 1.0em;
+        font-size: 1.1em;
+        font-weight: bold;
     }
 
     .type-text {

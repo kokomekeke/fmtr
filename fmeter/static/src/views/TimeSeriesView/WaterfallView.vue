@@ -36,6 +36,7 @@
             </el-form-item>
         </el-form>
 
+        <!-- Chart display -->
         <el-row>
             <el-card v-loading="loading" shadow="never">
                 <bokeh-chart
@@ -43,14 +44,15 @@
                 ></bokeh-chart>
             </el-card>
         </el-row>
+        <!-- / Chart display -->
     </div>
 </template>
 
 <script>
-    import BokehChart from '../components/BokehChart.vue';
-    import DateTimeRangePicker from '../components/DateTimeRangePicker.vue';
+    import BokehChart from '../../components/BokehChart.vue';
+    import DateTimeRangePicker from '../../components/DateTimeRangePicker.vue';
 
-    import {today, tommorow} from '../common/date-time-range-picker-shortcuts.js';
+    import {today, tommorow} from '../../common/date-time-range-picker-shortcuts.js';
 
     export default {
         props: ['measureId'],
@@ -74,12 +76,11 @@
         },
         methods: {
             getPlot() {
-
                 this.$refs.form.validate((valid) => {
 
                     if (valid) {
                         this.loading = true;
-                        this.$axios.post(`/api/timeseries-wf/${this.measureId}/`, {
+                        this.$axios.post(`/api/time-series-wf/${this.measureId}/`, {
 
                             begin: moment(this.form.interval[0]).format('YYYY-MM-DD 00:00:00'),
                             end: moment(this.form.interval[1]).format('YYYY-MM-DD 00:00:00'),
@@ -100,7 +101,6 @@
                     }
 
                 });
-
             }
         }
     }

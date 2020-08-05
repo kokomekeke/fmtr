@@ -1,9 +1,14 @@
 <template>
     <div v-if="equipment" v-loading.fullscreen.lock="loading">
         <el-row type="flex">
-            <el-col><h3 class="measure-title">{{equipment.name}}</h3></el-col>
+            <el-col><h3 class="measure-title">
+                {{equipment.name}}
+                <dev-drawer>
+                    <h4>Equipment model</h4>
+                    <pre>{{equipment}}</pre>
+                </dev-drawer>
+            </h3></el-col>
             <el-col>
-                <user-guide class="float-right margin-left-10"/>
                 <el-button
                         class="float-right"
                         v-if="hasRightToCreateMeasure"

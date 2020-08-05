@@ -1,9 +1,6 @@
 <template>
     <div>
-        <service-row
-                :service="service"
-                @row-click="dialogVisible = true"
-        >
+        <service-row :service="service">
 
         <span slot="indicator">
             <i v-if="service.running_job" class="el-icon-s-tools spinner icon"/>
@@ -13,14 +10,20 @@
             <div slot="row">
                 <el-row>
                     {{_('active')}} {{service.running_job_name}}
-                    {{_('pending')}} {{service.number_of_pending_jobs}} {{_('qty')}}
+                    <el-tooltip id="indicator" placement="bottom" trigger="hover">
+                        <div slot="content">
+                            <template v-if="service.pending_jobs.length === 0">Nincs aktív feladat</template>
+                            <template v-else v-for="job in service.pending_jobs">{{ job }}<br></template>
+                        </div>
+                        <span>{{_('pending')}} {{service.number_of_pending_jobs}} {{_('qty')}}</span>
+                    </el-tooltip>
                 </el-row>
             </div>
 
         </service-row>
         <el-dialog
-                :title="service.name"
-                :visible.sync="dialogVisible"
+            :title="service.name"
+            :visible.sync="dialogVisible"
         >
             <el-tabs tab-position="left" style="height: 200px;">
                 <el-tab-pane>

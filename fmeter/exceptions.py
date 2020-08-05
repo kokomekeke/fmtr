@@ -28,6 +28,10 @@ class CommunicationError(Exception):
     """
     status_code = 502
 
+    def __index__(self) -> int:
+        from fmeter.models import EventType
+        return EventType.COMMUNICATION_ERROR
+
     def __init__(self, cause=None, message="Error happened during communication"):
         Exception.__init__(self)
         self.cause = cause
@@ -47,6 +51,10 @@ class OpenError(Exception):
     Open error happened during measure
     """
     status_code = 502
+
+    def __index__(self) -> int:
+        from fmeter.models import EventType
+        return EventType.OPEN_RESOURCE_ERROR
 
     def __init__(self, cause=None, message="Error happened during opening resource"):
         Exception.__init__(self)

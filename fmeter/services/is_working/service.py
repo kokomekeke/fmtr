@@ -1,7 +1,6 @@
 import time
 import subprocess
 import threading
-import eventlet
 
 from flask import jsonify
 
@@ -13,8 +12,8 @@ from .dao import IsWorkingDataAccessObject
 
 
 class IsWorking(FlaskExtension):
-    REFRESH_INTERVAL = 1
-    INSTRUMENT_REFRESH_INTERVAL = 45
+    REFRESH_INTERVAL: int = 1
+    INSTRUMENT_REFRESH_INTERVAL: int = 45
 
     def __init__(self, app=None):
         FlaskExtension.__init__(self, app=app)

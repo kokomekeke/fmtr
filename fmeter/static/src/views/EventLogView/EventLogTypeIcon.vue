@@ -14,6 +14,15 @@
 	<span v-else-if="type === 2000">
 		<i class="darkred fas el-icon-fa-exclamation-circle"></i>
 	</span>
+	<span v-else-if="type === 2001">
+		<i class="darkred fas el-icon-fa-stop"></i>
+	</span>
+	<span v-else-if="type === 3001">
+		<i class="fas el-icon-fa-minus-square"></i>
+	</span>
+	<span v-else-if="type === 3000">
+		<i class="fas el-icon-fa-plus-square"></i>
+	</span>
 	<span v-else>
 		<el-tag type="primary" size="mini">{{ type }}</el-tag>
 	</span>

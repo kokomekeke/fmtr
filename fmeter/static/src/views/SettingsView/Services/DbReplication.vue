@@ -1,7 +1,10 @@
 <template>
     <el-row v-if="state">
         <el-divider content-position="left">
-            <strong>{{state.name}}</strong>
+            <strong>
+                {{state.name}}
+                <dev-drawer><pre>{{state}}</pre></dev-drawer>
+            </strong>
             <el-switch
                 v-model="enabled"
                 class="switch"
@@ -12,7 +15,6 @@
             <el-col :span="6">{{_('replication target')}}</el-col>
             <el-col :span="18"><quick-edit v-model="replicationTarget"/></el-col>
         </el-row>
-        <pre>{{state}}</pre>
     </el-row>
 </template>
 
