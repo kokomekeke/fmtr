@@ -174,7 +174,7 @@ def api_equipments():
 
         if fmeter.all_view_permission.can():
             equipments = db_session.query(Equipment).filter_by(
-                workstation_id=kernel.current_workstation.id,
+                workstation_id=kernel.workstation.id,
                 visible=True
             ).order_by(asc(Equipment.name)).all()
         else:
@@ -261,7 +261,9 @@ class MeasureView(Controller):
 
     def get(self, id):
         self.logger.info(f'<Measure[{id}]> fetched')
-        return jsonify(db_session.query(Measure).get(id))
+        return jsonify(db_session.query(Measure).get(id).to_json(additional_attributes=[
+            'equipment'
+        ]))
 
     @route('/<measure_id>/configuration')
     def configuration(self, measure_id):
@@ -505,18 +507,20 @@ def event_log(equipment_slug):
         desc(EventLog.timestamp)).all()
 
 
-@bp.route('/api/measures/<int:measure_id>', methods=['DELETE'])
-def api_delete_measure(measure_id: int):
+@bp.route('/api/measures', methods=['DELETE'])
+def api_delete_measure():
+    measure_ids = request.json.get('measureIds')
 
-    measure_to_mark = db_session.query(Measure).filter_by(id=measure_id).one_or_none()
+    for measure_id in measure_ids:
+        measure_to_mark = db_session.query(Measure).filter_by(id=measure_id).one_or_none()
+        measure_to_mark.can_be_deleted = True
 
-    if not measure_to_mark:
-        return jsonify(message=_('Measure does not exist'))
+    # if not measure_to_mark:
+    #     return jsonify(message=_('Measure does not exist'))
 
-    measure_to_mark.can_be_deleted = True
     db_session.commit()
 
-    return jsonify(message=_("%(measure_name)s marked for deletion", measure_name=measure_to_mark.name))
+    return jsonify(message=_("%(measure_name)s marked for deletion", measure_name=len(measure_ids)))
 
 
 @bp.route("/measurement/<string:equipment_slug>/create", methods=['GET'])

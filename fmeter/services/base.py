@@ -22,7 +22,7 @@ class FlaskExtension(LoggableMixin):
         if app:
             self.init_app(app)
 
-    def init_app(self, app):
+    def init_app(self, app: Flask):
         # Registering as an application
         if not hasattr(app, 'extensions'):
             app.extensions = {}

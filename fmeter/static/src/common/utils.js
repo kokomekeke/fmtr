@@ -29,6 +29,13 @@ export function openInNewTab(href) {
   }).click();
 }
 
+export function virtualLinkTag(href) {
+  Object.assign(document.createElement('a'), {
+    href,
+  }).click();
+}
+
+
 export function formatDateTime(dt) {
     return moment(dt).format('YYYY-MM-DD 00:00:00')
 }
@@ -42,10 +49,12 @@ export function playMeasureStartedTone() {
 }
 
 export function playMeasureUnderTone() {
+    /* FIXME: cache the audio to avoird re-downloads. */
     return new Audio('/static/media/under.wav').play();
 }
 
 export function playMeasureOverTone() {
+    /* FIXME: cache the audio to avoird re-downloads. */
     return new Audio('/static/media/over.wav').play();
 }
 
@@ -59,4 +68,20 @@ export function calculatePreciseKFactor(baseKFactor, frequency, a, b) {
 
 export function thousandNumberFormat(value) {
     return value.toLocaleString().replace(/,/g, ' ');
+}
+
+export function downloadText(filename, text) {
+    const element = document.createElement('a');
+    element.setAttribute(
+        'href',
+        `data:text/plain;charset=utf-8,${encodeURIComponent(text)}`
+    );
+    element.setAttribute('download', filename);
+
+    element.style.display = 'none';
+    document.body.appendChild(element);
+
+    element.click();
+
+    document.body.removeChild(element);
 }

@@ -690,7 +690,7 @@ devices:
         setter:
          q: ":SWE:TIME {:}"
         getter:
-         q: ":SWE:TIME?"
+         q: "SWE:TIME?"
          r: "1.036018"
 
       cont_sweep:

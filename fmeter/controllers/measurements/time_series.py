@@ -1,7 +1,4 @@
 import json
-import os
-import threading
-import traceback
 from datetime import datetime
 from flask import (
     Blueprint,
@@ -11,8 +8,6 @@ from flask import (
     abort
 )
 from sqlalchemy import desc, asc
-from sqlalchemy import func
-from flask_babel import _
 
 import fmeter
 
@@ -28,7 +23,7 @@ MINOR_MEASUREMENT_NAME = 'Segédmérés "%s" méréshez'
 
 PER_PAGE = 10
 
-blueprint = Blueprint(
+bp = Blueprint(
     name='measurements.timeseries',
     import_name=__name__,
     template_folder='../../templates'
@@ -46,9 +41,9 @@ delete_fail_message = 'A mérés törlése sikertelen!'
 measurement_not_editable_message = "Nem szerkeszthető olyan mérés ami fut"
 export_date_error_message = 'A szűrés záró dátuma nem lehet nagyobb mint a kezdő.'
 
-socket = fmeter.get_kernel().socketio
 kernel = fmeter.get_kernel()
 
+# Default time-series map
 measurement_slug_time_series_map = {
     'fft_frequency_corr':       "freq_error",
     'frequency_ek_fft':         "seek_level",
@@ -67,35 +62,18 @@ measurement_slug_time_series_map = {
 }
 
 
-@blueprint.route("/timeseries/<int:measure_id>/", methods=['GET'])
-def time_series(measure_id):
+@bp.route('/api/time-series/default/<int:measure_id>', methods=['GET'])
+def api_time_series_default(measure_id):
     measure_entity = db_session.query(Measure).get(measure_id)
-
-    # first_measure_result = db_session.query(MeasureResult).filter(
-    #     MeasureRun.measure_id == measure_id
-    # ).one_or_none()
-    #
-    # try:
-    #     measurement_unit = first_measure_result.additional_calculation_data(
-    #         measurement_slug_time_series_map[measure_entity.equipment.slug]
-    #     )
-    #     measurement_unit = measurement_unit.split(" ")[-1] if measurement_unit else ""
-    # except:
-    #     measurement_unit = None
-
-    from bokeh.resources import INLINE
-
-    return render_template(
-        'measurements/timeseries.html',
-        measure=measure_entity,
+    return jsonify(
+        measure=measure_entity.to_json(additional_attributes=['equipment']),
         additionalCalculationLabels=json.dumps(LabelMap.get_labels("additional_calculations")),
         measureDataToDraw=measurement_slug_time_series_map[measure_entity.equipment.slug],
-        measureUnitName=json.dumps(LabelMap.get_labels("additional_calculations_units")),
-        bokeh_res=INLINE.render()
+        measureUnitName=json.dumps(LabelMap.get_labels("additional_calculations_units"))
     )
 
 
-@blueprint.route("/api/time_series/<int:measure_id>/<string:key>", methods=['GET'])
+@bp.route("/api/time-series/<int:measure_id>/<string:key>", methods=['GET'])
 def api_time_series_v3(measure_id, key):
     """
     :param measure_id:
@@ -159,7 +137,7 @@ def api_time_series_v3(measure_id, key):
     })
 
 
-@blueprint.route("/api/timeseries/<int:measure_id>/", methods=['POST'])
+@bp.route("/api/timeseries/<int:measure_id>/", methods=['POST'])
 def api_time_series(measure_id):
     request_payload = request.get_json()
 
@@ -168,12 +146,6 @@ def api_time_series(measure_id):
     dataset_name = request_payload['keys']
 
     measure_entity = db_session.query(Measure).get(measure_id)  # type: Measure
-
-    q = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(*[
-        MeasureRun.measure_id == measure_entity.id,
-        MeasureRun.start_at >= begin,
-        MeasureRun.start_at <= end
-    ]).order_by(asc(MeasureResult.created_at))
 
     q = db_session.query(MeasureRun).join(MeasureRun).join(Measure).filter(*[
         MeasureRun.measure_id == measure_entity.id,
@@ -233,7 +205,7 @@ def api_time_series(measure_id):
     return jsonify(data_sets)
 
 
-@blueprint.route("/api/timeseries-wf/<int:measure_id>/", methods=['POST'])
+@bp.route("/api/time-series-wf/<int:measure_id>/", methods=['POST'])
 def api_timeseries_wf(measure_id):
     """
     # TODO: Beta code integrate

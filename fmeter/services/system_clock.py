@@ -39,6 +39,8 @@ class SystemClock(FlaskExtension):
     def timestamp(self) -> float:
         return self.datetime_now.timestamp() * 1e3
 
+
+
     @property
     def state(self) -> dict:
         return {

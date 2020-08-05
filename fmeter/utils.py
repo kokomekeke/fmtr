@@ -37,7 +37,7 @@ def redirect_url(default='home.index'):
     return request.args.get('next') or request.referrer or url_for(default)
 
 
-def fs_friendly_str(input_str):
+def fs_friendly_str(input_str: str):
     """ 
     Removes accents, makes strings lowercase and replaces spaces with underscore
     :param input_str: String to be formatted
@@ -216,6 +216,14 @@ def inject_base():
               error_reporting_email=kernel.current_workstation.error_reporting_email
             )
         )
+
+
+@kernel.app.context_processor
+def inject_bokeh_resources():
+    from bokeh.resources import INLINE
+    return {
+        'bokeh_resources': INLINE.render()
+    }
 
 
 @kernel.app.context_processor

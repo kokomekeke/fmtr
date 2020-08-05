@@ -2,7 +2,7 @@ from fmeter.common import Alert
 from fmeter.measurements.base import *
 
 
-@kernel.service_decorator('sat_tandberg')
+# @kernel.service_decorator('sat_tandberg')
 class MeasureServiceSATTandberg(MeasureService):
 
     SHIFT_NUMBER = 0
@@ -36,7 +36,7 @@ class MeasureServiceSATTandberg(MeasureService):
         'export_type': 0,
         'location_name': 1,
         'latitude': 2,
-        'lnd_freq':3,
+        'lnd_freq': 3,
         'level_units': 4,
 
     }

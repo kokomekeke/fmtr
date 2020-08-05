@@ -123,6 +123,7 @@ class Config(object):
     DISABLE_UI_EDIT = False
 
     DISABLE_DB_REPLICATION = False
+    DISABLE_DB_CLEANUP = False
 
     DISABLE_IS_WORKING = False
 

@@ -51,7 +51,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
             }
 
             :host > div {
-                height: 100%;
+                height: 500px;
             }
 
             #canvas {
@@ -87,7 +87,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
         -->
         <div class="layout horizontal">
             <div class="flex">
-                <div class="slim-card">
+                <div>
                     <canvas id="canvas" hidden="[[loading]]"></canvas>
                 </div>
             </div>
@@ -97,7 +97,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
                     <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
                     <label hidden="[[!loading]]">Mérések betöltése ...</label>
                 </div>
-                <div class="card">
+                <div>
                     
                     
                     <!-- FIXME: Temp solution -->
@@ -367,7 +367,7 @@ class FmeterTimeseriesView extends ChartContextMixin(
 
                 this.set('loading', true);
 
-                const baseUrl = `/api/time_series/${this.get('measureId')}/${this.get("measureDataToDraw")}`;
+                const baseUrl = `/api/time-series/${this.get('measureId')}/${this.get("measureDataToDraw")}`;
                 fetch(`${baseUrl}?begin=${this.get('timeseriesParams.begin')}&end=${this.get('timeseriesParams.end')}`)
                     .then(response => response.json())
                     .then(json => {

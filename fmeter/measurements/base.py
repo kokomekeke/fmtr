@@ -223,13 +223,13 @@ class FftMeasureExportMixin(object):
 
 
 class MeasureService(FlaskExtension):
-    TIMESTAMP_FORMAT = '%Y-%m-%d %H:%M:%S'  # A vizualizalt adatok idobelyegenek formatuma
-    DELTA_EPSILON = 0.001
-    DATA_PRECISION = 0  # Data calculation precision
-    DATA_ATTRIBUTE_IN_RESULT = 'data'  # Key of the context, which store the plotted data
+    TIMESTAMP_FORMAT: str = '%Y-%m-%d %H:%M:%S'  # A vizualizalt adatok idobelyegenek formatuma
+    DELTA_EPSILON: float = 0.001
+    DATA_PRECISION: int = 0  # Data calculation precision
+    DATA_ATTRIBUTE_IN_RESULT: str = 'data'  # Key of the context, which store the plotted data
 
     # Dictionary to map environments to fmeter modules
-    module_env_map = {
+    module_env_map: dict = {
         'development': 'development',
         'deployment':  'production',
         'staging':     'production',
@@ -264,9 +264,9 @@ class MeasureService(FlaskExtension):
     # Labelmap key for special labelmap for export header
     export_header_labelmap = None
     # Input parameter list which NOT populated in export header
-    export_header_keys_blacklist = []
+    export_header_keys_blacklist: list = []
     # Exported parameter order override
-    export_header_order_map = {
+    export_header_order_map: dict = {
         'export_type': 0,
         'location_name': 1,
         'latitude': 2,
@@ -282,12 +282,12 @@ class MeasureService(FlaskExtension):
         'det_f': 12
     }
 
-    EXPORT_IMAGE_MARGIN_TOP = 100
-    EXPORT_IMAGE_MARGIN_LEFT = 100
-    EXPORT_IMAGE_MARGIN_RGHT = 100
-    EXPORT_IMAGE_MARGIN_BOTTOM = 100
+    EXPORT_IMAGE_MARGIN_TOP: int = 100
+    EXPORT_IMAGE_MARGIN_LEFT: int = 100
+    EXPORT_IMAGE_MARGIN_RIGHT: int = 100
+    EXPORT_IMAGE_MARGIN_BOTTOM: int = 100
 
-    alerts = []  # Active alert container
+    alerts: list = []  # Active alert container
 
     def __init__(self, app=None, frontend_enabled=True, equipment_entity=None):
         FlaskExtension.__init__(self, app=app)
@@ -823,7 +823,7 @@ class MeasureService(FlaskExtension):
                 except (CommunicationError, OpenError) as ex:
                     new_event_log(
                         message=f"Hiba történt a mérés közben ({self.measure.name - self.equipment.name}): { ex }",
-                        type=EventType.COMMUNICATION_ERROR,
+                        type=int(ex),
                         measure_id=self.measure.id,
                         equipment_id=self.equipment_db.id
                     )
@@ -858,6 +858,7 @@ class MeasureService(FlaskExtension):
             db_session.add(EventLog(
                 timestamp=datetime.now(),
                 message=str(ex),
+                type=int(ex),
                 measure_id=self.measure.id,
                 equipment_id=self.equipment_db.id
             ))

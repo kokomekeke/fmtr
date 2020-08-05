@@ -69,8 +69,12 @@ export function getConfigurationView(measureId) {
     return axios.get(`/view/measure/configuration/${measureId}`)
 }
 
-export function deleteMeasure(measureId) {
-    return axios.delete(`/api/measures/${measureId}`)
+export async function deleteMeasures(measureIds) {
+    return await axios.delete(`/api/measures`, {
+        data: {
+            measureIds: measureIds
+        }
+    });
 }
 
 export function getResults(measureId, page, perPage, begin, end) {

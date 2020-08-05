@@ -6,8 +6,7 @@ import replace from 'rollup-plugin-replace';
 import analyze from 'rollup-plugin-analyzer';
 import progress from 'rollup-plugin-progress';
 // import minify from 'rollup-plugin-babel-minify';
-// import gzip from 'rollup-plugin-gzip';
-
+import gzip from 'rollup-plugin-gzip';
 
 export default {
 	external: [],
@@ -47,7 +46,7 @@ export default {
 		replace({
 		  'process.env.NODE_ENV': JSON.stringify( 'development' )
 		}),
-		// gzip(),
+		gzip(),
 		analyze({
 			limit: 5,
 			summaryOnly: true

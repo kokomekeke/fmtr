@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2020-05-29 22:49+0200\n"
+"POT-Creation-Date: 2020-07-24 23:39+0200\n"
 "PO-Revision-Date: 2019-08-01 21:46+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hu\n"
@@ -990,12 +990,12 @@ msgstr "Start"
 msgid "Schedule"
 msgstr "Ütemezés"
 
-#: fmeter/queue_handler.py:80
+#: fmeter/queue_handler.py:85
 #, python-format
 msgid "Automatic schedules enabled on %(queue_id)d"
 msgstr "Automatikus ütemezések engedélyezve a %(queue_id)d mérési soron"
 
-#: fmeter/queue_handler.py:82
+#: fmeter/queue_handler.py:87
 #, python-format
 msgid "Automatic schedules disabled on %(queue_id)d"
 msgstr "Automatikus ütemezések letiltva a %(queue_id)d mérési soron"
@@ -1024,20 +1024,16 @@ msgstr "ütemezés szüneteltetve"
 msgid "schedule resumed"
 msgstr "ütemezés újraindítva"
 
-#: fmeter/controllers/measurements/measurements.py:514
-msgid "Measure does not exist"
-msgstr "A mérés nem létezik"
-
-#: fmeter/controllers/measurements/measurements.py:519
+#: fmeter/controllers/measurements/measurements.py:523
 #, python-format
 msgid "%(measure_name)s marked for deletion"
 msgstr "%(measure_name)s megjelölve törlése"
 
-#: fmeter/controllers/measurements/measurements.py:724
+#: fmeter/controllers/measurements/measurements.py:728
 msgid "Measure saved successfully, and scheduled."
 msgstr "Mérés sikeresen mentve, és ütemezve."
 
-#: fmeter/controllers/measurements/measurements.py:759
+#: fmeter/controllers/measurements/measurements.py:763
 msgid "Measure saved successfully."
 msgstr "Mérés sikeresen mentve"
 
@@ -1116,6 +1112,22 @@ msgstr "%s mérés sikeresen törölve, ( %d db - %f másodperc )"
 msgid "New DB replication target DSN successfully set!"
 msgstr "Új DB replikáció cél DSN sikeresen beállítva!"
 
+#: fmeter/templates/translate.html:155
+msgid "Changelog"
+msgstr "Changelog"
+
+#: fmeter/templates/translate.html:156
+msgid "Database cleanup"
+msgstr "Adatbázis takarítás"
+
+#: fmeter/templates/translate.html:157
+msgid "Database replication"
+msgstr "Adatbázis replikáció"
+
+#: fmeter/templates/translate.html:158
+msgid "queue overflow"
+msgstr "mérési sor túlcsordulás"
+
 #~ msgid "%(m_name):%(ts)s measure exported"
 #~ msgstr "%(m_name):%(ts)s mérés exportálva"
 
@@ -1151,4 +1163,7 @@ msgstr "Új DB replikáció cél DSN sikeresen beállítva!"
 
 #~ msgid "Database replication"
 #~ msgstr "Adatbázis replikáció"
+
+#~ msgid "Measure does not exist"
+#~ msgstr "A mérés nem létezik"
 

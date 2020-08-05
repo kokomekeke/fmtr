@@ -1,7 +1,9 @@
 import threading
 import time
 import traceback
+from flask import Flask
 from flask_babel import _
+from flask_socketio import SocketIO
 from flask import jsonify
 from sqlalchemy.orm import joinedload
 from collections import deque
@@ -13,9 +15,11 @@ from fmeter.models import (
 )
 import fmeter
 from fmeter.common import LoggableMixin
-from fmeter.exceptions import MeasureException
-from fmeter.exceptions import CommunicationError
-from fmeter.exceptions import OpenError
+from fmeter.exceptions import (
+    MeasureException,
+    CommunicationError,
+    OpenError
+)
 
 from fmeter.alert import play_alert
 from fmeter.models import EventType
@@ -25,8 +29,9 @@ kernel = fmeter.get_kernel()
 
 
 class QueueHandler(FlaskExtension):
-    def __init__(self, app, socketio, que_id: str) -> None:
-        self.que_id = que_id
+
+    def __init__(self, app: Flask, socketio: SocketIO, queue_id: int) -> None:
+        self.que_id = queue_id
         FlaskExtension.__init__(self, app=app)
 
         self.app.add_url_rule(
@@ -38,7 +43,7 @@ class QueueHandler(FlaskExtension):
         self.socket = socketio
         self.queue = deque()
 
-        """ These are set according to the current active job """
+        # These are set according to the current active job
         self.running_job = None
         self.measure_service = None
 
@@ -63,7 +68,7 @@ class QueueHandler(FlaskExtension):
         """
         :return: Textual id of the queue.
         """
-        return self.name
+        return f"{self.name}( {self.que_id} )"
 
     @property
     def slug(self) -> str:
@@ -120,7 +125,10 @@ class QueueHandler(FlaskExtension):
                 Checking if the length of the Queue is over the limit set in the config
                 """
                 if len(self.queue) + 1 > self.overflow_handling_trigger_value:
-                    event = self.log_event(f"Measure overflow in {eq_name} measure")
+                    event = self.log_event(
+                        f"Measure overflow in {eq_name} measure",
+                        event_type=EventType.QUEUE_OVERFLOW
+                    )
                     self.logger.warn(event)
                 else:
 
@@ -145,7 +153,6 @@ class QueueHandler(FlaskExtension):
 
     def run_job(self, job):
         with fmeter.flask_app.app_context():
-
             schedule = db_session.query(Schedule).filter_by(id=int(job['schedule_id']))\
                                                  .options(joinedload(Schedule.equipment)).one_or_none()
             equipment = getattr(schedule, 'equipment', None)

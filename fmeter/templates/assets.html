@@ -79,3 +79,6 @@
 
 {# Global registered WebComponents #}
 <script type="module" src="{{ url_for('static', filename='dist/fmeter-modal.js') }}"></script>
+
+{# Render inline resources for Bokeh #}
+{{ bokeh_resources|safe }}

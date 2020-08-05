@@ -20,9 +20,19 @@
 </template>
 
 <script>
+    import {downloadText} from '../../common/utils.js';
+
     export default {
         name: "Traceback",
-        props: ['event']
+        props: ['event'],
+        methods: {
+            downloadTraceback(event) {
+                downloadText(
+                    `exception_traceback_${event.id}.log`,
+                    event.exception_traceback
+                );
+            }
+        }
     }
 </script>
 

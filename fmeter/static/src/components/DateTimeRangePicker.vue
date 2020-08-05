@@ -28,7 +28,9 @@
             return {
                 selectedInterval: [today, tommorow],
                 pickerOptions: {
-                    shortcuts: this.shortcuts
+                    shortcuts: this.shortcuts,
+                    firstDayOfWeek: 1
+
                 }
             }
         },
