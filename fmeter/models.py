@@ -1,13 +1,10 @@
 import json
 import math
-from abc import ABC
-from enum import Enum
 from collections import OrderedDict
-from sqlalchemy import UniqueConstraint, desc, asc
+from sqlalchemy import desc, asc
 import datetime
 import jsonpickle
 from flask_login import UserMixin
-from flask_babel import _
 from flask_sqlalchemy import SQLAlchemy
 from jsonpickle import decode
 from sqlalchemy.orm import relationship, scoped_session, backref
@@ -15,11 +12,9 @@ from sqlalchemy.types import (
     Boolean,
     Unicode,
     Float,
-    LargeBinary,
-    TypeDecorator,
-    Integer
+    LargeBinary
 )
-from werkzeug.security import generate_password_hash, check_password_hash
+# from werkzeug.security import generate_password_hash, check_password_hash
 import fmeter
 from fmeter.label_map import LabelMap
 from fmeter.common import AddressPeel
@@ -54,7 +49,14 @@ equipment_instruments = db.Table(
 
 
 class ModelJsonable:
-    def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
+    def to_json(self, additional_attributes=None, blacklisted_attributes=None):
+
+        if blacklisted_attributes is None:
+            blacklisted_attributes = []
+
+        if additional_attributes is None:
+            additional_attributes = []
+
         result = {}
         for key in self.__mapper__.c.keys():
             if key not in blacklisted_attributes:
@@ -519,9 +521,9 @@ class Measure(db.Model, ModelJsonable):
 class MeasureRun(db.Model, ModelJsonable):
     __tablename__ = 'measure_runs'
     query = db_session.query_property()
-    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    start_at = db.Column(db.DateTime(timezone=False))
-    measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True, index=True)
+    start_at = db.Column(db.DateTime(timezone=False), index=True)
+    measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'), index=True)
     measure = relationship('Measure')
     results = relationship(
         'MeasureResult',
@@ -576,7 +578,14 @@ class MeasureRun(db.Model, ModelJsonable):
     def last_result(self):
         return self.results_query.order_by(desc(MeasureResult.created_at)).first()
 
-    def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
+    def to_json(self, additional_attributes=None, blacklisted_attributes=None):
+
+        if blacklisted_attributes is None:
+            blacklisted_attributes = []
+
+        if additional_attributes is None:
+            additional_attributes = []
+
         result = super().to_json(additional_attributes, blacklisted_attributes)
         result['start_at'] = self.start_at.isoformat()
         return result
@@ -592,13 +601,13 @@ class MeasureRun(db.Model, ModelJsonable):
 class MeasureResult(db.Model, ModelJsonable):
     __tablename__ = 'measure_results'
     query = db_session.query_property()
-    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    measure_run_id = db.Column(db.Integer)
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True, index=True)
+    measure_run_id = db.Column(db.Integer, index=True)
     results = db.Column(db.TEXT(convert_unicode=True))
     chart_data = db.Column(db.TEXT(convert_unicode=True))
     serialized_additional_calculation = db.Column(db.TEXT(convert_unicode=True), default='[]')
     serialized_markers = db.Column(db.TEXT(convert_unicode=True), default='[]')
-    created_at = db.Column(db.DateTime(timezone=False))
+    created_at = db.Column(db.DateTime(timezone=False), index=True)
     backup_state = db.Column(db.Integer, default=BackupState.DEFAULT)
 
     @property
@@ -627,7 +636,7 @@ class MeasureResult(db.Model, ModelJsonable):
                     return fragment["value"]
             except:
                 continue
-                
+
         return None
 
     @property
@@ -696,6 +705,7 @@ class MeasureResult(db.Model, ModelJsonable):
 
     def segment(self, from_timestamp: datetime.datetime, to_timestamp: datetime.datetime, data_key: str = 'data'):
         try:
+            kernel = fmeter.get_kernel()
             from fmeter.measurements.base import MeasureService
             items = self.visualization_data[data_key]
             results = []
@@ -704,24 +714,25 @@ class MeasureResult(db.Model, ModelJsonable):
                 timestamp = datetime.datetime.strptime(item['x'], MeasureService.TIMESTAMP_FORMAT)
 
                 if from_timestamp is None and to_timestamp is None:
-                    logger.info('measure-result[%s] segment from start to now', self.id)
+                    kernel.logger.info('measure-result[%s] segment from start to now', self.id)
                     results.append(item)
                 elif from_timestamp is None and to_timestamp is not None:
-                    logger.info('measure-result[%s] segment from start to %s', self.id, to_timestamp)
+                    kernel.logger.info('measure-result[%s] segment from start to %s', self.id, to_timestamp)
                     if timestamp <= to_timestamp:
                         results.append(item)
                 elif from_timestamp is not None and to_timestamp is None:
-                    logger.info('measure-result[%s] segment from %s to now', self.id, from_timestamp)
+                    kernel.logger.info('measure-result[%s] segment from %s to now', self.id, from_timestamp)
                     if from_timestamp <= timestamp:
                         results.append(item)
                 else:
-                    logger.info('measure-result[%s] segment from %s to %s', self.id, from_timestamp, to_timestamp)
+                    kernel.logger.info('measure-result[%s] segment from %s to %s', self.id, from_timestamp,
+                                       to_timestamp)
                     if from_timestamp <= timestamp and timestamp <= to_timestamp:
                         results.append(item)
 
             return results
         except KeyError as keye:
-            logger.warning('%s is missing (available keys: %s)', str(keye), ';'.join(self.data.keys()))
+            kernel.logger.warning('%s is missing (available keys: %s)', str(keye), ';'.join(self.data.keys()))
 
 
 class Setting(db.Model):
@@ -934,8 +945,11 @@ class Dataset:
             pointBorderColor=str(Color.TRANSPARENT()),
             pointBackgroundColor=str(Color.TRANSPARENT()),
             borderColor=str(Color(0, 76, 153, 0.9)),
-            data=[],
+            data=None,
     ):
+        if data is None:
+            data = []
+
         self.label = label
         self.title = title
         self.fill = fill
@@ -1135,7 +1149,13 @@ class User(db.Model, UserMixin, ModelJsonable):
             username=self.username,
         )
 
-    def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
+    def to_json(self, additional_attributes=None, blacklisted_attributes=None):
+        if blacklisted_attributes is None:
+            blacklisted_attributes = []
+
+        if additional_attributes is None:
+            additional_attributes = []
+
         blacklisted_attributes.append(['password'])
         blacklisted_attributes.append(['api_key'])
 
