@@ -2,6 +2,8 @@ pipelines:
   branches:
     '{master}':
       - step:
+          runs-on:
+            - 'self.hosted'
           name: building UI
           image: node:10
           caches:
@@ -14,6 +16,8 @@ pipelines:
             - fmeter/static/**
 
       - step:
+          runs-on:
+                - 'self.hosted'
           name: building .deb file
           image: ubuntu:18.04
           caches:
@@ -35,14 +39,14 @@ pipelines:
           artifacts:
             - distribution/fmeter.deb
 
-      - step:
-          name: upload to downloads
-          script:
-            - DOWNLOAD_FILE=$HOME/fmeter$BITBUCKET_BUILD_NUMBER.deb
-            - cp distribution/fmeter.deb $DOWNLOAD_FILE
-            - POST_URL="https://${PIPELINE_USER}:${PIPELINE_PASSWORD}@api.bitbucket.org/2.0/repositories/${BITBUCKET_WORKSPACE}/${BITBUCKET_REPO_SLUG}/downloads"
+#      - step:
+#          name: upload to downloads
+#          script:
+#            - DOWNLOAD_FILE=$HOME/fmeter$BITBUCKET_BUILD_NUMBER.deb
+#            - cp distribution/fmeter.deb $DOWNLOAD_FILE
+#            - POST_URL="https://${PIPELINE_USER}:${PIPELINE_PASSWORD}@api.bitbucket.org/2.0/repositories/${BITBUCKET_WORKSPACE}/${BITBUCKET_REPO_SLUG}/downloads"
             # ! Attention ! Post won't work if kristof_g write access revoked from repository, please update repo vars with new APP user with write access.
-            - curl -X POST "${POST_URL}" --form files=@"${DOWNLOAD_FILE}"
+#            - curl -X POST "${POST_URL}" --form files=@"${DOWNLOAD_FILE}"
 
       - step:
           name: deploy to tarnok-storage
