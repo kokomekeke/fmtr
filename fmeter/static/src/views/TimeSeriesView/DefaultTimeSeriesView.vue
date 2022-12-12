@@ -15,7 +15,7 @@
 </template>
 
 <script>
-    // import '../../fmeter-timeseries-view.js'; Avoid duplicate import
+    import '../../fmeter-timeseries-view.js';
 
     export default {
         name: "DefaultTimeSeriesView",

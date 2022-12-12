@@ -415,7 +415,7 @@ class Measure(db.Model, ModelJsonable):
                 MeasureRun.start_at < to_ts,
             ])
 
-        return q.order_by(asc(MeasureRun.start_at))
+        return q.order_by(asc(MeasureResult.created_at))
 
     def get_label_value_map(self):
         return LabelMap.get_label_value_map(self.equipment.slug, jsonpickle.decode(self.config))

@@ -404,6 +404,9 @@ class ExportFileWriter(LoggableMixin):
                measure_run: MeasureRun, antenna: Antenna):
         """
         Create export header data.
+        :param measure:
+        :param measure_service:
+        :param antenna:
         :param workstation: Workstation entity
         :param measure_run: MeasureRun entity
         :return: Export header data map
@@ -440,6 +443,9 @@ class ExportFileWriter(LoggableMixin):
 
         """
                 Adatsorok irasa fajlba
+                :param measure_service:
+                :param measure_result_list:
+                :param measure:
                 :param file_handler: Fajl kezelo
                 :param body_data: Exportalt adat torzs
                 :return:
@@ -470,6 +476,8 @@ class ExportFileWriter(LoggableMixin):
     def markers(self, measure_result: MeasureResult, service: MeasureService):
         """
         Markerek irasa fajlba
+        :param service:
+        :param measure_result:
         :param file_handler: Fajl kezelo
         :param marker_data: Exportalt adat markerek
         :return:

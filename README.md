@@ -1,6 +1,6 @@
 ﻿# Szükséges programok/komponensek
 1. git - verziókövető rendszer
-2. python 3.5
+2. python 3.6
 3. pip - python csomagkezelő
 4. virtualenv - python virtuális környezet, hogy a csomagokat lokálisan lehessen telepíteni a project könyvtárába. A virtualenv telepítésekor figyelni kell rá, hogy a python 3.5-ös verziójához tartozó pip-el telepítsük.
 5. node és npm - Node Package Manager. Az alkalmazás frontendjének beüzemeléséhez van szükség rá. A legújabb verzió használata ajánlott!
@@ -65,7 +65,7 @@ A telepítés alatt stabil internetkapcsolatra van szükség!
     * `ALTER USER fmeter WITH PASSWORD 'qwe123';`
     * `\q`
 6. `createdb fmeter --owner=fmeter`
-7. `createdb fmeter.dev --owner=fmeter`
+7. `createdb fmeter_dev --owner=fmeter`
 8. `exit`
 
 ## Adatbázis törlése

@@ -5,6 +5,8 @@
 		:data="eventTypes"
 		show-checkbox
 		node-key="id"
+    default-expand-all
+    :default-checked-keys="[1, 2, 3, 4, 5]"
 		@check-change="handleCheckChange"
 	/>
 </template>
@@ -88,7 +90,7 @@
 					}
 				],
 
-				checkAll: false,
+				checkAll: true,
 				isIndeterminate: true,
 			}
 		},

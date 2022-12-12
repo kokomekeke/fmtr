@@ -663,7 +663,7 @@ class FmeterMarkerView extends PolymerElement {
     get chartTooltips() {
         if (this.offsetParent.options) {
             return this.offsetParent.options.tooltips;
-        } else {
+        } else if (this.chartt) {
             return this.chartt.options.tooltips;
         }
     }
@@ -679,7 +679,7 @@ class FmeterMarkerView extends PolymerElement {
     setupAfterTitle(callback) {
         if (this.offsetParent.$) {
             this.offsetParent.set('options.tooltips.callbacks.afterTitle', callback);
-        } else {
+        } else if (this.chartTooltips) {
             this.chartTooltips.callbacks.afterTitle = callback;
         }
     }

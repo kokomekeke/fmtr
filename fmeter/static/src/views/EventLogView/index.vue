@@ -96,6 +96,8 @@
                         <dev-drawer><pre>{{selected}}</pre></dev-drawer>
                     </h3>
                     <p>{{_(selected.typeAsText)}}</p>
+                    <p>{{ selected.equipment.name }}</p>
+                    <p>{{ selected.measure.name }}</p>
                     <traceback
                         v-if="selected.exception_traceback"
                         :event="selected"

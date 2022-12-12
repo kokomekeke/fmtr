@@ -30,7 +30,7 @@
             </el-col>
             <el-col :span="13">
                 <p>{{_('drives')}}</p>
-                <el-row v-for="disk in disks" key="mountpoint">
+                <el-row v-for="disk in disks" :key="disk.mountpoint">
                     <small>
                         <span>{{disk.device}} ({{disk.fs_type}})</span><br>
                         <span>{{disk.mountpoint}} ( {{disk.used}} / {{disk.total}} )</span>

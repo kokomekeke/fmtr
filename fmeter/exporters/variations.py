@@ -107,12 +107,13 @@ class SingleMeasurementExporter(BaseExporter):
         ) as writer:
             results = self.dao.fetch_measure_results_by_measure_run(measure_run=measure_run)
             if self.with_header:
+                antenna = db_session.query(Antenna).get(measure_run.parameters['antenna'])
                 writer.header(
                     workstation=self.workstation,
                     measure=self.measure,
                     measure_run=measure_run,
                     measure_service=self.measure_service,
-                    antenna=Antenna()
+                    antenna=antenna
                 )
                 for measure_result in results:
                     writer.markers(measure_result=measure_result, service=self.service)
@@ -341,12 +342,13 @@ class PartMeasurementExporter(SingleMeasurementExporter):
             try:
 
                 if self.with_header:
+                    antenna = db_session.query(Antenna).get(measure.configuration['antenna'])
                     writer.header(
                         workstation=self.workstation,
                         measure=measure,
                         measure_run=measure_run,
                         measure_service=self.measure_service,
-                        antenna=Antenna()
+                        antenna=antenna
                     )
 
                     for measure_result in results:

@@ -1,9 +1,8 @@
 Package: FMeter
-Version: 0.14.1
+Version: 0.15.5
 Installed-Size: 493108
 Maintainer: Sagax communications Ltd. <bertalan.eged@sagaxcommunications.com>
 Section: web
 Architecture: all
 Priority: standard
 Description: FMeter is an automatic measure controller system with data acquisition and processing.
-

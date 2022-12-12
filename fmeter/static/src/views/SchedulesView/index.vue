@@ -98,6 +98,7 @@
                 totalCount: 0,
                 selectedEventTypes: [],
                 schedules: [],
+                filter: [],
             }
         },
         methods: {

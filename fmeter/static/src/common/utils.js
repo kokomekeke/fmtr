@@ -42,7 +42,8 @@ export function formatDateTime(dt) {
 
 export function playMeasureStartedTone() {
     try {
-        return new Audio('/static/media/measure-sound.wav').play();
+        return new Audio('/static/media/measure-sound.wav').play()
+            .catch(function(e) { console.warn(e); });
     } catch (e) {
         console.warn('Failed to Play tone, disabled by client?');
     }

@@ -1,9 +1,9 @@
 pipelines:
   branches:
-    '{master}':
+    "{master}":
       - step:
-          runs-on:
-            - 'self.hosted'
+          # runs-on:
+          #   - 'self.hosted'
           name: building UI
           image: node:10
           caches:
@@ -16,8 +16,8 @@ pipelines:
             - fmeter/static/**
 
       - step:
-          runs-on:
-                - 'self.hosted'
+          # runs-on:
+          #       - 'self.hosted'
           name: building .deb file
           image: ubuntu:18.04
           caches:
@@ -31,7 +31,7 @@ pipelines:
             - apt-get install -y python3-pyaudio
             - apt-get install -y python3-setuptools
             - apt-get install -y fakeroot
-            - pip3 install -r 'requirements.txt'  # Pip is used here because it is mandatory to run the build tool
+            - pip3 install -r 'requirements.txt' # Pip is used here because it is mandatory to run the build tool
             - pyinstaller fmeter.spec -y
             - cd distribution
             - chmod -R 755 DEBIAN
@@ -39,14 +39,14 @@ pipelines:
           artifacts:
             - distribution/fmeter.deb
 
-#      - step:
-#          name: upload to downloads
-#          script:
-#            - DOWNLOAD_FILE=$HOME/fmeter$BITBUCKET_BUILD_NUMBER.deb
-#            - cp distribution/fmeter.deb $DOWNLOAD_FILE
-#            - POST_URL="https://${PIPELINE_USER}:${PIPELINE_PASSWORD}@api.bitbucket.org/2.0/repositories/${BITBUCKET_WORKSPACE}/${BITBUCKET_REPO_SLUG}/downloads"
-            # ! Attention ! Post won't work if kristof_g write access revoked from repository, please update repo vars with new APP user with write access.
-#            - curl -X POST "${POST_URL}" --form files=@"${DOWNLOAD_FILE}"
+      #      - step:
+      #          name: upload to downloads
+      #          script:
+      #            - DOWNLOAD_FILE=$HOME/fmeter$BITBUCKET_BUILD_NUMBER.deb
+      #            - cp distribution/fmeter.deb $DOWNLOAD_FILE
+      #            - POST_URL="https://${PIPELINE_USER}:${PIPELINE_PASSWORD}@api.bitbucket.org/2.0/repositories/${BITBUCKET_WORKSPACE}/${BITBUCKET_REPO_SLUG}/downloads"
+      # ! Attention ! Post won't work if kristof_g write access revoked from repository, please update repo vars with new APP user with write access.
+      #            - curl -X POST "${POST_URL}" --form files=@"${DOWNLOAD_FILE}"
 
       - step:
           name: deploy to tarnok-storage

@@ -5,8 +5,6 @@ import signal
 import sys
 import os
 import traceback
-
-import base64
 import coloredlogs
 
 from apscheduler.executors.pool import ThreadPoolExecutor
@@ -381,29 +379,32 @@ class Kernel(Command, LoggableMixin):
         :return:
         """
         try:
-            for startup_parameter in sorted(kwargs.keys()):
-                # Only override the valid parameters
-                if kwargs[startup_parameter] is not None:
+            for param_key in sorted(kwargs.keys()):
+                param = kwargs[param_key]
 
+                # Only override the valid parameters
+                if param is not None:
                     # Convert parameter to env var for config
-                    configuration_key = self._convert_underscore_to_camelcase(startup_parameter)
+                    configuration_key = self._convert_underscore_to_camelcase(param_key)
 
                     # Set the override in Flask config
-                    self.app.config[configuration_key] = kwargs[startup_parameter]
-                    self.app.logger.warning(f"{configuration_key} = {kwargs[startup_parameter]}")
+                    self.app.config[configuration_key] = param
+                    self.app.logger.warning(f"{configuration_key} = {param}")
 
-                if startup_parameter == 'db_name' and kwargs[startup_parameter] != "NOT_SET":
-                    self.apply(database_name=kwargs[startup_parameter])
+                if param_key == 'db_name' and param != "NOT_SET":
+                    db_uri_full = f"'postgresql://fmeter:qwe123@localhost'/{param}"
+                    self.app.config.update(SQLALCHEMY_DATABASE_URI=db_uri_full)
+                    self.app.logger.warning(
+                        f"Configuration overridden to database {param}"
+                    )
+
+                if param_key == 'db_uri':
+                    self.app.config.update(SQLALCHEMY_DATABASE_URI=f"{param}/{self.app.config['DB_NAME']}")
+                    self.app.logger.warning(f"Override db_uri {param}")
 
         except BaseException as ex:
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='Startup parameters initialization failed.')
-
-    def apply(self, database_name):
-        db_uri = f"postgresql://fmeter:qwe123@localhost/{database_name}"
-
-        self.app.config.update(SQLALCHEMY_DATABASE_URI=db_uri)
-        self.app.logger.warning(f"FMeter configuration changed to database {database_name}")
 
     @staticmethod
     def _convert_underscore_to_camelcase(word):
@@ -578,6 +579,10 @@ class Server(Kernel, Command):
                dest='db_name',
                default='NOT_SET',
                help="Set the currently used database, default=fmeter_dev"),
+        Option('--db-uri',
+               dest='db_uri',
+               default='postgresql://fmeter:qwe123@localhost',
+               help="Set the currently used database URI, postgresql://<USER>:<PW>@<HOST>:<PORT>"),
         Option('--port', '-p',
                dest='port',
                default=5000,
