@@ -98,10 +98,11 @@ class AdditionalCalculationBuilder(object):
     Build additional calculation data source
     """
 
-    def __init__(self, data_source=None, items=[], precision=3):
+    def __init__(self, data_source=None, items=[], precision=6):
         self.items = items
         self.data_source = data_source
         self.precision = precision
+        print("precision", precision)
 
     def __repr__(self):
         return str({
@@ -225,7 +226,7 @@ class FftMeasureExportMixin(object):
 class MeasureService(FlaskExtension):
     TIMESTAMP_FORMAT: str = '%Y-%m-%d %H:%M:%S'  # A vizualizalt adatok idobelyegenek formatuma
     DELTA_EPSILON: float = 0.001
-    DATA_PRECISION: int = 0  # Data calculation precision
+    DATA_PRECISION: int = 1  # Data calculation precision
     DATA_ATTRIBUTE_IN_RESULT: str = 'data'  # Key of the context, which store the plotted data
 
     # Dictionary to map environments to fmeter modules
@@ -1102,6 +1103,29 @@ class MeasureService(FlaskExtension):
             math.trunc(math.ceil(value)) if precision is None else '%.*f' % (precision, value))
         return map[attibute_name]['value']
 
+    def _calculate_value_exponential(self, k_factor, value: float, default=0.0) -> str:
+        """
+        Calculates the exponential format of BER given a k_factor and a value.
+
+        Args:
+            k_factor: The factor to be added.
+            value (float): The base value to be converted.
+            default (float, optional): The default value to use in case of an error. Defaults to 0.0.
+
+        Returns:
+            str: The value in exponential format.
+        """
+        try:
+            current_value = float(value) + float(k_factor) + self.SHIFT_NUMBER
+        except ValueError as e:
+            self.logger.warning('Wrong input in export stream: "%s"' % str(e))
+            return ""
+        except Exception as e:
+            self.logger.error(str(e))
+            return "{:e}".format(default)
+        finally:
+            return f"{current_value:.{self.DATA_PRECISION}e}"
+
     def _calculate_actual_value(self, measure_result: MeasureResult, k_factor, value: float, default=0.0) -> str:
         """
         Calculate the actually displayed value.
@@ -1124,7 +1148,7 @@ class MeasureService(FlaskExtension):
             return self._convert_data(value=current_value)
 
     def _convert_data(self, value):
-        return ('%.' + str(self.DATA_PRECISION) + 'f') % value
+        return f'{value:.{self.DATA_PRECISION}f}'
 
     def _convert_data_safe(self, data: dict, key):
         """

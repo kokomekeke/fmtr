@@ -60,7 +60,6 @@ class Kernel(Command, LoggableMixin):
     visa_backend = None
 
     def __init__(self, app, kernel_registry):
-
         self.app = app
         self.kernel_registry = kernel_registry
         self.kernel_registry.set_current_kernel(self)
@@ -207,7 +206,6 @@ class Kernel(Command, LoggableMixin):
                 return
             else:
                 if request.is_xhr:
-                    print("ABORTING REQUEST")
                     abort(HTTPStatus.UNAUTHORIZED)
 
                 return redirect(url_for('auth.login'))
@@ -627,7 +625,6 @@ class Server(Kernel, Command):
         :param workstation: Startup parameter, which identifies the host of the system.
         :return:
         """
-
         super().run(**kwargs)
         self.app.logger.handlers.clear()
 
@@ -763,7 +760,8 @@ class Server(Kernel, Command):
     def init_socket_communication(self):
         try:
             # self.socketio = SocketIO(async_mode="threading")
-            self.socketio = SocketIO(app=self.app)
+            # itt módosítottam
+            self.socketio = SocketIO(app=self.app, engineio_logger=True, logger=True, cors_allowed_origins=True)
             self.app.logger.info(f"Connect sockets to host { self.app.config['SOCKET_HOST'] }")
             self.register_service('socketio', self.socketio)
         except BaseException as ex:
@@ -981,6 +979,7 @@ class Server(Kernel, Command):
             instance = MeasurementClass(app=self.app)
             self.register_service(name=instance.name, service=instance)
 
+
         # These imports are necessary for MeasureForms to register, ! DO NOT DELETE !
         from fmeter.forms.measurements.urh_demodulation import URHDemodulationForm
         from fmeter.forms.measurements.adam_relay import AdamRELAYForm
@@ -1038,27 +1037,25 @@ class Server(Kernel, Command):
 
             repo = git.Repo()
 
-            print("lessgo")
-
             commit_message = "\n".join(["\t\t" + row for row in repo.head.object.message.strip().split("\n")])
 
             print(f"""
             \033[0;34m
             ==================================================================================
-            
-                   _____                             ________  ___     __           
+
+                   _____                             ________  ___     __
                   / ___/____ _____ _____ __  __     / ____/  |/  /__  / /____  _____
                   \__ \/ __ `/ __ `/ __ `/ |/_/    / /_  / /|_/ / _ \/ __/ _ \/ ___/
-                 ___/ / /_/ / /_/ / /_/ />  <     / __/ / /  / /  __/ /_/  __/ /    
-                /____/\__,_/\__, /\__,_/_/|_|    /_/   /_/  /_/\___/\__/\___/_/     
-                           /____/                                                   
-    
-    
+                 ___/ / /_/ / /_/ / /_/ />  <     / __/ / /  / /  __/ /_/  __/ /
+                /____/\__,_/\__, /\__,_/_/|_|    /_/   /_/  /_/\___/\__/\___/_/
+                           /____/
+
+
                 Verzió: {__import__('fmeter').__version__}
                 Branch: {repo.active_branch.name}
                 Commit: {repo.head.object.hexsha[:7]}
                 {commit_message}
-                
+
                 FMeter PID: {os.getpid()}
             =================================================================================
             \033[0m

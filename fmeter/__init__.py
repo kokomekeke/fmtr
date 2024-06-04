@@ -22,6 +22,7 @@ if TYPE_CHECKING:
     from fmeter.kernel import Kernel
 
 
+
 logger = logging.getLogger(__name__)
 
 
@@ -102,7 +103,6 @@ def render_without_request(template_name, **template_vars):
 dbseed = DbSeeder(flask_app, kernel_registry)
 shell = FmeterShell(flask_app, kernel_registry, make_context=lambda: dict(flask_app=flask_app))
 server = Server(flask_app, kernel_registry)
-
 __all__ = [
     '__version__'
 ]

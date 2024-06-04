@@ -440,7 +440,6 @@ class ExportFileWriter(LoggableMixin):
         return self
 
     def body(self, measure: Measure, measure_result_list: list, measure_service: MeasureService):
-
         """
                 Adatsorok irasa fajlba
                 :param measure_service:

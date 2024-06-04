@@ -12,7 +12,8 @@ from fmeter.models import Equipment as Equipment_db
 class MeasureURHBandMeasureServiceHP(MeasureService):
     name = 'urh_band_measure_hp'
 
-    ADDITIONAL_CALCULATION_PRECISION = 0
+    # modified by Kornel
+    ADDITIONAL_CALCULATION_PRECISION = 6
 
     equipment_param_keys = [
         'start_f',
@@ -345,10 +346,18 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
+
         data_str=''.join(data['result'])
+
         #print('CURR data res:'+str(data_str))
-        return [datetime.fromtimestamp(data['time']).strftime('%H:%M:%S'),
-                data['result']]
+        band = data['obw_data']['band']
+        calc_cf = data['obw_data']['calc_cf']
+        ch_power = data['obw_data']['ch_power']
+        left_freq = data['obw_data']['left_freq']
+        right_freq = data['obw_data']['right_freq']
+
+        timestamp = datetime.fromtimestamp(data['time']).strftime('%Y-%m-%d %H:%M:%S')
+        return [timestamp, band, calc_cf, ch_power, left_freq, right_freq, data['result']]
 
     def map_markers(self, index, marker):
         return [

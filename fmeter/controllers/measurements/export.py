@@ -90,7 +90,6 @@ def export(equipment_slug, run_id, to_zip=False):
 def export_batch(equipment_slug):
     start_timestamp = datetime.now()
     response = None
-
     try:
         payload = request.get_json(silent=False)
         equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).one_or_none()
@@ -116,7 +115,6 @@ def export_batch(equipment_slug):
         })
 
         try:
-
             exporter = MergedMeasurementExporter(**options) if payload['concat_measures'] else BatchMeasurementExporter(**options)
             exporter.run()
 

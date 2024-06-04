@@ -426,7 +426,6 @@ class MergedMeasurementExporter(BaseExporter):
     """
     Osszefuzott exportert felelos osztaly
     """
-
     def __init__(
             self,
             measure_seq: list,
@@ -497,7 +496,6 @@ class MergedMeasurementExporter(BaseExporter):
 
     def parallel_export(self, equipment: Equipment, measure: Measure, pile: eventlet.GreenPile):
         with kernel.app.app_context():
-
             try:
                 run_exporter = PartMeasurementExporter(
                     equipment=equipment,

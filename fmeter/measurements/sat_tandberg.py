@@ -5,6 +5,8 @@ from fmeter.measurements.base import *
 # @kernel.service_decorator('sat_tandberg')
 class MeasureServiceSATTandberg(MeasureService):
 
+    DATA_PRECISION = 1
+
     SHIFT_NUMBER = 0
     name = 'sat_tandberg'
     measure_results = []
@@ -321,7 +323,7 @@ class MeasureServiceSATTandberg(MeasureService):
             value=data['result']['cn_ratio'])] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,
-            value=data['result']['ebn_margin'])]+ [self._calculate_actual_value(
-            measure_result=measure_result,
+            value=data['result']['ebn_margin'])]+ [self._calculate_value_exponential(
+            # measure_result=measure_result,
             k_factor=k_factor,
             value=data['result']['ber'])]

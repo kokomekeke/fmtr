@@ -32,6 +32,7 @@ class SingleMeasurementExporter(BaseExporter):
     def __init__(self, workstation, equipment, measure_run=None, measure=None, working_directory=None, with_images=True,
                  only_last_image=True,
                  with_header=True):
+
         super().__init__(
             workstation=workstation,
             equipment=equipment,
@@ -41,12 +42,12 @@ class SingleMeasurementExporter(BaseExporter):
                                            str(measure_run.id)) if working_directory is None else working_directory,
         )
         self.measure_run = measure_run
-
+        print("measure",measure)
         if measure is None:
             self.measure = self.dao.fetch_measure_by_measure_run(measure_run=measure_run)
         else:
             self.measure = measure
-
+        print("self.measure",self.measure)
         if measure_run is not None:
             self.data_filename = '%s_%s' % (
                 self.measure.name,
@@ -60,7 +61,7 @@ class SingleMeasurementExporter(BaseExporter):
         else:
             self.data_filename = 'dummy'
             self.image_filename = 'dummy'
-
+        print("measurerun", measure_run)
         self.measure_service = kernel.service(equipment.slug)
         self.with_header = with_header
 
@@ -144,7 +145,6 @@ class BatchMeasurementExporter(BaseExporter):
     """
     Kotegelt exportert felelos objektum
     """
-
     def __init__(
             self,
             measure_seq: list,
@@ -237,7 +237,10 @@ class BatchMeasurementExporter(BaseExporter):
         super().run()
 
     def parallel_export(self, pile: eventlet.GreenPile, measure_run, first_run):
+        """
+        Batch
 
+        """
         with kernel.app.app_context():
 
             try:
@@ -338,11 +341,42 @@ class PartMeasurementExporter(SingleMeasurementExporter):
         self.write_data_file_merged(measure=measure, pile=pile)
 
     def build_report(self, writer, measure_run: MeasureRun, measure: Measure, results):
+        """
+
+        Args:
+            writer:
+            measure_run:
+            measure:
+            results:
+
+        Returns:
+
+        """
+        measure_without_antenna_tuple = (4, 5, 9, 66, 6, 59, 60, 67, 99, 106, 33, 1, 8, 2, 51, 68, 36, 85, 7, 3, 10, 84)
         with kernel.app.app_context():
             try:
 
-                if self.with_header:
+                # ToDo: megnezni hogy ez csak tandberg export-e. Mert ha igen, akkor a quesry-t ki kel egésziteni azzal, ogy a measures-ből csak a tandberg eq_id-hoz tartozó sorokat vizsgálja
+
+                print(measure.id)
+
+                """
+                    Note: az adott measure id-k nem használnak antennát, ezért kikell szűrni őket a megfelelő működés érdekében
+                """
+                if(measure.id not in measure_without_antenna_tuple):
                     antenna = db_session.query(Antenna).get(measure.configuration['antenna'])
+                else:
+                    antenna = None
+
+            except BaseException as e:
+                self.logger.error(str(e),". Antenna is None")
+                traceback.print_exc()
+                antenna = 2
+
+            try:
+
+                if self.with_header:
+
                     writer.header(
                         workstation=self.workstation,
                         measure=measure,
@@ -383,6 +417,7 @@ class PartMeasurementExporter(SingleMeasurementExporter):
                     from_time=self.from_ts,
                     to_time=self.to_ts
                 )
+
 
                 merge_pile.spawn(
                     func=self.build_report,
@@ -428,7 +463,6 @@ class MergedMeasurementExporter(BaseExporter):
     """
     Osszefuzott exportert felelos osztaly
     """
-
     def __init__(
             self,
             measure_seq: list,
@@ -499,7 +533,6 @@ class MergedMeasurementExporter(BaseExporter):
 
     def parallel_export(self, equipment: Equipment, measure: Measure, pile: eventlet.GreenPile):
         with kernel.app.app_context():
-
             try:
                 run_exporter = PartMeasurementExporter(
                     equipment=equipment,
@@ -512,7 +545,9 @@ class MergedMeasurementExporter(BaseExporter):
                     working_directory=self.working_directory
                 )
                 run_exporter.data_filename = self.get_data_filename(measure=measure)
+                print("df",run_exporter.data_filename)
                 run_exporter.image_filename = self.get_image_filename(measure=measure)
+                print("imgf",run_exporter.image_filename)
 
                 run_exporter.export(pile=pile)
 
@@ -527,6 +562,15 @@ class MergedMeasurementExporter(BaseExporter):
                 ))
 
     def export(self, pile: eventlet.GreenPile):
+        """
+        This function spawns a green thread for each fecched measure, and exports them parallelly
+
+        Args:
+            pile: integer
+
+        Returns:
+
+        """
         with kernel.app.app_context():
             equipment = self.equipment
             for measure in self.fetch_measures():

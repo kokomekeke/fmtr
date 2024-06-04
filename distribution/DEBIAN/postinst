@@ -1,3 +1,0 @@
-# Install the global exc for fmeter
-mv /opt/fmeter/fmeter.sh /usr/bin/fmeter
-chmod +x /usr/bin/fmeter

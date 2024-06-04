@@ -103,7 +103,7 @@ wcwidth==0.1.7
 Werkzeug==0.14.1
 wrapt==1.10.11
 WTForms==2.2.1
-zope.interface==4.5.0
+zope.interface==6.3
 psutil==5.6.1
 bokeh==1.1.0
 colorcet==2.0.1
