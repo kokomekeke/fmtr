@@ -2,7 +2,6 @@
     <el-row type="flex" justify="space-between" style="background-color: #050457;" class="menu-row">
         <el-col :span="3">
             <div class="fmeter-logo sgx-font">
-                <a class="fmeter-text" href="/#/dashboard">FMeter</a>
                 <div>{{ workstation.name }}</div>
             </div>
         </el-col>

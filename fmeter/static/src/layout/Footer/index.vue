@@ -18,7 +18,6 @@
         <span class="pd-10">
             <strong>{{ _('Error reporting') }}: </strong> {{ errorReportingTel }}  {{ _('or') }} {{ errorReportingEmail }}
         </span>
-
     </footer>
 </template>
 

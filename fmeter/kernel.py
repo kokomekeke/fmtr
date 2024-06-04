@@ -581,7 +581,7 @@ class Server(Kernel, Command):
                help="Set the currently used database, default=fmeter_dev"),
         Option('--db-uri',
                dest='db_uri',
-               default='postgresql://fmeter:qwe123@localhost',
+               default='postgresql://fmeter:qwe123@localhost:5432',
                help="Set the currently used database URI, postgresql://<USER>:<PW>@<HOST>:<PORT>"),
         Option('--port', '-p',
                dest='port',
@@ -1034,7 +1034,11 @@ class Server(Kernel, Command):
         import git
 
         try:
+            print(git.__version__)
+
             repo = git.Repo()
+
+            print("lessgo")
 
             commit_message = "\n".join(["\t\t" + row for row in repo.head.object.message.strip().split("\n")])
 

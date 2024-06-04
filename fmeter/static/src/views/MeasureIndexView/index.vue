@@ -10,12 +10,12 @@
             </h3></el-col>
             <el-col>
                 <el-button
-                        class="float-right"
-                        v-if="hasRightToCreateMeasure"
-                        @click="onNewMeasure"
-                        type="primary"
-                        size="small"
-                        icon="el-icon-plus"
+                   class="float-right"
+                   v-if="hasRightToCreateMeasure"
+                   @click="onNewMeasure"
+                   type="primary"
+                   size="small"
+                   icon="el-icon-plus"
                 >{{_('New measure')}}</el-button>
             </el-col>
         </el-row>

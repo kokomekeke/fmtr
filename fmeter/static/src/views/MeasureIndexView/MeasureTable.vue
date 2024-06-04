@@ -358,7 +358,7 @@
 </script>
 
 <style>
-    .tabs >>> .el-tab-pane {
+.tabs >>> .el-tab-pane {
         margin: 10px;
     }
 

@@ -31,7 +31,7 @@
         props: {
             label: {
                 type: String,
-                default: null
+                default: "dev"
             }
         },
         data() {

@@ -190,7 +190,7 @@ class FmeterMeasureIndexView extends PolymerElement {
                                     </div>
                                 </div>
                             </div>
-                            
+
                             <!---
                             <div hidden="[[!exporting]]">
                                 <label>[[exportStateText]]</label>
@@ -205,22 +205,22 @@ class FmeterMeasureIndexView extends PolymerElement {
                             <textarea id="export_log" hidden="[[!exporting]]" class="log-area">
                             [[exportStateText]]
                             </textarea>
-                            
+
                         </div>
                     </div>
-                    
+
                     <div class="layout horizontal center pd-10" hidden="[[loading]]">
                         <paper-input class="flex" value="{{measureSearchText}}">
                             <iron-icon icon="fmeter-icons:search" slot="prefix"></iron-icon>
                         </paper-input>
-                        
+
                         <select class="sgx-select" on-change="perPageChange">
                             <template is="dom-repeat" items="[[measurePerPageOptions]]" as="perPageOption">
                                 <option value="{{perPageOption}}">{{perPageOption}}</option>
                             </template>
                         </select>
                     </div>
-                    
+
                     <div class="layout horizontal center" hidden="[[loading]]">
                         <div>
                             <paper-checkbox id="selectAllCheckbox" checked="{{selectAllMeasure}}">Összes kijelölése
