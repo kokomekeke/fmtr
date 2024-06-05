@@ -42,12 +42,10 @@ class SingleMeasurementExporter(BaseExporter):
                                            str(measure_run.id)) if working_directory is None else working_directory,
         )
         self.measure_run = measure_run
-        print("measure",measure)
         if measure is None:
             self.measure = self.dao.fetch_measure_by_measure_run(measure_run=measure_run)
         else:
             self.measure = measure
-        print("self.measure",self.measure)
         if measure_run is not None:
             self.data_filename = '%s_%s' % (
                 self.measure.name,

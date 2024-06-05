@@ -1100,8 +1100,6 @@ def get_result(equipment_slug, run_id, begin, end):
         .limit(limit).offset(begin)
 
     measure_results = measure_query.all()
-    print("hahahahaha")
-    print(jsonify(measure_results))
     return jsonify(measure_results)
 
 

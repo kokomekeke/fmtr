@@ -102,7 +102,6 @@ class AdditionalCalculationBuilder(object):
         self.items = items
         self.data_source = data_source
         self.precision = precision
-        print("precision", precision)
 
     def __repr__(self):
         return str({
