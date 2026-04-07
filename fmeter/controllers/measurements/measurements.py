@@ -482,6 +482,7 @@ def index(equipment_slug):
     :param equipment_slug: Slug of the Equipment model
     :return:
     """
+    print('hadddd: ', equipment_slug)
     equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).one_or_none()
     if not equipment:
         abort(404)
@@ -525,6 +526,7 @@ def api_delete_measure():
 
 @bp.route("/measurement/<string:equipment_slug>/create", methods=['GET'])
 def main_create_measurement(equipment_slug):
+    print("1233", equipment_slug)
     kernel.app.logger.info(f"Processing request to creat new {equipment_slug} measurement definition")
 
     measure_service = kernel.service(equipment_slug)  # type: MeasureService
@@ -1100,6 +1102,10 @@ def get_result(equipment_slug, run_id, begin, end):
         .limit(limit).offset(begin)
 
     measure_results = measure_query.all()
+<<<<<<< Updated upstream
+=======
+    print(jsonify(measure_results))
+>>>>>>> Stashed changes
     return jsonify(measure_results)
 
 

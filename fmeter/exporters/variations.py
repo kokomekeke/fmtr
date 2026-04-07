@@ -354,6 +354,7 @@ class PartMeasurementExporter(SingleMeasurementExporter):
         with kernel.app.app_context():
             try:
 
+
                 # ToDo: megnezni hogy ez csak tandberg export-e. Mert ha igen, akkor a quesry-t ki kel egésziteni azzal, ogy a measures-ből csak a tandberg eq_id-hoz tartozó sorokat vizsgálja
 
                 print(measure.id)

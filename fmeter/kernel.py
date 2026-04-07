@@ -761,7 +761,7 @@ class Server(Kernel, Command):
         try:
             # self.socketio = SocketIO(async_mode="threading")
             # itt módosítottam
-            self.socketio = SocketIO(app=self.app, engineio_logger=True, logger=True, cors_allowed_origins=True)
+            self.socketio = SocketIO(app=self.app, engineio_logger=True, logger=True, cors_allowed_origins="*")
             self.app.logger.info(f"Connect sockets to host { self.app.config['SOCKET_HOST'] }")
             self.register_service('socketio', self.socketio)
         except BaseException as ex:

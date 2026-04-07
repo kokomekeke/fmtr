@@ -57,7 +57,7 @@ def login():
                 user_candidate = db_session.query(User).filter_by(username=form.username.data).one_or_none()
 
                 if user_candidate and user_candidate.validate_password(password=form.password.data):
-                    user = user_candidate  # Login attempt is succesful
+                    user = user_candidate  # Login attempt is successful
                     user.authenticated = True
                     db_session.merge(user)
                     db_session.commit()
