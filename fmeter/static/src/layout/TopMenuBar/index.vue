@@ -23,7 +23,7 @@
                     <el-menu-item v-for="item in workstation.equipments"
                                   :key="item.id"
                                   @click="$router.push({ path: `/measurements/${item.slug}` })"
-                    >{{item.name}}asd</el-menu-item>
+                    >{{item.name}}</el-menu-item>
                 </el-submenu>
 
                 <el-menu-item class="nav-text" @click="$router.push({ path: `/event-log` })">{{_('Event log')}}</el-menu-item>

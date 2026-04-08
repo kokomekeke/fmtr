@@ -134,7 +134,6 @@ def api_queue_state(queue_id: int):
         Equipment.que_id == queue_id,
         Equipment.workstation_id == kernel.workstation.id
     ]).all()
-
     return jsonify({
         'equipments': equipments,
         **kernel.service(f"queue_handler_{queue_id}").state
@@ -143,7 +142,6 @@ def api_queue_state(queue_id: int):
 
 @bp.route('/api/workstation')
 def api_workstation():
-
     return jsonify({
         'systemClock':   kernel.service('system_clock').timestamp,
         'services':      kernel.service('host_diagnostics').services,
@@ -184,7 +182,6 @@ def api_equipments():
             ).join(Equipment.roles).join(Role.users).filter_by(
                 id=current_user.id
             ).order_by(asc(Equipment.name)).all()
-
         return jsonify(equipments)
 
 
@@ -1102,10 +1099,7 @@ def get_result(equipment_slug, run_id, begin, end):
         .limit(limit).offset(begin)
 
     measure_results = measure_query.all()
-<<<<<<< Updated upstream
-=======
     print(jsonify(measure_results))
->>>>>>> Stashed changes
     return jsonify(measure_results)
 
 

@@ -1031,7 +1031,6 @@ class Server(Kernel, Command):
 
     def print_startup_info(self):
         import git
-
         try:
             print(git.__version__)
 
