@@ -156,6 +156,11 @@ labels = {
         'inst_addr_second_f': 'Közép szint kimenet',
         'inst_addr_third_f': 'Felső szint kimenet',
     },
+    'agilent_selector': {
+        'interval': 'Mérés hossza',
+        'period': 'Mintavételi idő',
+        'channel_f': 'Csatorna',
+    },
     'adam_relay': {
         'interval': 'Mérés hossza',
         'period': 'Mintavételi idő',

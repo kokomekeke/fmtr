@@ -139,3 +139,5 @@ fmeter/static/stats.html
 
 distribution/opt/fmeter/
 *.deb
+
+distribution/fmeter.deb

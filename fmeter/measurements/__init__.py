@@ -9,6 +9,7 @@ from .esmb_urh import MeasureServiceEsmbURH
 from .urh_demoduation import MeasureServiceURHDemodulation
 from .adam_relay import MeasureServiceAdamRELAY
 from .miki_selector import MeasureServiceMikiSELECTOR
+from .agilent_selector import MeasureServiceAgilentSELECTOR
 from .urh_band_measure_hp import MeasureURHBandMeasureServiceHP
 from .occupancy_hp import MeasureServiceOccupancyHP
 from .sat_tandberg import MeasureServiceSATTandberg
@@ -29,6 +30,7 @@ measurement_class_list = (
     MeasureServiceURHDemodulation,
     MeasureServiceAdamRELAY,
     MeasureServiceMikiSELECTOR,
+    MeasureServiceAgilentSELECTOR,
     MeasureURHBandMeasureServiceHP,
     MeasureServiceOccupancyHP,
     MeasureServiceSATTandberg,

@@ -995,6 +995,7 @@ class Server(Kernel, Command):
         from fmeter.forms.measurements.frequency_ek_fft import FrequencyEKFFTForm
         from fmeter.forms.measurements.gps_request import GPSRequestForm
         from fmeter.forms.measurements.miki_selector import MikiSELECTORForm
+        from fmeter.forms.measurements.agilent_selector import AgilentSELECTORForm
         from fmeter.forms.measurements.narda import NardaForm
         from fmeter.forms.measurements.occupancy_hp import OccupancyHPForm
         from fmeter.forms.measurements.sat_tandberg import SATTandbergForm
