@@ -308,6 +308,16 @@ class MikiSelectorMeasureResult extends BaseMeasureResult {
 Object.assign(MikiSelectorMeasureResult.prototype, general_chartable);
 Object.assign(MikiSelectorMeasureResult.prototype, miki_selector_initiable);
 
+class AgilentSelectorMeasureResult extends BaseMeasureResult {
+    initVariables(element) {
+        super.initVariables(element);
+        this.default_options.data.datasets[0].label = 'Antenna';
+    }
+}
+
+Object.assign(AgilentSelectorMeasureResult.prototype, general_chartable);
+Object.assign(AgilentSelectorMeasureResult.prototype, agilent_selector_initiable);
+
 class EsmbUrhMeasureResult extends BaseMeasureResult {
     initVariables(element) {
         super.initVariables(element);

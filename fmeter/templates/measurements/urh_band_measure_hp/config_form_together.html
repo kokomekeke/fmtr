@@ -6,25 +6,42 @@
 {% with shift_number=shift_number, measure_config=adam_measure.get_label_value_map() %}
     {% include 'measurements/'+adam_measure.equipment.slug+'/config_form_static.html' ignore missing %}
 {% endwith %}
+
+<tr>
+<th colspan="2">
     ESMB Paraméterek
 </th>
 </tr>
 {% with shift_number=shift_number, measure_config=esmb_measure.get_label_value_map() %}
     {% include 'measurements/'+esmb_measure.equipment.slug+'/config_form_static.html' ignore missing %}
 {% endwith %}
-    MIKI Paraméterek
+
+{#<tr>#}
+{#<th colspan="2">#}
+{#    MIKI Paraméterek#}
+{#</th>#}
+{#</tr>#}
+{#{% with shift_number=shift_number, measure_config=adam_measure.get_label_value_map() %}#}
+{#    {% include 'measurements/'+adam_measure.equipment.slug+'/config_form_static.html' ignore missing %}#}
+{#{% endwith %}#}
+
+<tr>
+<th colspan="2">
+    Agilent Paraméterek
 </th>
 </tr>
-{% with shift_number=shift_number, measure_config=adam_measure.get_label_value_map() %}
-    {% include 'measurements/'+adam_measure.equipment.slug+'/config_form_static.html' ignore missing %}
+{% with shift_number=shift_number, measure_config=agilent_measure.get_label_value_map() %}
+    {% include 'measurements/'+agilent_measure.equipment.slug+'/config_form_static.html' ignore missing %}
 {% endwith %}
+
+<tr>
+<th colspan="2">
     YAESU Paraméterek
 </th>
 </tr>
 {% with shift_number=shift_number, measure_config=rotator_measure.get_label_value_map() %}
     {% include 'measurements/'+rotator_measure.equipment.slug+'/config_form_static.html' ignore missing %}
 {% endwith %}
-
 
 <tr>
 <th colspan="2">

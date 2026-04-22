@@ -1,9 +1,3 @@
-
-
-
-
-
-
 <div class="col-sm-12">
     <h5>HP Paraméterek</h5>
 </div>
@@ -74,7 +68,6 @@
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
                 {{ form.no_val_f(class='form-control', type='number', min=101, max=1001, readonly=False) }}
-
             </div>
         </div>
     </div>
@@ -149,7 +142,6 @@
     </div>
 </div>
 
-
 <div class="form-group col-sm-12 hidden">
     <div class="row">
         {{ form.interval.label(class="col-sm-4 text-right meas-label") }}
@@ -173,8 +165,30 @@
     </div>
 </div>
 
+{#<div class="col-sm-12">#}
+{#    <h5>MIKI Paraméterek</h5>#}
+{#</div>#}
+{##}
+{#<div class="form-group col-sm-12">#}
+{#    <div class="row">#}
+{#        {{ form.ant_addr_first_f.label(class="col-sm-4 text-right meas-label") }}#}
+{#        <div class="col-sm-8 meas-input">#}
+{#            {{ form.ant_addr_first_f(class='form-control input-sm') }}#}
+{#        </div>#}
+{#    </div>#}
+{#</div>#}
+{##}
+{#<div class="form-group col-sm-12">#}
+{#    <div class="row">#}
+{#        {{ form.inst_addr_first_f.label(class="col-sm-4 text-right meas-label") }}#}
+{#        <div class="col-sm-8 meas-input">#}
+{#            {{ form.inst_addr_first_f(class='form-control input-sm') }}#}
+{#        </div>#}
+{#    </div>#}
+{#</div>#}
+
 <div class="col-sm-12">
-    <h5>MIKI Paraméterek</h5>
+    <h5>Agilent Paraméterek</h5>
 </div>
 
 <div class="form-group col-sm-12">
@@ -186,7 +200,6 @@
     </div>
 </div>
 
-
 <div class="form-group col-sm-12">
     <div class="row">
         {{ form.inst_addr_first_f.label(class="col-sm-4 text-right meas-label") }}
@@ -195,7 +208,6 @@
         </div>
     </div>
 </div>
-
 
 <div class="col-sm-12">
     <h5>Plisch Paraméterek</h5>
@@ -231,20 +243,17 @@
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
                 {{ form.act_pos_f(class='form-control', type='number', min=0, max=360, step=1) }}
-
                 <span class="input-group-addon">deg</span>
             </div>
         </div>
     </div>
 </div>
 
-
 <div class="form-group col-sm-12">
     <div class="row">
         {{ form.rot_req_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-
                 {{ form.rot_req_f(class='form-control', type='checkbox')}}
                 <span class="input-group-addon">Forgató választott</span>
             </div>
@@ -252,19 +261,29 @@
     </div>
 </div>
 
+{#<div class="form-group col-sm-12">#}
+{#    <div class="row">#}
+{#        {{ form.miki_req_f.label(class="col-sm-4 text-right meas-label") }}#}
+{#        <div class="col-sm-8 meas-input">#}
+{#            <div class="input-group input-group-sm">#}
+{#                {{ form.miki_req_f(class='form-control', type='checkbox')}}#}
+{#                <span class="input-group-addon">MIKI választott</span>#}
+{#            </div>#}
+{#        </div>#}
+{#    </div>#}
+{#</div>#}
+
 <div class="form-group col-sm-12">
     <div class="row">
         {{ form.miki_req_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-
                 {{ form.miki_req_f(class='form-control', type='checkbox')}}
-                <span class="input-group-addon">MIKI választott</span>
+                <span class="input-group-addon">Agilent választott</span>
             </div>
         </div>
     </div>
 </div>
-
 
 <div class="col-sm-12">
     <h5>Riasztási szintek</h5>

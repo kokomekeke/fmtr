@@ -173,8 +173,20 @@
     </div>
 </div>
 
+{#<div class="col-sm-12">#}
+{#    <h5>MIKI Paraméterek</h5>#}
+{#</div>#}
+{##}
+{#<div class="form-group col-sm-12">#}
+{#    <div class="row">#}
+{#        {{ form.ant_addr_first_f.label(class="col-sm-4 text-right meas-label") }}#}
+{#        <div class="col-sm-8 meas-input">#}
+{#            {{ form.ant_addr_first_f(class='form-control input-sm') }}#}
+{#        </div>#}
+{#    </div>#}
+{#</div>#}
 <div class="col-sm-12">
-    <h5>MIKI Paraméterek</h5>
+    <h5>AGILENT Rotator Paraméterek</h5>
 </div>
 
 <div class="form-group col-sm-12">
@@ -185,7 +197,6 @@
         </div>
     </div>
 </div>
-
 
 <div class="form-group col-sm-12">
     <div class="row">
@@ -252,14 +263,26 @@
     </div>
 </div>
 
+{#<div class="form-group col-sm-12">#}
+{#    <div class="row">#}
+{#        {{ form.miki_req_f.label(class="col-sm-4 text-right meas-label") }}#}
+{#        <div class="col-sm-8 meas-input">#}
+{#            <div class="input-group input-group-sm">#}
+{##}
+{#                {{ form.miki_req_f(class='form-control', type='checkbox')}}#}
+{#                <span class="input-group-addon">MIKI választott</span>#}
+{#            </div>#}
+{#        </div>#}
+{#    </div>#}
+{#</div>#}
 <div class="form-group col-sm-12">
     <div class="row">
-        {{ form.miki_req_f.label(class="col-sm-4 text-right meas-label") }}
+        {{ form.agilent_req_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
 
-                {{ form.miki_req_f(class='form-control', type='checkbox')}}
-                <span class="input-group-addon">MIKI választott</span>
+                {{ form.agilent_req_f(class='form-control', type='checkbox')}}
+                <span class="input-group-addon">AGILENT választott</span>
             </div>
         </div>
     </div>

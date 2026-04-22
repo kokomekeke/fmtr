@@ -14,10 +14,16 @@ class MeasureServiceURHDemodulation(MeasureService):
         'interval'
     ]
 
+    # related_equipments = {
+    #     'esmb_urh': 'esmb_id',
+    #     'antenna_rotator':'rotator_id',
+    #     'miki_selector':'miki_id'
+    # }
+
     related_equipments = {
         'esmb_urh': 'esmb_id',
-        'antenna_rotator':'rotator_id',
-        'miki_selector':'miki_id'
+        'antenna_rotator': 'rotator_id',
+        'agilent_selector': 'agilent_id'
     }
 
     export_header_keys_blacklist = [

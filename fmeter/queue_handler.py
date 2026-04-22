@@ -158,12 +158,12 @@ class QueueHandler(FlaskExtension):
             equipment = getattr(schedule, 'equipment', None)
 
             if not schedule or not equipment:
-                self.logger.error("Could'nt retrieve schedule or equipment from DB")
+                self.logger.error("Couldn't retrieve schedule or equipment from DB")
                 self.running_job = None
                 self.emit_state_to_ui()
 
                 schedule_id = job.get('schedule_id', default="Schedule ID is None")
-                message = "Could'nt retrieve schedule or equipment from DB (NoneType) %s" % str(schedule_id)
+                message = "Couldn't retrieve schedule or equipment from DB (NoneType) %s" % str(schedule_id)
 
                 self.log_event(
                     message=message,
