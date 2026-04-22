@@ -527,6 +527,21 @@ const adam_relay_initiable = {
     }
 };
 
+const agilent_selector_initiable = {
+    initChart(element, options) {
+        console.debug('agilent_selector_initiable init chart');
+        let ctx = this.getCanvasContext(element);
+        options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' dBuV/m';
+            }
+        };
+        general_chartable.setXAxisAsTime(options.options);
+        this.chart = this.createChart(ctx, options);
+        return this.chart;
+    }
+};
+
 const miki_selector_initiable = {
     initChart(element, options) {
         console.debug('miki_selector_initiable init chart');
