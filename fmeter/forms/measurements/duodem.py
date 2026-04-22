@@ -34,7 +34,8 @@ class DuodemFormFactory():
 
 
 class DuodemForm(BaseMeasureForm):
-    miki_id = IntegerField()
+    # miki_id = IntegerField()
+    agilent_id = IntegerField()
     rotator_id = IntegerField()
     esmb_id = IntegerField()
     interval = IntegerField(

@@ -51,7 +51,8 @@ class AdamRELAYForm(BaseMeasureForm):
             ('2', 'SAT 2'),
             ('3', 'SAT 3'),
             ('4', 'SAT 4'),
-            ('5', 'MIKI ant. szelektor'),
+            # ('5', 'MIKI ant. szelektor'),
+            ('5', 'AGILENT ant. szelektor'),
             ('6', '---')
 
         ], coerce=str)

@@ -31,6 +31,7 @@ class Config(object):
         'sat_tandberg',
         'duodem',
         'miki_selector',
+        'agilent_selector',
         'adam_relay',
         'esmb_urh',
         'antenna_rotator',

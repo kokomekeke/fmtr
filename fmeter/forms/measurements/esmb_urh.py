@@ -31,7 +31,8 @@ class EsmbURHFormFactory():
 
 
 class EsmbURHForm(BaseMeasureForm):
-    miki_id = IntegerField()
+    # miki_id = IntegerField()
+    agilent_id = IntegerField()
     rotator_id = IntegerField()
     det_f = SelectField(
         labels.get_label('det_f'),

@@ -210,7 +210,8 @@ class URHBandMeasureHPTandbergForm(BaseMeasureForm):
             ('2', 'SAT 2'),
             ('3', 'SAT 3'),
             ('4', 'SAT 4'),
-            ('5', 'MIKI ant. szelektor'),
+            # ('5', 'MIKI ant. szelektor'),
+            ('5', 'AGILENT ant. szelektor'),
             ('6', 'RH')
 
         ], coerce=str)
@@ -244,8 +245,12 @@ class URHBandMeasureHPTandbergForm(BaseMeasureForm):
 
         default=False)
 
-    miki_req_f = BooleanField(
-        label=labels.get_label('miki_req_f'),
+    # miki_req_f = BooleanField(
+    #     label=labels.get_label('miki_req_f'),
+    #
+    #     default=False)
+    agilent_req_f = BooleanField(
+        label=labels.get_label('agilent_req_f'),
 
         default=False)
 

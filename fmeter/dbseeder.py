@@ -331,13 +331,21 @@ class DbSeeder(Kernel):
         db.session.add(inst_pilsch_inst)
         db.session.commit()
 
-        inst_miki_inst = Instrument(
+        # inst_miki_inst = Instrument(
+        #     workstation=ws_tarnok_urh,
+        #     name="MIKI SELECTOR",
+        #     slug="miki_inst",
+        #     visa_addr="GPIB20::15::INSTR"
+        # )
+        # db.session.add(inst_miki_inst)
+        # db.session.commit()
+        inst_agilent_inst = Instrument(
             workstation=ws_tarnok_urh,
-            name="MIKI SELECTOR",
-            slug="miki_inst",
-            visa_addr="GPIB20::15::INSTR"
+            name="AGILENT 34970A SELECTOR",
+            slug="agilent_inst",
+            visa_addr="GPIB20::15::INSTR"  # ← frissíteni kell a tényleges GPIB címre
         )
-        db.session.add(inst_miki_inst)
+        db.session.add(inst_agilent_inst)
         db.session.commit()
 
         inst_urh_hp_inst = Instrument(
@@ -503,15 +511,26 @@ class DbSeeder(Kernel):
         db.session.add(eq_antenna_rotator)
         db.session.commit()
 
-        eq_miki = Equipment()
-        eq_miki.workstation_id = ws_tarnok_urh.id
-        eq_miki.slug = 'miki_selector'
-        eq_miki.que_id = 1
-        eq_miki.name = 'MIKI 3/5 Antenna választó'
-        eq_miki.visa_addr = 'GPIB20::15::INSTR'
-        eq_miki.port = None
-        eq_miki.visible = False
-        db.session.add(eq_miki)
+        # eq_miki = Equipment()
+        # eq_miki.workstation_id = ws_tarnok_urh.id
+        # eq_miki.slug = 'miki_selector'
+        # eq_miki.que_id = 1
+        # eq_miki.name = 'MIKI 3/5 Antenna választó'
+        # eq_miki.visa_addr = 'GPIB20::15::INSTR'
+        # eq_miki.port = None
+        # eq_miki.visible = False
+        # db.session.add(eq_miki)
+        # db.session.commit()
+
+        eq_agilent = Equipment()
+        eq_agilent.workstation_id = ws_tarnok_urh.id
+        eq_agilent.slug = 'agilent_selector'
+        eq_agilent.que_id = 1
+        eq_agilent.name = 'Agilent 34970A Antenna választó'
+        eq_agilent.visa_addr = 'GPIB20::15::INSTR'  # ← frissíteni kell a tényleges GPIB címre
+        eq_agilent.port = None
+        eq_agilent.visible = False
+        db.session.add(eq_agilent)
         db.session.commit()
 
         eq_adam_relay = Equipment()

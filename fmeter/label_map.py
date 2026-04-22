@@ -159,7 +159,14 @@ labels = {
     'agilent_selector': {
         'interval': 'Mérés hossza',
         'period': 'Mintavételi idő',
+
+        'ant_addr_first_f': 'Első szint antenna cím',   # pl. 111-144
+        'inst_addr_first_f': 'Első szint kimenet',       # pl. 311-314
+
         'channel_f': 'Csatorna',
+        'gpib_addr_agilent_f': 'GPIB cím',
+
+        'agilent_req_f': 'Agilent szelektor',
     },
     'adam_relay': {
         'interval': 'Mérés hossza',
