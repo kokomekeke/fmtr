@@ -21,7 +21,7 @@ class EquipmentAgilentSELECTOR(Equipment):
         self.check_parameters([
             'interval',
             'period',
-            'channel_f',
+            # 'channel_f',
         ], parameters)
 
         interval = int(parameters['interval'])
