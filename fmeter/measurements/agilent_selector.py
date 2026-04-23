@@ -11,7 +11,8 @@ class MeasureServiceAgilentSELECTOR(MeasureService):
     equipment_param_keys = [
         'interval',
         'period',
-        'channel_f',
+        'ant_addr_first_f',
+        'inst_addr_first_f',
     ]
 
     def __init__(self, app=None):
@@ -27,29 +28,39 @@ class MeasureServiceAgilentSELECTOR(MeasureService):
     def horizontal_title(self):
         return 'Idő'
 
-    def apply_horizontal_axis(self, figurine):
-        figurine.autofmt_xdate()
-
     @property
     def vertical_title(self):
-        return 'Érték'
+        return 'Antenna cím'
+
+    def apply_horizontal_axis(self, figurine):
+        figurine.autofmt_xdate()
 
     def apply_vertical_axis(self, figurine):
         pass
 
     def optimize_data_for_chart(self, **kwargs):
-        data = str(kwargs['result']).strip("\r\n\t")
-        return dict(chart=dict(
-            x=datetime.fromtimestamp(float(kwargs['time'])).strftime(self.TIMESTAMP_FORMAT),
-            y=self.do_calculation(data, 0, 0)
-        ))
+        return dict(
+            chart=dict(
+                x=datetime.fromtimestamp(
+                    float(kwargs['time'])
+                ).strftime(self.TIMESTAMP_FORMAT),
+                y=str(kwargs['result'])
+            )
+        )
 
     def get_labels_for_chart(self):
         return []
 
     def get_additional_calculation(self, **kwargs):
-        calculation = dict()
-        calculation_representation_builder = self.create_additional_calculation_builder(calculation)
+        calculation = dict(
+            ant_channel=kwargs.get('ant_channel', ''),
+            inst_channel=kwargs.get('inst_channel', ''),
+        )
+
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('ant_channel').set_value('Antenna csatorna: %s' % calculation['ant_channel']).append() \
+            .physical_value('inst_channel').set_value('Műszer csatorna: %s' % calculation['inst_channel']).append()
+
         return calculation_representation_builder.build()
 
     def get_indicators(self, **kwargs):
@@ -70,24 +81,32 @@ class MeasureServiceAgilentSELECTOR(MeasureService):
         )
 
     def map_live_data(self, **kwargs):
-        values = [float(d['y']) for d in self.session.data['chart']]
+        values = [d['y'] for d in self.session.data['chart']]
         return dict(
             **kwargs,
-            min=min(values),
-            max=max(values),
+            min=0,
+            max=1,
         )
 
     def map_end_status(self, **kwargs):
         base_kwargs = super().map_end_status(**kwargs)
         return dict(**base_kwargs)
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel,
+                               measure_run: MeasureRun, antenna: Antenna):
+        header_map = super().generate_export_header(
+            workstation=workstation,
+            measure_run=measure_run,
+            measure=measure,
+            antenna=antenna
+        )
         return header_map
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
-        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
-            measure_result=measure_result,
-            k_factor=0,
-            value=data['result'])]
+        return [
+            self._convert_timestamp(data['time']),
+            str(data['result']),
+            str(data.get('ant_channel', '')),
+            str(data.get('inst_channel', ''))
+        ]
