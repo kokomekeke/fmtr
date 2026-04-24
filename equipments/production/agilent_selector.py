@@ -2,8 +2,15 @@ from equipments.equipment_base import *
 import time
 import serial
 from threading import BoundedSemaphore
-
+from fmeter.label_map import TypeLabelMap
 lock_agilent = BoundedSemaphore()
+
+# MEASUREMENT_SLUG = 'agilent_selector'
+# MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
+#
+# kernel = fmeter.get_kernel()
+# measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceAgilent
+# labels = TypeLabelMap(MEASUREMENT_SLUG)
 
 
 @kernel.service_decorator('agilent_selector_eq')
@@ -23,27 +30,17 @@ class EquipmentAgilentSELECTOR(Equipment):
                 stopbits=serial.STOPBITS_ONE,
                 timeout=2
             )
-            self.logger.info('[%s] Serial port opened: %s' % (
-                fmeter.get_kernel().environment, port))
 
     def _close_serial(self):
         if self.serial_instance and self.serial_instance.is_open:
             self.serial_instance.close()
-            self.logger.info('[%s] Serial port closed' % (
-                fmeter.get_kernel().environment))
 
     def _write(self, command):
-        cmd = (command + '\n').encode('ascii')
-        self.serial_instance.write(cmd)
-        self.logger.debug('[%s] Serial write: %s' % (
-            fmeter.get_kernel().environment, command))
+        self.serial_instance.write((command + '\n').encode('ascii'))
         time.sleep(0.1)
 
     def _read(self):
-        response = self.serial_instance.readline().decode('ascii').strip()
-        self.logger.debug('[%s] Serial read: %s' % (
-            fmeter.get_kernel().environment, response))
-        return response
+        return self.serial_instance.readline().decode('ascii').strip()
 
     def _query(self, command):
         self._write(command)
@@ -51,8 +48,6 @@ class EquipmentAgilentSELECTOR(Equipment):
 
     def config(self, parameters):
         lock_agilent.acquire()
-        self.logger.info('[%s] Agilent config started: %s' % (
-            fmeter.get_kernel().environment, parameters))
 
         port = self.resolve_serial_address_platform_independent(
             parameters['serial_addr_f']
@@ -60,39 +55,38 @@ class EquipmentAgilentSELECTOR(Equipment):
 
         self._open_serial(port)
 
-        # Reset és clear
+        # Reset
         self._write('*RST')
         time.sleep(1)
         self._write('*CLS')
         time.sleep(0.5)
 
-        # Összes kapcsoló nyitása
         self._write('ROUT:OPEN:ALL')
         time.sleep(0.5)
 
-        # Első szint - antenna kiválasztás
-        ant_channel = str(parameters['ant_addr_first_f'])  # pl. '111'
-        self._write('ROUT:CLOS (@%s)' % ant_channel)
-        time.sleep(0.5)
+        ant = parameters['ant_addr_first_f']
+        mid = parameters['mid_addr_first_f']
+        recv = parameters['inst_addr_first_f']
 
-        # Második szint - műszer kiválasztás
-        inst_channel = str(parameters['inst_addr_first_f'])  # pl. '311'
-        self._write('ROUT:CLOS (@%s)' % inst_channel)
-        time.sleep(0.5)
+        # lánc: ANT → MID → RECV
+        self._write(f'ROUT:CLOS (@{ant})')
+        time.sleep(0.3)
+        self._write(f'ROUT:CLOS (@{mid})')
+        time.sleep(0.3)
+        self._write(f'ROUT:CLOS (@{recv})')
+        time.sleep(0.3)
 
-        # Ellenőrzés
-        status = self._query('ROUT:CLOS? (@%s)' % ant_channel)
-        self.logger.info('[%s] Agilent channel[%s] status: %s' % (
-            fmeter.get_kernel().environment, ant_channel, status))
+        status = self._query(f'ROUT:CLOS? (@{ant})')
 
-        self.logger.info('[%s] Agilent connected antenna[%s] to instrument[%s]' % (
-            fmeter.get_kernel().environment, ant_channel, inst_channel))
+        self.logger.info(f'ANT {ant} MID {mid} RECV {recv} STATUS {status}')
 
     def measure(self, parameters):
+
         self.check_parameters([
             'interval',
             'period',
             'ant_addr_first_f',
+            'mid_addr_first_f',
             'inst_addr_first_f',
             'serial_addr_f'
         ], parameters)
@@ -100,47 +94,40 @@ class EquipmentAgilentSELECTOR(Equipment):
         port = self.resolve_serial_address_platform_independent(
             parameters['serial_addr_f']
         )
-        ant_channel = str(parameters['ant_addr_first_f'])
-        inst_channel = str(parameters['inst_addr_first_f'])
+
+        ant = str(parameters['ant_addr_first_f'])
+        mid = str(parameters['mid_addr_first_f'])
+        recv = str(parameters['inst_addr_first_f'])
+
         interval = int(parameters['interval'])
         period = int(parameters['period'])
 
         self._open_serial(port)
 
-        for x in range(0, int(interval / period)):
+        for _ in range(int(interval / period)):
             start_time = time.time()
 
             try:
-                # Kapcsoló állapot lekérdezése
-                ant_status = self._query('ROUT:CLOS? (@%s)' % ant_channel)
-                inst_status = self._query('ROUT:CLOS? (@%s)' % inst_channel)
+                ant_status = self._query(f'ROUT:CLOS? (@{ant})')
+                mid_status = self._query(f'ROUT:CLOS? (@{mid})')
+                recv_status = self._query(f'ROUT:CLOS? (@{recv})')
 
-                self.logger.debug('[%s] Agilent status ant[%s]=%s inst[%s]=%s' % (
-                    fmeter.get_kernel().environment,
-                    ant_channel, ant_status,
-                    inst_channel, inst_status
-                ))
-
-                result = ant_channel
+                result = ant  # fő mérési dimenzió
 
             except Exception as e:
-                self.logger.error('[%s] Agilent read error: %s' % (
-                    fmeter.get_kernel().environment, str(e)))
+                self.logger.error(str(e))
                 result = '0'
 
             yield dict(
                 time=start_time,
                 result=result,
-                ant_channel=ant_channel,
-                inst_channel=inst_channel
+                ant_channel=ant,
+                mid_channel=mid,
+                inst_channel=recv
             )
 
-            end_time = time.time()
-            sl = period - (end_time - start_time)
-            if sl > 0:
-                time.sleep(sl)
+            time.sleep(max(0, period))
 
-        # Mérés végén kapcsolók nyitása
         self._write('ROUT:OPEN:ALL')
         self._close_serial()
         lock_agilent.release()
@@ -149,10 +136,5 @@ class EquipmentAgilentSELECTOR(Equipment):
         try:
             self._write('ROUT:OPEN:ALL')
             self._close_serial()
-        except Exception as e:
-            self.logger.error('[%s] Agilent release error: %s' % (
-                fmeter.get_kernel().environment, str(e)))
         finally:
             lock_agilent.release()
-            self.logger.info('[%s] Agilent lock released' % (
-                fmeter.get_kernel().environment))

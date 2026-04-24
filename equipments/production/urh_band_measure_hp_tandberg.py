@@ -3,7 +3,7 @@ import time
 import sys
 import jsonpickle
 import calendar
-from equipments.production import antenna_rotator, miki_selector, adam_relay
+from equipments.production import antenna_rotator, adam_relay
 from equipments.equipment_base import *
 import visa
 import math
@@ -34,17 +34,17 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.rot_req = (parameters['rot_req_f'])
         print('curr att setting: '+str(inp_att))
 
-        try:
-            self.miki_req = (parameters['miki_req_f'])
-        except Exception as ex:
-            self.logger.info('MIKI no arguments: '+str(ex))
-            self.miki_req=True
+        # try:
+        #     self.miki_req = (parameters['miki_req_f'])
+        # except Exception as ex:
+        #     self.logger.info('MIKI no arguments: '+str(ex))
+        #     self.miki_req=True
 
 
         self.average_number = (parameters['avg_number_f'])
         self.k_fact = float(parameters['k_factor'])
         self.points_num=int(parameters['no_val_f'])
-        self.miki_addr = str(parameters['gpib_addr_miki_f'])
+        # self.miki_addr = str(parameters['gpib_addr_miki_f'])
         self.adam_addr = str(parameters['ip_addr_adam_f'])
         self.yaesu_port=str(parameters['port_rotator_f'])
         self.yaesu_pos = str(parameters['act_pos_f'])
@@ -273,10 +273,10 @@ class EquipmentURHBandMeasureHP(Equipment):
                 self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                 self.rotator_module.setting_calibrated(parameters)
 
-            if self.miki_req==True:
-                print('miki req:'+str(self.miki_req))
-                self.miki_module = miki_selector.EquipmentMikiSELECTOR()
-                self.miki_module.config(parameters)
+            # if self.miki_req==True:
+            #     print('miki req:'+str(self.miki_req))
+            #     self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+            #     self.miki_module.config(parameters)
 
 
             self.write_instance(':SENS:AVER:STAT ON')
@@ -334,10 +334,10 @@ class EquipmentURHBandMeasureHP(Equipment):
                     self.write_instance(':INIT:CONT ON')
 
                     '''
-                    if self.miki_req == True:
-                        #print('RELEASE miki')
-                        self.miki_module = miki_selector.EquipmentMikiSELECTOR()
-                        self.miki_module.release_miki()
+                    # if self.miki_req == True:
+                    #     #print('RELEASE miki')
+                    #     self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+                    #     self.miki_module.release_miki()
                     if self.rot_req==True:
                         self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                         self.rotator_module.release_rotator()
@@ -353,9 +353,9 @@ class EquipmentURHBandMeasureHP(Equipment):
                     
                     #self.config({'start_f': 87000000, 'stop_f': 108000000, 'rbw_f': '1000', 'det_f': 'PEAK', 'no_val_f': 401, 'interval': 20, 'period': 10, 'tracemode_f': 'WRIT', 'rbw_vbw_f': '3', 'ref_level_f': '-40', 'inp_att_f': '0', 'sweep_time': 100, 'gpib_addr_f': str(self.gpib_addr), 'k_factor': 0.0, 'ip_addr_adam_f': str(self.adam_addr), 'port_adam_f': None, 'gpib_addr_miki_f': str(self.miki_addr), 'port_rotator_f': str(self.yaesu_port),  'act_pos_f': str(self.yaesu_pos), 'ant_addr_f': str(self.ant_addr), 'ant_addr_first_f': str(self.ant_sel_first), 'antenna': str(self.ant_sel), 'auto_export': False, 'avg_number_f': 1, 'inst_addr_first_f': str(self.inst_sel_first), 'max_limit_f': 140, 'min_limit_f': 40, 'obw': '99.00', 'rot_req_f': str(self.rot_check), 'set_pos_f':str(self.rot_pos)})
     
-                    if self.miki_req == True:
-                        print('RELEASE miki')
-                        self.miki_module.release_miki()
+                    # if self.miki_req == True:
+                    #     print('RELEASE miki')
+                    #     self.miki_module.release_miki()
                     #returned_config=self.check_config() #check the demanded config, for each parameter
                     '''
         #except Exception as ex:
@@ -366,10 +366,10 @@ class EquipmentURHBandMeasureHP(Equipment):
             raise
 
         finally:
-            if self.miki_req == True:
-                # print('RELEASE miki')
-                self.miki_module = miki_selector.EquipmentMikiSELECTOR()
-                self.miki_module.release_miki()
+            # if self.miki_req == True:
+            #     # print('RELEASE miki')
+            #     self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+            #     self.miki_module.release_miki()
             if self.rot_req == True:
                 self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                 self.rotator_module.release_rotator()

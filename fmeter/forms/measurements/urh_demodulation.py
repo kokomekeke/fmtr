@@ -31,7 +31,7 @@ class URHDemodulationForm(BaseMeasureForm):
 
     esmb_id = IntegerField()
     rotator_id = IntegerField()
-    miki_id = IntegerField()
+    # miki_id = IntegerField()
     agilent_id = IntegerField()
 
 

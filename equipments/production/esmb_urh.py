@@ -1,6 +1,6 @@
 from equipments.equipment_base import *
 import time
-from equipments.production import esmb_urh, antenna_rotator, miki_selector
+from equipments.production import esmb_urh, antenna_rotator, miki_selector, agilent_selector
 import visa
 import datetime
 from fmeter.exceptions import CommunicationError, OpenError
@@ -52,8 +52,12 @@ class EquipmentEsmbURH(Equipment):
 
             self.instance.timeout = 10
 
-            self.miki_module = miki_selector.EquipmentMikiSELECTOR()
-            self.miki_module.config(parameters)
+            # self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+            # self.miki_module.config(parameters)
+            print("pamareters", parameters)
+
+            self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
+            self.agilent_module.config(parameters)
 
             if self.rot_req == True:
                 self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
@@ -174,8 +178,10 @@ class EquipmentEsmbURH(Equipment):
             raise
 
         finally:
-            self.miki_module = miki_selector.EquipmentMikiSELECTOR()
-            self.miki_module.release_miki()
+            self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
+            self.agilent_module.release_agilent()
+            # self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+            # self.miki_module.release_miki()
 
             if self.rot_req == True:
                 self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
@@ -276,8 +282,11 @@ class EquipmentEsmbURH(Equipment):
             fmeter.get_kernel().app.logger.warning("Exception occured in esmb_urh;")
 
         finally:
-            self.miki_module = miki_selector.EquipmentMikiSELECTOR()
-            self.miki_module.release_miki()
+
+            self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
+            self.agilent_module.release_agilent()
+            # self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+            # self.miki_module.release_miki()
 
             if self.rot_req == True:
                 self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
