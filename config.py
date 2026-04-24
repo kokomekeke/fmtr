@@ -30,7 +30,7 @@ class Config(object):
         # 'urh_band_measure_hp_tandberg',
         'sat_tandberg',
         'duodem',
-        'miki_selector',
+        # 'miki_selector',
         'agilent_selector',
         'adam_relay',
         'esmb_urh',
