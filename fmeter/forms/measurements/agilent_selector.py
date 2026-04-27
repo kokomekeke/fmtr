@@ -5,16 +5,16 @@ import fmeter
 from fmeter.forms.measurements.base import BaseMeasureForm
 from fmeter.forms.validators import *
 from fmeter.label_map import TypeLabelMap
+from fmeter.measurements.agilent_selector import MeasureServiceAgilentSELECTOR
 
-MEASUREMENT_SLUG = 'agilent_selector'
 
-labels = TypeLabelMap(MEASUREMENT_SLUG)
 
 MEASUREMENT_SLUG = 'agilent_selector'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 
+
 kernel = fmeter.get_kernel()
-measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceAgilent
+measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceAgilentSELECTOR
 labels = TypeLabelMap(MEASUREMENT_SLUG)
 
 
