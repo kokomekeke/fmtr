@@ -112,7 +112,7 @@ class EquipmentAgilentSELECTOR(Equipment):
                 mid_status = self._query(f'ROUT:CLOS? (@{mid})')
                 recv_status = self._query(f'ROUT:CLOS? (@{recv})')
 
-                result = ant  # fő mérési dimenzió
+                result = ant
 
             except Exception as e:
                 self.logger.error(str(e))

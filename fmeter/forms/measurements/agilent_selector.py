@@ -17,24 +17,24 @@ kernel = fmeter.get_kernel()
 measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceAgilentSELECTOR
 labels = TypeLabelMap(MEASUREMENT_SLUG)
 
-address_map = {
-    '111': '311',
-    '112': '311',
-    '113': '311',
-    '114': '311',
-    '121': '312',
-    '122': '312',
-    '123': '312',
-    '124': '312',
-    '211': '313',
-    '212': '313',
-    '213': '313',
-    '214': '313',
-    '221': '314',
-    '222': '314',
-    '223': '314',
-    '224': '314'
-}
+# address_map = {
+#     '111': '311',
+#     '112': '311',
+#     '113': '311',
+#     '114': '311',
+#     '121': '312',
+#     '122': '312',
+#     '123': '312',
+#     '124': '312',
+#     '211': '313',
+#     '212': '313',
+#     '213': '313',
+#     '214': '313',
+#     '221': '314',
+#     '222': '314',
+#     '223': '314',
+#     '224': '314'
+# }
 
 
 @kernel.service_decorator('agilent_selector_form_factory')
@@ -67,7 +67,7 @@ class AgilentSELECTORForm(BaseMeasureForm):
         validators=[DataRequired()]
     )
 
-    mid_addr_first_f = address_map[ant_addr_first_f]
+    # mid_addr_first_f = address_map[ant_addr_first_f]
 
     inst_addr_first_f = SelectField(
         labels.get_label('inst_addr_first_f'),
