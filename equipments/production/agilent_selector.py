@@ -12,6 +12,12 @@ lock_agilent = BoundedSemaphore()
 # measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceAgilent
 # labels = TypeLabelMap(MEASUREMENT_SLUG)
 
+ANT_TO_MID_MAP = {
+    '111': '311', '112': '311', '113': '311', '114': '311',
+    '121': '312', '122': '312', '123': '312', '124': '312',
+    '211': '313', '212': '313', '213': '313', '214': '313',
+    '221': '314', '222': '314', '223': '314', '224': '314'
+}
 
 @kernel.service_decorator('agilent_selector_eq')
 class EquipmentAgilentSELECTOR(Equipment):
@@ -52,36 +58,50 @@ class EquipmentAgilentSELECTOR(Equipment):
         port = self.resolve_serial_address_platform_independent(
             parameters['serial_addr_f']
         )
-
         self._open_serial(port)
 
-        # Reset
         self._write('*RST')
         time.sleep(1)
         self._write('*CLS')
         time.sleep(0.5)
 
+        # 1. Minden kapcsoló nyitása
         self._write('ROUT:OPEN:ALL')
         time.sleep(0.5)
 
-        ant = parameters['ant_addr_first_f']
-        mid = parameters['mid_addr_first_f']
-        recv = parameters['inst_addr_first_f']
+        ant = str(parameters['ant_addr_first_f'])
+        mid = ANT_TO_MID_MAP.get(ant, '311')  # ← automatikusan számítva
+        recv = str(parameters['inst_addr_first_f'])
 
-        # lánc: ANT → MID → RECV
-        self._write(f'ROUT:CLOS (@{ant})')
+        # 2. Csak a szükséges út zárása - egy csatorna MUX-onként
+        self._write(f'ROUT:CLOS (@{ant})')  # ← első szint: 1 antenna
         time.sleep(0.3)
-        self._write(f'ROUT:CLOS (@{mid})')
+        self._write(f'ROUT:CLOS (@{mid})')  # ← köztes szint: 1 összekötés
         time.sleep(0.3)
-        self._write(f'ROUT:CLOS (@{recv})')
+        self._write(f'ROUT:CLOS (@{recv})')  # ← második szint: 1 vevő
         time.sleep(0.3)
 
-        status = self._query(f'ROUT:CLOS? (@{ant})')
+        # 3. Ellenőrzés
+        ant_status = self._query(f'ROUT:CLOS? (@{ant})')
+        mid_status = self._query(f'ROUT:CLOS? (@{mid})')
+        recv_status = self._query(f'ROUT:CLOS? (@{recv})')
 
-        self.logger.info(f'ANT {ant} MID {mid} RECV {recv} STATUS {status}')
+        self.logger.info(
+            f'ANT {ant}={ant_status} '
+            f'MID {mid}={mid_status} '
+            f'RECV {recv}={recv_status}'
+        )
+
+        # Ha bármelyik nem zárult be → hiba
+        if ant_status != '1' or mid_status != '1' or recv_status != '1':
+            raise Exception(
+                f'Kapcsoló hiba! '
+                f'ANT={ant_status} '
+                f'MID={mid_status} '
+                f'RECV={recv_status}'
+            )
 
     def measure(self, parameters):
-
         self.check_parameters([
             'interval',
             'period',
@@ -111,7 +131,6 @@ class EquipmentAgilentSELECTOR(Equipment):
                 ant_status = self._query(f'ROUT:CLOS? (@{ant})')
                 mid_status = self._query(f'ROUT:CLOS? (@{mid})')
                 recv_status = self._query(f'ROUT:CLOS? (@{recv})')
-
                 result = ant
 
             except Exception as e:
@@ -126,7 +145,11 @@ class EquipmentAgilentSELECTOR(Equipment):
                 inst_channel=recv
             )
 
-            time.sleep(max(0, period))
+            # Pontosabb időzítés
+            end_time = time.time()
+            sl = period - (end_time - start_time)
+            if sl > 0:
+                time.sleep(sl)
 
         self._write('ROUT:OPEN:ALL')
         self._close_serial()
