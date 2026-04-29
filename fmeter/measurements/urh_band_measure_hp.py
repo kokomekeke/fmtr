@@ -111,7 +111,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         self.agilent_selector_inst_id = 20  # Additional eq address
         agilent_selector_eq_db = db_session.query(Equipment_db).get(int(self.agilent_selector_inst_id))  #
 
-        self.equipment_params['gpib_addr_agilent_f'] = agilent_selector_eq_db.ip_addr
+        self.equipment_params['serial_addr_f'] = agilent_selector_eq_db.ip_addr
 
         #-------------------Antenna rotator
         self.antenna_rotator_inst_id = 11  # Additional eq address
