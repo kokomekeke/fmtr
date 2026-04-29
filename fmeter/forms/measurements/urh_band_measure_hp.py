@@ -161,46 +161,46 @@ class URHBandMeasureHPForm(BaseMeasureForm):
 
     ant_addr_first_f = SelectField(
         labels.get_label('ant_addr_first_f'),
-        validators=[DataRequired('Antenna1 is required.')], default='21',
+        validators=[DataRequired('Antenna is required.')],
+        default='111',
         choices=[
-            ('21', '21'),
-            ('22', '22'),
-            ('23', '23'),
-            ('24', '24'),
-            ('25', '25'),
-            ('26', '26'),
-            ('27', '27'),
-            ('28', '28'),
-            ('29', '29'),
-            ('30', '30'),
-            ('31', '31'),
-            ('32', '32'),
-            ('41', '41'),
-            ('42', '42'),
-            ('43', '43'),
-            ('44', '44'),
-            ('45', '45'),
-            ('46', '46'),
-            ('47', '47'),
-            ('48', '48'),
-            ('49', '49'),
-            ('50', '50'),
-            ('51', '51'),
-            ('52', '52')
-        ])
+            # 1. MUX (111-114)
+            ('111', 'Antenna 1'),
+            ('112', 'Antenna 2'),
+            ('113', 'Antenna 3'),
+            ('114', 'Antenna 4'),
+            # 2. MUX (121-124)
+            ('121', 'Antenna 5'),
+            ('122', 'Antenna 6'),
+            ('123', 'Antenna 7'),
+            ('124', 'Antenna 8'),
+            # 3. MUX (211-214)
+            ('211', 'Antenna 9'),
+            ('212', 'Antenna 10'),
+            ('213', 'Antenna 11'),
+            ('214', 'Antenna 12'),
+            # 4. MUX (221-224)
+            ('221', 'Antenna 13'),
+            ('222', 'Antenna 14'),
+            ('223', 'Antenna 15'),
+            ('224', 'Antenna 16'),
+        ]
+    )
+
+    # mid_addr_first_f → NEM kell a formban
+    # automatikusan számítódik a MeasureService-ben az ANT_TO_MID_MAP alapján
 
     inst_addr_first_f = SelectField(
         labels.get_label('inst_addr_first_f'),
-        validators=[DataRequired('Equipment is required.')], default='5',
+        validators=[DataRequired('Equipment is required.')],
+        default='321',
         choices=[
-            ('0', '---'),
-            ('1', '---'),
-            ('2', '---'),
-            ('3', 'ESMB'),
-            ('4', '---'),
-            ('5', 'HP-4402')
-
-        ])
+            ('321', 'Vevő 1 (ESMB)'),
+            ('322', 'Vevő 2 (HP-4402)'),
+            ('323', 'Vevő 3'),
+            ('324', 'Vevő 4'),
+        ]
+    )
 
     ant_addr_f = SelectField(
         labels.get_label('ant_addr_f'),
