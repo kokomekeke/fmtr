@@ -60,12 +60,13 @@ class EquipmentAgilentSELECTOR(Equipment):
         )
         self._open_serial(port)
 
+        # TODO: ezek biztos kellenek?
         self._write('*RST')
         time.sleep(1)
         self._write('*CLS')
         time.sleep(0.5)
 
-        # 1. Minden kapcsoló nyitása
+        # TODO: ez szükséges?
         self._write('ROUT:OPEN:ALL')
         time.sleep(0.5)
 
