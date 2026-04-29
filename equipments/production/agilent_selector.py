@@ -66,14 +66,14 @@ class EquipmentAgilentSELECTOR(Equipment):
         self._open_serial(port)
 
         # TODO: ezek biztos kellenek?
-        self._write('*RST')
-        time.sleep(1)
-        self._write('*CLS')
-        time.sleep(0.5)
+        # self._write('*RST')
+        # time.sleep(1)
+        # self._write('*CLS')
+        # time.sleep(0.5)
 
         # TODO: ez szükséges?
-        self._write('ROUT:OPEN:ALL')
-        time.sleep(0.5)
+        # self._write('ROUT:OPEN:ALL')
+        # time.sleep(0.5)
 
         ant = str(parameters['ant_addr_first_f'])
         mid = ANT_TO_MID_MAP.get(ant, '311')  # ← automatikusan számítva
@@ -157,13 +157,13 @@ class EquipmentAgilentSELECTOR(Equipment):
             if sl > 0:
                 time.sleep(sl)
 
-        self._write('ROUT:OPEN:ALL')
+        # self._write('ROUT:OPEN:ALL')
         self._close_serial()
         lock_agilent.release()
 
     def release_agilent(self):
         try:
-            self._write('ROUT:OPEN:ALL')
+            # self._write('ROUT:OPEN:ALL')
             self._close_serial()
         finally:
             lock_agilent.release()
