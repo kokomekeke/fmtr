@@ -204,7 +204,7 @@ class URHBandMeasureHPForm(BaseMeasureForm):
 
     ant_addr_f = SelectField(
         labels.get_label('ant_addr_f'),
-        validators=[DataRequired('Antenna is required.')], default='6',
+        validators=[Optional()],
         choices=[
             ('1', 'SAT 1'),
             ('2', 'SAT 2'),
