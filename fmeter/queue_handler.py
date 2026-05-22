@@ -155,7 +155,10 @@ class QueueHandler(FlaskExtension):
         with fmeter.flask_app.app_context():
             schedule = db_session.query(Schedule).filter_by(id=int(job['schedule_id']))\
                                                  .options(joinedload(Schedule.equipment)).one_or_none()
+
+            print('schedule:', schedule)
             equipment = getattr(schedule, 'equipment', None)
+            print('equip', equipment)
 
             if not schedule or not equipment:
                 self.logger.error("Couldn't retrieve schedule or equipment from DB")
@@ -163,6 +166,7 @@ class QueueHandler(FlaskExtension):
                 self.emit_state_to_ui()
 
                 schedule_id = job.get('schedule_id', default="Schedule ID is None")
+                print('id: ', schedule_id)
                 message = "Couldn't retrieve schedule or equipment from DB (NoneType) %s" % str(schedule_id)
 
                 self.log_event(
@@ -173,7 +177,7 @@ class QueueHandler(FlaskExtension):
 
             else:
                 eq_name = str(equipment.slug)
-
+                print('eq_name', eq_name)
                 """ Setting the active job and measure in this QueueHandler instance """
                 self.measure_service = kernel.service(eq_name)
                 self.running_job = job
@@ -186,7 +190,8 @@ class QueueHandler(FlaskExtension):
                 """
                 self.logger.debug(f"{str(self)} starting in sandbox")
                 try:
-
+                    print('smeasure: ', schedule.measure)
+                    print('job[', job['measure_data'])
                     self.measure_service.set_measure(schedule.measure)
                     self.measure_service.config_equipment(config=job['measure_data'])
                     self.measure_service.do_measure(queue_handler=self)

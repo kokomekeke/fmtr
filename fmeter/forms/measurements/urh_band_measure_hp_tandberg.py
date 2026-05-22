@@ -228,20 +228,20 @@ class URHBandMeasureHPTandbergForm(BaseMeasureForm):
         ]
     )
 
-    ant_addr_f = SelectField(
-        labels.get_label('ant_addr_f'),
-        validators=[DataRequired('Antenna is required.')],
-        default='6',
-        choices=[
-            ('1', 'SAT 1'),
-            ('2', 'SAT 2'),
-            ('3', 'SAT 3'),
-            ('4', 'SAT 4'),
-            ('5', 'AGILENT ant. szelektor'),
-            ('6', 'RH')
-        ],
-        coerce=str
-    )
+    # ant_addr_f = SelectField(
+    #     labels.get_label('ant_addr_f'),
+    #     validators=[DataRequired('Antenna is required.')],
+    #     default='6',
+    #     choices=[
+    #         ('1', 'SAT 1'),
+    #         ('2', 'SAT 2'),
+    #         ('3', 'SAT 3'),
+    #         ('4', 'SAT 4'),
+    #         ('5', 'AGILENT ant. szelektor'),
+    #         ('6', 'RH')
+    #     ],
+    #     coerce=str
+    # )
 
     lo_freq_f = IntegerField(
         label=labels.get_label('lo_freq_f'),

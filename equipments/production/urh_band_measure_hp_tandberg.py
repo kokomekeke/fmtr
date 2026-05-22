@@ -3,7 +3,7 @@ import time
 import sys
 import jsonpickle
 import calendar
-from equipments.production import antenna_rotator, adam_relay
+from equipments.production import antenna_rotator, adam_relay, agilent_selector
 from equipments.equipment_base import *
 import visa
 import math
@@ -45,7 +45,8 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.k_fact = float(parameters['k_factor'])
         self.points_num=int(parameters['no_val_f'])
         # self.miki_addr = str(parameters['gpib_addr_miki_f'])
-        self.adam_addr = str(parameters['ip_addr_adam_f'])
+        # self.adam_addr = str(parameters['ip_addr_adam_f'])
+        self.agilent_selector
         self.yaesu_port=str(parameters['port_rotator_f'])
         self.yaesu_pos = str(parameters['act_pos_f'])
         self.ant_sel_first= str(parameters['ant_addr_first_f'])
@@ -243,7 +244,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.sch_star = sch_star
         self.sch_typ = sch_typ
 
-    def measure(self, parameters, adam_measure):
+    def measure(self, parameters, agilent_selector):
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
         self.no_val =int(parameters['no_val_f'])
@@ -251,7 +252,8 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.values = [None] * self.no_val
         self.freqs = [None] * self.no_val
         self.sums = [0] * self.no_val
-        self.adam_measure = adam_measure
+        # self.adam_measure = adam_measure
+        self.agilent_selector = agilent_selector
         self.obw = float(parameters['obw'])
         interval=1
         period=1

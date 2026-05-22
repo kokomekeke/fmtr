@@ -17,7 +17,7 @@ class EquipmentURHBandMeasureHP(Equipment):
     obw_data = dict()
     def config(self, parameters):
 
-        #print('hp actual parameters for agilent:' + str(parameters))
+        print('hp actual parameters:' + str(parameters))
 
         self.check_parameters(["start_f", "stop_f", "gpib_addr_f", "det_f", "rbw_f", "rbw_vbw_f", "ref_level_f",
                                "tracemode_f", "inp_att_f", "sweep_time", "no_val_f"], parameters)
@@ -33,17 +33,17 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.rot_req = (parameters['rot_req_f'])
         #print('CURR att setting:'+str(inp_att))
 
-        try:
-            self.miki_req = (parameters['miki_req_f'])
-        except Exception as ex:
-            self.logger.info('No arguments:'+str(ex))
-            self.miki_req=True
+        # try:
+        #     self.miki_req = (parameters['miki_req_f'])
+        # except Exception as ex:
+        #     self.logger.info('No arguments:'+str(ex))
+        #     self.miki_req=True
 
 
         self.average_number = (parameters['avg_number_f'])
         self.k_fact = float(parameters['k_factor'])
         self.points_num=float(parameters['no_val_f'])
-        self.miki_addr = str(parameters['gpib_addr_miki_f'])
+        # self.miki_addr = str(parameters['gpib_addr_miki_f'])
         self.adam_addr = str(parameters['ip_addr_adam_f'])
         self.yaesu_port=str(parameters['port_rotator_f'])
         self.yaesu_pos = str(parameters['act_pos_f'])
@@ -262,7 +262,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         #period = int(parameters["period"])
 
         try:
-
+            print("paramterz: ", parameters)
             if self.instance is None:
                 self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                     write_termination='\n', read_termination='\n')
@@ -272,10 +272,10 @@ class EquipmentURHBandMeasureHP(Equipment):
                 self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                 self.rotator_module.setting_calibrated(parameters)
 
-            if self.miki_req==True:
-                print('miki req:'+str(self.miki_req))
-                self.miki_module = miki_selector.EquipmentMikiSELECTOR()
-                self.miki_module.config(parameters)
+            # if self.miki_req==True:
+            #     print('miki req:'+str(self.miki_req))
+            #     self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+            #     self.miki_module.config(parameters)
 
 
             self.write_instance(':SENS:AVER:STAT ON')
@@ -365,10 +365,10 @@ class EquipmentURHBandMeasureHP(Equipment):
             raise
 
         finally:
-            if self.miki_req == True:
-                # print('RELEASE miki')
-                self.miki_module = miki_selector.EquipmentMikiSELECTOR()
-                self.miki_module.release_miki()
+            # if self.miki_req == True:
+            #     # print('RELEASE miki')
+            #     self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+            #     self.miki_module.release_miki()
             if self.rot_req == True:
                 self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                 self.rotator_module.release_rotator()

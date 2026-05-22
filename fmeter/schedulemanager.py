@@ -148,7 +148,7 @@ class ScheduleManager:
         return trigger
 
     def _make_job_from_schedule_and_queue(self, schedule_db):
-
+        print("MEASCONFIG:", self.measure_configuration)
         job_parameters = dict(
             schedule_id=schedule_db.id,
             equipment_name=self.measure.equipment.slug,

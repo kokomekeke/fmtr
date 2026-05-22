@@ -23,6 +23,7 @@ class MeasureServiceMikiSELECTOR(MeasureService):
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_miki_f'] = self.equipment_db.ip_addr
+        self.equipment_params[]
         super().config_equipment(self.equipment_params)
 
     @property

@@ -1,10 +1,19 @@
+<!--<tr>-->
+<!--<th colspan="2">-->
+    <!--Plisch Paraméterek-->
+<!--</th>-->
+<!--</tr>-->
+<!--{% with shift_number=shift_number, measure_config=adam_measure.get_label_value_map() %}-->
+    <!--{% include 'measurements/'+adam_measure.equipment.slug+'/config_form_static.html' ignore missing %}-->
+<!--{% endwith %}-->
+
 <tr>
 <th colspan="2">
-    Plisch Paraméterek
+    Agilent Selector Paraméterek
 </th>
 </tr>
-{% with shift_number=shift_number, measure_config=adam_measure.get_label_value_map() %}
-    {% include 'measurements/'+adam_measure.equipment.slug+'/config_form_static.html' ignore missing %}
+{% with shift_number=shift_number, measure_config=agilent_selector.get_label_value_map() %}
+    {% include 'measurements/'+agilent_selector.equipment.slug+'/config_form_static.html' ignore missing %}
 {% endwith %}
 
 <tr>
@@ -16,14 +25,14 @@
     {% include 'measurements/'+esmb_measure.equipment.slug+'/config_form_static.html' ignore missing %}
 {% endwith %}
 
-{#<tr>#}
-{#<th colspan="2">#}
-{#    MIKI Paraméterek#}
-{#</th>#}
-{#</tr>#}
-{#{% with shift_number=shift_number, measure_config=adam_measure.get_label_value_map() %}#}
-{#    {% include 'measurements/'+adam_measure.equipment.slug+'/config_form_static.html' ignore missing %}#}
-{#{% endwith %}#}
+<!--{#<tr>#}-->
+<!--{#<th colspan="2">#}-->
+<!--{#    MIKI Paraméterek#}-->
+<!--{#</th>#}-->
+<!--{#</tr>#}-->
+<!--{#{% with shift_number=shift_number, measure_config=adam_measure.get_label_value_map() %}#}-->
+<!--{#    {% include 'measurements/'+adam_measure.equipment.slug+'/config_form_static.html' ignore missing %}#}-->
+<!--{#{% endwith %}#}-->
 
 <tr>
 <th colspan="2">

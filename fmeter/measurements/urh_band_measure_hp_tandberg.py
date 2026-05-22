@@ -43,7 +43,7 @@ class MeasureURHBandMeasureServiceHPTandberg(MeasureService):
         ),
     ]
 
-    adam_measure = None
+    # adam_measure = None
 
     export_type = 'OBW'
     export_header_labelmap = 'narda_export'
@@ -73,8 +73,8 @@ class MeasureURHBandMeasureServiceHPTandberg(MeasureService):
         :return:
         """
         print('CURR daam conf:'+str(run.measure.configuration))
-        if 'adam_id' in run.measure.configuration:
-            run.measure.esmb_measure = db_session.query(Measure).get(run.measure.configuration['adam_id'])
+        # if 'adam_id' in run.measure.configuration:
+        #     run.measure.esmb_measure = db_session.query(Measure).get(run.measure.configuration['adam_id'])
 
     def config_equipment(self, config):
         self.config = config
@@ -94,11 +94,11 @@ class MeasureURHBandMeasureServiceHPTandberg(MeasureService):
         self.equipment_params['port_esmb_f'] = esmb_urh_eq_db.port
         '''
         #-----------------------Adam relay--------------------------------------#
-        self.adam_relay_inst_id = 13  # Additional eq address
-        adam_relay_eq_db = db_session.query(Equipment_db).get(int(self.adam_relay_inst_id))  #
-
-        self.equipment_params['ip_addr_adam_f'] = adam_relay_eq_db.ip_addr
-        self.equipment_params['port_adam_f'] = adam_relay_eq_db.port
+        # self.adam_relay_inst_id = 13  # Additional eq address
+        # adam_relay_eq_db = db_session.query(Equipment_db).get(int(self.adam_relay_inst_id))  #
+        #
+        # self.equipment_params['ip_addr_adam_f'] = adam_relay_eq_db.ip_addr
+        # self.equipment_params['port_adam_f'] = adam_relay_eq_db.port
 
         #----------------------Miki selector
         # self.miki_selector_inst_id = 12  # Additional eq address
@@ -132,7 +132,8 @@ class MeasureURHBandMeasureServiceHPTandberg(MeasureService):
 
     def run(self):
         # FIXME: works in staging not with dev
-        return self.get_equipment().measure(self.equipment_params, self.adam_measure)
+        # return self.get_equipment().measure(self.equipment_params, self.adam_measure)
+        return self.get_equipment().measure(self.equipment_params, self.agilent_selector)
 
     # def give_schedule(self, sch):
     #     print("configing sch in urh hp")
@@ -164,10 +165,12 @@ class MeasureURHBandMeasureServiceHPTandberg(MeasureService):
         start = float(self.config['start_f'])
         step = float(self.config['step'])
 
-        current_adam_ant_addr = self.adam_measure.measure_results
+        # current_adam_ant_addr = self.adam_measure.measure_results
+        current_agilent_selector_ant_addr = self.agilent_selector.measure_results
         print('current left freq:'+str(left_freq))
 
-        print('current antenna:' + str(current_adam_ant_addr))
+        # print('current antenna:' + str(current_adam_ant_addr))
+        print('current antenna:' + str(current_agilent_selector_ant_addr))
 
         chart_data = []
         obw_data = []
@@ -267,7 +270,8 @@ class MeasureURHBandMeasureServiceHPTandberg(MeasureService):
     def map_start_status(self, **kwargs):
         base_kwargs = super().map_start_status(**kwargs)
 
-        self.adam_measure = fmeter.get_kernel().service('adam_relay')
+        # self.adam_measure = fmeter.get_kernel().service('adam_relay')
+        self.agilent_selector = fmeter.get_kernel().service('agilent_selector')
         self.result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
         self.edges = dict(max=self.result_max, min=(self.result_max - 140))
 
