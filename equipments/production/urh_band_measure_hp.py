@@ -275,6 +275,7 @@ class EquipmentURHBandMeasureHP(Equipment):
                 self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                 self.rotator_module.setting_calibrated(parameters)
 
+            # TODO: kéne az új selector konfigja is
             # if self.miki_req==True:
             #     print('miki req:'+str(self.miki_req))
             #     self.miki_module = miki_selector.EquipmentMikiSELECTOR()

@@ -200,6 +200,7 @@
     </div>
 </div>
 
+{# TODO: miért ugyanaz a két form mező??? #}
 <div class="form-group col-sm-12">
     <div class="row">
         {{ form.inst_addr_first_f.label(class="col-sm-4 text-right meas-label") }}
@@ -261,6 +262,18 @@
     </div>
 </div>
 
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.miki_agilent_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">#}-->
+                {{ form.miki_req_f(class='form-control', type='checkbox')}}
+                <span class="input-group-addon">AGILENT választott</span>
+            </div>
+        </div>
+    </div>
+</div>
 <!--{#<div class="form-group col-sm-12">#}-->
 <!--{#    <div class="row">#}-->
 <!--{#        {{ form.miki_req_f.label(class="col-sm-4 text-right meas-label") }}#}-->

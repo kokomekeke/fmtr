@@ -1,4 +1,4 @@
-from wtforms import IntegerField, SelectField
+    from wtforms import IntegerField, SelectField
 from wtforms.validators import DataRequired
 
 import fmeter

@@ -244,6 +244,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.sch_star = sch_star
         self.sch_typ = sch_typ
 
+    # TODO: ezt nagyon átnézni, hogy az adam measure levcserélése a konkurenciára hogyan hat.
     def measure(self, parameters, agilent_selector):
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
