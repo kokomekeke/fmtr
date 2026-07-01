@@ -16,6 +16,10 @@ import struct
 @kernel.service_decorator('urh_band_measure_hp_tandberg_eq')
 class EquipmentURHBandMeasureHP(Equipment):
     obw_data = dict()
+    agilent_module = None
+    rotator_module = None
+
+    # TODO: ezt nagyon átnézni, hogy az adam measure levcserélése a konkurenciára hogyan hat.
     def config(self, parameters):
 
         #print('hp actual parameters for agilent:' + str(parameters))
@@ -34,11 +38,11 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.rot_req = (parameters['rot_req_f'])
         print('curr att setting: '+str(inp_att))
 
-        # try:
-        #     self.miki_req = (parameters['miki_req_f'])
-        # except Exception as ex:
-        #     self.logger.info('MIKI no arguments: '+str(ex))
-        #     self.miki_req=True
+        try:
+            self.agilent_req_f = (parameters['agilent_req_f'])
+        except Exception as ex:
+            self.logger.info('AGILENT no arguments: '+str(ex))
+            self.agilent_req_f=True
 
 
         self.average_number = (parameters['avg_number_f'])
@@ -46,7 +50,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.points_num=int(parameters['no_val_f'])
         # self.miki_addr = str(parameters['gpib_addr_miki_f'])
         # self.adam_addr = str(parameters['ip_addr_adam_f'])
-        self.agilent_selector
+        # self.agilent_selector
         self.yaesu_port=str(parameters['port_rotator_f'])
         self.yaesu_pos = str(parameters['act_pos_f'])
         self.ant_sel_first= str(parameters['ant_addr_first_f'])
@@ -67,11 +71,13 @@ class EquipmentURHBandMeasureHP(Equipment):
         det = str(parameters['det_f'])
 
         try:
+            # adam_module=adam_relay.EquipmentAdamRELAY()
+            # adam_module.config(parameters)
+            # TODO: itt konfigolni az agilent selectort
+            agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
+            agilent_module.config(parameters)
 
 
-
-            adam_module=adam_relay.EquipmentAdamRELAY()
-            adam_module.config(parameters)
 
             self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
                                                                 read_termination='\n')
@@ -244,8 +250,8 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.sch_star = sch_star
         self.sch_typ = sch_typ
 
-    # TODO: ezt nagyon átnézni, hogy az adam measure levcserélése a konkurenciára hogyan hat.
-    def measure(self, parameters, agilent_selector):
+    # TODO: itt nem kell az agilent_selector argumentum, mivel fent bevan importálva (?)
+    def measure(self, parameters):
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
         self.no_val =int(parameters['no_val_f'])
@@ -253,14 +259,11 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.values = [None] * self.no_val
         self.freqs = [None] * self.no_val
         self.sums = [0] * self.no_val
-        # self.adam_measure = adam_measure
-        self.agilent_selector = agilent_selector
         self.obw = float(parameters['obw'])
         interval=1
         period=1
 
         self.check_parameters(["gpib_addr_f", "interval", "period"], parameters)
-        #print('agilent inst is ready to measure'+str(adam_measure))
         gpib_addr = str(parameters["gpib_addr_f"])
         #interval = int(parameters["interval"])
         #period = int(parameters["period"])
@@ -271,15 +274,15 @@ class EquipmentURHBandMeasureHP(Equipment):
                 self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                     write_termination='\n', read_termination='\n')
 
-            #CONFIGURE MIKI AND ROTATOR
+            #CONFIGURE AGILENT_SELECTOR AND ROTATOR
             if self.rot_req==True:
                 self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                 self.rotator_module.setting_calibrated(parameters)
 
-            # if self.miki_req==True:
-            #     print('miki req:'+str(self.miki_req))
-            #     self.miki_module = miki_selector.EquipmentMikiSELECTOR()
-            #     self.miki_module.config(parameters)
+            if self.agilent_req_f==True:
+                print('agilent req:'+str(self.agilent_req_f))
+                self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
+                self.agilent_module.config(parameters)
 
 
             self.write_instance(':SENS:AVER:STAT ON')
@@ -373,8 +376,14 @@ class EquipmentURHBandMeasureHP(Equipment):
             #     # print('RELEASE miki')
             #     self.miki_module = miki_selector.EquipmentMikiSELECTOR()
             #     self.miki_module.release_miki()
+            if self.agilent_req_f == True and self.agilent_module is not None:
+                print('RELEASE agilent module')
+                # self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
+                self.agilent_module.release_agilent()
+
+
             if self.rot_req == True:
-                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+                # self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                 self.rotator_module.release_rotator()
 
 

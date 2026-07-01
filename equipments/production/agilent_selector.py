@@ -62,7 +62,6 @@ class EquipmentAgilentSELECTOR(Equipment):
         # port = self.resolve_serial_address_platform_independent(
         #     parameters['serial_addr_f']
         # )
-        print('serial POOOOOORT: ', port)
         self._open_serial(port)
 
         # TODO: ezek biztos kellenek?

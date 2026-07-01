@@ -252,7 +252,6 @@ class URHBandMeasureHPForm(BaseMeasureForm):
 
     agilent_req_f = BooleanField(
         label=labels.get_label('agilent_req_f'),
-
         default=False)
 
     min_limit_f = IntegerField(
