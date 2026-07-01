@@ -15,6 +15,8 @@ import struct
 @kernel.service_decorator('urh_band_measure_hp_eq')
 class EquipmentURHBandMeasureHP(Equipment):
     obw_data = dict()
+    agilent_module = None
+    rotator_module = None
     def config(self, parameters):
 
         print('hp actual parameters:' + str(parameters))
@@ -38,6 +40,12 @@ class EquipmentURHBandMeasureHP(Equipment):
         # except Exception as ex:
         #     self.logger.info('No arguments:'+str(ex))
         #     self.miki_req=True
+
+        try:
+            self.agilent_req = (parameters['agilent_req_f'])
+        except Exception as ex:
+            self.logger.info('No arguments:'+str(ex))
+            self.agilent_req=True
 
 
         self.average_number = (parameters['avg_number_f'])
@@ -245,7 +253,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.sch_star = sch_star
         self.sch_typ = sch_typ
 
-    def measure(self, parameters, agilent_selector):
+    def measure(self, parameters):
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
         self.no_val =int(parameters['no_val_f'])
@@ -253,7 +261,6 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.values = [None] * self.no_val
         self.freqs = [None] * self.no_val
         self.sums = [0] * self.no_val
-        self.agilent_selector = agilent_selector
         self.obw = float(parameters['obw'])
         interval=1
         period=1
@@ -276,6 +283,11 @@ class EquipmentURHBandMeasureHP(Equipment):
                 self.rotator_module.setting_calibrated(parameters)
 
             # TODO: kéne az új selector konfigja is
+            if self.agilent_req:
+                print('agilent req:'+str(self.agilent_req))
+                self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
+                self.agilent_module.config(parameters)
+
             # if self.miki_req==True:
             #     print('miki req:'+str(self.miki_req))
             #     self.miki_module = miki_selector.EquipmentMikiSELECTOR()
@@ -371,8 +383,8 @@ class EquipmentURHBandMeasureHP(Equipment):
         finally:
             if hasattr(self, 'agilent_module') and self.agilent_module is not None:
                 self.agilent_module.release_agilent()
-            if self.rot_req == True:
-                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+            if self.rot_req == True and self.rotator_module is not None:
+                # self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                 self.rotator_module.release_rotator()
 
 

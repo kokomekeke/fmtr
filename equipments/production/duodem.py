@@ -15,7 +15,7 @@ from fmeter.exceptions import CommunicationError
 import threading
 from threading import Thread, Event
 import math
-from equipments.production import esmb_urh, antenna_rotator, miki_selector
+from equipments.production import esmb_urh, antenna_rotator, miki_selector, agilent_selector
 from equipments.equipment_base import *
 import sys
 import queue
@@ -135,6 +135,9 @@ class EquipmentDuodem(Equipment):
 
         # miki_module=miki_selector.EquipmentMikiSELECTOR()
         # miki_module.config(parameters)
+
+        agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
+        agilent_module.config(parameters)
 
         time.sleep(float(parameters['meas_time_f'])/1000) #transform to sec
 
