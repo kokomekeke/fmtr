@@ -14,6 +14,8 @@ class EquipmentEsmbURH(Equipment):
     bandw=0
     att_stat=0
     real_frequency=0
+    agilent_module = None
+    rotator_module = None
 
 
 
@@ -178,13 +180,13 @@ class EquipmentEsmbURH(Equipment):
             raise
 
         finally:
-            self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
+            # self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
             self.agilent_module.release_agilent()
             # self.miki_module = miki_selector.EquipmentMikiSELECTOR()
             # self.miki_module.release_miki()
 
             if self.rot_req == True:
-                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+                # self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                 self.rotator_module.release_rotator()
 
     def measure(self, parameters):
@@ -282,13 +284,19 @@ class EquipmentEsmbURH(Equipment):
             fmeter.get_kernel().app.logger.warning("Exception occured in esmb_urh;")
 
         finally:
-
-            self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
-            self.agilent_module.release_agilent()
-            # self.miki_module = miki_selector.EquipmentMikiSELECTOR()
-            # self.miki_module.release_miki()
-
-            if self.rot_req == True:
-                self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+            if self.agilent_module is not None:
+                self.agilent_module.release_agilent()
+            if self.rot_req == True and self.rotator_module is not None:
                 self.rotator_module.release_rotator()
+
+        # finally:
+        #
+        #     # self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
+        #     self.agilent_module.release_agilent()
+        #     # self.miki_module = miki_selector.EquipmentMikiSELECTOR()
+        #     # self.miki_module.release_miki()
+        #
+        #     if self.rot_req == True:
+        #         # self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+        #         self.rotator_module.release_rotator()
 

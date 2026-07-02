@@ -179,7 +179,10 @@ class EsmbURHForm(BaseMeasureForm):
             ('324', 'Vevő 4'),
         ]
     )
-
+    agilent_req_f = BooleanField(
+        label=labels.get_label('agilent_req_f'),
+        default=True
+    )
 
     # # Miki scelector
     # ant_addr_first_f = SelectField(

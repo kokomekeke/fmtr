@@ -11,7 +11,17 @@ from fmeter.exceptions import CommunicationError, OpenError
 import multiprocessing
 import serial
 import struct
+'''
+Mérés debug list:
 
+1) A kitöltött formból készült configot megkapja e a measurements ben található file
+
+2) equipment.config(parameters) korrekt e
+
+3) az equipmentnél a measure é s aconfig megfelelően lefut e (queue_handler.py run_job fv-e)
+
+4) konkurrencia ellenőrzése (duodem, urhhp meresek pl, de az osszes parositast ellenorizni kene
+'''
 @kernel.service_decorator('urh_band_measure_hp_eq')
 class EquipmentURHBandMeasureHP(Equipment):
     obw_data = dict()

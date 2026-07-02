@@ -25,6 +25,7 @@ class MeasureServiceEsmbURH(MeasureService):
         'divider_f',
         'meas_time_f',
         'rot_req_f',
+        'agilent_req_f',
     ]
 
     export_type = 'Field strength'
