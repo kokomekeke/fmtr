@@ -78,8 +78,10 @@ class EquipmentDuodem(Equipment):
     ready = Event()
     last_max_index = 'none'
     pi_bytes = 'none'
+    agilent_module = None
+    rotator_module = None
 
-    class ExcThread(threading.Thread):  # it should be the counter class
+class ExcThread(threading.Thread):  # it should be the counter class
         # print('get into counter')
         validator = False
         tmo_indicator = False
@@ -136,8 +138,8 @@ class EquipmentDuodem(Equipment):
         # miki_module=miki_selector.EquipmentMikiSELECTOR()
         # miki_module.config(parameters)
 
-        agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
-        agilent_module.config(parameters)
+        self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
+        self.agilent_module.config(parameters)
 
         time.sleep(float(parameters['meas_time_f'])/1000) #transform to sec
 
@@ -164,59 +166,47 @@ class EquipmentDuodem(Equipment):
 
         print("emb_urh config finished")
 
-    def measure(self, parameters):
-        counter=1
 
-        itu_calc_max=[]
-        index_calc_max=[]
-        max_pilot_index=[]
-        max_rds_index=[]
+def measure(self, parameters):
+    counter = 1
 
-        my_duodem = fmeter.get_kernel().service('duodem_phy')
-        # print('doudem during measure')
+    itu_calc_max = []
+    index_calc_max = []
+    max_pilot_index = []
+    max_rds_index = []
 
-        my_duodem.serial_enable = True
-        port = str(parameters['port_duodem_f'])
-        port = ('/dev/ttyS7')  # TODO later get from db
-        duodem_functions.duodem_process_start(port)  # this starts the actual duodem process
+    my_duodem = fmeter.get_kernel().service('duodem_phy')
 
-        interval = int(parameters["interval"])
-        period = int(parameters["period"])
+    my_duodem.serial_enable = True
+    port = str(parameters['port_duodem_f'])
+    port = ('/dev/ttyS7')  # TODO later get from db
+    duodem_functions.duodem_process_start(port)
 
-        duod = EquipmentDuodem()
-        spect = Spectrum_evaluate()  # it neccessary to call directly the service need to be operate separately
-        # temp = temperature_evaluate()
-        distr = peak_index_distribution()
-        ch1_st = ch1_status()
-        ch2_st = ch2_status()
-        # operation_mode=parameters['operation_mode_f']
-        operation_mode = 'ch2_data'
+    interval = int(parameters["interval"])
+    period = int(parameters["period"])
 
-        # duodem_functions.hw_reset(port)
-        # time.sleep(10)
-        # self.esmb_module.duod_meas(parameters).Popen
+    duod = EquipmentDuodem()
+    spect = Spectrum_evaluate()
+    distr = peak_index_distribution()
+    ch1_st = ch1_status()
+    ch2_st = ch2_status()
+    operation_mode = 'ch2_data'
+
+    try:
         thread = threading.Thread(target=self.esmb_module.duod_meas, args=[parameters])
         thread.start()
-        # duodem_functions.hw_reset(port)
-        # time.sleep(10)
-        #print('thread end prog cont running')
-        # subprocess.Popen(self.esmb_module.duod_meas(parameters), 1)
+
         duodem_functions.if2_restart(port)
         time.sleep(2)
         duodem_functions.cont_if2_measure(port)
-        #duodem_functions.triggered_if2_measure(100, 120,port)
 
-        # TODO these functions are query functions, we do not registered it, because we need to read the response immediately
-        my_duodem.on("speakEvent", spect.speak)  # not need to wait for interrupt
-        # my_duodem.on("speakEvent", temp.calc_temp)  # register the rds callback
-        my_duodem.on("speakEvent", distr.calc_distr)  # register the rds callback
-
-        # TODO this two function need to be registered, these functions write -listen functions
-        my_duodem.on("speakEvent", ch1_st.calc_ch1_status)  # register the rds callback
+        my_duodem.on("speakEvent", spect.speak)
+        my_duodem.on("speakEvent", distr.calc_distr)
+        my_duodem.on("speakEvent", ch1_st.calc_ch1_status)
 
         start = time.time()
 
-        my_duodem.on("speakEvent", duod.calc_ch2_status)  # register the rds callback
+        my_duodem.on("speakEvent", duod.calc_ch2_status)
         self.ready.clear()
 
         bucket = queue.Queue()
@@ -225,65 +215,35 @@ class EquipmentDuodem(Equipment):
         start = time.time()
 
         while 1:
-            # time.sleep(1) #instead of this we should apply a waiting time
             before_waiting = time.time()
 
             try:
                 bucket = queue.Queue()
-                thread_obj = self.ExcThread(bucket)  # here calling the function
+                thread_obj = self.ExcThread(bucket)
                 thread_obj.start()
                 exc = bucket.get(block=False)
-                # print('execution')
             except queue.Empty:
-                # print('que is empty')
                 pass
             else:
                 exc_type, exc_obj, exc_trace = exc
-                # deal with the exception
-                # print(exc_type, exc_obj)
-                # print(exc_trace)
 
             if thread_obj.isAlive():
                 thread_obj.join(0.1)
             else:
-
                 thread_obj.join(0.1)
 
-            # print('objet is alive:' + str(thread_obj.is_alive()))
             if thread_obj.isAlive():
-                # here do the function
 
                 print('begin to wait in duod:')
 
-                #TODO assert a tmo, use multiprocessing
-
-                '''
-                tmo_duod=multiprocessing.Process(target=self.ready.wait)
-                tmo_duod.start()
-                tmo_duod.join(10)
-
-        
-                if tmo_duod.is_alive():
-                    print('tmo occured')
-                    tmo_duod.terminate()
-                    tmo_duod.join()
-                '''
-
-
-                wait_stat=self.ready.wait(timeout=20)
-                if wait_stat==False:
-
+                wait_stat = self.ready.wait(timeout=20)
+                if wait_stat == False:
                     raise CommunicationError
 
-
-                print('wait stat:'+str(wait_stat))
-                # print('wait for data:' + str(time.time() - before_waiting))
-                # time.sleep(0.2)
-                # print('current duodem inputval:'+str(duod.inputval))
+                print('wait stat:' + str(wait_stat))
 
                 esmb_level = self.esmb_module.measurement
                 esmb_median = self.esmb_module.median
-                #print('CURR esmb lev in duode:'+str(esmb_level))
                 esmb_freq = self.esmb_module.offset_freq
                 att_stat = self.esmb_module.att_stat
                 real_frequency = self.esmb_module.real_frequency
@@ -293,74 +253,72 @@ class EquipmentDuodem(Equipment):
                 if duod.saying != None:
 
                     fmeter.get_kernel().service('duodem').cnt = counter
-                    #print('duod.mpx_fast_avg:'+str(duod.mpx_fast_avg))
-                    #print('duod.mpx_itu_avg:' + str(duod.mpx_itu_avg))
-                    #print('curr itu_calc_max' + str(itu_calc_max))
-
 
                     index_calc_max.append(duod.max_index)
                     max_pilot_index.append(duod.pilot_index)
                     max_rds_index.append(duod.rds_index)
 
                     itu_calc_max.append(duod.mpx_itu_avg)
-                    itu_max=max(itu_calc_max)
+                    itu_max = max(itu_calc_max)
                     itu_min = min(itu_calc_max)
-                    if abs(itu_min)>abs(itu_max):
-                        signed_max=itu_min
+                    if abs(itu_min) > abs(itu_max):
+                        signed_max = itu_min
                     else:
-                        signed_max=itu_max
+                        signed_max = itu_max
 
                     yield dict(
-                            time=act_time,
-                            result=duod.inputval,
-                            decoded_rds=str(duod.decoded_rds),
-                            decoded_ps=str(duod.decoded_ps),
-                            max_index=duod.max_index,
-                            pilot_index=duod.pilot_index,
-                            max_pilot_index=max(max_pilot_index),
-                            rds_index=duod.rds_index,
-                            max_rds_index=max(max_rds_index),
-                            mpx_fast_avg=duod.mpx_fast_avg,
-                            mpx_itu_avg=duod.mpx_itu_avg,
-                            last_max_index=duod.last_max_index,
-                            pi_bytes=str(duod.pi_bytes),
-                            start_for_chart=start,
-                            act_for_chart=act_time,
-                            esmb_level=esmb_level,
-                            esmb_freq=esmb_freq,
-                            esmb_median=esmb_median,
-                            att_stat=att_stat,
-                            real_frequency=real_frequency,
-                            calc_over=duod.calculated_overflow,
-                            offs_freq=offs_freq,
-                            itu_calc_max=signed_max,
-                            index_calc_max=max(index_calc_max),
-                        )
+                        time=act_time,
+                        result=duod.inputval,
+                        decoded_rds=str(duod.decoded_rds),
+                        decoded_ps=str(duod.decoded_ps),
+                        max_index=duod.max_index,
+                        pilot_index=duod.pilot_index,
+                        max_pilot_index=max(max_pilot_index),
+                        rds_index=duod.rds_index,
+                        max_rds_index=max(max_rds_index),
+                        mpx_fast_avg=duod.mpx_fast_avg,
+                        mpx_itu_avg=duod.mpx_itu_avg,
+                        last_max_index=duod.last_max_index,
+                        pi_bytes=str(duod.pi_bytes),
+                        start_for_chart=start,
+                        act_for_chart=act_time,
+                        esmb_level=esmb_level,
+                        esmb_freq=esmb_freq,
+                        esmb_median=esmb_median,
+                        att_stat=att_stat,
+                        real_frequency=real_frequency,
+                        calc_over=duod.calculated_overflow,
+                        offs_freq=offs_freq,
+                        itu_calc_max=signed_max,
+                        index_calc_max=max(index_calc_max),
+                    )
                     counter += 1
                     if datetime.datetime.now().timestamp() - start >= int(parameters['interval']):
                         break
 
                 else:
-                    # yield dict(time=act_time, inputval=0, decoded_rds=0, decoded_ps=0, max_index=0, pilot_index=0, rds_index=0, mpx_fast_avg=0, mpx_itu_avg=0  , last_max_index=0, pi_bytes=0 )
                     current_kernel.app.logger.info('narda setup spect: wrong frame from phy')
 
                 self.ready.clear()
-                #duodem_functions.triggered_if2_measure(100, 120, port)
                 duodem_functions.cont_if2_measure(port)
                 thread_obj.validator = True
-                # TODO deactivate timer
-
-
-
 
             if thread_obj.tmo_indicator == True:
                 break
             else:
-                # print('break')
                 continue
 
-        # print("time is over finished the process")
         my_duodem.serial_enable = False
+
+    except (CommunicationError, OpenError):
+        fmeter.get_kernel().app.logger.warning("Exception occured in duodem measure;")
+        raise
+
+    finally:
+        if self.agilent_module is not None:
+            self.agilent_module.release_agilent()
+        if self.rot_req == True and self.rotator_module is not None:
+            self.rotator_module.release_rotator()
         # TODO we should make only one instance
         # TODO if it close connection port!!!!!!!!!!!!!!!!!!!!!!!
 
