@@ -136,7 +136,6 @@ class ResourceManager(Thread):
         return list_res
 
     def gpib_virtual_pipe(self, first_card_addr, first_card_port, second_card_addr, second_card_port, usb_card_port1, usb_card_port2):
-        print('gyanús ez a dolog nekem: ', first_card_addr, first_card_port, second_card_addr, second_card_port, usb_card_port1, usb_card_port2)
         ResourceManager.first_card_addr = first_card_addr
         ResourceManager.first_card_port = first_card_port
         ResourceManager.second_card_addr = second_card_addr
@@ -505,7 +504,7 @@ class ResourceManager(Thread):
 
         def __init__(self, addr, read_termination: str='\n', write_termination: str='\n', stat_cmd: str=None, use_eoi: bool=True):
 
-            print('erőforrás megnyitva: ', addr)
+
 
             #TODO stat_cmd for spec instrument request
             # print('curr eth gpib addr:'+str(addr))
@@ -535,11 +534,11 @@ class ResourceManager(Thread):
             self.serial_cntr = 0
 
             if self.board_type == 'gpib':
-                print('GPIB')
+
                 self.board_no = peel_proc.get_board_no()
 
                 if int(self.board_no) == 10:
-                    print('BOARDNUM10')
+
 
                     lock_gpib_eth_2.acquire()
                     # print('ACQUIRE gpib 2 in OPEN RES:' + str(lock_gpib_eth_2))
@@ -570,7 +569,7 @@ class ResourceManager(Thread):
                         self.write_with_check(self.addressing)
 
                     except Exception as ex:
-                        print('last status:' + str(self.rm.visalib.last_status))
+
                         fmeter.get_kernel().app.logger.warning('ETH GPIB HP open resource exception occured:' + str(ex))
                         raise OpenError
 
@@ -579,7 +578,7 @@ class ResourceManager(Thread):
                         lock_gpib_eth_2.release()
 
                 if int(self.board_no) == 11:
-                    print('BOARDNUM11')
+
 
                     self.ip_addr = ResourceManager.second_card_addr
                     self.ip_port = ResourceManager.second_card_port
@@ -624,7 +623,7 @@ class ResourceManager(Thread):
                         lock_gpib_eth_1.release()
 
                 if int(self.board_no) == 20:
-                    print('BOARDNUM20')
+
                     # for URH ws, prologix usb-gpib
 
                     lock_usb_gpib1.acquire()
@@ -667,10 +666,10 @@ class ResourceManager(Thread):
                     finally:
                         self.card.close()
                         lock_usb_gpib1.release()
-                        print('exit from GPIBusb1')
+
 
                 if int(self.board_no) == 21:
-                    print('BOARDNUM21')
+
                     # for URH ws, prologix usb-gpib
 
                     lock_usb_gpib2.acquire()
@@ -679,7 +678,6 @@ class ResourceManager(Thread):
 
 
                     # TODO: eddig nincs antenna selector hiba
-                    print('KUTYAELÁSVA? ', ResourceManager.usb_card_port2)
 
                     try:
                         self.card = self.rm.open_resource(ResourceManager.usb_card_port2, write_termination='\r',
@@ -687,7 +685,7 @@ class ResourceManager(Thread):
                         self.card.timeout = self.timeout
 
                         addr_peeled = peel_proc.addr_peel()
-                        print('addrpeeled: ', addr_peeled)
+
 
 
                         '''
@@ -702,9 +700,9 @@ class ResourceManager(Thread):
 
                         # TODO: itt jön elosszor előa hiba!!!!!!!!!!!!!!!!!!!!!!
                         self.gpib_set_read_termination()
-                        print('uhuhu')
+
                         self.gpib_set_write_termination()
-                        print('hheba')
+
 
                         self.write_with_check('++read_tmo_ms 3000')
 
@@ -715,15 +713,15 @@ class ResourceManager(Thread):
                         # print('open res gpib 11 addr:'+str(self.addressing))
                         self.write_with_check(self.addressing)
                     except Exception as ex:
-                        print('last status:' + str(self.rm.visalib.last_status))
-                        print('VMI HIBA: ', ex)
+                        # print('last status:' + str(self.rm.visalib.last_status))
+                        # print('VMI HIBA: ', ex)
                         fmeter.get_kernel().app.logger.warning('USB GPIB open resource exception occured:' + str(ex))
                         raise OpenError
 
                     finally:
                         self.card.close()
                         lock_usb_gpib2.release()
-                        print('exit from GPIBusb2')
+
 
 
 
@@ -798,7 +796,7 @@ class ResourceManager(Thread):
                 #         lock_usb_gpib2.release()
 
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
-                    print('boardnum: ', self.board_no)
+
                     #TODO make instance per board, now only valid for 1 board
                     lock_pci_gpib.acquire()
 
@@ -817,7 +815,7 @@ class ResourceManager(Thread):
                         lock_pci_gpib.release()
 
             if self.board_type == 'serial':
-                print('SERIAL')
+
                 #TODO make instance per ser addr, now only valid for 1 addr
 
                 lock_serial.acquire()
@@ -848,7 +846,7 @@ class ResourceManager(Thread):
 
 
             if self.board_type == 'tcpip':
-                print('TCPIP')
+
                 self.ip_addr = peel_proc.addr_peel()
                 self.ip_port = peel_proc.get_ip_port()
 

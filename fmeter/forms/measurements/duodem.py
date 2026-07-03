@@ -57,6 +57,10 @@ class DuodemForm(BaseMeasureForm):
         ],
         default=1)
 
+    agilent_req_f = BooleanField(
+        label=labels.get_label('agilent_req_f'),
+        default=False)
+
     ch1_mod_f = SelectField(labels.get_label('ch1_mod_f'),
                             validators=[DataRequired('Input number is required.')],
                             choices=[

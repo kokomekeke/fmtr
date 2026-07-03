@@ -23,12 +23,10 @@ ANT_TO_MID_MAP = {
 class EquipmentAgilentSELECTOR(Equipment):
 
     def __init__(self) -> None:
-        print(87766)
         super().__init__()
         self.serial_instance = None
 
     def _open_serial(self, port):
-        print(2323232)
         if self.serial_instance is None or not self.serial_instance.is_open:
             self.serial_instance = serial.Serial(
                 port=port,
@@ -44,22 +42,17 @@ class EquipmentAgilentSELECTOR(Equipment):
             self.serial_instance.close()
 
     def _write(self, command):
-        print(12)
         self.serial_instance.write((command + '\n').encode('ascii'))
         time.sleep(0.1)
 
     def _read(self):
-        print(12333)
         return self.serial_instance.readline().decode('ascii').strip()
 
     def _query(self, command):
-        print(4444)
         self._write(command)
         return self._read()
 
     def config(self, parameters):
-
-        print('ha ez meghivodik ott vmi rossz')
         lock_agilent.acquire()
 
         visa_addr = parameters['serial_addr_f']
@@ -84,7 +77,6 @@ class EquipmentAgilentSELECTOR(Equipment):
         ant = str(parameters['ant_addr_first_f'])
         mid = ANT_TO_MID_MAP.get(ant, '311')  # ← automatikusan számítva
         recv = str(parameters['inst_addr_first_f'])
-        print('eddig jo')
 
         # 2. Csak a szükséges út zárása - egy csatorna MUX-onként
         self._write(f'ROUT:CLOS (@{ant})')  # ← első szint: 1 antenna
@@ -94,14 +86,11 @@ class EquipmentAgilentSELECTOR(Equipment):
         self._write(f'ROUT:CLOS (@{recv})')  # ← második szint: 1 vevő
         time.sleep(0.4)
 
-        print('eddig is jo')
 
         # 3. Ellenőrzés
         ant_status = self._query(f'ROUT:CLOS? (@{ant})')
         mid_status = self._query(f'ROUT:CLOS? (@{mid})')
         recv_status = self._query(f'ROUT:CLOS? (@{recv})')
-
-        print('eddig nagyon jo')
 
         self.logger.info(
             f'ANT {ant}={ant_status} '
@@ -119,7 +108,6 @@ class EquipmentAgilentSELECTOR(Equipment):
             )
 
     def measure(self, parameters):
-        print('ha ez meghivodik ott vmi nagyonnn rossz')
         self.check_parameters([
             'interval',
             'period',
@@ -142,8 +130,6 @@ class EquipmentAgilentSELECTOR(Equipment):
 
         self._open_serial(port)
 
-        print('eddig jo hmmm')
-
         for _ in range(int(interval / period)):
             start_time = time.time()
 
@@ -152,7 +138,6 @@ class EquipmentAgilentSELECTOR(Equipment):
                 mid_status = self._query(f'ROUT:CLOS? (@{mid})')
                 recv_status = self._query(f'ROUT:CLOS? (@{recv})')
                 result = ant
-                print('eddig jo ahahahah')
             except Exception as e:
                 self.logger.error(str(e))
                 result = '0'
@@ -179,6 +164,5 @@ class EquipmentAgilentSELECTOR(Equipment):
         try:
             # self._write('ROUT:OPEN:ALL')
             self._close_serial()
-            print('annezzuk')
         finally:
             lock_agilent.release()
