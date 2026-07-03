@@ -133,12 +133,14 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
             self.config['data_chunks_len'] = 1
         else:
             self.config['data_chunks_len'] = ceil(int(self.config['no_val_f']) / self.data_target_len)
-
+        print('tyhu gec000')
         super().config_equipment(self.equipment_params)
+        print('ez igen nagy baj')
 
     def run(self):
         # return self.get_equipment().measure(self.equipment_params, self.adam_measure)
         # return self.get_equipment().measure(self.equipment_params, self.agilent_selector)
+        print('mi történiiiik')
         return self.get_equipment().measure(
             self.equipment_params,
             self.get_agilent_selector()

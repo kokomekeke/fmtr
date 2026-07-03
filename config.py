@@ -44,37 +44,82 @@ class Config(object):
     SOCKET_HOST = '0.0.0.0'
     PORT = 5000
     STORAGE_HOST = ['10.0.2.3', '10.0.2.3', '172.17.11.18']  # first elem not used due our id ordering
-    ETH_GPIB2_HOST = '10.0.1.5'  # sarga eth-gpib interfesz, ezen van a HP a fahazban
-    ETH_GPIB2_RESOURCES = [2, 3]  # from the point of status request, put here the eq id
-    ETH_GPIB1_HOST = '10.0.1.8'  # sarga eth-gpib interfesz, ezen van az FFT a fahazban
-    ETH_GPIB2_PORT = '1234'
+    import serial.tools.list_ports
+    import os
+
+    # =========================
+    # ETH GPIB KONFIG
+    # =========================
+
+    ETH_GPIB2_HOST = '10.0.1.5'  # HP / switch / antenna rendszer (faház)
+    ETH_GPIB1_HOST = '10.0.1.8'  # FFT / mérőrendszer (faház)
+
     ETH_GPIB1_PORT = '1234'
-    ETH_GPIB1_RESOURCES = [6, 8]  # from the point of status request, put here the eq id
-    com_ports = serial.tools.list_ports.comports()
+    ETH_GPIB2_PORT = '1234'
 
-    usb_i = 0
-    USB_ADAPTERS = []
-    USB_GPIB_PORT1 = 'ASRL/dev/ttyUSB0'  # set by default
-    USB_GPIB_PORT2 = 'ASRL/dev/ttyUSB1'  # set by default
+    ETH_GPIB2_RESOURCES = [2, 3]
+    ETH_GPIB1_RESOURCES = [6, 8]
 
-    # FIXME: Ez most mi egy konfig fájlba, de tényleg....
-    for port, desc, hwid in sorted(com_ports):
+    # =========================
+    # USB GPIB / SERIAL DETECTION
+    # =========================
 
-        if ('USB' in str(port)) :
-            port_usb1=port
-            USB_GPIB_PORT = ('ASRL'+str(port))  # get usb-gpib port from os
-            print('CURR USB1 available:'+str(port)+str(usb_i))
-            USB_ADAPTERS.append(USB_GPIB_PORT)
-            usb_i+=1
+    PROLOGIX_PORT = None
+    SERIAL_PORTS = []
 
-    try:
-        USB_GPIB_PORT1 = USB_ADAPTERS[0]
-        USB_GPIB_PORT2 = USB_ADAPTERS[1]
-    except:
-        USB_GPIB_PORT1 = 'ASRL/dev/ttyUSB0'  # set by default
-        USB_GPIB_PORT2 = 'ASRL/dev/ttyUSB1'  # set by default
+    PROLOGIX_VID_PID = "0403:6001"  # FTDI -> Prologix GPIB-USB
+    PROLIFIC_VID_PID = "0557:2008"  # PL2303 -> RS232 (nem GPIB)
 
-    print('CURR avail com ports:'+str(len(com_ports)))
+    com_ports = list(serial.tools.list_ports.comports())
+
+    # =========================
+    # DEVICE CLASSIFICATION
+    # =========================
+
+    for port, desc, hwid in com_ports:
+        hwid_str = str(hwid)
+
+        # --- PROLOGIX (GPIB BRIDGE) ---
+        if PROLOGIX_VID_PID in hwid_str or "Prologix" in hwid_str:
+            PROLOGIX_PORT = port
+            print(f"[GPIB] Prologix found: {port}")
+
+        # --- GENERIC SERIAL (RS232 / OTHER) ---
+        else:
+            SERIAL_PORTS.append(port)
+            print(f"[SERIAL] device found: {port}")
+
+    # =========================
+    # BUILD VISA RESOURCE NAMES
+    # =========================
+
+    def to_visa(port: str) -> str:
+        return f"ASRL{port}::INSTR"
+
+    # Prologix MUST exist for GPIB system
+    if PROLOGIX_PORT is None:
+        raise RuntimeError("No Prologix GPIB-USB controller found!")
+
+    USB_GPIB_PORT1 = to_visa(PROLOGIX_PORT)
+
+    # =========================
+    # OPTIONAL SECOND DEVICE LOGIC
+    # =========================
+    # NINCS implicit USB_GPIB_PORT2!!!
+    # csak akkor definiáljuk, ha ténylegesen kell
+
+    USB_GPIB_PORT2 = None
+    if len(SERIAL_PORTS) > 0:
+        USB_GPIB_PORT2 = to_visa(SERIAL_PORTS[0])
+
+    # =========================
+    # FALLBACK DEBUG INFO
+    # =========================
+
+    print("==== USB SUMMARY ====")
+    print(f"Prologix (GPIB bridge): {USB_GPIB_PORT1}")
+    print(f"Other serial devices: {len(SERIAL_PORTS)}")
+    print(f"Total com ports: {len(com_ports)}")
 
 
     RESOURCE_MANAGER = 'eth_gpib'

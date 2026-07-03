@@ -484,7 +484,6 @@ class Kernel(Command, LoggableMixin):
 
             if name not in self.service_instances:
                 self.service_instances[name] = self.services[name]()
-
             return self.service_instances[name]
 
         except BaseException as e:

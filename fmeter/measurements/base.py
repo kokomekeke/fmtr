@@ -392,7 +392,6 @@ class MeasureService(FlaskExtension):
         Importing the driver code for the measurement
         :return:
         """
-
         if self.equipment is None:
             self.logger.info("%s Try to load equipment %s scripts" % (fmeter.get_kernel().environment, self.name))
 
@@ -410,10 +409,8 @@ class MeasureService(FlaskExtension):
         return self.inst_alert
 
     def set_working(self, status):
-
         name = self.measure.name if self.measure else " - "
         self.logger.warning(f"{name} {'started' if status else 'finished'}")
-
         self.is_working = self.equipment_db.is_working = status
         self.equipment_db = db_session.merge(self.equipment_db)
 
@@ -429,7 +426,6 @@ class MeasureService(FlaskExtension):
         self.labels_for_chart = None
         self.update_measure_config(parameters)
         self.save_measure_run()
-
         equipment = self.get_equipment()  # type: Equipment
         equipment.config(parameters)
         self.set_working(False)
@@ -705,11 +701,11 @@ class MeasureService(FlaskExtension):
         self.logger.info("%s saving the measure run[%s]" % (self.name, self.measure_run_id))
 
     def update_measure_config(self, config):
-
         measure_config = config
 
         for key in self.measure.configuration:
             measure_config[key] = self.measure.configuration[key]
+
 
         self.logger.debug("%s updating measure config with %s -> %s = %s" % (
             str(self),
@@ -717,10 +713,8 @@ class MeasureService(FlaskExtension):
             json.dumps(config, indent=4, sort_keys=True),
             json.dumps(measure_config, indent=4, sort_keys=True)
         ))
-
         # self.measure.configuration = measure_config
         self.config = measure_config
-
         # db_session.merge(self.measure)
         # db_session.commit()
 

@@ -28,7 +28,9 @@ class EquipmentURHBandMeasureHP(Equipment):
     agilent_module = None
     rotator_module = None
     def config(self, parameters):
-
+        self.agilent_module = None
+        self.rotator_module = None
+        # INFO: Végtelen ciklusba kerül, és ez okozza az antenna selector hibát
         print('hp actual parameters:' + str(parameters))
 
         self.check_parameters(["start_f", "stop_f", "gpib_addr_f", "det_f", "rbw_f", "rbw_vbw_f", "ref_level_f",
@@ -51,11 +53,15 @@ class EquipmentURHBandMeasureHP(Equipment):
         #     self.logger.info('No arguments:'+str(ex))
         #     self.miki_req=True
 
+
         try:
+            print('van ittvaLAKI?')
             self.agilent_req = (parameters['agilent_req_f'])
+            print('AGILEEEEEEEEENT: ', self.agilent_req)
         except Exception as ex:
+            print('na megvagy suhanc')
             self.logger.info('No arguments:'+str(ex))
-            self.agilent_req=True
+            self.agilent_req=False
 
 
         self.average_number = (parameters['avg_number_f'])
@@ -74,27 +80,36 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.ant_sel = str(parameters['antenna'])
         self.span=stop_freq-start_freq
 
+        # eddig jo
 
-        #print('setted num of points:'+str(self.points_num))
+        print('setted num of points:'+str(self.points_num))
 
 
         resolution = float(parameters['rbw_f'])
         vbw_rbw = str(parameters['rbw_vbw_f'])
         reference_level = str(parameters['ref_level_f'])
         det = str(parameters['det_f'])
-
+        print('naeddignem neztemmeg')
         try:
 
-
+            # eddig is jó
 
             # adam_module=adam_relay.EquipmentAdamRELAY()
             # adam_module.config(parameters)
-            self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
-            self.agilent_module.config(parameters)
+            if self.agilent_req:
+                print('van baj csapat')
+                self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
+                self.agilent_module.config(parameters)
+                print('uhummm')
 
+            time.sleep(1)
+            print(self.resource_manager)
             self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
                                                                 read_termination='\n')
+
+            print('gpib', gpib_addr)
             self.instance.timeout = 1000000
+            print('kajak aza hiba??')
             #self.process = multiprocessing.Process(target=eth_gpib_effort_test.prologix_ver_req())
 
             #self.process.start()
@@ -111,6 +126,7 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             self.write_instance('*RST')
             time.sleep(4)
+            print('ahuuuuu')
 
             self.write_instance(':UNIT:POW DBM')
             self.write_instance('SENS:SWE:POIN ' + str(self.points_num))
@@ -120,7 +136,7 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             self.write_instance('CONF:SAN')  # configure as an spectrum analyzer
 
-
+            print('KEZDEEEEEK')
 
             #print('CURR agilent start freq:'+str(start_freq))
             #print('CURR agilent stop freq:'+str(stop_freq))
@@ -138,6 +154,7 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             self.write_instance('BAND:RES ' + str(int(resolution)) + ' Hz')
 
+            print('KEZDEEEEEKmérgeees')
 
             #vbw = float(resolution) * float(vbw_rbw)
 
@@ -165,6 +182,8 @@ class EquipmentURHBandMeasureHP(Equipment):
                 self.write_instance(':POW:ATT ' + str(inp_att))
 
             time.sleep(0.5)  # kell?
+
+            print('leniiiiiiiiiiiiiii')
 
             #buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
 
@@ -392,11 +411,15 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         finally:
             if hasattr(self, 'agilent_module') and self.agilent_module is not None:
+                # self.agilent_module= agilent_selector.EquipmentAgilentSELECTOR()
                 self.agilent_module.release_agilent()
+            self.agilent_module = None
             if self.rot_req == True and self.rotator_module is not None:
                 # self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                 self.rotator_module.release_rotator()
-
+            self.rotator_module = None
+            print('DEBUG agilent_module fielé:', getattr(self, 'agilent_module', 'nincs attribútum'))
+            print('DEBUG agilent_req:', self.agilent_req)
 
     def calculate_obw(self):
 
