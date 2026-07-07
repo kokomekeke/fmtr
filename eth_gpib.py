@@ -2026,7 +2026,6 @@ class ResourceManager(Thread):
 
             self.i_check=0
             self.com_fault=False
-            print('gyökérzet: ', self.card, '\nm: ', message)
             while self.i_check<5:
 
                 try:

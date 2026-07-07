@@ -55,11 +55,8 @@ class EquipmentURHBandMeasureHP(Equipment):
 
 
         try:
-            print('van ittvaLAKI?')
             self.agilent_req = (parameters['agilent_req_f'])
-            print('AGILEEEEEEEEENT: ', self.agilent_req)
         except Exception as ex:
-            print('na megvagy suhanc')
             self.logger.info('No arguments:'+str(ex))
             self.agilent_req=False
 
@@ -89,18 +86,17 @@ class EquipmentURHBandMeasureHP(Equipment):
         vbw_rbw = str(parameters['rbw_vbw_f'])
         reference_level = str(parameters['ref_level_f'])
         det = str(parameters['det_f'])
-        print('naeddignem neztemmeg')
         try:
 
             # eddig is jó
 
             # adam_module=adam_relay.EquipmentAdamRELAY()
             # adam_module.config(parameters)
+            print('itt beragad?')
             if self.agilent_req:
-                print('van baj csapat')
                 self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
                 self.agilent_module.config(parameters)
-                print('uhummm')
+            print('nem')
 
             time.sleep(1)
             print(self.resource_manager)
@@ -109,7 +105,6 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             print('gpib', gpib_addr)
             self.instance.timeout = 1000000
-            print('kajak aza hiba??')
             #self.process = multiprocessing.Process(target=eth_gpib_effort_test.prologix_ver_req())
 
             #self.process.start()
@@ -124,9 +119,10 @@ class EquipmentURHBandMeasureHP(Equipment):
                 print('set to internal')
             '''
 
+            print('FIRST WRITING')
             self.write_instance('*RST')
             time.sleep(4)
-            print('ahuuuuu')
+            print('SECOND WRITING')
 
             self.write_instance(':UNIT:POW DBM')
             self.write_instance('SENS:SWE:POIN ' + str(self.points_num))
@@ -136,7 +132,6 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             self.write_instance('CONF:SAN')  # configure as an spectrum analyzer
 
-            print('KEZDEEEEEK')
 
             #print('CURR agilent start freq:'+str(start_freq))
             #print('CURR agilent stop freq:'+str(stop_freq))
@@ -154,7 +149,6 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             self.write_instance('BAND:RES ' + str(int(resolution)) + ' Hz')
 
-            print('KEZDEEEEEKmérgeees')
 
             #vbw = float(resolution) * float(vbw_rbw)
 
@@ -183,7 +177,6 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             time.sleep(0.5)  # kell?
 
-            print('leniiiiiiiiiiiiiii')
 
             #buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
 
@@ -302,9 +295,16 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         try:
             print("paramterz: ", parameters)
+
             if self.instance is None:
                 self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                     write_termination='\n', read_termination='\n')
+            print("IDN TEST START")
+            print(self.query_instance("*IDN?"))
+            print("IDN TEST END")
+            print("RESOURCE OPENED:", self.instance)
+            print("CENTER BEFORE")
+            print(self.query_instance(":FREQ:CENT?"))
 
             #CONFIGURE MIKI AND ROTATOR
             if self.rot_req==True:

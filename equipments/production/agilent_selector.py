@@ -53,32 +53,36 @@ class EquipmentAgilentSELECTOR(Equipment):
         return self._read()
 
     def config(self, parameters):
+        print('ANTENNASELECTOR')
         lock_agilent.acquire()
+
+        # try:
 
         visa_addr = parameters['serial_addr_f']
 
         port = visa_addr.replace('ASRL', '').replace('::INSTR', '')
+        print('port', port)
 
-        # port = self.resolve_serial_address_platform_independent(
-        #     parameters['serial_addr_f']
-        # )
+            # port = self.resolve_serial_address_platform_independent(
+            #     parameters['serial_addr_f']
+            # )
         self._open_serial(port)
 
-        # TODO: ezek biztos kellenek?
-        # self._write('*RST')
-        # time.sleep(1)
-        # self._write('*CLS')
-        # time.sleep(0.5)
+            # TODO: ezek biztos kellenek?
+            # self._write('*RST')
+            # time.sleep(1)
+            # self._write('*CLS')
+            # time.sleep(0.5)
 
-        # TODO: ez szükséges?
-        # self._write('ROUT:OPEN:ALL')
-        # time.sleep(0.5)
+            # TODO: ez szükséges?
+            # self._write('ROUT:OPEN:ALL')
+            # time.sleep(0.5)
 
         ant = str(parameters['ant_addr_first_f'])
         mid = ANT_TO_MID_MAP.get(ant, '311')  # ← automatikusan számítva
         recv = str(parameters['inst_addr_first_f'])
 
-        # 2. Csak a szükséges út zárása - egy csatorna MUX-onként
+            # 2. Csak a szükséges út zárása - egy csatorna MUX-onként
         self._write(f'ROUT:CLOS (@{ant})')  # ← első szint: 1 antenna
         time.sleep(0.4)
         self._write(f'ROUT:CLOS (@{mid})')  # ← köztes szint: 1 összekötés
@@ -87,10 +91,12 @@ class EquipmentAgilentSELECTOR(Equipment):
         time.sleep(0.4)
 
 
-        # 3. Ellenőrzés
+            # 3. Ellenőrzés
         ant_status = self._query(f'ROUT:CLOS? (@{ant})')
         mid_status = self._query(f'ROUT:CLOS? (@{mid})')
         recv_status = self._query(f'ROUT:CLOS? (@{recv})')
+
+        print('antenna statuszok: ', ant_status, mid_status, recv_status)
 
         self.logger.info(
             f'ANT {ant}={ant_status} '
@@ -98,16 +104,22 @@ class EquipmentAgilentSELECTOR(Equipment):
             f'RECV {recv}={recv_status}'
         )
 
-        # Ha bármelyik nem zárult be → hiba
+            # Ha bármelyik nem zárult be → hiba
         if ant_status != '1' or mid_status != '1' or recv_status != '1':
             raise Exception(
                 f'Kapcsoló hiba! '
                 f'ANT={ant_status} '
-                f'MID={mid_status} '
+                   f'MID={mid_status} '
                 f'RECV={recv_status}'
             )
+        # finally:
+        lock_agilent.release()
+        print('alock1feloldva')
+
 
     def measure(self, parameters):
+        lock_agilent.acquire()
+        print('ANTENNA SZELEKTOR: ', parameters)
         self.check_parameters([
             'interval',
             'period',
@@ -159,6 +171,7 @@ class EquipmentAgilentSELECTOR(Equipment):
         # self._write('ROUT:OPEN:ALL')
         self._close_serial()
         lock_agilent.release()
+        print('alock2feloldva')
 
     def release_agilent(self):
         try:

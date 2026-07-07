@@ -86,6 +86,7 @@ class Equipment(LoggableMixin):
         self.logger.info('[%s] measure "%s"' % (fmeter.get_kernel().environment, parameters))
 
     def write_instance(self, command):
+        print(f"[HP WRITE] {command}")
         self.logger.info('[%s] write "%s"' % (fmeter.get_kernel().environment, command))
         self.instance.write(command)
 
@@ -99,8 +100,10 @@ class Equipment(LoggableMixin):
         return result
 
     def query_instance(self, command):
+        print(f"[HP QUERY] {command}")
         result = self.instance.query(command)
         self.logger.info('[%s] query "%s" -> "%s"' % (fmeter.get_kernel().environment, command, str(result)))
+        print(f"[HP RESP ] {repr(result)}")
         return result
 
     def enable_logging(self):
