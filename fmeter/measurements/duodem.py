@@ -32,7 +32,8 @@ class MeasureServiceDuodem(MeasureService):
         'meas_time_f',
         'ant_addr_first_f',
         'inst_addr_first_f',
-        'set_pos_f'
+        'set_pos_f',
+        'agilent_req_f'
 
     ]
 
@@ -94,7 +95,14 @@ class MeasureServiceDuodem(MeasureService):
     def config_equipment(self, config):
         print("configin eq in duodem")
         self.config = config
-        self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
+        # self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
+        self.equipment_params = {}
+        for key in self.equipment_param_keys:
+            if key == 'agilent_req_f':
+                self.equipment_params[key] = self.config.get(key, False)
+            else:
+                self.equipment_params[key] = self.config[key]
+
         self.equipment_params['port_duodem_f'] = self.equipment_db.port
         self.min_limit = config['min_limit_f']
         self.max_limit = config['max_limit_f']

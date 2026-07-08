@@ -110,6 +110,11 @@ class EquipmentDuodem(Equipment):
                 self.bucket.put(sys.exc_info())
 
     def config(self, parameters):
+        self.agilent_module = None
+        self.rotator_module = None
+        self.agilent_req = parameters.get('agilent_req_f', False)
+        self.rot_req = parameters.get('rot_req_f', False)
+
         # port=parameters['port_duodem_f']
         interval = parameters['interval']
         period = parameters['period']
@@ -139,8 +144,9 @@ class EquipmentDuodem(Equipment):
         # miki_module.config(parameters)
 
         print('duodemparams: ', parameters)
-        self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
-        self.agilent_module.config(parameters)
+        if self.agilent_req:
+            self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
+            self.agilent_module.config(parameters)
 
         time.sleep(float(parameters['meas_time_f']) / 1000)  # transform to sec
 
@@ -168,6 +174,9 @@ class EquipmentDuodem(Equipment):
         print("emb_urh config finished")
 
     def measure(self, parameters):
+        self.agilent_req = parameters.get('agilent_req_f', False)
+        self.rot_req = parameters.get('rot_req_f', False)
+
         counter = 1
 
         itu_calc_max = []
