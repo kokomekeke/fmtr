@@ -25,6 +25,7 @@ class EquipmentAgilentSELECTOR(Equipment):
     def __init__(self) -> None:
         super().__init__()
         self.serial_instance = None
+        self.lock_acquired = False
 
     def _open_serial(self, port):
         if self.serial_instance is None or not self.serial_instance.is_open:
@@ -54,128 +55,135 @@ class EquipmentAgilentSELECTOR(Equipment):
 
     def config(self, parameters):
         print('ANTENNASELECTOR')
-        lock_agilent.acquire()
+        # lock_agilent.acquire()
+        # self.lock_acquired = True
 
-        # try:
+        try:
 
-        visa_addr = parameters['serial_addr_f']
+            visa_addr = parameters['serial_addr_f']
 
-        port = visa_addr.replace('ASRL', '').replace('::INSTR', '')
-        print('port', port)
+            port = visa_addr.replace('ASRL', '').replace('::INSTR', '')
+            print('port', port)
 
-            # port = self.resolve_serial_address_platform_independent(
-            #     parameters['serial_addr_f']
-            # )
-        self._open_serial(port)
+                # port = self.resolve_serial_address_platform_independent(
+                #     parameters['serial_addr_f']
+                # )
+            self._open_serial(port)
 
-            # TODO: ezek biztos kellenek?
-            # self._write('*RST')
-            # time.sleep(1)
-            # self._write('*CLS')
-            # time.sleep(0.5)
+                # TODO: ezek biztos kellenek?
+                # self._write('*RST')
+                # time.sleep(1)
+                # self._write('*CLS')
+                # time.sleep(0.5)
 
-            # TODO: ez szükséges?
-            # self._write('ROUT:OPEN:ALL')
-            # time.sleep(0.5)
+                # TODO: ez szükséges?
+                # self._write('ROUT:OPEN:ALL')
+                # time.sleep(0.5)
 
-        ant = str(parameters['ant_addr_first_f'])
-        mid = ANT_TO_MID_MAP.get(ant, '311')  # ← automatikusan számítva
-        recv = str(parameters['inst_addr_first_f'])
+            ant = str(parameters['ant_addr_first_f'])
+            mid = ANT_TO_MID_MAP.get(ant, '311')  # ← automatikusan számítva
+            recv = str(parameters['inst_addr_first_f'])
 
-            # 2. Csak a szükséges út zárása - egy csatorna MUX-onként
-        self._write(f'ROUT:CLOS (@{ant})')  # ← első szint: 1 antenna
-        time.sleep(0.4)
-        self._write(f'ROUT:CLOS (@{mid})')  # ← köztes szint: 1 összekötés
-        time.sleep(0.4)
-        self._write(f'ROUT:CLOS (@{recv})')  # ← második szint: 1 vevő
-        time.sleep(0.4)
+                # 2. Csak a szükséges út zárása - egy csatorna MUX-onként
+            self._write(f'ROUT:CLOS (@{ant})')  # ← első szint: 1 antenna
+            time.sleep(0.4)
+            self._write(f'ROUT:CLOS (@{mid})')  # ← köztes szint: 1 összekötés
+            time.sleep(0.4)
+            self._write(f'ROUT:CLOS (@{recv})')  # ← második szint: 1 vevő
+            time.sleep(0.4)
 
 
-            # 3. Ellenőrzés
-        ant_status = self._query(f'ROUT:CLOS? (@{ant})')
-        mid_status = self._query(f'ROUT:CLOS? (@{mid})')
-        recv_status = self._query(f'ROUT:CLOS? (@{recv})')
+                # 3. Ellenőrzés
+            ant_status = self._query(f'ROUT:CLOS? (@{ant})')
+            mid_status = self._query(f'ROUT:CLOS? (@{mid})')
+            recv_status = self._query(f'ROUT:CLOS? (@{recv})')
 
-        print('antenna statuszok: ', ant_status, mid_status, recv_status)
+            print('antenna statuszok: ', ant_status, mid_status, recv_status)
 
-        self.logger.info(
-            f'ANT {ant}={ant_status} '
-            f'MID {mid}={mid_status} '
-            f'RECV {recv}={recv_status}'
-        )
-
-            # Ha bármelyik nem zárult be → hiba
-        if ant_status != '1' or mid_status != '1' or recv_status != '1':
-            raise Exception(
-                f'Kapcsoló hiba! '
-                f'ANT={ant_status} '
-                   f'MID={mid_status} '
-                f'RECV={recv_status}'
+            self.logger.info(
+                f'ANT {ant}={ant_status} '
+                f'MID {mid}={mid_status} '
+                f'RECV {recv}={recv_status}'
             )
-        # finally:
-        lock_agilent.release()
-        print('alock1feloldva')
+
+                # Ha bármelyik nem zárult be → hiba
+            if ant_status != '1' or mid_status != '1' or recv_status != '1':
+                raise Exception(
+                    f'Kapcsoló hiba! '
+                    f'ANT={ant_status} '
+                       f'MID={mid_status} '
+                    f'RECV={recv_status}'
+                )
+        finally:
+            # lock_agilent.release()
+            print('alock1feloldva')
 
 
     def measure(self, parameters):
         lock_agilent.acquire()
-        print('ANTENNA SZELEKTOR: ', parameters)
-        self.check_parameters([
-            'interval',
-            'period',
-            'ant_addr_first_f',
-            'mid_addr_first_f',
-            'inst_addr_first_f',
-            'serial_addr_f'
-        ], parameters)
+        self.lock_acquired = True
+        try:
 
-        port = self.resolve_serial_address_platform_independent(
-            parameters['serial_addr_f']
-        )
+            print('ANTENNA SZELEKTOR: ', parameters)
+            self.check_parameters([
+                'interval',
+                'period',
+                'ant_addr_first_f',
+                'mid_addr_first_f',
+                'inst_addr_first_f',
+                'serial_addr_f'
+            ], parameters)
 
-        ant = str(parameters['ant_addr_first_f'])
-        mid = str(parameters['mid_addr_first_f'])
-        recv = str(parameters['inst_addr_first_f'])
-
-        interval = int(parameters['interval'])
-        period = int(parameters['period'])
-
-        self._open_serial(port)
-
-        for _ in range(int(interval / period)):
-            start_time = time.time()
-
-            try:
-                ant_status = self._query(f'ROUT:CLOS? (@{ant})')
-                mid_status = self._query(f'ROUT:CLOS? (@{mid})')
-                recv_status = self._query(f'ROUT:CLOS? (@{recv})')
-                result = ant
-            except Exception as e:
-                self.logger.error(str(e))
-                result = '0'
-
-            yield dict(
-                time=start_time,
-                result=result,
-                ant_channel=ant,
-                mid_channel=mid,
-                inst_channel=recv
+            port = self.resolve_serial_address_platform_independent(
+                parameters['serial_addr_f']
             )
 
-            # Pontosabb időzítés
-            end_time = time.time()
-            sl = period - (end_time - start_time)
-            if sl > 0:
-                time.sleep(sl)
+            ant = str(parameters['ant_addr_first_f'])
+            mid = str(parameters['mid_addr_first_f'])
+            recv = str(parameters['inst_addr_first_f'])
 
-        # self._write('ROUT:OPEN:ALL')
-        self._close_serial()
-        lock_agilent.release()
-        print('alock2feloldva')
+            interval = int(parameters['interval'])
+            period = int(parameters['period'])
 
-    def release_agilent(self):
-        try:
+            self._open_serial(port)
+
+            for _ in range(int(interval / period)):
+                start_time = time.time()
+
+                try:
+                    ant_status = self._query(f'ROUT:CLOS? (@{ant})')
+                    mid_status = self._query(f'ROUT:CLOS? (@{mid})')
+                    recv_status = self._query(f'ROUT:CLOS? (@{recv})')
+                    result = ant
+                except Exception as e:
+                    self.logger.error(str(e))
+                    result = '0'
+
+                yield dict(
+                    time=start_time,
+                    result=result,
+                    ant_channel=ant,
+                    mid_channel=mid,
+                    inst_channel=recv
+                )
+
+                # Pontosabb időzítés
+                end_time = time.time()
+                sl = period - (end_time - start_time)
+                if sl > 0:
+                    time.sleep(sl)
+
             # self._write('ROUT:OPEN:ALL')
             self._close_serial()
         finally:
-            lock_agilent.release()
+            # lock_agilent.release()
+            print('alock2feloldva')
+
+    def release_agilent(self):
+        if self.lock_acquired:
+            try:
+                self._close_serial()
+            finally:
+                lock_agilent.release()
+                self.lock_acquired = False
+                print("agilent lock released")

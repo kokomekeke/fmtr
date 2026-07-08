@@ -138,6 +138,7 @@ class EquipmentDuodem(Equipment):
         # miki_module=miki_selector.EquipmentMikiSELECTOR()
         # miki_module.config(parameters)
 
+        print('duodemparams: ', parameters)
         self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
         self.agilent_module.config(parameters)
 

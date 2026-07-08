@@ -16,6 +16,7 @@ class EquipmentEsmbURH(Equipment):
     real_frequency=0
     agilent_module = None
     rotator_module = None
+    agilent_req = False
 
 
 
@@ -34,6 +35,10 @@ class EquipmentEsmbURH(Equipment):
             "divider_f"
         ], parameters)
         '''
+        self.agilent_module = None
+        self.rotator_module = None
+        self.agilent_req = parameters.get('agilent_req_f', False)
+
         self.frequency=frequency = float(parameters['frequency_f'])
         ip_addr = str(parameters['ip_addr_esmb_f'])
         port = str(parameters['port_esmb_f'])
@@ -43,6 +48,7 @@ class EquipmentEsmbURH(Equipment):
         det = str(parameters['det_f'])
         divider_f = str(parameters['divider_f'])
         self.rot_req = (parameters['rot_req_f'])
+
 
         try:
 
@@ -58,8 +64,9 @@ class EquipmentEsmbURH(Equipment):
             # self.miki_module.config(parameters)
             print("pamareters", parameters)
 
-            self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
-            self.agilent_module.config(parameters)
+            if self.agilent_req:
+                self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
+                self.agilent_module.config(parameters)
 
             if self.rot_req == True:
                 self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()

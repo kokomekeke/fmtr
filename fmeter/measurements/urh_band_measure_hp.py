@@ -27,7 +27,8 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         'rbw_vbw_f',
         'ref_level_f',
         'inp_att_f',
-        'sweep_time'
+        'sweep_time',
+        'agilent_req_f'
     ]
 
     equipment_sch = [
@@ -67,6 +68,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
 
     def __init__(self, app=None):
         super().__init__(app=app, frontend_enabled=False)
+        self.agilent_selector = None
 
     def resolve_minor_configurations(self, run: MeasureRun):
         """
@@ -135,15 +137,18 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
             self.config['data_chunks_len'] = ceil(int(self.config['no_val_f']) / self.data_target_len)
         print('tyhu gec000')
         super().config_equipment(self.equipment_params)
+        if self.equipment_params.get('agilent_req_f'):
+            self.agilent_selector = self.get_agilent_selector()
         print('ez igen nagy baj')
 
     def run(self):
         # return self.get_equipment().measure(self.equipment_params, self.adam_measure)
         # return self.get_equipment().measure(self.equipment_params, self.agilent_selector)
-        print('mi történiiiik')
+        self.agilent_selector = self.get_agilent_selector()
+
         return self.get_equipment().measure(
             self.equipment_params,
-            self.get_agilent_selector()
+            self.agilent_selector
         )
 
     # def give_schedule(self, sch):

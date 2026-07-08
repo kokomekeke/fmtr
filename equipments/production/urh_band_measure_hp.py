@@ -27,7 +27,7 @@ class EquipmentURHBandMeasureHP(Equipment):
     obw_data = dict()
     agilent_module = None
     rotator_module = None
-    def config(self, parameters):
+    def config(self, parameters, agilent_selector_service=None):
         self.agilent_module = None
         self.rotator_module = None
         # INFO: Végtelen ciklusba kerül, és ez okozza az antenna selector hibát
@@ -93,9 +93,8 @@ class EquipmentURHBandMeasureHP(Equipment):
             # adam_module=adam_relay.EquipmentAdamRELAY()
             # adam_module.config(parameters)
             print('itt beragad?')
-            if self.agilent_req:
-                self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
-                self.agilent_module.config(parameters)
+            if self.agilent_req and agilent_selector_service is not None:
+                self.agilent_module = agilent_selector_service
             print('nem')
 
             time.sleep(1)
@@ -275,7 +274,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.sch_star = sch_star
         self.sch_typ = sch_typ
 
-    def measure(self, parameters):
+    def measure(self, parameters, agilent_selector_service=None):
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
         self.no_val =int(parameters['no_val_f'])
@@ -312,8 +311,8 @@ class EquipmentURHBandMeasureHP(Equipment):
                 self.rotator_module.setting_calibrated(parameters)
 
             # TODO: kéne az új selector konfigja is
-            if self.agilent_req:
-                print('agilent req:'+str(self.agilent_req))
+            if self.agilent_req and self.agilent_module is None:
+                print('agilent req:' + str(self.agilent_req))
                 self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
                 self.agilent_module.config(parameters)
 
