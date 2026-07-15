@@ -48,14 +48,14 @@ class EquipmentAdamRELAY(Equipment):
 
         ant_addr = float(parameters['ant_addr_f'])
 
-        print('port:' + str(port))
-        print('selectable antenna:' + str(ant_addr))
+        # print( 'port:' + str(port))
+        # print('selectable antenna:' + str(ant_addr))
 
         client = self.create_modbus_client(ip_addr)
 
         binaddr = ("{0:{fill}8b}".format(int(ant_addr), fill='0'))
-        print(binaddr)
-        print('addr bin' + str(binaddr[7]))
+        # print(binaddr)
+        # print('addr bin' + str(binaddr[7]))
 
         client.write_coil(16, int(binaddr[7]))
         client.write_coil(17, int(binaddr[6]))
@@ -63,7 +63,7 @@ class EquipmentAdamRELAY(Equipment):
 
         client.close()
 
-        print('addressing adam' + str(ip_addr))
+        # print('addressing adam' + str(ip_addr))
 
     def measure(self, parameters):
         self.check_parameters([
@@ -95,7 +95,7 @@ class EquipmentAdamRELAY(Equipment):
                 setted = setted + ((2 ** i) * resp_bin)
 
             client.close()
-            print("res from adam:" + str(setted))
+            # print("res from adam:" + str(setted))
 
             yield dict(time=start_time, result=str(setted), amp_k_fact=0)
 

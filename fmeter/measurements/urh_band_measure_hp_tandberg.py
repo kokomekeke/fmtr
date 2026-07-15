@@ -64,7 +64,6 @@ class MeasureURHBandMeasureServiceHPTandberg(MeasureService):
     }
 
     def __init__(self, app=None):
-        print('initedddd')
         super().__init__(app=app, frontend_enabled=False)
 
     def resolve_minor_configurations(self, run: MeasureRun):

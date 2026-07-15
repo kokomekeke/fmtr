@@ -117,7 +117,6 @@ class IsWorking(FlaskExtension):
         self.update_equipments()
 
         if self.stopwatch > self.INSTRUMENT_REFRESH_INTERVAL:
-
             for instrument in self.instruments:
                 self.update_instrument(
                     instrument['slug'],

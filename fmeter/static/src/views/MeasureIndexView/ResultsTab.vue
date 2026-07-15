@@ -1,8 +1,6 @@
 <template>
     <div>
         <el-pagination
-                @size-change="fetchResults"
-                @current-change="fetchResults"
                 :current-page.sync="page"
                 :page-sizes="[1, 10, 25, 50]"
                 :page-size.sync="perPage"
@@ -46,6 +44,9 @@
             }
         },
         mounted() {
+            if (this.measureId) {
+                this.restoreStoredPagination();
+            }
             this.fetchResults();
 
             window.addEventListener('current_meas_state_changed', (event) => {
@@ -53,7 +54,35 @@
                 console.log(`[ResultTab${this.measureId}] updating for new results`);
             });
         },
+        watch: {
+            page(newVal) {
+                if (this.measureId) {
+                    localStorage.setItem(`resultsTab_page_${this.measureId}`, newVal);
+                }
+                this.fetchResults();
+            },
+            perPage(newVal) {
+                if (this.measureId) {
+                    localStorage.setItem(`resultsTab_perPage_${this.measureId}`, newVal);
+                }
+                this.fetchResults();
+            },
+            measureId(newVal) {
+                this.restoreStoredPagination();
+                this.fetchResults();
+            }
+        },
         methods: {
+            restoreStoredPagination() {
+                if (!this.measureId) return;
+
+                const storedPage = localStorage.getItem(`resultsTab_page_${this.measureId}`);
+                const storedPerPage = localStorage.getItem(`resultsTab_perPage_${this.measureId}`);
+
+                if (storedPage) this.page = parseInt(storedPage);
+                if (storedPerPage) this.perPage = parseInt(storedPerPage);
+            },
+
             openMeasureRun(measureRunId) {
                 openInNewTab(`/measurements/${this.equipment.slug}/results/${measureRunId}`);
             },
@@ -61,6 +90,8 @@
                 return moment(str).format('YYYY-MM-DD HH:mm:ss')
             },
             fetchResults() {
+                if (!this.measureId) return;
+
                 this.loading = true;
                 getResults(
                     this.measureId,

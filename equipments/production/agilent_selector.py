@@ -54,7 +54,7 @@ class EquipmentAgilentSELECTOR(Equipment):
         return self._read()
 
     def config(self, parameters):
-        print('ANTENNASELECTOR')
+        # print('ANTENNASELECTOR')
         # lock_agilent.acquire()
         # self.lock_acquired = True
 
@@ -63,7 +63,7 @@ class EquipmentAgilentSELECTOR(Equipment):
             visa_addr = parameters['serial_addr_f']
 
             port = visa_addr.replace('ASRL', '').replace('::INSTR', '')
-            print('port', port)
+            # print('port', port)
 
                 # port = self.resolve_serial_address_platform_independent(
                 #     parameters['serial_addr_f']
@@ -98,7 +98,7 @@ class EquipmentAgilentSELECTOR(Equipment):
             mid_status = self._query(f'ROUT:CLOS? (@{mid})')
             recv_status = self._query(f'ROUT:CLOS? (@{recv})')
 
-            print('antenna statuszok: ', ant_status, mid_status, recv_status)
+            # print('antenna statuszok: ', ant_status, mid_status, recv_status)
 
             self.logger.info(
                 f'ANT {ant}={ant_status} '
@@ -124,7 +124,7 @@ class EquipmentAgilentSELECTOR(Equipment):
         self.lock_acquired = True
         try:
 
-            print('ANTENNA SZELEKTOR: ', parameters)
+            # print('ANTENNA SZELEKTOR: ', parameters)
             self.check_parameters([
                 'interval',
                 'period',
@@ -177,7 +177,7 @@ class EquipmentAgilentSELECTOR(Equipment):
             self._close_serial()
         finally:
             # lock_agilent.release()
-            print('alock2feloldva')
+            print('agilent lock released')
 
     def release_agilent(self):
         if self.lock_acquired:

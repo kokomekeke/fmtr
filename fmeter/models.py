@@ -301,12 +301,14 @@ class Instrument(db.Model, ModelJsonable):
     name = db.Column(db.String(255))
     visa_addr = db.Column(db.String(52))  # Ide migrálni
     parameters = db.Column(db.String(255))
+    visible = db.Column(db.Boolean(), default=True)
     equipments = relationship(
         "Equipment",
         secondary=equipment_instruments,
         back_populates="instruments",
         cascade='all')
     workstation = relationship('Workstation')
+
 
     def __repr__(self):
         return 'instrument-' + str(self.slug)

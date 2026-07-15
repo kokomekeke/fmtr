@@ -93,7 +93,6 @@ class MeasureServiceDuodem(MeasureService):
         super().__init__(app=app, frontend_enabled=False)
 
     def config_equipment(self, config):
-        print("configin eq in duodem")
         self.config = config
         # self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params = {}

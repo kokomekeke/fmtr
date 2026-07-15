@@ -73,7 +73,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.inst_sel_first = str(parameters['inst_addr_first_f'])
         self.rot_check = str(parameters['rot_req_f'])
         self.rot_pos= str(parameters['set_pos_f'])
-        self.ant_addr = str(parameters.get('ant_addr_f', ''))
+        self.ant_addr = str(parameters.get('ant_addr_f', '112'))
         self.ant_sel = str(parameters['antenna'])
         self.span=stop_freq-start_freq
 

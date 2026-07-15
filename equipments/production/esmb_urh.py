@@ -62,7 +62,7 @@ class EquipmentEsmbURH(Equipment):
 
             # self.miki_module = miki_selector.EquipmentMikiSELECTOR()
             # self.miki_module.config(parameters)
-            print("pamareters", parameters)
+            # print("pamareters", parameters)
 
             if self.agilent_req:
                 self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
