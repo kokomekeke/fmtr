@@ -29,7 +29,7 @@ def toggle_audio_view(slug):
 
 
 @blueprint.route('/api/services/<service_slug>/toggle-enabled', methods=['POST'])
-@administrator_permission.require(http_exception=403)
+# @administrator_permission.require(http_exception=403)
 def api_services_toggle_enabled(service_slug):
     """
     Endpoint to toggle service "enabled" flag

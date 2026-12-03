@@ -333,28 +333,57 @@ class ScheduleManager:
         schedule.type = self.schedule_data['type']
 
     @staticmethod
-    def insert_into_queue_handler(schedule_id, equipment_name, measure_name, measure_data, run_type, *args):
+    def insert_into_queue_handler(
+            schedule_id,
+            equipment_name,
+            measure_name,
+            measure_data,
+            run_type,
+            *args
+    ):
         """
-        Proxy function to QueueHandler
-        !!! if function renamed make sure that the JobStore is patched !!!
-
-        :param schedule_id:
-        :param measure_name:
-        :param equipment_name:
-        :param measure_data:
-        :param run_type:
-        :return:
+        APScheduler job belépési pont.
+        A DB session a job végén minden esetben lezáródik.
         """
-        with fmeter.get_kernel().app.app_context():
-            if len(args) == 6:
-                # FIXME: Régi schedulok KHRH-n valamit be próbálnak rakni infinite schedulnál.
-                kernel.app.error(f"Magic sixth args in queue_job() {args[5]}")
+        kernel = fmeter.get_kernel()
+        app = kernel.app
 
-            equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_name).one_or_none()
-            que_id = str(equipment.que_id)
+        with app.app_context():
+            try:
+                if len(args) == 6:
+                    kernel.app.logger.error(
+                        "Magic sixth args in queue_job(): %s",
+                        args[5]
+                    )
 
-        kernel.app.logger.warning(f"Inserting into Queue[{que_id}] job of Schedule[{schedule_id}]")
-        kernel.service(f"queue_handler_{que_id}").add_job(
+                equipment = (
+                    db_session.query(Equipment)
+                        .filter(Equipment.slug == equipment_name)
+                        .one_or_none()
+                )
+
+                if equipment is None:
+                    raise LookupError(
+                        "Equipment not found: {}".format(equipment_name)
+                    )
+
+                que_id = str(equipment.que_id)
+
+            except BaseException:
+                db_session.rollback()
+                raise
+
+            finally:
+                # A DbHandler saját sessionkezelőjének lezárása.
+                kernel.service('db_session').close_session()
+
+        kernel.app.logger.warning(
+            "Inserting into Queue[%s] job of Schedule[%s]",
+            que_id,
+            schedule_id
+        )
+
+        kernel.service("queue_handler_{}".format(que_id)).add_job(
             schedule_id=schedule_id,
             measure_name=measure_name,
             measure_data=measure_data,

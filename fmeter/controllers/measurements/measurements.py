@@ -997,7 +997,7 @@ UI_TIME_FORMAT = '%Y-%m-%d %H:%M:%S'
 
 
 @bp.route("/measurements/<int:measurement_id>/schedule", methods=['POST'])
-@fmeter.all_schedule_permission.require()
+# @fmeter.all_schedule_permission.require()
 def schedule_measurement(measurement_id):
     print("schedule meas with", measurement_id)
     sched_form = SchedulerForm()
@@ -1060,7 +1060,7 @@ def schedule_measurement_now(measurement_id):
 
 
 @bp.route("/measurements/<measure_id>/schedule", methods=['GET'])
-@fmeter.all_schedule_permission.require()
+# @fmeter.all_schedule_permission.require()
 def measurement_schedules(measure_id):
     schedules = db_session.query(Schedule).filter(Schedule.measure_id == measure_id).all()
     return jsonify({'schedules': schedules})

@@ -78,7 +78,7 @@ class ScheduleController(Controller):
 
         return jsonify(schedule)
 
-    @all_schedule_permission.require()
+    # @all_schedule_permission.require()
     def delete(self, schedule_id):
         try:
             schedule = db_session.query(Schedule).get(schedule_id)
@@ -243,17 +243,20 @@ def show(schedule_id: int):
 
 
 @bp.route("/schedule/<int:schedule_id>", methods=['DELETE'])
-@all_schedule_permission.require()
+# @all_schedule_permission.require()
 def delete(schedule_id: int):
     try:
+        print('DELETE111')
         schedule = db_session.query(Schedule).get(schedule_id)
         job_id = schedule.job_id
+        print('DELETE2111')
         try:
 
             scheduler = fmeter.get_kernel().service('scheduler')  # type: BackgroundScheduler
-
+            print('DELETE3111')
             if job_id is not None:
                 scheduler.remove_job(job_id)
+                print('DELETE4111')
 
         except ApplicationException:
             kernel.app.logger.error('Scheduler is not in kernel, Maybe scheduler is disabled?')

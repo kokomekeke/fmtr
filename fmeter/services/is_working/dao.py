@@ -16,91 +16,55 @@ class IsWorkingDataAccessObject:
     def load_static(self):
         import fmeter
         import config
-        from fmeter.models import db_session
-        from fmeter.models import Equipment
-        from fmeter.models import Instrument
+        from fmeter.models import db_session, Equipment, Instrument
 
         workstation_id = fmeter.get_kernel().workstation.id
 
         with fmeter.get_kernel().app.app_context():
+            try:
+                equipments_query = db_session.query(Equipment).filter_by(
+                    workstation_id=workstation_id,
+                    visible=True
+                ).order_by(asc(Equipment.name)).all()
 
-            """
-            Loading equipments from DB
-            """
-            equipments_query = db_session.query(Equipment).filter_by(
-                workstation_id=workstation_id,
-                visible=True
-            ).order_by(asc(Equipment.name)).all()
+                for equipment in equipments_query:
+                    self.equipments.append({
+                        'id': equipment.id,
+                        'slug': equipment.slug,
+                        'name': {
+                            'code': equipment.code,
+                            'detail': equipment.detailed_name
+                        },
+                        'que_id': equipment.que_id,
+                        'visa_addr': equipment.visa_addr,
+                        'running_measure': None,
+                        'is_running': None,
+                        'alert_level': None,
+                        'audio': True,
+                    })
 
-            for equipment in equipments_query:
-                self.equipments.append({
-                    'id':              equipment.id,
-                    'slug':            equipment.slug,
-                    'name':            {'code': equipment.code, 'detail': equipment.detailed_name},
-                    'que_id':          equipment.que_id,
-                    'visa_addr':       equipment.visa_addr,
-                    'running_measure': None,
-                    'is_running':      None,
-                    'alert_level':     None,
-                    'audio':           True,
-                })
+                instruments_query = db_session.query(Instrument).filter_by(
+                    workstation_id=workstation_id,
+                    visible=True
+                ).order_by(asc(Instrument.name)).all()
 
-            """
-            Loading instruments from DB
-            """
-            instruments_query = db_session.query(Instrument).filter_by(
-                workstation_id=workstation_id,
-                visible=True
-            ).order_by(asc(Instrument.name)).all()
+                for instrument in instruments_query:
+                    self.instruments.append({
+                        'slug': instrument.slug,
+                        'name': instrument.name,
+                        'type': "NaN",
+                        'visa_addr': instrument.visa_addr,
+                        'state': 0,
+                        'parameters': instrument.parameters
+                    })
 
-            for instrument in instruments_query:
-                self.instruments.append({
-                    'slug':       instrument.slug,
-                    'name':       instrument.name,
-                    'type':       "NaN",
-                    'visa_addr':  instrument.visa_addr,
-                    'state':      0,
-                    'parameters': instrument.parameters
-                })
+                # A további self.devices.append(...) részek
 
-            # TODO: Valami kevésbé beégetett megoldás...
-            '''
-            Manually register 
-            - system IPs
-            - ETH-GPIB converters
-            '''
-            if workstation_id == 1:  # AH-KHRH allomas
-                self.devices.append({
-                    'slug':    "eth_gpib1",
-                    'name':    "ETH-GPIB-1",
-                    'type':    "IP",
-                    'address': str(config.Config.ETH_GPIB1_HOST),
-                    'state':   0
-                })
+                db_session.commit()
 
-                self.devices.append({
-                    'slug':    "eth_gpib2",
-                    'name':    "ETH-GPIB-2",
-                    'type':    "IP",
-                    'address': str(config.Config.ETH_GPIB2_HOST),
-                    'state':   0
-                })
-
-                self.devices.append({
-                    'slug':    "storage",
-                    'name':    "STORAGE szerver",
-                    'type':    "IP",
-                    'address': str(config.Config.STORAGE_HOST[workstation_id]),
-                    'state':   0
-                })
-            else:
-                self.devices.append({
-                    'slug':    "storage",
-                    'name':    "STORAGE szerver",
-                    'type':    "IP",
-                    'address': str(config.Config.STORAGE_HOST[workstation_id]),
-                    'state':   0
-                })
+            except Exception:
+                db_session.rollback()
+                raise
 
     @property
     def json(self) -> str:

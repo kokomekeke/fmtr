@@ -29,8 +29,19 @@ class DbHandler(FlaskExtension):
             f"DbHandlerService serving db_session for {threading.current_thread().getName()} ( db_session.{item} )"
         )
         thread_id = threading.get_ident()
-
+        self.app.logger.warning(
+            f"SESSION CHECK: "
+            f"thread_id={thread_id}, "
+            f"thread_name={threading.current_thread().name}, "
+            f"exists={thread_id in self.connections}, "
+            f"connections={list(self.connections.keys())}"
+        )
         if thread_id not in self.connections:  # Creating new session if previous one is not available
+            self.app.logger.warning(
+                f"OPEN SESSION: "
+                f"thread_id={thread_id}, "
+                f"thread_name={threading.current_thread().name}"
+            )
             self.connections[thread_id] = self.db.engine.connect()
             self.sessions[thread_id] = self.make_new_session()
             self.thread_names[thread_id] = threading.current_thread().getName()
@@ -80,7 +91,7 @@ class DbHandler(FlaskExtension):
              - thread id       {threading.get_ident()},
              - thread name     {threading.current_thread().getName()},
              - session object  {str(session)}
-             
+
             Pool state: {len(self.connections)} / {self.pool_size}
         """)
 
@@ -89,45 +100,69 @@ class DbHandler(FlaskExtension):
     def act_sess(self):
         thread_id = threading.get_ident()
         if thread_id not in self.connections:
-
+            self.app.logger.warning(
+                f"OPEN SESSION: "
+                f"thread_id={thread_id}, "
+                f"thread_name={threading.current_thread().name}"
+            )
             self.connections[thread_id] = self.db.engine.connect()
             self.sessions[thread_id] = self.make_new_session()
 
         return self.sessions[thread_id]
 
-    def close_session(self, thread_id=threading.get_ident()):
+
+
+    def close_session(self, thread_id=None):
         """
-        Closing a DB session
-        :param thread_id:
+        Close the DB session and connection belonging to the given thread.
+
+        Calling this method multiple times for the same thread is safe.
         """
-        try:
-            session_to_close = self.sessions[thread_id]
-            session_to_close.close()
-            del self.sessions[thread_id]
 
-            self.connections[thread_id].close()
-            del self.connections[thread_id]
-            del self.thread_names[thread_id]
+        if thread_id is None:
+            thread_id = threading.get_ident()
 
-            self.app.logger.debug(f"""
-                [x] CLOSED db_session in DbHandlerService:
-                 - thread id        {threading.get_ident()}
-                 - thread name      {threading.current_thread().getName()}
-                 - session object   {str(session_to_close)} 
-            
-                Pool state: {len(self.connections)} / {self.pool_size}
-            """)
+        session_to_close = self.sessions.pop(thread_id, None)
+        connection_to_close = self.connections.pop(thread_id, None)
+        thread_name = self.thread_names.pop(thread_id, None)
 
-        except KeyError:
-            thread_keys = list(self.connections.keys())
-            self.app.logger.error(
-                f"""
-                    Failed to remove db_session! Thread id {thread_id} is not in DbHandlerService
-                    DbHandlerService - thread[{ threading.get_ident() } - { threading.current_thread().getName() }]:
-                        number of keys: {len(thread_keys)}
-                        list of current thread keys: {thread_keys}
-                """
+        # The session may already have been closed.
+        # This can happen if cleanup is triggered more than once.
+        if session_to_close is None and connection_to_close is None:
+            self.app.logger.debug(
+                f"DB session already closed or not registered: "
+                f"thread_id={thread_id}, "
+                f"thread_name={threading.current_thread().name}"
             )
+            return
+
+        if session_to_close is not None:
+            try:
+                session_to_close.close()
+            except Exception:
+                self.app.logger.exception(
+                    f"Failed to close DB session for thread {thread_id}"
+                )
+
+        if connection_to_close is not None:
+            try:
+                connection_to_close.close()
+            except Exception:
+                self.app.logger.exception(
+                    f"Failed to close DB connection for thread {thread_id}"
+                )
+
+        self.app.logger.debug(
+            f"""
+            [x] CLOSED db_session in DbHandlerService:
+             - thread id        {thread_id}
+             - thread name      {thread_name or threading.current_thread().name}
+             - session object   {session_to_close}
+
+            Pool state: {len(self.connections)} / {self.pool_size}
+            """
+        )
+
 
     def close_all(self):
         """

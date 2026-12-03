@@ -115,7 +115,6 @@ class IsWorking(FlaskExtension):
         :return:
         """
         self.update_equipments()
-
         if self.stopwatch > self.INSTRUMENT_REFRESH_INTERVAL:
             for instrument in self.instruments:
                 self.update_instrument(
@@ -123,10 +122,10 @@ class IsWorking(FlaskExtension):
                     instrument['visa_addr'],
                     instrument['parameters']
                 )
-
+            print("123ohmm?")
             for device in self.devices:
                 self.update_device(device)
-
+            print("ggggohmm?")
             self.stopwatch = 0
 
         self.stopwatch += self.REFRESH_INTERVAL
