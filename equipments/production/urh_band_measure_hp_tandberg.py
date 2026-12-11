@@ -299,8 +299,9 @@ class EquipmentURHBandMeasureHP(Equipment):
                 #self.write_instance(str(self.average))  # TODO set avg
 
                 if USE_NARDA:
-                    # Acquire one sweep from the Narda on the Agilent raw OBW scale.
-                    result = self.spectrum.read_trace_obw_csv(parameters, self.no_val)
+                    # Acquire one sweep from the Narda in dBm, matching the
+                    # Agilent's :UNIT:POW DBM output the OBW/chart maths expect.
+                    result = self.spectrum.read_trace_dbm_csv(parameters, self.no_val)
                     sweep_time = self.spectrum.last_sweep_time
                 else:
                     sweep_time = st_num = 1.0  # float(self.instance.query(':SWE:TIME?'))

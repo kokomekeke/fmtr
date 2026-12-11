@@ -15,22 +15,21 @@ i.e. VISA with the Narda remote command set (``SPECTRUM_CONFIG``,
 ------------------------------------------------------------------------------
 UNIT / LEVEL MAPPING  --  VERIFY AND CALIBRATE ON REAL HARDWARE
 ------------------------------------------------------------------------------
-The legacy OBW maths in the urh_band_measure_hp(_tandberg) drivers are tuned to
-the Agilent's raw trace scale, where (see their calculate_obw):
-
-    dBuV = raw + 120      dBm = raw + 13      (so dBuV = dBm + 107, 50 Ohm)
-
-The field_strength_hp / occupancy_hp drivers consume plain dBm traces
-(``AUNITS DBM``).
+All four consumers (urh_band_measure_hp(_tandberg), field_strength_hp,
+occupancy_hp) were tuned to the Agilent/HP analyzer configured for dBm output
+(``:UNIT:POW DBM`` / ``AUNITS DBM``). This module therefore hands them the
+trace in dBm, so the existing OBW / chart / levelling maths keep working
+unchanged.
 
 The Narda returns its spectrum values in its configured unit (assumed dBuV,
 matching how the standalone Narda measurement adds +107 to the reference
-level). The offsets below convert the Narda native value to the scale each
-consumer expects. If the Narda is configured to report a different unit, adjust
-these two constants in ONE place rather than touching every driver.
+level). NATIVE_TO_DBM_OFFSET converts that native value to dBm. If the Narda is
+configured to report a different unit, change this ONE constant rather than
+touching every driver.
 """
 
 from equipments.equipment_base import Equipment
+from fmeter.exceptions import MeasureException, CommunicationError, OpenError
 
 try:
     import visa
@@ -45,9 +44,8 @@ except Exception:  # pragma: no cover - visa backend may be absent in some envs
 class NardaSpectrumAnalyzer(Equipment):
     """Single-sweep Narda spectrum acquisition used by the *_hp drivers."""
 
-    # Narda native unit (assumed dBuV) -> consumer scales. CALIBRATE ON HW.
+    # Narda native unit (assumed dBuV) -> dBm. CALIBRATE ON HARDWARE.
     NATIVE_TO_DBM_OFFSET = -107.0        # dBuV -> dBm (50 Ohm)
-    NATIVE_TO_OBW_RAW_OFFSET = -120.0    # dBuV -> Agilent raw OBW scale (raw+120=dBuV)
 
     FILL_VALUE_DBM = -120.0              # used to pad a short/failed trace
 
@@ -87,18 +85,24 @@ class NardaSpectrumAnalyzer(Equipment):
         if self.address is None:
             self.address = self.resolve_address(parameters)
         if not self.address:
-            from fmeter.exceptions import MeasureException
-            raise MeasureException(
-                message="Narda address missing: add 'narda_addr_f' (or "
-                        "'ip_addr_f') to the measurement parameters so the "
-                        "Narda spectrum analyzer can be reached."
+            raise OpenError(
+                message="Narda address missing: set the 'narda' equipment's "
+                        "VISA address, or pass 'narda_addr_f'/'ip_addr_f', so "
+                        "the Narda spectrum analyzer can be reached."
             )
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource(
-                self.address,
-                write_termination=';',
-                read_termination=';'
-            )
+            try:
+                self.instance = self.resource_manager.open_resource(
+                    self.address,
+                    write_termination=';',
+                    read_termination=';'
+                )
+            except Exception as ex:
+                raise OpenError(
+                    cause=ex,
+                    message=f"Could not open Narda spectrum analyzer at "
+                            f"'{self.address}': {ex}"
+                )
         return self.instance
 
     def close(self):
@@ -182,10 +186,16 @@ class NardaSpectrumAnalyzer(Equipment):
         else:
             query_command = f"SPECTRUM_DETECTOR? 1,{tracemode},1,{detector},{points}"
 
-        results = self.query_instance(query_command)
+        try:
+            results = self.query_instance(query_command)
+        except Exception as ex:
+            raise CommunicationError(
+                cause=ex,
+                message=f"Narda spectrum request failed ('{query_command}'): {ex}"
+            )
+
         chunks = results.split("\r")
         if len(chunks) < 4:
-            from fmeter.exceptions import MeasureException
             raise MeasureException(message="No result from Narda")
 
         # Keep the sweep time for the caller's yield payload.
@@ -214,16 +224,7 @@ class NardaSpectrumAnalyzer(Equipment):
         return ",".join(str(v) for v in values)
 
     def read_trace_dbm_csv(self, parameters, points=None):
-        """Spectrum trace as a CSV string in dBm (field_strength_hp/occupancy_hp)."""
+        """Spectrum trace as a CSV string in dBm (all four *_hp measurements)."""
         native = self._read_native_trace(parameters, points)
         dbm = [v + self.NATIVE_TO_DBM_OFFSET for v in native]
         return self._to_csv(dbm, points)
-
-    def read_trace_obw_csv(self, parameters, points=None):
-        """
-        Spectrum trace as a CSV string on the Agilent raw OBW scale expected by
-        urh_band_measure_hp(_tandberg).calculate_obw (raw+120 == dBuV).
-        """
-        native = self._read_native_trace(parameters, points)
-        raw = [v + self.NATIVE_TO_OBW_RAW_OFFSET for v in native]
-        return self._to_csv(raw, points)
