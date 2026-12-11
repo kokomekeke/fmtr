@@ -77,7 +77,6 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         pass
 
     def config_equipment(self, config):
-        print("configin eq in hp" + str(config))
         self.config = config
         self.config['start_f'] = self.config['stop_f'] = self.config['center_f']
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
@@ -106,7 +105,6 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         self.amp_k_fact = 0
 
         median_val=median([float(d) for d in kwargs['time_domain_result']])
-        print("optimizing data for chart in hp" + str(median_val))
         return dict(
             chart=dict(
                 x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
@@ -123,7 +121,6 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         )
 
     def get_labels_for_chart(self):
-        print("getting labels for chart in hp")
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
@@ -176,7 +173,6 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         )
 
     def map_chart_data(self, **kwargs):
-        print('act data to chart hp:' + str(self.session.data['chart_limit_max']))
         return dict(
             **kwargs,
             data=self.session.data['chart'],
@@ -200,7 +196,6 @@ class MeasureServiceFieldStrengthHP(MeasureService):
                                antenna: Antenna):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
                                                     antenna=antenna)
-        print('hp fs header map:' + str(header_map))
         try:
             header_map['rbw_f']['value'] = str(header_map['rbw_f']['value']) + " Hz"
 
@@ -216,7 +211,6 @@ class MeasureServiceFieldStrengthHP(MeasureService):
     '''
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
-        print('curr meas data:'+str(data['result']))
         return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,
@@ -224,9 +218,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
     '''
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data_from_res = measure_result.data
-        print('curr export in hp fs:'+str(data_from_res))
         data = measure_result.additional_calculation_map
-        print('curr  hp fs ret data:' + str(data))
         return [self._convert_timestamp(data_from_res['time']), str(round(float(data['median'].split(' ')[0]), 2))]
 
     def map_markers(self, index, marker):

@@ -26,7 +26,6 @@ class EquipmentFieldStrengthEK(Equipment):
 
 
         frequency = int(parameters['receiver_frequency_f'])
-        print('curr used freq in ek:'+str(frequency))
         meas_time = float(parameters['meas_time_f'])
         bw = int(parameters['bw_f'])
         dem = str(parameters['dem_f'])
@@ -35,7 +34,6 @@ class EquipmentFieldStrengthEK(Equipment):
             serial_args=str(parameters['serial_args']).split('::')
         except:
             serial_args=str(parameters['serial_args'])
-        print('serial args:'+str(serial_args))
 
         serial_parameters=['BAUDRATE', 'PARITY', 'BITS', 'STOP', 'FLWCNT']
         ordered_args = [None]*len(serial_parameters)
@@ -51,7 +49,6 @@ class EquipmentFieldStrengthEK(Equipment):
 
         # communication config
 
-        print('ordered args:' + str(ordered_args))
 
         try:
             self.baud_rate = int(ordered_args[0])
@@ -71,7 +68,6 @@ class EquipmentFieldStrengthEK(Equipment):
 
 
         visa_resource_address = self.resolve_serial_address_platform_independent(address_part=port)
-        print('res addr:' + str(visa_resource_address))
         try:
             self.instance = self.resource_manager.open_resource(visa_resource_address, read_termination='\r',
                                                                 write_termination='\r\n')
@@ -97,7 +93,6 @@ class EquipmentFieldStrengthEK(Equipment):
             time.sleep(0.2)
             # print('erre atall'+str(self.query_instance('A00R?')))
 
-            print('ek frei:' + str(frequency))
             self.write_instance('A00F' + str(frequency))
             time.sleep(0.2)
             # try:
@@ -131,7 +126,6 @@ class EquipmentFieldStrengthEK(Equipment):
             # itt harmadszor irjuk ki az AGC modot, tenyleg kell ennyiszer?
             self.instance.write('A00R0')  # set the receiver to AGC
             time.sleep(0.2)
-            print('EK895REC: start the measurement')
             # start the measurement
             self.write_instance('A00STC')
             time.sleep(0.2)
@@ -144,7 +138,6 @@ class EquipmentFieldStrengthEK(Equipment):
                     #print('raw level:' + str(raw_level))
                     raw_level.split()
                     self.compensation_level = int(raw_level.strip('\nL'))
-                    print('curr comp lev:' + str(self.compensation_level))
                     #if raw_level == '\nP0' or raw_level == '\nP1':
 
                     #self.logger.info('EK seral req fail')
@@ -163,7 +156,6 @@ class EquipmentFieldStrengthEK(Equipment):
             measurement = int(self.compensation_level)
 
 
-            print('ez a comp level' + str(measurement))
             # measurement=10
             self.instance.write('A00R2')  # set to DGC
 
@@ -180,16 +172,13 @@ class EquipmentFieldStrengthEK(Equipment):
 
     def measure(self, parameters):
 
-        print('begin ek measure')
 
         self.check_parameters(["receiver_frequency_f", "meas_time_f", "bw_f", "dem_f", "port_ek_f", "interval", "period"],
                               parameters)
 
-        print('begin ek measure after check')
         port = str(parameters['port_ek_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
-        print('ek measure port:' + str(port))
         port = str(parameters['port_ek_f'])
 
         #port='ASRL/dev/ttyS1' #TODO ez mukodik a deployment gepen
@@ -223,7 +212,6 @@ class EquipmentFieldStrengthEK(Equipment):
                 self.instance.parity = constants.Parity.even
 
             measurement = self.query_instance('A00L?')
-            print('unstripped result:' + str(measurement))
         except CommunicationError:
             #current_app.set_instrument_state(slug="field_strength_ek", state=-1)
             self.logger.warning('EK-FS , occured error during the communication, in meas config')
@@ -242,7 +230,6 @@ class EquipmentFieldStrengthEK(Equipment):
                         # print('raw level:' + str(raw_level))
                         raw_level.split()
                         self.compensation_level = int(raw_level.strip('\nL'))
-                        print('curr comp lev:' + str(self.compensation_level))
                         # if raw_level == '\nP0' or raw_level == '\nP1':
 
                         # self.logger.info('EK seral req fail')
@@ -271,6 +258,5 @@ class EquipmentFieldStrengthEK(Equipment):
 
             end_time = time.time()
             sl = period - (end_time - start_time)
-            print('ek period delay', sl)
             if sl > 0:
                 time.sleep(sl)

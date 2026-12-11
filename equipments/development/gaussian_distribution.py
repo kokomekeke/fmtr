@@ -36,7 +36,6 @@ def calculate_distribution(num_of_val, scatter):
     step_result=" "
 
 
-    print(scatter_n1)
     #calculate the gauss function
     for i in range(1, N):
         n1=i

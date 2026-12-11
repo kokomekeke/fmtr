@@ -283,7 +283,6 @@ class duodem(EventSystem):
     def read_byte(self, port):
         self.port = port
         self.ser = serial.Serial(self.port)
-        print('curr duodem port:' + str(self.port))
 
         self.ser.parity = serial.PARITY_NONE
         self.ser.bytesize = serial.EIGHTBITS
@@ -368,7 +367,7 @@ class duodem(EventSystem):
         self.ser.close()
 
         try:
-            print('curr mess:'+str(message))
+            pass
         except UnboundLocalError:
             message='Error during comm'
 
@@ -417,7 +416,6 @@ class duodem(EventSystem):
         return message
 
     def close_port(self):
-        print('close current port:'+str(self.port))
         serial.Serial(self.port).close()
 
 

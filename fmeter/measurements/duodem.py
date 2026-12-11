@@ -664,7 +664,6 @@ class MeasureServiceDuodem(MeasureService):
                                antenna: Antenna):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
                                                     antenna=antenna)
-        print('esmb header map:' + str(header_map))
         try:
             header_map['antenna']['value'] = antenna.name
             # Set mapping to detector value

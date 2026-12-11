@@ -21,7 +21,6 @@ labels = TypeLabelMap(MEASUREMENT_SLUG)
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class MikiSELECTORFormFactory():
     def create_form(self, data=None):
-        print("creating miki form")
         return MikiSELECTORForm(data=data)
 
 

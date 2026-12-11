@@ -21,7 +21,6 @@ labels = TypeLabelMap(MEASUREMENT_SLUG)
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class AdamRELAYFormFactory():
     def create_form(self, data=None):
-        print("creating adam form")
         return AdamRELAYForm(data=data)
 
 

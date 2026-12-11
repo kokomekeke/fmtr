@@ -13,7 +13,6 @@ class EquipmentOccupancyHP(Equipment):
 
     def config(self, parameters):
         config_timer = time.time()
-        print('hp actual parameters:' + str(parameters))
 
         self.check_parameters([
             "start_f",
@@ -124,7 +123,6 @@ class EquipmentOccupancyHP(Equipment):
 
             #self.instance.wait_for_srq()
             aft_srq = time.time()
-            print('waiting time for srq:' + str(aft_srq - bef_srq))
 
             st_num = float(self.query_instance('ST?'))
             sweep_time = float(('%f' % st_num))
@@ -224,7 +222,6 @@ class EquipmentOccupancyHP(Equipment):
                 time.sleep(1.5 * int(sweep_time))
                 #self.instance.wait_for_srq()
                 aft_srq = time.time()
-                print('waiting time for srq in readout:' + str(aft_srq - bef_srq))
 
 
                 trac = self.query_instance('TRA?')

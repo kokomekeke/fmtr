@@ -25,7 +25,6 @@ class EquipmentURHDemodulation(Equipment):
     esmb_measure = None
 
     def config(self, parameters):
-        print('fft conf start')
         current_kernel.app.logger.info('ESMB config running.')
         self.count = 0
         self.check_parameters([
@@ -70,23 +69,19 @@ class EquipmentURHDemodulation(Equipment):
         self.write_instance('FMT0')  # ASCII mode
         self.write_instance('HED1')  # header mode
 
-        print('measure type' + str(self.query_instance('MEAS?')))
 
         self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES\nDUALT\nCHANNEL 0\n' + window)
 
         # begin of actual start and stop frequency setting request
         self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
-        print('lower band value:' + str(self.start_req))
 
         self.start_stat = self.start_req.split(' ')
         self.start_stat = self.start_stat[1]
-        print(float(self.start_stat))
 
         self.stop_req = (self.query_instance('UPBAND?'))  # request the stop frequency
 
         self.stop_stat = self.stop_req.split(' ')
         self.stop_stat = self.stop_stat[1]
-        print(float(self.stop_stat))
 
         if (float(self.stop_freq) < float(self.start_stat)):
 
@@ -111,7 +106,6 @@ class EquipmentURHDemodulation(Equipment):
         # print(self.read_instance(),"throwin away data")
 
         # self.write_instance('START')  # it will start the averaging method
-        print('fft conf end')
 
     def init_results(self, no_val):
         self.no_val = no_val
@@ -123,7 +117,6 @@ class EquipmentURHDemodulation(Equipment):
     def measure(self, parameters, esmb_measure):
 
         self.esmb_measure = esmb_measure
-        print('esmb measurement object:'+str(self.esmb_measure))
 
         self.check_parameters([
             'gpib_addr_f',
@@ -149,23 +142,19 @@ class EquipmentURHDemodulation(Equipment):
         first_run = True
         while (1):
 
-            print('fft start')
 
             if first_run:
                 self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
                 self.init_results(self.no_val)
                 self.fft_delay = self.no_val / self.span
-                print('fft_delay', self.fft_delay)
                 time.sleep(self.fft_delay + 5)
 
             first_run = False
 
             _start = datetime.datetime.now()
             trac = self.query_instance('REQDT')
-            print('fft trac' + str(trac))
             trac = trac.split(' ')
             # print('trac', trac)
-            print('eredmeny' + str(trac))
 
             spectrum = trac[1].strip('\r\n')
             # print('s1', spectrum)
@@ -285,7 +274,6 @@ class EquipmentURHDemodulation(Equipment):
                 i_max = i
 
         #we need determine on which is the upper/downer frequency
-        print('fft new max level and freq:'+str(first_max_level)+','+str(first_max_freq))
 
 
         for i, v in enumerate(trac_interpolation):
@@ -294,7 +282,6 @@ class EquipmentURHDemodulation(Equipment):
                 second_max_freq = start_freq_max + (i * freq_step_max)
                 i_max_second = i
 
-        print('fft new max level and freq:' + str(second_max_level) + ',' + str(second_max_freq))
 
         #initialize the lookup tables
         delta_level_corr_lookup="1.42,1.33,1.23,1.14,1.05,0.97,0.89,0.81,0.74,0.67,0.61,0.55,0.49,0.43,0.38,0.33,0.29,0.25,0.21,0.18,0.14,0.12,0.09,0.07,0.05,0.04,0.02,0.01,0.01,0.00,0.00" #these corrections are in dB

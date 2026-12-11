@@ -36,7 +36,6 @@ class DbReplication(FlaskExtension):
 
         self.app.register_blueprint(bp)
 
-        print("DBREPLICATIONINITED")
 
         self.thread = threading.Thread(
             name=f"Thread[<{self.__class__.__name__}>]",
@@ -170,7 +169,6 @@ class DbReplication(FlaskExtension):
         """
 
 
-        print('LETSSEE')
         with self.app.app_context():
             from fmeter.models import (
                 db_session,
@@ -180,7 +178,6 @@ class DbReplication(FlaskExtension):
             self.working = True
 
             # FIXME BackupState.FAILED not handled causing to block the replication
-            print("premeasures")
             # getting all the records which are not yet replicated.
             measures = db_session.query(Measure).filter(
                 Measure.backup_state.in_([
@@ -188,15 +185,11 @@ class DbReplication(FlaskExtension):
                     BackupState.FAILED
                 ])
             )
-            print("postmeasures")
 
             measure_count = measures.count()
-            print("mérésméret:", measure_count)
             # Replicating the measure objects
             if measures.count() > 0:
-                print("nagyobbbeza")
                 for measure in measures:
-                    print("MEASURE TO REPLICATE:", measure.id, measure.name, measure.backup_state)
                     self.log("Inserting measures")
 
                     while self.pool.free() <= 0:
@@ -266,7 +259,6 @@ class DbReplication(FlaskExtension):
             #     """,
             #     get_items=self.get_schedules
             # )
-            print(1111)
             db_session.close_session(thread_id=threading.get_ident())
             self.working = False
 
@@ -274,7 +266,6 @@ class DbReplication(FlaskExtension):
         while True:
             if self.enabled:
                 try:
-                    print("try replication")
                     self.replicate()
                 except Exception as ex:
                     self.log(f"Általános hiba történt replikáció közben: {ex}")
@@ -282,7 +273,6 @@ class DbReplication(FlaskExtension):
             time.sleep(self.DEFAULT_INTERVAL)
 
     def insert(self, type, sql, get_items, min_items=0):
-        print('REPLICATION!!!')
         from fmeter.models import (
             db_session,
             BackupState
@@ -315,7 +305,6 @@ class DbReplication(FlaskExtension):
                     f"[{type}] Connecting to target database"
                 )
 
-                print("DSNNNN", self.target_dsn)
                 connection = psycopg2.connect(self.target_dsn)
 
                 self.logger.debug(
@@ -441,5 +430,4 @@ class DbReplication(FlaskExtension):
             db_session.commit()
 
 
-        print(2222)
         db_session.close_session(thread_id=threading.get_ident())

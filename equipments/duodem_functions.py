@@ -49,7 +49,7 @@ def spectrum_request(port):
         s =  duodem_phy.duodem.read_byte('ttyS1')  # read till not occur a spectrum
         message = s
         if (s[0] == 97):
-            print('act readed byte:' + str(message))
+            pass
 
     i_m = 1
     message=''
@@ -74,19 +74,16 @@ def spectrum_request(port):
 def worker(i):
     """thread worker function"""
     val=i%2
-    print (val)
 
     if val==0:
 
         while(1):
-            print('fft')
             time.sleep(1)
             duodem_phy.Fetch.run('command')
 
     else:
 
         while(1):
-            print('hp')
             time.sleep(1)
             duodem_phy.Fetch.run('command')
 
@@ -103,7 +100,6 @@ def temperature_request(port):
 
     temperature=1
 
-    print('raw data:'+str(temperature))
 
 
     temperature=duodem_phy.duodem.deframing(temperature)
@@ -115,7 +111,6 @@ def temperature_request(port):
     while (1):
         try:
             act_char=temperature[i]
-            print(act_char)
             if (act_char==4 or flag==1):
                 flag=1
                 temp_data=temp_data+','+("{0:{fill}8b}".format(int(act_char), fill='0'))
@@ -132,8 +127,6 @@ def temperature_request(port):
     lsb=spl_temp_data[3]
 
     temp_world=str(msb)+str(lsb)
-    print(msb) #neglect the out of usage bits
-    print( lsb) #neglecz the sign
 
     temp_final=''
     i=0
@@ -142,13 +135,11 @@ def temperature_request(port):
         i=i+1
 
 
-    print("tamp red:"+str(temp_final))
 
 
 
     temp_final=(int(temp_final, 2))*0.125
 
-    print('temp final:'+str(temp_final))
 
 
 
@@ -159,7 +150,6 @@ def version_request(port):
     duodem_serial = duodem_phy.duodem()
     version_framed = duodem_serial.framing('0B0F')  # req
     version = duodem_serial.query_message(version_framed, port)
-    print('raw data:' + str(version))
     version = duodem_serial.deframing(version)
 
     i = 0
@@ -168,7 +158,6 @@ def version_request(port):
     while (1):
         try:
             act_char = version[i]
-            print(act_char)
             if (act_char == 15 or flag == 1):
                 flag = 1
                 temp_data = temp_data + ',' + str(act_char)
@@ -187,7 +176,6 @@ def port_request(port):
     duodem_serial = duodem_phy.duodem()
     version_framed = duodem_serial.framing('0B08')  # req
     version = duodem_serial.query_message(version_framed, port)
-    print('raw data:' + str(version))
     version = duodem_serial.deframing(version)
 
     i = 0
@@ -196,7 +184,6 @@ def port_request(port):
     while (1):
         try:
             act_char = version[i]
-            print(act_char)
             if (act_char == 8 or flag == 1):
                 flag = 1
                 temp_data = temp_data + ',' + str(act_char)
@@ -227,7 +214,6 @@ def rds_stop(port):
     return 0
 
 def hw_reset(port):
-    print('reset has send to duodem')
     duodem_serial = duodem_phy.duodem()
     if2_cmd_framed = duodem_serial.framing('C0')  # req
     duodem_serial = duodem_phy.duodem()
@@ -244,7 +230,6 @@ def rds_start(port):
     return 0
 
 def if2_restart(port):
-        print('if2 restart has send to duodem')
         duodem_serial = duodem_phy.duodem()
         if2_cmd_framed = duodem_serial.framing('24')  # req
         duodem_serial = duodem_phy.duodem()

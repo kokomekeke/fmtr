@@ -24,7 +24,7 @@ class Dog(object):
     def __init__(self):
         self.saying = "woof"
     def speak(self):
-        print(self.saying)
+        pass
 
 if __name__ == "__main__":
     dog = Dog()

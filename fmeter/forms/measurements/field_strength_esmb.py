@@ -21,7 +21,6 @@ labels = TypeLabelMap(MEASUREMENT_SLUG)
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class FieldStrengthESMBFormFactory():
     def create_form(self, data=None):
-        print("creating esmb form")
         return FieldStrengthESMBForm(prefix=MEASUREMENT_SLUG, data=data)
 
 

@@ -31,7 +31,6 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.agilent_module = None
         self.rotator_module = None
         # INFO: Végtelen ciklusba kerül, és ez okozza az antenna selector hibát
-        print('hp actual parameters:' + str(parameters))
 
         self.check_parameters(["start_f", "stop_f", "gpib_addr_f", "det_f", "rbw_f", "rbw_vbw_f", "ref_level_f",
                                "tracemode_f", "inp_att_f", "sweep_time", "no_val_f"], parameters)
@@ -79,7 +78,6 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         # eddig jo
 
-        print('setted num of points:'+str(self.points_num))
 
 
         resolution = float(parameters['rbw_f'])
@@ -92,17 +90,13 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             # adam_module=adam_relay.EquipmentAdamRELAY()
             # adam_module.config(parameters)
-            print('itt beragad?')
             if self.agilent_req and agilent_selector_service is not None:
                 self.agilent_module = agilent_selector_service
-            print('nem')
 
             time.sleep(1)
-            print(self.resource_manager)
             self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
                                                                 read_termination='\n')
 
-            print('gpib', gpib_addr)
             self.instance.timeout = 1000000
             #self.process = multiprocessing.Process(target=eth_gpib_effort_test.prologix_ver_req())
 
@@ -112,16 +106,12 @@ class EquipmentURHBandMeasureHP(Equipment):
             '''
             ref_osc=(self.query_instance(':CAL:FREQ:REF?'))
     
-            print('curr reference osc:'+str(ref_osc))
             if ref_osc=='EXT':
                 self.write_instance(':CAL:FREQ:REF INT')
-                print('set to internal')
             '''
 
-            print('FIRST WRITING')
             self.write_instance('*RST')
             time.sleep(4)
-            print('SECOND WRITING')
 
             self.write_instance(':UNIT:POW DBM')
             self.write_instance('SENS:SWE:POIN ' + str(self.points_num))
@@ -167,10 +157,8 @@ class EquipmentURHBandMeasureHP(Equipment):
             # TODO attenuator set to automatically so we need ommit this parameter
 
             if inp_att == "-1":
-                print('att set auto in hp urh')
                 self.write_instance(':POW:ATT:AUTO ON')
             else:
-                print('CURR att setting for particular:'+str(inp_att))
                 self.write_instance(':POW:ATT:AUTO OFF')
                 self.write_instance(':POW:ATT ' + str(inp_att))
 
@@ -293,17 +281,10 @@ class EquipmentURHBandMeasureHP(Equipment):
         #period = int(parameters["period"])
 
         try:
-            print("paramterz: ", parameters)
 
             if self.instance is None:
                 self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                     write_termination='\n', read_termination='\n')
-            print("IDN TEST START")
-            print(self.query_instance("*IDN?"))
-            print("IDN TEST END")
-            print("RESOURCE OPENED:", self.instance)
-            print("CENTER BEFORE")
-            print(self.query_instance(":FREQ:CENT?"))
 
             #CONFIGURE MIKI AND ROTATOR
             if self.rot_req==True:
@@ -312,7 +293,6 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             # TODO: kéne az új selector konfigja is
             if self.agilent_req and self.agilent_module is None:
-                print('agilent req:' + str(self.agilent_req))
                 self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
                 self.agilent_module.config(parameters)
 
@@ -335,7 +315,6 @@ class EquipmentURHBandMeasureHP(Equipment):
                 #self.write_instance(str(self.average))  # TODO set avg
 
                 sweep_time=st_num = float(self.instance.query(':SWE:TIME?'))
-                print('curr sw:'+str(st_num))
 
 
                 avg_delay=(float(self.average_number)*float(st_num))
@@ -350,7 +329,6 @@ class EquipmentURHBandMeasureHP(Equipment):
 
                 spect_array=self.parse_trace(result)
                 #print('data spect res enum:' + str(len(self.values)))
-                print('data spect res len:'+str(len(spect_array)))
                 for i, v in enumerate(spect_array):
                     v = float(v)
                     if self.values[i] is None:
@@ -384,7 +362,6 @@ class EquipmentURHBandMeasureHP(Equipment):
                     if self.rot_req==True:
                         self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                         self.rotator_module.release_rotator()
-                    print('hp meas end')
                     self.write_instance(':INIT:CONT ON')
                     #print('HP count:'+str(self.write_instance(':INIT:CONT?')))
                     
@@ -397,7 +374,6 @@ class EquipmentURHBandMeasureHP(Equipment):
                     #self.config({'start_f': 87000000, 'stop_f': 108000000, 'rbw_f': '1000', 'det_f': 'PEAK', 'no_val_f': 401, 'interval': 20, 'period': 10, 'tracemode_f': 'WRIT', 'rbw_vbw_f': '3', 'ref_level_f': '-40', 'inp_att_f': '0', 'sweep_time': 100, 'gpib_addr_f': str(self.gpib_addr), 'k_factor': 0.0, 'ip_addr_adam_f': str(self.adam_addr), 'port_adam_f': None, 'gpib_addr_miki_f': str(self.miki_addr), 'port_rotator_f': str(self.yaesu_port),  'act_pos_f': str(self.yaesu_pos), 'ant_addr_f': str(self.ant_addr), 'ant_addr_first_f': str(self.ant_sel_first), 'antenna': str(self.ant_sel), 'auto_export': False, 'avg_number_f': 1, 'inst_addr_first_f': str(self.inst_sel_first), 'max_limit_f': 140, 'min_limit_f': 40, 'obw': '99.00', 'rot_req_f': str(self.rot_check), 'set_pos_f':str(self.rot_pos)})
     
                     if self.miki_req == True:
-                        print('RELEASE miki')
                         self.miki_module.release_miki()
                     #returned_config=self.check_config() #check the demanded config, for each parameter
                     '''
@@ -417,8 +393,6 @@ class EquipmentURHBandMeasureHP(Equipment):
                 # self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                 self.rotator_module.release_rotator()
             self.rotator_module = None
-            print('DEBUG agilent_module fielé:', getattr(self, 'agilent_module', 'nincs attribútum'))
-            print('DEBUG agilent_req:', self.agilent_req)
 
     def calculate_obw(self):
 
@@ -499,7 +473,6 @@ class EquipmentURHBandMeasureHP(Equipment):
         return spectrum_array
 
     def check_config(self):
-        print('Begin to request the configuration')
         #here we check the agilent cnfg
         power_type=0#self.instance.query(':UNIT:POW?')
         points=0#self.instance.query('SENS:SWE:POIN?')

@@ -34,9 +34,7 @@ class MeasureServiceURHDemodulation(MeasureService):
         super().__init__(app=app, frontend_enabled=False)
 
     def config_equipment(self, config):
-        print("configin eq in esmb_fft" + str(config))
         self.config = config
 
-        print('finished the esmb_fft conf')
 
 

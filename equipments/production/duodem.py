@@ -33,17 +33,14 @@ class Timeout():
         pass
 
     def __init__(self, sec):
-        print('initialize tmo:' + str(sec))
 
         self.sec = sec
 
     def __enter__(self):
-        print('enter into proc')
         time.sleep(self.sec)
         return 0
 
     def __exit__(self, *args):
-        print('exit from proc')
         return args
 
     def raise_timeout(self, *args):
@@ -54,9 +51,7 @@ class counter_2():
     validation = False
 
     def counter(self, sleep_time):
-        print('get into counter')
         time.sleep(sleep_time)
-        print('finish counter')
         if self.validation == True:
             return 0
         else:
@@ -171,7 +166,6 @@ class EquipmentDuodem(Equipment):
             duodem_functions.ch1_status(1) #this is the ch1 's status, cont if2 request
         '''
 
-        print("emb_urh config finished")
 
     def measure(self, parameters):
         self.agilent_req = parameters.get('agilent_req_f', False)
@@ -243,13 +237,11 @@ class EquipmentDuodem(Equipment):
 
                 if thread_obj.isAlive():
 
-                    print('begin to wait in duod:')
 
                     wait_stat = self.ready.wait(timeout=20)
                     if wait_stat == False:
                         raise CommunicationError
 
-                    print('wait stat:' + str(wait_stat))
 
                     esmb_level = self.esmb_module.measurement
                     esmb_median = self.esmb_module.median
@@ -1145,7 +1137,6 @@ duodem_functions.cont_if2_measure(1)
 # duodem_functions.temperature_request(1)
 #duodem_functions.spectrum_request(1)  # in these functions we neccessary to read directly without interupt
 
-print("launched the if process")
 my_duodem = fmeter.kernel().service('duodem_phy.duodem')
 
 # TODO these functions are query functions, we do not registered it, because we need to read the response immediately
@@ -1161,6 +1152,5 @@ my_duodem.on("speakEvent", ch2_st.calc_ch2_status)  # register the rds callback
 
 time.sleep(20)  # here we need put the measure time
 
-print("finished the proc")
 
 '''

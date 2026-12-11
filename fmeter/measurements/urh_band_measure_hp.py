@@ -76,7 +76,6 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         :param run:
         :return:
         """
-        print('CURR daam conf:'+str(run.measure.configuration))
         # if 'adam_id' in run.measure.configuration:
         #     run.measure.esmb_measure = db_session.query(Measure).get(run.measure.configuration['adam_id'])
 
@@ -186,9 +185,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         #
         # print('current antenna:' + str(current_adam_ant_addr))
         current_agilent_ant_addr = self.agilent_selector.measure_results
-        print('current left freq:'+str(left_freq))
 
-        print('current antenna:' + str(current_agilent_ant_addr))
 
         chart_data = []
         obw_data = []

@@ -99,8 +99,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
         trac_elem = trac.split(',')
-        print('trac len..........: ' + str(len(trac_elem)))
-        print('trac elements.....: ' + str(trac_elem))
         self.no_val = len(trac_elem)
         trac = ""
         for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw

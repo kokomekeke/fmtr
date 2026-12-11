@@ -81,7 +81,6 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         pass
 
     def config_equipment(self, config):
-        print("configin eq in esmb" + str(config))
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.visa_addr
@@ -102,7 +101,6 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, **kwargs):
-        print("optimizing data for chart in esmb")
         data = kwargs['result'].strip("\r\n\t")
         data_limit_min = self.min_limit
         data_limit_max = self.max_limit
@@ -123,7 +121,6 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         )
 
     def get_labels_for_chart(self):
-        print("getting labels for chart in esmb")
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
@@ -176,7 +173,6 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         )
 
     def map_chart_data(self, **kwargs):
-        print('act data to chart esmb:' + str(self.session.data['chart_limit_max']))
         return dict(
             **kwargs,
             data=self.session.data['chart'],
@@ -188,8 +184,6 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
 
     def map_live_data(self, **kwargs):
         values = [float(d['y']) for d in self.session.data['chart']]
-        print('curr values:' + str(values))
-        print('curr max values:' + str(values))
         return dict(
             **kwargs,
             min = min(values),
@@ -200,7 +194,6 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
                                antenna: Antenna):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
                                                     antenna=antenna)
-        print('esmb header map:' + str(header_map))
         try:
             header_map['antenna']['value'] = antenna.name
             # Set mapping to detector value

@@ -23,7 +23,6 @@ labels = TypeLabelMap(MEASUREMENT_SLUG)
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class FieldStrengthHPFormFactory():
     def create_form(self, data=None):
-        print("creating hp field strength form")
         return FieldStrengthHPForm(data=data)
 
 

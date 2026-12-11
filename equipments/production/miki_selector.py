@@ -12,12 +12,10 @@ class EquipmentMikiSELECTOR(Equipment):
         super().__init__()
 
     def config(self, parameters):
-        print('CURR MIKI reserv BEFORE LOCK:'+str(lock_miki))
 
         #TODO try to using semaphores for mutex
         lock_miki.acquire()
 
-        print('GET into miki set OVER LOCK:'+str(lock_miki))
 
         #super().config(parameters)
         '''
@@ -71,7 +69,6 @@ class EquipmentMikiSELECTOR(Equipment):
         time.sleep(2)
         self.write_instance(str(ant_addr_first) + str(inst_addr_first) + '\n')  # SEND THE ADDRESS AGAIN TO MIKI
         #self.write_instance(0x0d)
-        print('inst addr in miki: ' + str(ant_addr_first) + str(inst_addr_first))
 
 
     def measure(self, parameters):
@@ -115,4 +112,3 @@ class EquipmentMikiSELECTOR(Equipment):
     def release_miki(self):
         lock_miki.release()
 
-        print('CURR miki released:' + str(lock_miki))

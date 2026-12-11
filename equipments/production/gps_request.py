@@ -32,7 +32,6 @@ class EquipmentGPSRequest(Equipment):
 
             # Here we set the 129000 Baud rate
 
-            print('gps ip addr:'+str(ip_addr))
             peel_proc = peel(ip_addr)
             TCP_IP = peel_proc.addr_peel()
 
@@ -45,7 +44,6 @@ class EquipmentGPSRequest(Equipment):
             BUFFER_SIZE = 1000
             TCP_PORT = 23  # config via telnet
 
-            print('configure TIBBO begin')
             string = 'PBR4/admin'  # fix the required baud rate
             termination_char = '\x0D'
             begin_char = '\x02'
@@ -64,22 +62,15 @@ class EquipmentGPSRequest(Equipment):
             s.connect((TCP_IP, TCP_PORT))
 
             s.send(inband_escape)
-            print(inband_escape)
             s.send(begin_char)
-            print(begin_char)
 
             s.send(message)
-            print(message)
             s.send(termination_char)
-            print(termination_char)
 
             data = s.recv(BUFFER_SIZE)
             s.close()
 
-            print("received data:", data)
             stringdata = data.decode('utf-8')
-            print("tibbo converter finished with:" + str(stringdata))
-            print('TIBBO finished')
 
             time.sleep(15)
             #-----------------------------------------------------------------------
@@ -133,7 +124,6 @@ class EquipmentGPSRequest(Equipment):
                 gps_coordinates = self.query_instance('CCGPQ,RMC')
 
 
-                print('curr gps coordinates:'+str(gps_coordinates))
                 if str(gps_coordinates)!='-1':
                     measure_splitted = gps_coordinates.split(',')
                     # Lockolt állapot, A=lockolt (IGEN), V=non-locked (NEM)
@@ -142,7 +132,6 @@ class EquipmentGPSRequest(Equipment):
                     locked = measure_splitted[2]
                     measure_result_n = float((measure_splitted[3]))
                     measure_result_e = float((measure_splitted[5]))
-                    print('GPS LOCKED stat:'+str(locked))
                     res_n = str((measure_result_n / 100))
                     res_e = str((measure_result_e / 100))
 

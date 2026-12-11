@@ -81,7 +81,6 @@ class MeasureServiceEsmbURH(MeasureService):
         pass
 
     def config_equipment(self, config):
-        print("configin eq in esmb" + str(config))
         self.config = config
         # self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params = {}
@@ -121,7 +120,6 @@ class MeasureServiceEsmbURH(MeasureService):
 
         self.equipment_params['port_rotator_f'] = db_session.query(Equipment_db).get(self.antenna_rotator_inst_id).peeled_addr
 
-        print('rot port:'+str(self.equipment_params['port_rotator_f']))
         # -------------------End of Additional instrument params-------------------------------------------#
 
 
@@ -130,7 +128,6 @@ class MeasureServiceEsmbURH(MeasureService):
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, **kwargs):
-        print("optimizing data for chart in ant rot")
         data = kwargs['result'].strip("\r\n\t")
         data_limit_min = self.min_limit
         data_limit_max = self.max_limit
@@ -167,7 +164,6 @@ class MeasureServiceEsmbURH(MeasureService):
         return []
 
     def get_additional_calculation(self, **kwargs):
-        print("doing addtiional calculations in ant rot")
         level =  float(kwargs['result'])
         bandw = kwargs['bandw']
         offset_freq = kwargs['offset_freq']
@@ -254,7 +250,6 @@ class MeasureServiceEsmbURH(MeasureService):
                                antenna: Antenna):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
                                                     antenna=antenna)
-        print('esmb header map:' + str(header_map))
         try:
             header_map['antenna']['value'] = antenna.name
             # Set mapping to detector value

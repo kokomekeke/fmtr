@@ -119,7 +119,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
             #itt vissza olvassuk az attenuatort
             att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))
-            print('curr esmb att status: ' + str(att_stat))
             if att_stat == 1:
                 amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
             else:
@@ -129,10 +128,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
             self.esmb_lev = float(self.esmb_instance.query('SENS:DATA?'))
             time.sleep(2*(esmb_meas_time/1000))
-            print('curr esmb meas level: ' + str(self.esmb_lev) +' dBuV')
             self.esmb_lev = float(self.esmb_instance.query('SENS:DATA?'))
             #time.sleep(0.5)
-            print('curr esmb meas level: ' + str(self.esmb_lev) + ' dBuV')
 
             # self.instance.timeout = 5000 #tmo in ms
             self.instance.timeout = 200000  # tmo in ms szerintem 2sec boven eleg...
@@ -152,11 +149,9 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             time.sleep(2)
             self.instance.write('SRQ 1')
             time.sleep(1)
-            print('REQ data num in cnfg')
             #self.no_val = str(self.instance.query('REQDT'))
             #self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
 
-            print('CURR DT num:'+str(self.no_val))
 
             time.sleep(1)
 
@@ -179,7 +174,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             # time.sleep(5)
             # self.instance.write('STPFHZ80000')
             # time.sleep(5)
-            print('curr start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
             self.start_freq_m = int(1000 * self.start_freq)
             self.write_instance('STRFMHZ' + str(int(self.start_freq_m)))
             time.sleep(5)
@@ -216,7 +210,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
             if sens_level <= -60:
                 sens_level = -60  # limit the lower sens level to -60
-            print('curr sens level: ' + str(sens_level) + ' dBV')
 
             self.instance.write('SENS' + str(self.ch_selector) + 'DV' + str(sens_level))
             # print('SENS' + str(self.ch_selector) + 'DV' + str(sens_level))
@@ -230,19 +223,14 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             '''
             if float(self.esmb_lev) >= 60:
                 self.instance.write('SENS'+str(self.ch_selector)+'DV0')  # manual sens level
-                print('sens level 30')
             elif float(self.esmb_lev) >= 40:
                 self.instance.write('SENS'+str(self.ch_selector)+'DV-20')  # manual sens level
-                print('sens level -20')
             elif float(self.esmb_lev) >= 20:
                 self.instance.write('SENS'+str(self.ch_selector)+'DV-40')  # manual sens level
-                print('sens level -40')
             elif float(self.esmb_lev) >= 0:
                 self.instance.write('SENS'+str(self.ch_selector)+'DV-60')  # manual sens level
-                print('sens level -60')
             else:
                 self.instance.write('SENS'+str(self.ch_selector)+'DV-80')  # manual sens level
-                print('sens level -80')
             time.sleep(0.5)
 
 
@@ -370,7 +358,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             except Exception as ex:
                 self.no_val=800
                 self.logger.error('ESMB-FFT-FS occured error in data num req;'+str(ex))
-            print('queried number of values: ' + str(self.no_val))
             # self.logger.debug('queried number of values: ', str(self.no_val))
 
             fft_delay = float(self.no_val / self.span) + 1
@@ -392,14 +379,11 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
             while(i_read<30):
                 trace = self.query_instance('REQDT')  # todo only for same instrument
-                print('trac read from inst:'+str(trace))
 
                 #trac = trace.split(' ')[1]
-                print('trace split.......: ', trace)
 
                 # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
                 trac_elem = trace.split(',')
-                print('trac len..........: ' + str(len(trac_elem)))
                 #print('trac elements max.....: ' + str(max(trac_elem)+120))
                 self.no_val = len(trac_elem)
                 trac = ""
@@ -430,14 +414,11 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 if float(min(spectrum_array)) < -800:
                         self.logger.warning('occured instrument error during readout')
                         self.logger.info('ESMB-FFT-FREQ final invalid spectrum')
-                        print('not valid spectr fft'+str(spectrum_array))
                         if i_read>28:
-                            print('Raise meas exc in fft')
                             raise MeasureException
                         else:
                             self.delay_non_blocking(30.0, "READOUT")
                             i_read += 1
-                            print('step in fft')
                             time.sleep(30)
                 else:
                     #print('Break in fft')

@@ -865,7 +865,6 @@ class MeasureService(FlaskExtension):
                 measure_id=self.measure.id,
                 equipment_id=self.equipment_db.id
             ))
-            print('Meas exception occurd add into event log')
             db_session.commit()
             kernel.app.logger.warning('An error occured in equipment %s, measure step skipped' % self.name)
             kernel.app.logger.error(str(e))
@@ -1313,7 +1312,6 @@ class MeasureService(FlaskExtension):
             else:
                 return float(value)
         except ValueError as e:
-            print(e)
             return self.interpolated_timestamp(value, time_zero)
 
     def interpolated_timestamp(self, value, create_date: datetime):

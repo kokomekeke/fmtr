@@ -6,7 +6,6 @@ from fmeter.models import Antenna
 
 
 def antennas():
-    print("returing antennas for equipments")
     return Antenna.query.all()
 
 

@@ -57,19 +57,16 @@ class EquipmentEsmbFftCorr(Equipment):
         self.obw = float(parameters['obw'])
 
         self.init_results(self.no_val)
-        print('fft addr' + str(gpib_addr))
 
 
         self.start_req = '100 200'  # request the start frequency
         self.start_stat = self.start_req.split(' ')
         self.start_stat = self.start_stat[1]
-        print(float(self.start_stat))
 
         # self.stop_req = (self.query_instance('UPBAND?'))  # request the stop frequency
         self.stop_req = '1000 2000'  # request the stop frequency
         self.stop_stat = self.stop_req.split(' ')
         self.stop_stat = self.stop_stat[1]
-        print(float(self.stop_stat))
 
         # if (float(self.stop_freq) < float(self.start_stat)):
         #
@@ -130,8 +127,6 @@ class EquipmentEsmbFftCorr(Equipment):
 
             # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
             trac_elem = trac.split(',')
-            print('trac len:' + str(len(trac_elem)))
-            print('trac elements:' + str(trac_elem))
             self.no_val = len(trac_elem)
             trac = ""
 
@@ -167,7 +162,6 @@ class EquipmentEsmbFftCorr(Equipment):
                 # TODO goto config, begin process again
                 self.logger.warning('EK FFT corr not valid data <800')
 
-            print('pre_values:' + str( spectrum_array))
             self.spectrum_array_old = spectrum_array
             self.count += 1
             if parameters['avg_mode_f'] == 'LINEAR':
@@ -193,7 +187,6 @@ class EquipmentEsmbFftCorr(Equipment):
             self.freq_error = fft_calculations_instance.calc_frequency_error(float(0),
                                                                                  self.highest['seek_freq'])
 
-            print('end_values:'+str(self.values))
 
             yield dict(
                     time=time.time(),

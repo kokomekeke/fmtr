@@ -18,7 +18,6 @@ labels = TypeLabelMap('gps_request')
 @kernel.service_decorator('gps_request_form_factory')
 class GPSRequestFormFactory():
     def create_form(self, data=None):
-        print("creating gps form")
         return GPSRequestForm(data=data)
 
 

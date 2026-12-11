@@ -122,10 +122,8 @@ class IsWorking(FlaskExtension):
                     instrument['visa_addr'],
                     instrument['parameters']
                 )
-            print("123ohmm?")
             for device in self.devices:
                 self.update_device(device)
-            print("ggggohmm?")
             self.stopwatch = 0
 
         self.stopwatch += self.REFRESH_INTERVAL

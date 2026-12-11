@@ -48,7 +48,6 @@ class MeasureServiceAntennaROTATOR(MeasureService):
         pass
 
     def config_equipment(self, config):
-        print("configin eq in ant rot" + str(config))
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['port_rotator_f'] =db_session.query(Equipment_db).get(self.equipment_db.id).peeled_addr
@@ -56,12 +55,10 @@ class MeasureServiceAntennaROTATOR(MeasureService):
         super().config_equipment(self.equipment_params)
 
         self.rot_status = True
-        print('config rot succeded')
         time.sleep(2)
         self.rot_status = False
 
     def optimize_data_for_chart(self, **kwargs):
-        print("optimizing data for chart in ant rot")
         rotator_coeff = kwargs['result']
         rotator_start = kwargs['rotator_start']
         #print('curr rotator start:'+str(rotator_start))
@@ -79,7 +76,6 @@ class MeasureServiceAntennaROTATOR(MeasureService):
         return []
 
     def get_additional_calculation(self, **kwargs):
-        print("doing addtiional calculations in ant rot")
 
         calculation = dict()
 
@@ -105,7 +101,6 @@ class MeasureServiceAntennaROTATOR(MeasureService):
         super().map_chart_data(**kwargs)
 
 
-        print('CURR rot data:'+str(self.session.data['chart']))
         return dict(
             **kwargs,
             data=self.session.data['chart'],

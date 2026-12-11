@@ -479,7 +479,6 @@ def index(equipment_slug):
     :param equipment_slug: Slug of the Equipment model
     :return:
     """
-    print('hadddd: ', equipment_slug)
     equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).one_or_none()
     if not equipment:
         abort(404)
@@ -523,7 +522,6 @@ def api_delete_measure():
 
 @bp.route("/measurement/<string:equipment_slug>/create", methods=['GET'])
 def main_create_measurement(equipment_slug):
-    print("1233", equipment_slug)
     kernel.app.logger.info(f"Processing request to creat new {equipment_slug} measurement definition")
 
     measure_service = kernel.service(equipment_slug)  # type: MeasureService
@@ -999,7 +997,6 @@ UI_TIME_FORMAT = '%Y-%m-%d %H:%M:%S'
 @bp.route("/measurements/<int:measurement_id>/schedule", methods=['POST'])
 # @fmeter.all_schedule_permission.require()
 def schedule_measurement(measurement_id):
-    print("schedule meas with", measurement_id)
     sched_form = SchedulerForm()
     if not sched_form.validate():
         return jsonify({"errors": sched_form.errors})
@@ -1099,7 +1096,6 @@ def get_result(equipment_slug, run_id, begin, end):
         .limit(limit).offset(begin)
 
     measure_results = measure_query.all()
-    print(jsonify(measure_results))
     return jsonify(measure_results)
 
 
@@ -1131,14 +1127,12 @@ def generate_forms(measure_service, forms=dict(), initial=None):
         'Generate forms for measurement %s, with initial data: %s' % (measure_service.name, initial))
     related_form_factories = measure_service.get_related_form_factories()
     related_equipments = measure_service.get_related_services()
-    print('rel eqs:' + str(related_equipments))
     if related_equipments is not None:
         for eq_name in related_equipments:
             if initial is not None and eq_name in initial:
                 forms[eq_name] = related_form_factories[eq_name].create_form(data=initial[eq_name])
             else:
                 forms[eq_name] = related_form_factories[eq_name].create_form()
-    print('act ral eq form:' + str(forms))
     return forms
 
 
@@ -1276,7 +1270,6 @@ def initialize_persisted_data(measure_service, measure_id):
     if measure_service.related_equipments is not None:
 
         for eq_name in measure_service.related_equipments.keys():
-            print('related eq:' + str(eq_name))
             initial_data[eq_name] = jsonpickle.decode(
                 db_session.query(Measure).get(config[measure_service.related_equipments[eq_name]]).config)
     return initial_data

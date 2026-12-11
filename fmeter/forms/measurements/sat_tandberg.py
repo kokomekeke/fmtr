@@ -20,7 +20,6 @@ labels = TypeLabelMap('sat_tandberg')
 @kernel.service_decorator('sat_tandberg_form_factory')
 class SATTandbergFormFactory():
     def create_form(self, data=None):
-        print("creating sat form")
         return SATTandbergForm(data=data)
 
 

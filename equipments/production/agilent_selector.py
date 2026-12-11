@@ -124,8 +124,13 @@ class EquipmentAgilentSELECTOR(Equipment):
                     f'RECV={recv_status}'
                 )
         finally:
-            # lock_agilent.release()
-            print('alock1feloldva')
+            # The 34970A latches its relay state, so closing the serial link
+            # after switching is safe. Close it here so the port handle is not
+            # leaked: dependent measurements (duodem, esmb_urh, urh_band_*) build
+            # a fresh EquipmentAgilentSELECTOR per run and call config() without
+            # ever reaching a real release, which would otherwise keep the serial
+            # port open and cause "port busy" on the next open.
+            self._close_serial()
 
     def measure(self, parameters):
         lock_agilent.acquire()
@@ -155,11 +160,9 @@ class EquipmentAgilentSELECTOR(Equipment):
                 start_time = time.time()
 
                 try:
-                    print('-\n-\n-\n-\n', ant, mid, recv, '-\n-\n-\n-\n')
                     ant_status = self._query(f'ROUT:CLOS? (@{ant})')
                     mid_status = self._query(f'ROUT:CLOS? (@{mid})')
                     recv_status = self._query(f'ROUT:CLOS? (@{recv})')
-                    print('AAAAAAAAAAAAAAAAAAAAAAA', ant_status, mid_status, recv_status)
                     result = ant
                 except Exception as e:
                     self.logger.error(str(e))
@@ -182,8 +185,12 @@ class EquipmentAgilentSELECTOR(Equipment):
             # self._write('ROUT:OPEN:ALL')
             self._close_serial()
         finally:
-            # lock_agilent.release()
-            print('agilent lock released')
+            # Release the semaphore acquired at the top of measure(). Previously
+            # this release was commented out and, for the standalone
+            # agilent_selector measurement, release_agilent() was never called
+            # from anywhere -- so the BoundedSemaphore stayed at 0 and the next
+            # measurement blocked forever on lock_agilent.acquire().
+            self.release_agilent()
 
     def release_agilent(self):
         if self.lock_acquired:
@@ -192,4 +199,3 @@ class EquipmentAgilentSELECTOR(Equipment):
             finally:
                 lock_agilent.release()
                 self.lock_acquired = False
-                print("agilent lock released")

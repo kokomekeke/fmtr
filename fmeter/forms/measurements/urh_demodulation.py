@@ -23,7 +23,6 @@ labels = TypeLabelMap(MEASUREMENT_SLUG)
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class URHDemodulationFormFactory():
     def create_form(self, data=None):
-        print("urh dem form creating")
         return URHDemodulationForm(data=data)
 
 

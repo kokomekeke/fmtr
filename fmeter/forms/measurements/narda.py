@@ -30,7 +30,6 @@ labels = TypeLabelMap(MEASUREMENT_SLUG)
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class NardaFormFactory():
     def create_form(self, data=None):
-        print("creating narda form")
         return NardaForm(data=data)
 
 

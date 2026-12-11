@@ -59,7 +59,6 @@ class SingleMeasurementExporter(BaseExporter):
         else:
             self.data_filename = 'dummy'
             self.image_filename = 'dummy'
-        print("measurerun", measure_run)
         self.measure_service = kernel.service(equipment.slug)
         self.with_header = with_header
 
@@ -357,7 +356,6 @@ class PartMeasurementExporter(SingleMeasurementExporter):
 
                 # ToDo: megnezni hogy ez csak tandberg export-e. Mert ha igen, akkor a quesry-t ki kel egésziteni azzal, ogy a measures-ből csak a tandberg eq_id-hoz tartozó sorokat vizsgálja
 
-                print(measure.id)
 
                 """
                     Note: az adott measure id-k nem használnak antennát, ezért kikell szűrni őket a megfelelő működés érdekében
@@ -544,9 +542,7 @@ class MergedMeasurementExporter(BaseExporter):
                     working_directory=self.working_directory
                 )
                 run_exporter.data_filename = self.get_data_filename(measure=measure)
-                print("df",run_exporter.data_filename)
                 run_exporter.image_filename = self.get_image_filename(measure=measure)
-                print("imgf",run_exporter.image_filename)
 
                 run_exporter.export(pile=pile)
 

@@ -25,7 +25,6 @@ labels = TypeLabelMap(MEASUREMENT_SLUG)
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class FieldStrengthEKFormFactory():
     def create_form(self, data=None):
-        print("creating field strength ek form factory")
         return FieldStrengthEKForm(data=data)
 
 

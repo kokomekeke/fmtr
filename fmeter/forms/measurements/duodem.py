@@ -29,7 +29,6 @@ labels = TypeLabelMap('duodem')
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class DuodemFormFactory():
     def create_form(self, data=None):
-        print("creating duodem form")
         return DuodemForm(data=data)
 
 

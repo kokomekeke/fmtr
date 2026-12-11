@@ -73,7 +73,6 @@ class EquipmentEsmbURH(Equipment):
                 self.rotator_module.setting_calibrated(parameters)
 
 
-            print('begin esmb-urh measurement addressing' + str(ip_addr))
             self.write_instance('FREQ ' + str(frequency) + ' HZ')
             self.write_instance('BAND ' + str(bw) + ' Hz')
             self.write_instance('INP:ATT:MODE '+str(divider_f))
@@ -87,7 +86,6 @@ class EquipmentEsmbURH(Equipment):
 
             #print('esmb id:'+str(self.query_instance('*IDN?')))
 
-            print('act esmb config addressing end')
         #except Exception as ex:
 
         except (OpenError, CommunicationError): #old version
@@ -211,7 +209,6 @@ class EquipmentEsmbURH(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-        print('TRY to begin MEASURE in ESMB-URH')
 
         try:
 
@@ -237,9 +234,7 @@ class EquipmentEsmbURH(Equipment):
 
             self.write_instance("SENS:FUNC 'FREQuency:OFFSet'")
             self.write_instance("SENS:FUNC 'BAND'")
-            print('esmb id:'+str(self.instance.query('*IDN?')))
 
-            print('meas conf end esmb_urh')
             for x in range(0, int(interval / period)):
                 start_time = time.time()
 
@@ -247,12 +242,10 @@ class EquipmentEsmbURH(Equipment):
                     measurement_all = self.query_instance('SENS:DATA?')
                 except visa.VisaIOError:
                     # TODO end from the function
-                    print('TMO exception occured')
                     return 0
 
                 splitted_measurement_data = measurement_all.split(',')
 
-                print("data result:" + str(measurement_all))
 
                 self.measurement = splitted_measurement_data[0]
                 self.offset_freq = float(splitted_measurement_data[1])

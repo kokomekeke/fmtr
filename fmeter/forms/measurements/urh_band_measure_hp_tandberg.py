@@ -25,7 +25,6 @@ labels = TypeLabelMap(MEASUREMENT_SLUG)
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class URHBandMeasureHPFormFactory():
     def create_form(self, data=None):
-        print("creating urh hp tandberg form")
         return URHBandMeasureHPTandbergForm(data=data)
 
 

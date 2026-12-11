@@ -91,9 +91,6 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
     @property
     def additional_label(self):
         # TODO returns smtg extra
-        print('aval ek freq')
-        print('ek freq:'+str(self.config))
-        print('eq freq:' + str(self.equipment_params))
         return self.ek_freq
 
     @property

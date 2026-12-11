@@ -215,7 +215,6 @@ def index(from_str, to_str):
 
 @bp.route("/schedule/<int:schedule_id>", methods=['GET'])
 def show(schedule_id: int):
-    print("now showing with ", schedule_id)
     schedule = db_session.query(Schedule).get(schedule_id)
 
     if not schedule:
@@ -326,7 +325,6 @@ def delete(schedule_id: int):
 @bp.route("/schedule/<int:schedule_id>/detail/<int:run_id>", defaults={'page': 1}, methods=['GET'])
 @bp.route("/schedule/<int:schedule_id>/detail/<int:run_id>/page/<int:page>", methods=['GET'])
 def detail(schedule_id, run_id, page):
-    print("now showing detail for ", schedule_id, " ", run_id)
     global PER_PAGE
 
     schedule = db_session.query(Schedule).get(schedule_id)
@@ -354,7 +352,6 @@ def detail(schedule_id, run_id, page):
         measure_results = measure_query.all()
     else:
         measure_results = None
-    print('available to get id')
     exporter = SingleMeasurementExporter(
         measure_run_id=measure_run.id,
         workstation_id=measure.equipment.workstation_id

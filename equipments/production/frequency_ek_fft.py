@@ -60,7 +60,6 @@ class EquipmentFrequencyEKFFT(Equipment):
         window = str(parameters['window_f'])
         #self.no_val = int(parameters['no_val_f'])
         self.center_freq = float(parameters['frequency_f'])
-        print('center:' + str(self.center_freq))
         # self.center_freq=12000
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
@@ -85,7 +84,6 @@ class EquipmentFrequencyEKFFT(Equipment):
             serial_args = str(parameters['serial_args']).split('::')
         except:
             serial_args = str(parameters['serial_args'])
-        print('serial args:' + str(serial_args))
 
         serial_parameters = ['BAUDRATE', 'PARITY', 'BITS', 'STOP', 'FLWCNT']
         ordered_args = [None] * len(serial_parameters)
@@ -100,7 +98,6 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         # communication config
 
-        print('ordered args:' + str(ordered_args))
 
         try:
             self.baud_rate = int(ordered_args[0])
@@ -158,11 +155,9 @@ class EquipmentFrequencyEKFFT(Equipment):
             time.sleep(2)
             self.instance.write('SRQ 1')
             time.sleep(1)
-            print('REQ data num in cnfg')
             # self.no_val = str(self.instance.query('REQDT'))
             # self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
 
-            print('CURR DT num:' + str(self.no_val))
 
             time.sleep(1)
 
@@ -185,7 +180,6 @@ class EquipmentFrequencyEKFFT(Equipment):
             # time.sleep(5)
             # self.instance.write('STPFHZ80000')
             # time.sleep(5)
-            print('curr start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
             self.start_freq_m = int(1000 * self.start_freq)
             self.write_instance('STRFMHZ' + str(int(self.start_freq_m)))
             time.sleep(5)
@@ -308,13 +302,9 @@ class EquipmentFrequencyEKFFT(Equipment):
 
 
 
-                print('ek_fft trac:'+str(trac))
                 trac = trac.split(' ')[1]
-                print('trac..........: ', trac)
                 # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
                 trac_elem = trac.split(',')
-                print('trac len:' + str(len(trac_elem)))
-                print('trac elements:' + str(trac_elem))
                 self.no_val = len(trac_elem)
                 trac = ""
 

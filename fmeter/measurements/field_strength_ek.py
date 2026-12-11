@@ -97,7 +97,6 @@ class MeasureServiceFieldStrengthEK(MeasureService):
         )
 
     def get_labels_for_chart(self):
-        print("getting labels for chart in ek")
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 

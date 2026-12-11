@@ -32,11 +32,9 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.gpib_addr=gpib_addr = str(parameters['gpib_addr_f'])
         self.center_freq=start_freq+((stop_freq-start_freq)/2)
 
-        print('curr gpib addr: '+str(gpib_addr))
         mode = (parameters['tracemode_f'])
         inp_att = str(parameters['inp_att_f'])
         self.rot_req = (parameters['rot_req_f'])
-        print('curr att setting: '+str(inp_att))
 
         try:
             self.agilent_req_f = (parameters['agilent_req_f'])
@@ -62,7 +60,6 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.span=stop_freq-start_freq
 
 
-        print('curr num of points: '+str(self.points_num))
 
 
         resolution = float(parameters['rbw_f'])
@@ -90,10 +87,8 @@ class EquipmentURHBandMeasureHP(Equipment):
             '''
             ref_osc=(self.query_instance(':CAL:FREQ:REF?'))
     
-            print('curr reference osc:'+str(ref_osc))
             if ref_osc=='EXT':
                 self.write_instance(':CAL:FREQ:REF INT')
-                print('set to internal')
             '''
 
             self.write_instance('*RST')
@@ -144,10 +139,8 @@ class EquipmentURHBandMeasureHP(Equipment):
             # TODO attenuator set to automatically so we need ommit this parameter
 
             if inp_att == "-1":
-                print('curr att settings to: auto')
                 self.write_instance(':POW:ATT:AUTO ON')
             else:
-                print('curr att setting to: '+str(inp_att))
                 self.write_instance(':POW:ATT:AUTO OFF')
                 self.write_instance(':POW:ATT ' + str(inp_att))
 
@@ -280,7 +273,6 @@ class EquipmentURHBandMeasureHP(Equipment):
                 self.rotator_module.setting_calibrated(parameters)
 
             if self.agilent_req_f==True:
-                print('agilent req:'+str(self.agilent_req_f))
                 self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
                 self.agilent_module.config(parameters)
 
@@ -298,7 +290,6 @@ class EquipmentURHBandMeasureHP(Equipment):
                 #self.write_instance(str(self.average))  # TODO set avg
 
                 sweep_time = st_num = 1.0  # float(self.instance.query(':SWE:TIME?'))
-                print('curr sw:'+str(st_num))
 
 
                 avg_delay=(float(self.average_number)*float(st_num))
@@ -313,7 +304,6 @@ class EquipmentURHBandMeasureHP(Equipment):
 
                 spect_array=self.parse_trace(result)
                 #print('data spect res enum:' + str(len(self.values)))
-                print('data spect res len:'+str(len(spect_array)))
                 for i, v in enumerate(spect_array):
                     v = float(v)
                     if self.values[i] is None:
@@ -347,7 +337,6 @@ class EquipmentURHBandMeasureHP(Equipment):
                     if self.rot_req==True:
                         self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                         self.rotator_module.release_rotator()
-                    print('hp meas end')
                     self.write_instance(':INIT:CONT ON')
                     #print('HP count:'+str(self.write_instance(':INIT:CONT?')))
                     
@@ -377,7 +366,6 @@ class EquipmentURHBandMeasureHP(Equipment):
             #     self.miki_module = miki_selector.EquipmentMikiSELECTOR()
             #     self.miki_module.release_miki()
             if self.agilent_req_f == True and self.agilent_module is not None:
-                print('RELEASE agilent module')
                 # self.agilent_module = agilent_selector.EquipmentAgilentSELECTOR()
                 self.agilent_module.release_agilent()
 
@@ -466,7 +454,6 @@ class EquipmentURHBandMeasureHP(Equipment):
         return spectrum_array
 
     def check_config(self):
-        print('Begin to request the configuration')
         #here we check the agilent cnfg
         power_type=0#self.instance.query(':UNIT:POW?')
         points=0#self.instance.query('SENS:SWE:POIN?')

@@ -12,7 +12,6 @@ t2 = duodem_threading.Fetch('8')
 def worker(i, port):
     """thread worker function"""
     val=i%2
-    print (val)
 
     if val==0:
 
@@ -27,7 +26,6 @@ def worker(i, port):
         #while(1):
             res=t1.run(1, port)
 
-            print(res)
             time.sleep(10)
 
 

@@ -39,7 +39,6 @@ class EquipmentFrequencyEKFFT(Equipment):
             'obw'
         ], parameters)
 
-        print('config done')
 
     def measure(self, parameters):
         self.check_parameters([
@@ -59,7 +58,6 @@ class EquipmentFrequencyEKFFT(Equipment):
         fft_calculations_instance = fft_func.Fft_functions()
 
         self.center_freq = float(parameters['frequency_f'])
-        print('center:' + str(self.center_freq))
         # self.center_freq=12000
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
@@ -74,8 +72,6 @@ class EquipmentFrequencyEKFFT(Equipment):
 
             # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
             trac_elem = trac.split(',')
-            print('trac len:' + str(len(trac_elem)))
-            print('trac elements:' + str(trac_elem))
             self.no_val = len(trac_elem)
             trac = ""
 

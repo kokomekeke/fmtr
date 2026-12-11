@@ -9,12 +9,9 @@ class EquipmentNarda(Equipment):
         self.check_parameters(["start_f", "stop_f", "rbw_f", "vbw_f", "vbw_mode_f", "avg_f",
                           "ip_addr_f", "port_f",
                           "avg_mode_f", "avg_f", "avg_time_f", "ref_level_f"], parameters)
-        print('succes config')
         time.sleep(1)
 
     def measure_schedule(self, sch_star, sch_typ):
-        print('sch type in dev:' + str(sch_star))
-        print('sch type in dev:' + str(sch_typ))
         self.sch_star=sch_star
         self.sch_typ=sch_typ
 
@@ -37,7 +34,6 @@ class EquipmentNarda(Equipment):
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            print('succes measure')
 
             sweep_time = 500
 

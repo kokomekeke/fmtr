@@ -38,7 +38,6 @@ class BackupDAO:
 
         connection.commit()
         connection.close()
-        print("INSERT DONE")
 
     @staticmethod
     def insert_measure_run(measure_run, dsn: str):

@@ -15,7 +15,6 @@ class Fetch(threading.Thread):
 
 
         self.name_str=name_str
-        print('act name:'+str(name_str))
 
 
     def run(self, seq, port_read):
@@ -29,13 +28,12 @@ class Fetch(threading.Thread):
         if (self.seq==0):
 
             read=my_duodem.read_byte(port_read)
-            print('readed in threading:'+str(read))
 
             #TODO ('kill all threads  in duodem')
             #raise OpenError
         else:
             #duodem_functions.temperature_request(1)
             #if not zero go on
-            print('end')
+            pass
 
         return 0

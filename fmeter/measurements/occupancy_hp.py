@@ -105,7 +105,6 @@ class MeasureServiceOccupancyHP(MeasureService):
         ]
 
     def config_equipment(self, config):
-        print("configing eq in occupancy hp:" + str(config))
         self.config = config
         self.equipment_params = {i: config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.visa_addr
@@ -116,10 +115,7 @@ class MeasureServiceOccupancyHP(MeasureService):
         #self.equipment_params['start_time_sch']=str(time.time())
         self.equipment_params['start_time_sch'] = str(self.get_schedule()) #TODO 2 nd case parameter not accepted
         self.equipment_params['sch_type'] = str(self.get_sch_type()) #TODO 2nd case parameter not accepted
-        print('asserted:' + str(self.equipment_params['start_time_sch']))
-        print('asserted type:' + str(self.equipment_params['sch_type']))
 
-        print('hp params:'+str(self.equipment_params))
         '''
         try:
             self.min_limit = config['min_limit_f']
@@ -138,20 +134,15 @@ class MeasureServiceOccupancyHP(MeasureService):
         super().config_equipment(self.equipment_params)
 
     def give_schedule(self, sch):
-        print("configing sch in hp")
         self.sch = sch
         self.equipment_sch['start_time_sch'] = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
         self.equipment_sch['sch_type'] = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
 
-        print('asserted:' + str(self.equipment_sch['start_time_sch']))
-        print('asserted type:' + str(self.equipment_sch['sch_type']))
 
-        print('hp eq sch:' + str(self.equipment_sch))
 
         super().give_schedule(self.equipment_sch)
 
     def optimize_data_for_chart(self, **kwargs):
-        print("optimizng data for charts in occupancy hp")
         # row = row.strip("\r\n\t")
         # data = row.split(',')
         data = kwargs['result']
@@ -161,7 +152,6 @@ class MeasureServiceOccupancyHP(MeasureService):
         start = int(self.config['start_f'])
         step = int(self.config['step'])
 
-        print('occ chart data:' + str(data))
 
         chart_data = []
 
@@ -198,7 +188,6 @@ class MeasureServiceOccupancyHP(MeasureService):
 
     def get_indicators(self, **kwargs):
         self.logger.warning("%s[%s] indicator calculation" % (self.name, self.measure.name))
-        print('current ref level:'+str(kwargs['reference']))
 
         calculation = dict(
             attenuator=kwargs['attenuator'],

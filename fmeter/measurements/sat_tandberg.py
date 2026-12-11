@@ -123,12 +123,10 @@ class MeasureServiceSATTandberg(MeasureService):
 
     def optimize_data_for_chart(self, **kwargs):
         data = kwargs['result']
-        print('tandberg data:'+str(data))
         data_level = int(data['signal_level'])
         data_cn = int(data['cn_ratio'])
         data_margin = int(data['ebn_margin'])
         ber = float(data['ber'])
-        print('curr ber:'+str(ber))
 
         data_limit_min = self.min_limit
         data_limit_max = self.max_limit
@@ -162,7 +160,6 @@ class MeasureServiceSATTandberg(MeasureService):
         )
 
     def get_labels_for_chart(self):
-        print("getting labels for chart in sat")
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
@@ -253,7 +250,6 @@ class MeasureServiceSATTandberg(MeasureService):
 
     '''
     def run(self):
-        print("sat running measure")
         # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
 
         socket = fmeter.kernel().socketio
@@ -273,16 +269,12 @@ class MeasureServiceSATTandberg(MeasureService):
 
         try:
             for row in equipment.measure(self.equipment_params):
-                print('meas res:'+str(self.measure_results))
 
                 self.measure_results.append(self.optimize_data_for_chart(row))
                 self.measure_cn.append(self.optimize_data_for_cn(row))
                 self.measure_margin.append(self.optimize_data_for_margin(row))
                 self.measure_input_level.append(self.optimize_data_for_input_level(row))
 
-                print('jsonable res:'+str(self.measure_results))
-                print('jsonable res:'+str(self.measure_cn))
-                print('jsonable res:'+str(self.measure_margin))
 
                 chart_data = dict(
                     data=self.measure_results
@@ -292,9 +284,7 @@ class MeasureServiceSATTandberg(MeasureService):
                     #additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation(row['sum_result'], self.measure_input_level, self.measure_cn))
                 )
                 self.save_result(row, chart_data, additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation(row['sum_result'], self.measure_input_level, self.measure_cn)))
-                print('data for'+str(row['sum_result']))
 
-                print(str(chart_data))
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
         except MeasureException as e:

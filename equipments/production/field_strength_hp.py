@@ -169,7 +169,6 @@ class EquipmentFieldStrengthHP(Equipment):
                         else:
                             trac = trac + ',' + str(act_elem)
                     except (IndexError, ValueError):
-                        print('occured a value or index error')
                         self.logger.warning('occured a value or index error')
                         act_elem = float('-100.02')
 
@@ -181,7 +180,6 @@ class EquipmentFieldStrengthHP(Equipment):
                 result = trac
 
                 measurement = max(result.split(','))
-                print('max res:' + str(measurement))
 
                 self.write_instance(f"RL { str(int(float(measurement) + 10)) }DB")
                 time.sleep(2)

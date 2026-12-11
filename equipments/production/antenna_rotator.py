@@ -23,11 +23,9 @@ class EquipmentAntennaROTATOR(Equipment):
         set_pos = float(parameters['set_pos_f'])
 
 
-        print('act port yaesu:'+str(port))
         #port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
         #port='ASRL4'
         visa_resource_address = self.resolve_serial_address_platform_independent(address_part=port)
-        print('act visa addr:'+str(visa_resource_address))
         #visa_resource_address='ASRL/dev/ttyS0::INSTR'
         self.instance = self.resource_manager.open_resource(visa_resource_address, read_termination='\r\n',
                                                             write_termination='\r\n')
@@ -39,7 +37,6 @@ class EquipmentAntennaROTATOR(Equipment):
 
         self.instance.parity = constants.Parity.none
 
-        print('actual parity:' + str(self.instance.parity))
 
         self.rotator_coeff = float(GlobalVar.get(key='rotator_coeff').value)
         self.rotator_start = float(GlobalVar.get(key='rotator_start').value) #offset deg (relative to 0 deg)
@@ -48,7 +45,6 @@ class EquipmentAntennaROTATOR(Equipment):
 
         pos_format = str("{0:0=3d}".format(int(set_pos)))
 
-        print('pos formatted:' + str(pos_format))
 
         # print(instance.write("M320"))
 
@@ -56,7 +52,6 @@ class EquipmentAntennaROTATOR(Equipment):
 
         self.write_instance('M' + str(pos_format))
 
-        print('turnable pos:' + str(pos_format))
 
         # query the actual position
 
@@ -69,7 +64,7 @@ class EquipmentAntennaROTATOR(Equipment):
                 actual_rel = int(act_pos.split("=")[1])
                 break
             except IndexError:
-                print('indexerror')
+                pass
 
         # decide to which direction to start the rotator, it is neccessary to avoid the overlapping
         if (actual_rel >= int(set_pos)):
@@ -94,15 +89,12 @@ class EquipmentAntennaROTATOR(Equipment):
             self.write_instance('S')
 
         #lock_rotator.release()
-        print('rot conf process finished with position:'+str(act_pos))
 
     def config(self, parameters):
         lock_rotator.acquire()
         #this function is corresponding to the configuration of calibration process
 
-        print("yaesu conf routine")
         '''
-        print('config ant rot with this params:'+str(parameters))
         self.check_parameters([
             "port_rotator_f",
             "set_pos_f"
@@ -114,11 +106,9 @@ class EquipmentAntennaROTATOR(Equipment):
         set_pos = float(parameters['set_pos_f'])
 
 
-        print('act port yaesu:'+str(port))
         #port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
         #port='ASRL4'
         visa_resource_address = self.resolve_serial_address_platform_independent(address_part=port)
-        print('act visa addr:'+str(visa_resource_address))
         #visa_resource_address='ASRL/dev/ttyS0::INSTR'
         self.instance = self.resource_manager.open_resource(visa_resource_address, read_termination='\r\n',
                                                             write_termination='\r\n')
@@ -174,16 +164,13 @@ class EquipmentAntennaROTATOR(Equipment):
 
             self.instance.parity = constants.Parity.none
 
-        print("yaesu conf routine")
 
         port = str(parameters['port_rotator_f'])
         set_pos = float(parameters['set_pos_f'])
 
-        print('act port yaesu:' + str(port))
         # port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
         # port='ASRL4'
         visa_resource_address = self.resolve_serial_address_platform_independent(address_part=port)
-        print('act visa addr:' + str(visa_resource_address))
         # visa_resource_address='ASRL/dev/ttyS0::INSTR'
         self.instance = self.resource_manager.open_resource(visa_resource_address, read_termination='\r\n',
                                                             write_termination='\r\n')
