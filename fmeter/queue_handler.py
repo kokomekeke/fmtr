@@ -253,7 +253,14 @@ class QueueHandler(FlaskExtension):
                 self.logger.error("Schedule id is not provided, job removal failed...")
                 return
 
-            if self.running_job['schedule_id'] == schedule_id:
+            # Stored schedule ids are integers; normalize so a string id coming
+            # from the request layer still matches.
+            try:
+                schedule_id = int(schedule_id)
+            except (TypeError, ValueError):
+                pass
+
+            if self.running_job is not None and self.running_job['schedule_id'] == schedule_id:
                 """
                 Running job removal
                 """

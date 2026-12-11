@@ -32,8 +32,8 @@ class MeasureServiceDuodem(MeasureService):
         'meas_time_f',
         'ant_addr_first_f',
         'inst_addr_first_f',
-        'set_pos_f'
-
+        'set_pos_f',
+        'agilent_req_f'
     ]
 
     export_type = 'DUODEM'

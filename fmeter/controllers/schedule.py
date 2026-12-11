@@ -80,25 +80,36 @@ class ScheduleController(Controller):
 
     @all_schedule_permission.require()
     def delete(self, schedule_id):
+        schedule = db_session.query(Schedule).get(schedule_id)
+
+        if schedule is None:
+            return jsonify({'message': f"Mérési ütemezés {schedule_id} nem található."})
+
+        job_id = schedule.job_id
+
+        # Delete the schedule first so the Schedule.job cascade removes the
+        # scheduled_jobs row inside this ORM transaction, then tell APScheduler.
+        # Removing the APScheduler job first double-deleted that row and raised
+        # StaleDataError, aborting the deletion. See bp.delete() for details.
         try:
-            schedule = db_session.query(Schedule).get(schedule_id)
-            job_id = schedule.job_id
+            db_session.delete(schedule)
+            db_session.commit()
+        except Exception as e:
+            # Long-lived per-thread session: roll back so a failed delete cannot
+            # poison it and break later scheduling on this worker thread.
+            db_session.rollback()
+            self.logger.exception(f"Failed to delete schedule[{schedule_id}]")
+            return jsonify({'message': f"Mérési ütemezés {schedule_id} törlése sikertelen: {e}"})
+
+        self.logger.info(f'Deleted <Schedule[{schedule_id}]> from DB.')
+
+        if job_id is not None:
             try:
-
-                if job_id is not None:
-                    self.scheduler.remove_job(job_id)
-
+                self.scheduler.remove_job(job_id)
+            except JobLookupError:
+                self.logger.info(f"Job[{job_id}] already gone from scheduler on delete of schedule[{schedule_id}]")
             except ApplicationException:
                 self.logger.error('Scheduler is not in kernel, Maybe scheduler is disabled?')
-
-            finally:
-                db_session.delete(schedule)
-                db_session.commit()
-                self.logger.info(f'Deleted <Schedule[{schedule_id}]> from DB.')
-
-        # FIXME: ez itt nagyon fura... usernek azt mondjuk minden ok, egyebkent meg JobLookUp error.
-        except JobLookupError as e:
-            self.logger.error(f"Job[{job_id}] lookup failed on delete of schedule[{schedule_id}]")
 
         return jsonify({
             'message': f"Mérési ütemezés {schedule_id} sikeresen törölve."
@@ -245,27 +256,42 @@ def show(schedule_id: int):
 @bp.route("/schedule/<int:schedule_id>", methods=['DELETE'])
 @all_schedule_permission.require()
 def delete(schedule_id: int):
+    schedule = db_session.query(Schedule).get(schedule_id)
+
+    if schedule is None:
+        return jsonify(message=f"Mérési ütemezés {schedule_id} nem található.")
+
+    job_id = schedule.job_id
+
+    # Delete the schedule first. The Schedule.job relationship cascades
+    # (delete-orphan), so the backing scheduled_jobs row is removed inside this
+    # same ORM transaction. Doing this BEFORE touching APScheduler avoids a
+    # double delete of that row -- APScheduler manages scheduled_jobs through
+    # its own DB connection, and deleting it there first made the ORM cascade
+    # emit a second DELETE for an already-gone row (StaleDataError), which
+    # aborted the whole deletion for active periodic/infinite schedules.
     try:
-        schedule = db_session.query(Schedule).get(schedule_id)
-        job_id = schedule.job_id
+        db_session.delete(schedule)
+        db_session.commit()
+    except Exception as e:
+        # The per-thread db_session is long-lived (see DbHandler); roll back so a
+        # failed delete cannot poison it and break later scheduling on this thread.
+        db_session.rollback()
+        kernel.app.logger.exception(f"Failed to delete schedule[{schedule_id}]")
+        return jsonify(message=f"Mérési ütemezés {schedule_id} törlése sikertelen: {e}")
+
+    kernel.app.logger.info(f'Deleted <Schedule[{schedule_id}]> from DB.')
+
+    # Drop the job from the running APScheduler instance. Its jobstore row was
+    # just removed above, so a JobLookupError here is expected and benign.
+    if job_id is not None:
         try:
-
             scheduler = fmeter.get_kernel().service('scheduler')  # type: BackgroundScheduler
-
-            if job_id is not None:
-                scheduler.remove_job(job_id)
-
+            scheduler.remove_job(job_id)
+        except JobLookupError:
+            kernel.app.logger.info(f"Job[{job_id}] already gone from scheduler on delete of schedule[{schedule_id}]")
         except ApplicationException:
             kernel.app.logger.error('Scheduler is not in kernel, Maybe scheduler is disabled?')
-
-        finally:
-            db_session.delete(schedule)
-            db_session.commit()
-            kernel.app.logger.info(f'Deleted <Schedule[{schedule_id}]> from DB.')
-
-    # FIXME: ez itt nagyon fura... usernek azt mondjuk minden ok, egyebkent meg JobLookUp error.
-    except JobLookupError as e:
-        kernel.app.logger.error(f"Job[{job_id}] lookup failed on delete of schedule[{schedule_id}]")
 
     return jsonify(
         message=f"Mérési ütemezés {schedule_id} sikeresen törölve."
