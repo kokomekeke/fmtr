@@ -147,3 +147,6 @@ fmtrkey.pub
 *.pem
 id_rsa
 id_ed25519
+
+# Narda vendor USB drivers & demo utilities (binaries, not source)
+Narda/

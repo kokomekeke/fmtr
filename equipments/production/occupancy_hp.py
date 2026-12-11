@@ -5,7 +5,12 @@ import jsonpickle
 import calendar
 import visa
 from flask import current_app
+from equipments.production import narda_spectrum
 from fmeter.exceptions import CommunicationError, OpenError
+
+# Use the Narda spectrum analyzer instead of the legacy HP GPIB analyzer. The
+# HP SCPI below is kept but not executed while this is True.
+USE_NARDA = True
 
 
 @kernel.service_decorator('occupancy_hp_eq')
@@ -37,9 +42,17 @@ class EquipmentOccupancyHP(Equipment):
         vbw_rbw = str(parameters['rbw_vbw_f'])
         reference_level = str(parameters['ref_level_f'])
         det = str(parameters['det_f'])
+        self.spectrum = None
 
         try:
 
+            if USE_NARDA:
+                # Configure the Narda spectrum analyzer instead of the HP.
+                self.spectrum = narda_spectrum.NardaSpectrumAnalyzer()
+                self.spectrum.configure(parameters)
+                return
+
+            # ===== Legacy HP spectrum analyzer config (kept, unused while USE_NARDA) =====
             self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
                                                                 read_termination='\n')
             self.instance.timeout = 20000
@@ -186,7 +199,7 @@ class EquipmentOccupancyHP(Equipment):
         period = int(parameters["period"])
 
         try:
-            if self.instance is None:
+            if not USE_NARDA and self.instance is None:
                 self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                     write_termination='\n', read_termination='\n')
                 self.instance.timeout=20000
@@ -206,74 +219,93 @@ class EquipmentOccupancyHP(Equipment):
             start_time = time.time()
             try:
 
-
-
-                st_num = float(self.query_instance('ST?'))
-                sweep_time = float(('%f' % st_num))
-                #print('Sweep time2........:' + str(sweep_time))
-
-                #print('curr resp trac:'+str(self.query_instance('TRA?')))
-                #TODO waiting for srq event
-                self.write_instance('MEASOFF')
-                # self.write_instance('CONTS')
-                self.write_instance('SNGLS')
-                self.write_instance('TS')
-                bef_srq = time.time()
-                time.sleep(1.5 * int(sweep_time))
-                #self.instance.wait_for_srq()
-                aft_srq = time.time()
-
-
-                trac = self.query_instance('TRA?')
-
-
-                trac_elem = trac.split(',')
-                #print('curr trac in hp:'+str(len(trac_elem)))
-                trac=""
-                for i_err_handle in range(0, 401):  # TODO get the no of values from sw
-                    try:
-                        act_elem = float(trac_elem[i_err_handle])
-                        if i_err_handle == 0:
-                            trac = str(act_elem)
-                        else:
-                            trac = trac + ',' + str(act_elem)
-                    except (IndexError, ValueError):
-                        #print('occured a value or index error')
-                        #self.logger.warning('occured a value or index error')
-                        act_elem = float('-100.02')
-                        if i_err_handle == 1:
-                            trac = str(act_elem)
-                        else:
-                            trac = trac + ',' + str(act_elem)
-                if -10 <= float(max(trac_elem)) < 10:
-                    self.write_instance('RL 20DB')
-                    reference=20
-                if -30 <= float(max(trac_elem)) < -10:
-                    self.write_instance('RL 0DB')
-                    reference=0
-                if -50 <= float(max(trac_elem)) < -30:
-                    self.write_instance('RL -20DB')
-                    reference = -20
-                if -70 <= float(max(trac_elem)) < -50:
-                    self.write_instance('RL -40DB')
-                    reference = -40
-                if float(max(trac_elem)) < -70:
-                    self.write_instance('RL -60DB')
-                    reference = -60
-
-                if float(max(trac_elem)) >= 0:
-                    self.write_instance('AT 20DB')
-                    attenuator = 20
-                elif float(max(trac_elem)) >= -10:
-                    self.write_instance('AT 10DB')
-                    attenuator = 10
+                if USE_NARDA:
+                    # Acquire one dBm sweep from the Narda (401 points).
+                    result = self.spectrum.read_trace_dbm_csv(parameters, 401)
+                    sweep_time = float(self.spectrum.last_sweep_time)
+                    # Narda does its own levelling; report reference/attenuator
+                    # (not written back to the instrument). Numeric max here,
+                    # unlike the legacy lexicographic max(trac_elem).
+                    mx = max(float(v) for v in result.split(','))
+                    if mx >= 10:
+                        reference = 20
+                    elif mx >= -10:
+                        reference = 20
+                    elif mx >= -30:
+                        reference = 0
+                    elif mx >= -50:
+                        reference = -20
+                    elif mx >= -70:
+                        reference = -40
+                    else:
+                        reference = -60
+                    if mx >= 0:
+                        attenuator = 20
+                    elif mx >= -10:
+                        attenuator = 10
+                    else:
+                        attenuator = 0
                 else:
-                    self.write_instance('AT 0DB')
-                    attenuator = 0
+                    # ===== Legacy HP acquisition (unused while USE_NARDA) =====
+                    st_num = float(self.query_instance('ST?'))
+                    sweep_time = float(('%f' % st_num))
 
-                result=trac
+                    #TODO waiting for srq event
+                    self.write_instance('MEASOFF')
+                    # self.write_instance('CONTS')
+                    self.write_instance('SNGLS')
+                    self.write_instance('TS')
+                    bef_srq = time.time()
+                    time.sleep(1.5 * int(sweep_time))
+                    #self.instance.wait_for_srq()
+                    aft_srq = time.time()
 
-                #print('curr trac in hp:' + str(len(result.split(','))))
+
+                    trac = self.query_instance('TRA?')
+
+
+                    trac_elem = trac.split(',')
+                    trac=""
+                    for i_err_handle in range(0, 401):  # TODO get the no of values from sw
+                        try:
+                            act_elem = float(trac_elem[i_err_handle])
+                            if i_err_handle == 0:
+                                trac = str(act_elem)
+                            else:
+                                trac = trac + ',' + str(act_elem)
+                        except (IndexError, ValueError):
+                            act_elem = float('-100.02')
+                            if i_err_handle == 1:
+                                trac = str(act_elem)
+                            else:
+                                trac = trac + ',' + str(act_elem)
+                    if -10 <= float(max(trac_elem)) < 10:
+                        self.write_instance('RL 20DB')
+                        reference=20
+                    if -30 <= float(max(trac_elem)) < -10:
+                        self.write_instance('RL 0DB')
+                        reference=0
+                    if -50 <= float(max(trac_elem)) < -30:
+                        self.write_instance('RL -20DB')
+                        reference = -20
+                    if -70 <= float(max(trac_elem)) < -50:
+                        self.write_instance('RL -40DB')
+                        reference = -40
+                    if float(max(trac_elem)) < -70:
+                        self.write_instance('RL -60DB')
+                        reference = -60
+
+                    if float(max(trac_elem)) >= 0:
+                        self.write_instance('AT 20DB')
+                        attenuator = 20
+                    elif float(max(trac_elem)) >= -10:
+                        self.write_instance('AT 10DB')
+                        attenuator = 10
+                    else:
+                        self.write_instance('AT 0DB')
+                        attenuator = 0
+
+                    result=trac
 
                 if (x!=0):
                     yield dict(
@@ -292,6 +324,10 @@ class EquipmentOccupancyHP(Equipment):
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
+
+        if getattr(self, 'spectrum', None) is not None:
+            self.spectrum.close()
+            self.spectrum = None
 
         # Bertalannak kell majd a config ido csokkentesehez
         fmeter.get_kernel().app.logger.warning("HP occupancy MEAS took {} s"

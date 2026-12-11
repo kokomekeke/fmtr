@@ -1,7 +1,12 @@
 import time
 import datetime
 from equipments.equipment_base import *
+from equipments.production import narda_spectrum
 from fmeter.exceptions import CommunicationError, OpenError
+
+# Use the Narda spectrum analyzer instead of the legacy HP GPIB analyzer. The
+# HP SCPI below is kept but not executed while this is True.
+USE_NARDA = True
 
 
 @kernel.service_decorator('field_strength_hp_eq')
@@ -31,8 +36,16 @@ class EquipmentFieldStrengthHP(Equipment):
 
         inp_att = str(parameters['inp_att_f'])
         det = str(parameters['det_f'])
+        self.spectrum = None
 
         try:
+            if USE_NARDA:
+                # Configure the Narda spectrum analyzer instead of the HP.
+                self.spectrum = narda_spectrum.NardaSpectrumAnalyzer()
+                self.spectrum.configure(parameters)
+                return
+
+            # ===== Legacy HP spectrum analyzer config (kept, unused while USE_NARDA) =====
             self.instance = self.resource_manager.open_resource(
                 gpib_addr,
                 write_termination='\n',
@@ -125,7 +138,7 @@ class EquipmentFieldStrengthHP(Equipment):
 
         try:
 
-            if self.instance is None:
+            if not USE_NARDA and self.instance is None:
 
                 self.instance = self.resource_manager.open_resource(
                     gpib_addr,
@@ -146,59 +159,78 @@ class EquipmentFieldStrengthHP(Equipment):
             cyc_begin_time = time.time()
             try:
 
-                self.write_instance('MEASOFF')
-                time.sleep(0.5)
-
-                self.write_instance('SNGLS')
-                time.sleep(0.5)
-
-                self.write_instance('TS')
-                time.sleep(0.5)
-
-                self.write_instance('TS')
-                time.sleep(1.5 * period)
-
-                trac = str(self.query_instance('TRA?'))
-                trac_elem = trac.split(',')
-                trac = ""
-                for i_err_handle in range(0, 401):  # TODO get the no of values from sw
-                    try:
-                        act_elem = float(trac_elem[i_err_handle])
-                        if i_err_handle == 0:
-                            trac = str(act_elem)
-                        else:
-                            trac = trac + ',' + str(act_elem)
-                    except (IndexError, ValueError):
-                        self.logger.warning('occured a value or index error')
-                        act_elem = float('-100.02')
-
-                        if i_err_handle == 1:
-                            trac = str(act_elem)
-                        else:
-                            trac = trac + ',' + str(act_elem)
-
-                result = trac
-
-                measurement = max(result.split(','))
-
-                self.write_instance(f"RL { str(int(float(measurement) + 10)) }DB")
-                time.sleep(2)
-                self.write_instance(f"RL { str(int(float(measurement) + 10)) }DB")
-                self.reference = str(int(float(measurement) + 10))
-                time.sleep(2)
-
-                # Setting the Attenuator
-                if float(measurement) >= 0:
-                    self.attenuator = 20
-                elif float(measurement) >= -10:
-                    self.attenuator = 10
+                if USE_NARDA:
+                    # Acquire one dBm sweep from the Narda (401 points).
+                    result = self.spectrum.read_trace_dbm_csv(parameters, 401)
+                    sweep_time = float(self.spectrum.last_sweep_time)
+                    # Keep the legacy reference/attenuator reporting shape. The
+                    # Narda does its own levelling, so these are reported, not
+                    # written back to the instrument.
+                    measurement = max(result.split(','))
+                    self.reference = str(int(float(measurement) + 10))
+                    if float(measurement) >= 0:
+                        self.attenuator = 20
+                    elif float(measurement) >= -10:
+                        self.attenuator = 10
+                    else:
+                        self.attenuator = 0
                 else:
-                    self.attenuator = 0
+                    # ===== Legacy HP acquisition (unused while USE_NARDA) =====
+                    self.write_instance('MEASOFF')
+                    time.sleep(0.5)
 
-                self.write_instance(f"AT {str(self.attenuator)}DB")
-                time.sleep(2)
-                self.write_instance(f"AT {str(self.attenuator)}DB")
-                time.sleep(2)
+                    self.write_instance('SNGLS')
+                    time.sleep(0.5)
+
+                    self.write_instance('TS')
+                    time.sleep(0.5)
+
+                    self.write_instance('TS')
+                    time.sleep(1.5 * period)
+
+                    trac = str(self.query_instance('TRA?'))
+                    trac_elem = trac.split(',')
+                    trac = ""
+                    for i_err_handle in range(0, 401):  # TODO get the no of values from sw
+                        try:
+                            act_elem = float(trac_elem[i_err_handle])
+                            if i_err_handle == 0:
+                                trac = str(act_elem)
+                            else:
+                                trac = trac + ',' + str(act_elem)
+                        except (IndexError, ValueError):
+                            self.logger.warning('occured a value or index error')
+                            act_elem = float('-100.02')
+
+                            if i_err_handle == 1:
+                                trac = str(act_elem)
+                            else:
+                                trac = trac + ',' + str(act_elem)
+
+                    result = trac
+
+                    measurement = max(result.split(','))
+
+                    self.write_instance(f"RL { str(int(float(measurement) + 10)) }DB")
+                    time.sleep(2)
+                    self.write_instance(f"RL { str(int(float(measurement) + 10)) }DB")
+                    self.reference = str(int(float(measurement) + 10))
+                    time.sleep(2)
+
+                    # Setting the Attenuator
+                    if float(measurement) >= 0:
+                        self.attenuator = 20
+                    elif float(measurement) >= -10:
+                        self.attenuator = 10
+                    else:
+                        self.attenuator = 0
+
+                    self.write_instance(f"AT {str(self.attenuator)}DB")
+                    time.sleep(2)
+                    self.write_instance(f"AT {str(self.attenuator)}DB")
+                    time.sleep(2)
+
+                    sweep_time = float(self.sweep_time)
 
                 act_time = time.time()
                 end_time = start_time + period * index
@@ -211,7 +243,7 @@ class EquipmentFieldStrengthHP(Equipment):
                         'result':               measurement,
                         'time_domain_result':   result.strip("\r\n\t").split(','),
                         'attenuator':           self.attenuator,
-                        'sweep_time':           float(self.sweep_time),
+                        'sweep_time':           sweep_time,
                         'reference':            self.reference
                     }
 
@@ -224,3 +256,7 @@ class EquipmentFieldStrengthHP(Equipment):
 
             if seconds_to_sleep > 0:
                 time.sleep(seconds_to_sleep)
+
+        if getattr(self, 'spectrum', None) is not None:
+            self.spectrum.close()
+            self.spectrum = None

@@ -4,8 +4,13 @@ import sys
 import jsonpickle
 import calendar
 from equipments.production import antenna_rotator, miki_selector, adam_relay, agilent_selector
+from equipments.production import narda_spectrum
 from equipments.equipment_base import *
 import visa
+
+# Use the Narda spectrum analyzer instead of the legacy Agilent/HP GPIB
+# analyzer. The Agilent SCPI below is kept but not executed while this is True.
+USE_NARDA = True
 import math
 from fmeter.exceptions import CommunicationError, OpenError
 import multiprocessing
@@ -30,6 +35,7 @@ class EquipmentURHBandMeasureHP(Equipment):
     def config(self, parameters, agilent_selector_service=None):
         self.agilent_module = None
         self.rotator_module = None
+        self.spectrum = None
         # INFO: Végtelen ciklusba kerül, és ez okozza az antenna selector hibát
 
         self.check_parameters(["start_f", "stop_f", "gpib_addr_f", "det_f", "rbw_f", "rbw_vbw_f", "ref_level_f",
@@ -93,6 +99,13 @@ class EquipmentURHBandMeasureHP(Equipment):
             if self.agilent_req and agilent_selector_service is not None:
                 self.agilent_module = agilent_selector_service
 
+            if USE_NARDA:
+                # Configure the Narda spectrum analyzer instead of the Agilent.
+                self.spectrum = narda_spectrum.NardaSpectrumAnalyzer()
+                self.spectrum.configure(parameters)
+                return
+
+            # ===== Legacy Agilent spectrum analyzer config (kept, unused while USE_NARDA) =====
             time.sleep(1)
             self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
                                                                 read_termination='\n')
@@ -282,7 +295,7 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         try:
 
-            if self.instance is None:
+            if not USE_NARDA and self.instance is None:
                 self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                     write_termination='\n', read_termination='\n')
 
@@ -302,11 +315,9 @@ class EquipmentURHBandMeasureHP(Equipment):
             #     self.miki_module.config(parameters)
 
 
-            self.write_instance(':SENS:AVER:STAT ON')
-
-            # print('SRQ finished in;'+str(aft_srq-bef_srq))
-
-            self.write_instance('INITiate:REST') #CLEAR THE TRACE
+            if not USE_NARDA:
+                self.write_instance(':SENS:AVER:STAT ON')
+                self.write_instance('INITiate:REST') #CLEAR THE TRACE
 
 
             for x in range(0, int(interval / period)):
@@ -314,17 +325,15 @@ class EquipmentURHBandMeasureHP(Equipment):
                 #self.write_instance(':SENS:AVER:STAT OFF')
                 #self.write_instance(str(self.average))  # TODO set avg
 
-                sweep_time=st_num = float(self.instance.query(':SWE:TIME?'))
-
-
-                avg_delay=(float(self.average_number)*float(st_num))
-                time.sleep(avg_delay)
-
-
-                #print('res bw' + str(self.query_instance('BAND:RES?')))
-
-
-                result=self.instance.agilent_binary()
+                if USE_NARDA:
+                    # Acquire one sweep from the Narda on the Agilent raw OBW scale.
+                    result = self.spectrum.read_trace_obw_csv(parameters, self.no_val)
+                    sweep_time = self.spectrum.last_sweep_time
+                else:
+                    sweep_time=st_num = float(self.instance.query(':SWE:TIME?'))
+                    avg_delay=(float(self.average_number)*float(st_num))
+                    time.sleep(avg_delay)
+                    result=self.instance.agilent_binary()
 
 
                 spect_array=self.parse_trace(result)
@@ -352,7 +361,8 @@ class EquipmentURHBandMeasureHP(Equipment):
 
                 if x==(interval/period)-1:
                     #when the measure finished set back the default cnfg
-                    self.write_instance(':INIT:CONT ON')
+                    if not USE_NARDA:
+                        self.write_instance(':INIT:CONT ON')
 
                     '''
                     if self.miki_req == True:
@@ -393,6 +403,9 @@ class EquipmentURHBandMeasureHP(Equipment):
                 # self.rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
                 self.rotator_module.release_rotator()
             self.rotator_module = None
+            if getattr(self, 'spectrum', None) is not None:
+                self.spectrum.close()
+                self.spectrum = None
 
     def calculate_obw(self):
 
