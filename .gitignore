@@ -141,3 +141,9 @@ distribution/opt/fmeter/
 *.deb
 
 distribution/fmeter.deb
+# SSH keys / secrets (never commit)
+fmtrkey
+fmtrkey.pub
+*.pem
+id_rsa
+id_ed25519

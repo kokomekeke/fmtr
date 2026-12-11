@@ -78,7 +78,7 @@ class ScheduleController(Controller):
 
         return jsonify(schedule)
 
-    @all_schedule_permission.require()
+    # @all_schedule_permission.require()
     def delete(self, schedule_id):
         schedule = db_session.query(Schedule).get(schedule_id)
 
@@ -254,7 +254,7 @@ def show(schedule_id: int):
 
 
 @bp.route("/schedule/<int:schedule_id>", methods=['DELETE'])
-@all_schedule_permission.require()
+# @all_schedule_permission.require()
 def delete(schedule_id: int):
     schedule = db_session.query(Schedule).get(schedule_id)
 

@@ -83,7 +83,13 @@ class MeasureServiceEsmbURH(MeasureService):
     def config_equipment(self, config):
         print("configin eq in esmb" + str(config))
         self.config = config
-        self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
+        # self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
+        self.equipment_params = {}
+        for key in self.equipment_param_keys:
+            if key == 'agilent_req_f':
+                self.equipment_params[key] = self.config.get(key, False)
+            else:
+                self.equipment_params[key] = self.config[key]
         self.equipment_params['ip_addr_esmb_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_esmb_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor

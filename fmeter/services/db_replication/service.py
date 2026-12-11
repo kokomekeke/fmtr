@@ -36,6 +36,8 @@ class DbReplication(FlaskExtension):
 
         self.app.register_blueprint(bp)
 
+        print("DBREPLICATIONINITED")
+
         self.thread = threading.Thread(
             name=f"Thread[<{self.__class__.__name__}>]",
             target=self.work,
@@ -167,6 +169,8 @@ class DbReplication(FlaskExtension):
         Function making the actual replication happeen
         """
 
+
+        print('LETSSEE')
         with self.app.app_context():
             from fmeter.models import (
                 db_session,
@@ -176,14 +180,23 @@ class DbReplication(FlaskExtension):
             self.working = True
 
             # FIXME BackupState.FAILED not handled causing to block the replication
-
+            print("premeasures")
             # getting all the records which are not yet replicated.
-            measures = db_session.query(Measure).filter_by(backup_state=BackupState.DEFAULT)
+            measures = db_session.query(Measure).filter(
+                Measure.backup_state.in_([
+                    BackupState.DEFAULT,
+                    BackupState.FAILED
+                ])
+            )
+            print("postmeasures")
 
+            measure_count = measures.count()
+            print("mérésméret:", measure_count)
             # Replicating the measure objects
             if measures.count() > 0:
+                print("nagyobbbeza")
                 for measure in measures:
-
+                    print("MEASURE TO REPLICATE:", measure.id, measure.name, measure.backup_state)
                     self.log("Inserting measures")
 
                     while self.pool.free() <= 0:
@@ -253,7 +266,7 @@ class DbReplication(FlaskExtension):
             #     """,
             #     get_items=self.get_schedules
             # )
-
+            print(1111)
             db_session.close_session(thread_id=threading.get_ident())
             self.working = False
 
@@ -261,6 +274,7 @@ class DbReplication(FlaskExtension):
         while True:
             if self.enabled:
                 try:
+                    print("try replication")
                     self.replicate()
                 except Exception as ex:
                     self.log(f"Általános hiba történt replikáció közben: {ex}")
@@ -268,6 +282,7 @@ class DbReplication(FlaskExtension):
             time.sleep(self.DEFAULT_INTERVAL)
 
     def insert(self, type, sql, get_items, min_items=0):
+        print('REPLICATION!!!')
         from fmeter.models import (
             db_session,
             BackupState
@@ -275,47 +290,134 @@ class DbReplication(FlaskExtension):
 
         start_time = datetime.now()
 
+        self.logger.debug(
+            f"[{type}] Replication started, start_time={start_time}, "
+            f"min_items={min_items}"
+        )
+
+        self.logger.debug(f"[{type}] Calling get_items()")
+
         items = get_items(older_than=start_time)
+
+        self.logger.debug(
+            f"[{type}] get_items() returned {len(items)} items"
+        )
+
         while len(items) > min_items:
             try:
 
-                self.log(f"{type} replikáció folyamatban, elemek száma { len(items) }")
+                self.log(
+                    f"{type} replikáció folyamatban, "
+                    f"elemek száma {len(items)}"
+                )
 
+                self.logger.debug(
+                    f"[{type}] Connecting to target database"
+                )
+
+                print("DSNNNN", self.target_dsn)
                 connection = psycopg2.connect(self.target_dsn)
+
+                self.logger.debug(
+                    f"[{type}] Database connection established"
+                )
+
                 cursor = connection.cursor()
 
                 try:
 
+                    self.logger.debug(
+                        f"[{type}] Starting execute_values(), "
+                        f"items={len(items)}"
+                    )
+
                     execute_values(
                         cur=cursor,
                         sql=sql,
-                        argslist=[self.alchemy_to_tuple(item) for item in items]
+                        argslist=[
+                            self.alchemy_to_tuple(item)
+                            for item in items
+                        ]
+                    )
+
+                    self.logger.debug(
+                        f"[{type}] execute_values() completed"
                     )
 
                     connection.commit()
 
+                    self.logger.debug(
+                        f"[{type}] Target database commit completed"
+                    )
+
                     for item in items:
                         item.backup_state = BackupState.SUCCESS
 
+                    self.logger.debug(
+                        f"[{type}] {len(items)} items marked as SUCCESS"
+                    )
+
                 except BaseException as ex:
 
+                    self.logger.exception(
+                        f"[{type}] Replication failed during database operation"
+                    )
+
                     connection.rollback()
-                    self.log(f"Hiba történt {type} replikáció közben: {ex}")
-                    self.logger.error(f"Could not replicate {type} {ex}")
+
+                    self.log(
+                        f"Hiba történt {type} replikáció közben: {ex}"
+                    )
+
                     for item in items:
                         item.backup_state = BackupState.DEFAULT
 
-                    time.sleep(self.DEFAULT_INTERVAL)  # To avoid blocking on replication failure
+                    self.logger.debug(
+                        f"[{type}] {len(items)} items marked as DEFAULT"
+                    )
+
+                    time.sleep(self.DEFAULT_INTERVAL)
 
                 finally:
 
+                    self.logger.debug(
+                        f"[{type}] Committing local db_session"
+                    )
+
                     db_session.commit()
+
+                    self.logger.debug(
+                        f"[{type}] Local db_session commit completed"
+                    )
+
                     connection.close()
+
+                    self.logger.debug(
+                        f"[{type}] Target database connection closed"
+                    )
+
+                    self.logger.debug(
+                        f"[{type}] Fetching next batch"
+                    )
+
                     items = get_items(older_than=start_time)
 
+                    self.logger.debug(
+                        f"[{type}] Next batch contains {len(items)} items"
+                    )
+
+
             except BaseException as ex:
-                self.log(f"Hiba történt {type} replikáció közben: {ex}")
-                self.logger.error(f'Could not replicate {type} {ex}')
+
+                self.logger.exception(
+
+                    f"[{type}] Unexpected replication error"
+
+                )
+
+                time.sleep(self.DEFAULT_INTERVAL)  # ← hiányzó alvás, hogy ne legyen busy-loop
+
+                items = get_items(older_than=start_time)  # ← frissítsük az items-t itt is
 
         self.state_message = ' - '
 
@@ -338,4 +440,6 @@ class DbReplication(FlaskExtension):
         finally:
             db_session.commit()
 
+
+        print(2222)
         db_session.close_session(thread_id=threading.get_ident())
